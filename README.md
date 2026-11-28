@@ -21,6 +21,7 @@
 - **抽卡记录**：多游戏卡池汇总、保底统计、记录导入与导出
 - **每日任务**：米游社签到、游戏任务执行与验证码内嵌显示
 - **我的**：官方通行证二维码登录、个人主页、角色管理与自定义背景
+- **上传**：按板块发布长文、图片或视频，内容在软件内直接编辑
 - **追番 / 影视**：内置番剧与音乐会，全部在软件内解析播放，失败只在本机提示
 - **设置**：常规、配色、字体、启动方式、缓存与下载位置、应用维护、应用信息、更新日志
 
@@ -39,7 +40,7 @@
   </tr>
   <tr>
     <td align="center"><img src="docs/readme/mine.jpg" width="300" alt="我的" /><br /><b>我的</b><br />账号资料与角色管理</td>
-    <td align="center"><img src="docs/readme/anime.jpg" width="300" alt="追番影视" /><br /><b>追番 / 影视</b><br />站内播放与选集线路</td>
+    <td align="center"><img src="docs/readme/upload.jpg" width="300" alt="上传" /><br /><b>上传</b><br />按板块发布长文、图片或视频</td>
     <td align="center"><img src="docs/readme/settings.jpg" width="300" alt="设置" /><br /><b>设置</b><br />外观、缓存与版本信息</td>
   </tr>
 </table>
