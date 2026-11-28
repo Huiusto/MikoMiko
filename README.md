@@ -4,7 +4,7 @@
 
 <h1 align="center">MikoMiko</h1>
 
-<p align="center">一个更轻盈的米游社第三方桌面客户端</p>
+<p align="center">一个更轻盈的米游社多功能第三方桌面客户端</p>
 
 > 当前版本 **0.1.72** · 主色 **#4EA4DD（米蓝）**
 
