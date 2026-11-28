@@ -44,6 +44,17 @@
   .btn:hover { background: rgba(46,50,62,.66); border-color: rgba(255,255,255,.42);
                transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0,0,0,.3); }
   .btn:active { transform: translateY(0) scale(.985); }
+
+  /* 苹果式果冻回弹：按下横向铺开、纵向压缩，松开后软弹归位 */
+  @keyframes appleJelly {
+    0%   { transform: scale(1, 1); }
+    18%  { transform: scale(1.07, .91); }
+    40%  { transform: scale(.95, 1.05); }
+    62%  { transform: scale(1.03, .98); }
+    82%  { transform: scale(.995, 1.008); }
+    100% { transform: scale(1, 1); }
+  }
+  .jelly { animation: appleJelly .5s cubic-bezier(.22, .8, .24, 1); }
   .btn.accent {
     background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 46%), var(--accent);
     border-color: rgba(255,255,255,.18); font-weight: 600;
@@ -1089,6 +1100,17 @@
     $('sidePanel').classList.toggle('on', e.clientX <= 130);
   });
   document.addEventListener('mouseleave', () => $('sidePanel').classList.remove('on'));
+
+  // 给启动页上的按钮统一加果冻回弹：按下即触发，松开后弹性归位。
+  document.addEventListener('pointerdown', e => {
+    const button = e.target.closest('button');
+    if (!button || button.disabled) return;
+    button.classList.remove('jelly');
+    void button.offsetWidth;
+    button.classList.add('jelly');
+    clearTimeout(button._jellyTimer);
+    button._jellyTimer = setTimeout(() => button.classList.remove('jelly'), 540);
+  }, true);
 
   $('btnAllGames').onclick = e => { e.stopPropagation(); $('gameMenu').classList.toggle('on'); };
   $('gameMenu').onclick = e => e.stopPropagation();
