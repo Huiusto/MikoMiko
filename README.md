@@ -26,9 +26,6 @@
 
 ## 功能页预览
 
-![Uploading 1.png…]()
-
-
 <table>
   <tr>
     <td align="center"><img src="docs/readme/launch.jpg" width="300" alt="启动页" /><br /><b>启动页</b><br />官方内容轮播与多游戏切换</td>
