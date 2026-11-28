@@ -2,7 +2,7 @@
 
 > 当前版本 **0.1.72** · 主色 **#4EA4DD（米蓝）**
 
-一个基于 **WPF (.NET 8)** 的米游社第三方桌面客户端，界面参考 [TeyvatGuide](https://github.com/BTMuli/TeyvatGuide) 的「米游社」板块，账号页参考 [Starward](https://github.com/Scighost/Starward)。
+一个基于 **WPF (.NET 8)** 的米游社第三方桌面客户端
 
 左侧竖排导航（首页 / 视频 / 关注 / 我的，左下设置），浅色卡片流。
 
