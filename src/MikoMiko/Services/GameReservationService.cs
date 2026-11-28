@@ -161,7 +161,7 @@ public static class GameReservationService
             "varsapura",
             name,
             baseUrl + "logo.png",
-            "《Varsapura》是米哈游 HoYoverse 用虚幻引擎 5 打造的一款新怪谈风格都市开放世界动作 RPG，玩家扮演「空心人」加入「阴影控制局」，在雨城现实中对抗超自然沼泽化灾厄，预计 2027 年后发售，可能登陆 PC、主机和移动端多平台。",
+            "《Varsapura》是米哈游 HoYoverse 用虚幻引擎 5 打造的一款新怪谈风格都市开放世界动作 RPG，玩家扮演「空心人」加入「阴影控制局」，在雨城现实中对抗超自然沼泽化灾厄，可能登陆 PC、主机和移动端多平台。",
             new[] { "新怪谈", "都市开放世界", "动作 RPG", "虚幻引擎 5" },
             medias,
             officialUrl,

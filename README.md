@@ -1,4 +1,10 @@
-# MikoMiko
+<p align="center">
+  <img src="docs/icon.png" width="128" height="128" alt="MikoMiko 图标" />
+</p>
+
+<h1 align="center">MikoMiko</h1>
+
+<p align="center">一个更轻盈的米游社第三方桌面客户端</p>
 
 > 当前版本 **0.1.72** · 主色 **#4EA4DD（米蓝）**
 
@@ -6,7 +12,37 @@
 
 左侧竖排导航（首页 / 视频 / 关注 / 我的，左下设置），浅色卡片流。
 
-![首页](docs/shots/Home-0111a.png)
+## 主要功能
+
+- **启动页**：米哈云游多游戏切换、官方壁纸、与官方启动器同步的「相关内容」五秒轮播，支持游戏设置与显示开关
+- **首页**：推荐 / 板块 / 网页 / 追番·影视频道，四列卡片流，下滑自动加载更多
+- **视频**：抖音式整屏刷视频，支持 W/S 与方向键切换、Q 点赞、E 收藏、本机 Range 代理边下边播
+- **关注**：只看登录后关注用户的动态，支持阅读器评论、刷新与返回顶部
+- **抽卡记录**：多游戏卡池汇总、保底统计、记录导入与导出
+- **每日任务**：米游社签到、游戏任务执行与验证码内嵌显示
+- **我的**：官方通行证二维码登录、个人主页、角色管理与自定义背景
+- **追番 / 影视**：内置番剧与音乐会，全部在软件内解析播放，失败只在本机提示
+- **设置**：常规、配色、字体、启动方式、缓存与下载位置、应用维护、应用信息、更新日志
+
+## 功能页预览
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/readme/launch.jpg" width="300" alt="启动页" /><br /><b>启动页</b><br />官方内容轮播与多游戏切换</td>
+    <td align="center"><img src="docs/readme/home.jpg" width="300" alt="首页" /><br /><b>首页</b><br />推荐、板块与帖子卡片流</td>
+    <td align="center"><img src="docs/readme/video.jpg" width="300" alt="视频" /><br /><b>视频</b><br />整屏滑动与点赞收藏</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/readme/follow.jpg" width="300" alt="关注" /><br /><b>关注</b><br />关注用户动态与评论</td>
+    <td align="center"><img src="docs/readme/gacha.jpg" width="300" alt="抽卡记录" /><br /><b>抽卡记录</b><br />卡池统计与保底进度</td>
+    <td align="center"><img src="docs/readme/daily.jpg" width="300" alt="每日任务" /><br /><b>每日任务</b><br />签到与任务执行</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/readme/mine.jpg" width="300" alt="我的" /><br /><b>我的</b><br />账号资料与角色管理</td>
+    <td align="center"><img src="docs/readme/anime.jpg" width="300" alt="追番影视" /><br /><b>追番 / 影视</b><br />站内播放与选集线路</td>
+    <td align="center"><img src="docs/readme/settings.jpg" width="300" alt="设置" /><br /><b>设置</b><br />外观、缓存与版本信息</td>
+  </tr>
+</table>
 
 ## 功能
 
