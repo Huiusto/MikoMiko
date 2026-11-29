@@ -135,13 +135,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         "zh-TW" =>
             "0.1.73 · 修復千星奇域頌願頁點「更新記錄」卻拉到原神普通祈願的問題：頌願改用 e20250716gacha 緩存頁與 getBeyondGachaLog 介面，只讀取 1000/2000 兩個卡池。" +
-            "更新按鈕現在按當前子頁面區分遊戲，頌願記錄不會再混入祈願資料。",
+            "更新按鈕現在按當前子頁面區分遊戲，頌願記錄不會再混入祈願資料；首次進入也會按緩存時間戳自動跟隨最近打開的頌願或祈願頁。",
         "en-US" =>
             "0.1.73 · Fixed updating wish history on the Genshin Beyond page pulling regular Genshin wish data: Beyond now uses the e20250716gacha cache page and the getBeyondGachaLog endpoint, reading only pools 1000/2000. " +
-            "The update button now follows the current sub-page, so Beyond records no longer mix with regular wish data.",
+            "The update button now follows the current sub-page, so Beyond records no longer mix with regular wish data; the first visit also auto-follows the most recently opened wish or Beyond page by cache timestamp.",
         _ =>
             "0.1.73 · 修复千星奇域颂愿页点「更新记录」却拉到原神普通祈愿的问题：颂愿改用 e20250716gacha 缓存页与 getBeyondGachaLog 接口，只读取 1000/2000 两个卡池。" +
-            "更新按钮现在按当前子页面区分游戏，颂愿记录不会再混入祈愿数据。",
+            "更新按钮现在按当前子页面区分游戏，颂愿记录不会再混入祈愿数据；首次进入也会按缓存时间戳自动跟随最近打开的颂愿或祈愿页。",
     };
 
     private static readonly string[] ChangelogKaomoji =

@@ -168,22 +168,41 @@ public static class GachaFetchService
     public static string? FindMostRecentGameKey()
     {
         string? bestKey = null;
+        long bestTimestamp = 0;
         var bestTime = DateTime.MinValue;
         foreach (var pair in Games)
         {
             var files = EnumerateGameCacheFiles(pair.Value);
-            foreach (var file in files.OrderByDescending(File.GetLastWriteTimeUtc).Take(4))
+            // 原神普通祈愿与千星奇域颂愿共用同一个 data_2，文件 mtime 完全相同。
+            // 必须按 URL 里的 timestamp 判断谁更新，不能按文件 mtime 或字典顺序决定。
+            foreach (var file in files.OrderByDescending(File.GetLastWriteTimeUtc).Take(8))
             {
-                var time = File.GetLastWriteTimeUtc(file);
-                if (time <= bestTime) break;
                 var url = ReadUrlFromCache(file, pair.Value);
                 if (string.IsNullOrWhiteSpace(url)) continue;
+                var timestamp = ExtractUrlTimestamp(url);
+                var time = File.GetLastWriteTimeUtc(file);
+                var newer = timestamp > 0
+                    ? timestamp > bestTimestamp || (timestamp == bestTimestamp && time > bestTime)
+                    : bestTimestamp == 0 && time > bestTime;
+                if (!newer) continue;
                 bestKey = pair.Key;
+                bestTimestamp = timestamp > 0 ? timestamp : bestTimestamp;
                 bestTime = time;
-                break;
             }
         }
         return bestKey;
+    }
+
+    /// <summary>读取抽卡页/接口 URL 中的 timestamp（秒），用于判断最近打开的是哪个记录页。</summary>
+    private static long ExtractUrlTimestamp(string url)
+    {
+        const string marker = "timestamp=";
+        var index = url.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+        if (index < 0) return 0;
+        var start = index + marker.Length;
+        var end = start;
+        while (end < url.Length && char.IsDigit(url[end])) end++;
+        return end > start && long.TryParse(url[start..end], out var value) ? value : 0;
     }
 
     private static List<string> EnumerateGameCacheFiles(GameDef game)
