@@ -134,14 +134,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     private static string LatestChangelogEntry => Loc.Instance.Language switch
     {
         "zh-TW" =>
-            "0.1.72 · 部分按鈕加入蘋果式果凍回彈：懸停輕浮起、按下壓縮、鬆開彈性回彈。" +
-            "設定頁應用資訊版本同步為 0.1.72，更新日誌一併補齊。",
+            "0.1.73 · 修復千星奇域頌願頁點「更新記錄」卻拉到原神普通祈願的問題：頌願改用 e20250716gacha 緩存頁與 getBeyondGachaLog 介面，只讀取 1000/2000 兩個卡池。" +
+            "更新按鈕現在按當前子頁面區分遊戲，頌願記錄不會再混入祈願資料。",
         "en-US" =>
-            "0.1.72 · Some buttons now use an Apple-style jelly bounce: a light lift on hover, a squash on press, and a springy rebound on release. " +
-            "The app info version in Settings is synced to 0.1.72, and the changelog is updated.",
+            "0.1.73 · Fixed updating wish history on the Genshin Beyond page pulling regular Genshin wish data: Beyond now uses the e20250716gacha cache page and the getBeyondGachaLog endpoint, reading only pools 1000/2000. " +
+            "The update button now follows the current sub-page, so Beyond records no longer mix with regular wish data.",
         _ =>
-            "0.1.72 · 部分按钮加入苹果式果冻回弹：悬停轻浮起、按下压缩、松开弹性回弹。" +
-            "设置页应用信息版本同步为 0.1.72，更新日志一并补齐。",
+            "0.1.73 · 修复千星奇域颂愿页点「更新记录」却拉到原神普通祈愿的问题：颂愿改用 e20250716gacha 缓存页与 getBeyondGachaLog 接口，只读取 1000/2000 两个卡池。" +
+            "更新按钮现在按当前子页面区分游戏，颂愿记录不会再混入祈愿数据。",
     };
 
     private static readonly string[] ChangelogKaomoji =
@@ -160,7 +160,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var builder = new StringBuilder();
         var title = lines[0];
         var versions = lines.Skip(1).Where(line => line.StartsWith("0.1.", StringComparison.Ordinal)).ToList();
-        var hasLatest = versions.Any(line => line.StartsWith("0.1.72", StringComparison.Ordinal));
+        var hasLatest = versions.Any(line => line.StartsWith("0.1.73", StringComparison.Ordinal));
         if (!hasLatest) versions.Insert(0, LatestChangelogEntry);
 
         builder.AppendLine(title);

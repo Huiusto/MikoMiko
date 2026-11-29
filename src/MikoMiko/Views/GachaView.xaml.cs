@@ -165,7 +165,7 @@ public partial class GachaView : UserControl
             if (!string.IsNullOrWhiteSpace(recent))
             {
                 _game = recent;
-                _beyond = false;
+                _beyond = recent == "genshin_beyond";
             }
         }
 
@@ -1155,8 +1155,10 @@ public partial class GachaView : UserControl
     private async void BtnUpdate_Click(object sender, RoutedEventArgs e)
     {
         if (_updating) return;
-        var gameKey = CurrentBaseGame;
-        var gameLabel = Games.FirstOrDefault(g => g.Key == gameKey)?.Name ?? gameKey;
+        var gameKey = _game;
+        var gameLabel = _game == "genshin_beyond"
+            ? "千星奇域"
+            : Games.FirstOrDefault(g => g.Key == gameKey)?.Name ?? gameKey;
 
         // 更新前先确认对应游戏正在运行，并且最近确实打开过抽卡记录页。
         // 只凭历史缓存会读到几小时前甚至上次启动的 authkey，游戏内的记录页其实并没有打开。
@@ -1217,7 +1219,7 @@ public partial class GachaView : UserControl
             var roleInfo = roleList.FirstOrDefault(r => r.Uid == uid);
             var region = roleInfo?.Region ?? (gameKey switch
             {
-                "genshin" => "cn_gf01",
+                "genshin" or "genshin_beyond" => "cn_gf01",
                 "starrail" => "prod_gf_cn",
                 "zzz" => "prod_gf_cn",
                 _ => "prod_gf_cn",

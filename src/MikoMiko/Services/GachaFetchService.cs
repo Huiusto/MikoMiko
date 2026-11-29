@@ -41,6 +41,18 @@ public static class GachaFetchService
                 new PoolDef("500", "集录祈愿"),
                 new PoolDef("100", "新手祈愿"),
             }),
+        // 千星奇域颂愿是原神客户端里的独立抽卡记录页，缓存页是 e20250716gacha，
+        // 接口是 getBeyondGachaLog，卡池编号 1000/2000。它和普通祈愿共用游戏目录，
+        // 但必须单独读取，否则会把原神 200/301/302 等祈愿数据当成颂愿记录。
+        ["genshin_beyond"] = new("genshin_beyond", "hk4e_cn", "YuanShen_Data", "GenshinImpact_Data",
+            "https://webstatic.mihoyo.com/hk4e/event/e20250716gacha",
+            "",
+            "https://public-operation-hk4e.mihoyo.com/gacha_info/api/getBeyondGachaLog",
+            new[]
+            {
+                new PoolDef("1000", "常驻颂愿"),
+                new PoolDef("2000", "活动颂愿"),
+            }),
         ["starrail"] = new("starrail", "hkrpg_cn", "StarRail_Data", "StarRail_Data",
             "https://webstatic.mihoyo.com/hkrpg/event/e20211215gacha",
             "https://webstatic.mihoyo.com/hkrpg/event/e20211215gacha",
@@ -97,6 +109,8 @@ public static class GachaFetchService
             "302" => "武器活动祈愿",
             "500" => "集录祈愿",
             "100" => "新手祈愿",
+            "1000" => "常驻颂愿",
+            "2000" => "活动颂愿",
             _ => $"卡池 {code}",
         };
     }
@@ -111,7 +125,7 @@ public static class GachaFetchService
         CacheHit? pageHit = null;
         foreach (var file in files.OrderByDescending(File.GetLastWriteTimeUtc))
         {
-            var url = ReadUrlFromCache(file, game.CachePrefix, game.CacheAltPrefix);
+            var url = ReadUrlFromCache(file, game);
             if (string.IsNullOrWhiteSpace(url)) continue;
             var time = File.GetLastWriteTimeUtc(file);
             // 绝区零等新版页面会把完整 getGachaLog 请求缓存下来；这种 URL 自带正确域名和参数，
@@ -130,7 +144,7 @@ public static class GachaFetchService
     {
         var names = gameKey switch
         {
-            "genshin" => new[] { "YuanShen", "GenshinImpact" },
+            "genshin" or "genshin_beyond" => new[] { "YuanShen", "GenshinImpact" },
             "starrail" => new[] { "StarRail" },
             "zzz" => new[] { "ZenlessZoneZero" },
             "bh3" => new[] { "BH3" },
@@ -162,7 +176,7 @@ public static class GachaFetchService
             {
                 var time = File.GetLastWriteTimeUtc(file);
                 if (time <= bestTime) break;
-                var url = ReadUrlFromCache(file, pair.Value.CachePrefix, pair.Value.CacheAltPrefix);
+                var url = ReadUrlFromCache(file, pair.Value);
                 if (string.IsNullOrWhiteSpace(url)) continue;
                 bestKey = pair.Key;
                 bestTime = time;
@@ -175,7 +189,9 @@ public static class GachaFetchService
     private static List<string> EnumerateGameCacheFiles(GameDef game)
     {
         var files = new List<string>();
-        var root = MikoNestBridge.GetGameDir(game.Key);
+        // 千星奇域没有独立安装目录，颂愿页和普通祈愿都跑在原神客户端里。
+        var rootKey = game.Key == "genshin_beyond" ? "genshin" : game.Key;
+        var root = MikoNestBridge.GetGameDir(rootKey);
         if (string.IsNullOrWhiteSpace(root)) return files;
 
         foreach (var dirName in new[] { game.DirHint, game.AltDirHint }.Distinct())
@@ -198,15 +214,23 @@ public static class GachaFetchService
 
     private static bool IsDirectApiUrl(string url)
         => url.Contains("getGachaLog", StringComparison.OrdinalIgnoreCase)
-           || url.Contains("getLdGachaLog", StringComparison.OrdinalIgnoreCase);
+           || url.Contains("getLdGachaLog", StringComparison.OrdinalIgnoreCase)
+           || url.Contains("getBeyondGachaLog", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>在缓存块里寻找完整的 getGachaLog 请求 URL（含 authkey）。</summary>
-    private static string? FindDirectApiUrl(string text)
+    /// <summary>缓存里的 API 请求必须属于当前游戏，避免颂愿页读到原神祈愿、或祈愿页读到颂愿。</summary>
+    private static bool IsApiUrlForGame(string url, string gameKey)
+    {
+        var beyond = url.Contains("getBeyondGachaLog", StringComparison.OrdinalIgnoreCase);
+        return gameKey == "genshin_beyond" ? beyond : !beyond;
+    }
+
+    /// <summary>在缓存块里寻找完整的抽卡 API 请求 URL（含 authkey）。</summary>
+    private static string? FindDirectApiUrl(string text, string gameKey)
     {
         var search = text.Length - 1;
         while (search > 0)
         {
-            var index = text.LastIndexOf("getGachaLog", search, StringComparison.OrdinalIgnoreCase);
+            var index = text.LastIndexOf("GachaLog", search, StringComparison.OrdinalIgnoreCase);
             if (index < 0) break;
             var start = text.LastIndexOf("https://", index, StringComparison.OrdinalIgnoreCase);
             if (start >= 0 && index - start < 512)
@@ -214,7 +238,8 @@ public static class GachaFetchService
                 var end = text.IndexOfAny(new[] { '\0', '"', '\'', '<', '>', '\r', '\n', ' ', '\t' }, index);
                 if (end < 0) end = text.Length;
                 var url = text[start..end].Trim();
-                if (url.Contains('?') && url.Contains("authkey", StringComparison.OrdinalIgnoreCase))
+                if (IsDirectApiUrl(url) && IsApiUrlForGame(url, gameKey)
+                    && url.Contains('?') && url.Contains("authkey", StringComparison.OrdinalIgnoreCase))
                     return url;
             }
             search = index - 1;
@@ -234,7 +259,7 @@ public static class GachaFetchService
         }
     }
 
-    private static string? ReadUrlFromCache(string file, string prefix, string altPrefix)
+    private static string? ReadUrlFromCache(string file, GameDef game)
     {
         for (var attempt = 0; attempt < 15; attempt++)
         {
@@ -247,9 +272,9 @@ public static class GachaFetchService
                 using var reader = new StreamReader(stream);
                 var text = reader.ReadToEnd();
 
-                // 新版抽卡页（绝区零等）会直接缓存 getGachaLog 请求，优先取它，
+                // 新版抽卡页（绝区零、千星奇域等）会直接缓存抽卡 API 请求，优先取它，
                 // 这样域名、authkey 和页面初始化参数都保持官方原样。
-                var directApi = FindDirectApiUrl(text);
+                var directApi = FindDirectApiUrl(text, game.Key);
                 if (!string.IsNullOrWhiteSpace(directApi)) return directApi;
 
                 // 同一个缓存块里既有真正的抽卡页 URL，也有大量 gacha-df01aea2/xxx.js|png 静态资源。
@@ -257,7 +282,7 @@ public static class GachaFetchService
                 // 只接受带 authkey 的页面 URL，并优先返回位置最靠后的那一条。
                 var bestIndex = -1;
                 string? best = null;
-                foreach (var p in new[] { prefix, altPrefix })
+                foreach (var p in new[] { game.CachePrefix, game.CacheAltPrefix })
                 {
                     if (string.IsNullOrWhiteSpace(p)) continue;
                     var search = text.Length - 1;
