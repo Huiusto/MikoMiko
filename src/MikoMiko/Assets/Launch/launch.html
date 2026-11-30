@@ -269,18 +269,6 @@
   .ic-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.10); overflow: hidden; margin-top: 12px; }
   .ic-bar i { display: block; height: 100%; width: 0; border-radius: 4px;
               background: linear-gradient(90deg, #3F92C8, #4EA4DD); transition: width .3s linear; }
-  .pre-btn {
-    width: 50px; height: 50px; padding: 0; flex: none; border-radius: 13px; display: none;
-    align-items: center; justify-content: center; position: relative;
-    background: rgba(18,20,26,.58); border: 1px solid rgba(255,209,102,.50);
-    box-shadow: 0 8px 22px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.10);
-    backdrop-filter: blur(12px) saturate(1.05); color: #ffd166;
-  }
-  .pre-btn.on { display: flex; }
-  .pre-btn:hover { background: rgba(80,66,30,.72); border-color: #ffd166; }
-  .pre-btn svg { width: 24px; height: 24px; }
-  .pre-btn .dot { position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%;
-                  background: #ff6b6b; box-shadow: 0 0 0 2px rgba(10,12,18,.85); }
   .main-btn {
     font-size: 17px; font-weight: 700; padding: 14px 48px; min-width: 210px; border-radius: 13px;
     letter-spacing: .8px;
@@ -413,6 +401,9 @@
   .pre-btn:hover { color: var(--accent); border-color: var(--accent-line);
                    background: rgba(22,32,42,.78); }
   .pre-btn svg { width: 22px; height: 22px; flex: none; }
+  .pre-btn .pre-play { display: none; }
+  .pre-btn:hover .pre-play { display: block; }
+  .pre-btn:hover .pre-cloud { display: none; }
   .pre-btn .pre-label { line-height: 1; }
   .pre-btn .dot { position: absolute; right: 9px; top: 9px; width: 7px; height: 7px; border-radius: 50%;
                   background: var(--accent); box-shadow: 0 0 0 2px rgba(10,12,18,.85); display: none; }
@@ -597,7 +588,8 @@
             </div>
           </div>
           <button class="btn pre-btn" id="btnPre" title="预下载" aria-label="预下载">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.8 10.2 12 15.4l5.2-5.2"/><path d="M4 18.5h16"/></svg>
+            <svg class="pre-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.1 17.4h9.8a3.5 3.5 0 0 0 .8-6.9A5.1 5.1 0 0 0 7.8 7.6 4.1 4.1 0 0 0 6.7 15.7a2.6 2.6 0 0 0 .4 1.7Z"/><path d="M12 10.6v4.4M10.1 13.1 12 15l1.9-1.9"/></svg>
+            <svg class="pre-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 5.6 18.6 12 8.2 18.4Z" fill="currentColor" stroke="none"/></svg>
             <span class="pre-label" id="preLabel">预下载</span>
             <span class="dot"></span>
           </button>
