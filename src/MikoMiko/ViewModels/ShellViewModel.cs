@@ -492,7 +492,7 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         var view = new Views.LaunchView();
         _launchView = view;
-        view.OpenUrlRequested += url => OpenLink(url);
+        view.OpenUrlRequested += url => OpenWeb(url);
         view.ReservationRequested += (key, fallbackUrl) => OpenReservation(key, fallbackUrl);
         return view;
     }
@@ -681,6 +681,21 @@ public sealed partial class ShellViewModel : ObservableObject
             return;
         }
 
+        CloseBrowser();
+        WebHubPage?.PauseMedia();
+        _launchView?.SetWebHidden(true);
+        BrowserView = new Views.BrowserView(url, CloseBrowser);
+        IsBrowserOpen = true;
+    }
+
+    /// <summary>启动页相关内容直接交给软件内浏览器，避免米游社阅读器对活动页/特殊链接打开失败。</summary>
+    public void OpenWeb(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+            !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            url = "https://" + url.TrimStart('/');
+        if (IsReservationOpen) CloseReservation();
         CloseBrowser();
         WebHubPage?.PauseMedia();
         _launchView?.SetWebHidden(true);

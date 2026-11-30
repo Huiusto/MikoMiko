@@ -398,6 +398,113 @@
     background: rgba(0,0,0,.28); z-index: 40; font-size: 13px; letter-spacing: .5px;
   }
   .saving.on { display: flex; }
+  /* ---------- 原生预下载 ---------- */
+  .pre-wrap { position: relative; display: flex; align-items: center; }
+  .pre-btn {
+    width: auto; min-width: 112px; height: 50px; padding: 0 16px; flex: none;
+    border-radius: 13px; display: none; align-items: center; justify-content: center; gap: 8px;
+    position: relative; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .3px;
+    background: rgba(18,20,26,.58); border: 1px solid rgba(255,255,255,.30);
+    box-shadow: 0 8px 22px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.10);
+    backdrop-filter: blur(12px) saturate(1.05);
+    transition: color .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .pre-btn.on { display: flex; }
+  .pre-btn:hover { color: var(--accent); border-color: var(--accent-line);
+                   background: rgba(22,32,42,.78); }
+  .pre-btn svg { width: 22px; height: 22px; flex: none; }
+  .pre-btn .pre-label { line-height: 1; }
+  .pre-btn .dot { position: absolute; right: 9px; top: 9px; width: 7px; height: 7px; border-radius: 50%;
+                  background: var(--accent); box-shadow: 0 0 0 2px rgba(10,12,18,.85); display: none; }
+  .pre-btn.active .dot { display: block; animation: prePulse 1.4s ease-in-out infinite; }
+  @keyframes prePulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
+
+  .pre-pop {
+    position: absolute; left: -8px; bottom: calc(100% + 14px); width: 296px;
+    padding: 16px 18px 14px; border-radius: 12px; pointer-events: none;
+    background: rgba(22,25,32,.97); border: 1px solid rgba(255,255,255,.13);
+    box-shadow: 0 20px 52px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.07);
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: opacity .16s ease, transform .16s ease, visibility .16s;
+    text-align: left; z-index: 36;
+  }
+  .pre-pop::after {
+    content: ""; position: absolute; left: 48px; bottom: -7px; width: 12px; height: 12px;
+    background: rgba(22,25,32,.97); border-right: 1px solid rgba(255,255,255,.13);
+    border-bottom: 1px solid rgba(255,255,255,.13); transform: rotate(45deg);
+  }
+  .pre-pop.show { visibility: visible; }
+  .pre-wrap:hover .pre-pop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .pre-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.92); }
+  .pre-head .ic { width: 18px; height: 18px; color: var(--accent); }
+  .pre-head .state { margin-left: auto; font-size: 11.5px; color: rgba(255,255,255,.48); }
+  .pre-percent { margin-top: 10px; font-size: 20px; font-weight: 700; color: var(--accent);
+                 letter-spacing: .2px; font-variant-numeric: tabular-nums; }
+  .pre-percent small { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.62); margin-left: 8px; }
+  .pre-bar { height: 5px; border-radius: 5px; background: rgba(255,255,255,.10); overflow: hidden; margin-top: 10px; }
+  .pre-bar i { display: block; height: 100%; width: 0; border-radius: 5px;
+               background: linear-gradient(90deg, #3F92C8, var(--accent)); transition: width .3s linear; }
+  .pre-meta { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+  .pre-meta div { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: rgba(255,255,255,.62); }
+  .pre-meta svg { width: 13px; height: 13px; opacity: .8; }
+  .pre-meta b { margin-left: auto; font-weight: 500; color: rgba(255,255,255,.90);
+                font-variant-numeric: tabular-nums; }
+  .pre-foot { display: flex; gap: 8px; margin-top: 13px; }
+  .pre-foot button { flex: 1; height: 30px; border-radius: 8px; cursor: pointer; font-size: 12px;
+                     border: 1px solid rgba(255,255,255,.20); color: #fff; background: rgba(255,255,255,.06);
+                     transition: background .16s ease, border-color .16s ease; }
+  .pre-foot button:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.38); }
+  .pre-foot button.main { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .pre-foot button.main:hover { filter: brightness(1.08); }
+  .pre-foot button.danger:hover { border-color: rgba(255,120,120,.65); color: #ff9b9b; }
+
+  .pre-modal {
+    position: fixed; inset: 0; z-index: 75; display: none; align-items: center; justify-content: center;
+    padding: 28px; background: rgba(6,8,12,.56); backdrop-filter: blur(4px);
+  }
+  .pre-modal.on { display: flex; }
+  .pre-dialog {
+    width: min(560px, calc(100vw - 56px)); max-height: calc(100vh - 56px); overflow: auto;
+    border-radius: 18px; color: #fff; text-align: left;
+    background: linear-gradient(180deg, #1b1f28, #15181f 55%);
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 34px 100px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .pre-dialog-head { position: relative; padding: 28px 30px 16px; }
+  .pre-dialog-head h2 { font-size: 20px; font-weight: 700; letter-spacing: .3px; }
+  .pre-dialog-head p { margin-top: 8px; font-size: 12.5px; color: rgba(255,255,255,.52); }
+  .pre-close { position: absolute; right: 18px; top: 16px; width: 30px; height: 30px; border: 0;
+               background: transparent; color: rgba(255,255,255,.56); font-size: 20px; cursor: pointer;
+               border-radius: 8px; }
+  .pre-close:hover { background: rgba(255,255,255,.09); color: #fff; }
+  .pre-rows { margin: 0 30px; border-radius: 12px; border: 1px solid rgba(255,255,255,.13);
+              background: rgba(255,255,255,.035); overflow: hidden; }
+  .pre-row { display: grid; grid-template-columns: 20px 22px 1fr auto; align-items: center; gap: 11px;
+             padding: 14px 18px; cursor: pointer; user-select: none;
+             border-bottom: 1px solid rgba(255,255,255,.08); font-size: 13.5px; }
+  .pre-row:last-child { border-bottom: 0; }
+  .pre-row:hover { background: rgba(255,255,255,.055); }
+  .pre-row input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+  .pre-row svg { width: 20px; height: 20px; color: rgba(255,255,255,.55); }
+  .pre-row .name { display: flex; flex-direction: column; gap: 3px; }
+  .pre-row .name small { font-size: 10.5px; color: rgba(255,255,255,.38); }
+  .pre-row .size { font-size: 12.5px; color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
+  .pre-total { margin: 16px 30px 0; display: grid; grid-template-columns: 1fr auto; row-gap: 9px;
+               font-size: 12.5px; color: rgba(255,255,255,.50); }
+  .pre-total b { color: rgba(255,255,255,.92); font-weight: 600; text-align: right;
+                 font-variant-numeric: tabular-nums; }
+  .pre-note { padding: 18px 30px 0; font-size: 11px; color: rgba(255,255,255,.38); line-height: 1.5; }
+  .pre-actions { display: flex; justify-content: flex-end; gap: 12px; padding: 22px 30px 26px; }
+  .pre-actions button { min-width: 104px; height: 40px; border-radius: 10px; cursor: pointer;
+                        font-size: 13.5px; font-weight: 600; transition: all .16s ease; }
+  .pre-actions .ghost { color: rgba(255,255,255,.86); background: rgba(255,255,255,.055);
+                        border: 1px solid rgba(255,255,255,.22); }
+  .pre-actions .ghost:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.40); }
+  .pre-actions .primary { color: #fff; border: 1px solid var(--accent);
+                          background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 55%), var(--accent);
+                          box-shadow: 0 8px 20px var(--accent-soft); }
+  .pre-actions .primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .pre-actions .primary:disabled { opacity: .45; cursor: default; filter: none; transform: none; }
 </style>
 </head>
 <body>
@@ -461,10 +568,40 @@
     </div>
     <div class="actions">
       <div class="main-row">
-        <button class="btn pre-btn" id="btnPre" title="官方预下载" aria-label="预下载">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.8 10.2 12 15.4l5.2-5.2"/><path d="M4 18.5h16"/></svg>
-          <span class="dot"></span>
-        </button>
+        <div class="pre-wrap" id="preWrap">
+          <div class="pre-pop" id="prePop">
+            <div class="pre-head">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.4 9.4 12 14l4.6-4.6"/><path d="M4.5 18.5h15"/></svg>
+              <span id="prePopTitle">预下载</span>
+              <span class="state" id="prePopState"></span>
+            </div>
+            <div class="pre-percent"><span id="prePercent">0%</span><small id="preVersion"></small></div>
+            <div class="pre-bar"><i id="preBar"></i></div>
+            <div class="pre-meta">
+              <div>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v8M4.8 7l3.2 3.2L11.2 7"/><path d="M3 13.5h10"/></svg>
+                <span>已下载</span><b id="preSize">0 B / 0 B</b>
+              </div>
+              <div>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.5"/></svg>
+                <span>剩余时间</span><b id="preEta">计算中</b>
+              </div>
+              <div>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8.8 1.8 3.6 9h3.7l-.7 5.2L11.9 7H8.2Z"/></svg>
+                <span>下载速度</span><b id="preSpeed">—</b>
+              </div>
+            </div>
+            <div class="pre-foot" id="preFoot">
+              <button id="preToggle">暂停</button>
+              <button id="preAbort" class="danger">取消下载</button>
+            </div>
+          </div>
+          <button class="btn pre-btn" id="btnPre" title="预下载" aria-label="预下载">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.8 10.2 12 15.4l5.2-5.2"/><path d="M4 18.5h16"/></svg>
+            <span class="pre-label" id="preLabel">预下载</span>
+            <span class="dot"></span>
+          </button>
+        </div>
         <div class="main-wrap">
           <button class="btn accent main-btn" id="btnMain"><span class="main-fill" id="mainFill"></span><span class="main-label" id="mainText">开始游戏</span></button>
           <div class="install-card" id="installCard" aria-hidden="true">
@@ -542,6 +679,26 @@
   </div>
 </div>
 
+<div class="pre-modal" id="preModal">
+  <div class="pre-dialog" role="dialog" aria-modal="true">
+    <div class="pre-dialog-head">
+      <button class="pre-close" id="preClose" aria-label="关闭">×</button>
+      <h2>确认下载「预下载资源包」？</h2>
+      <p id="preModalSub">预下载时，也可正常进入游戏哦~</p>
+    </div>
+    <div class="pre-rows" id="preRows"></div>
+    <div class="pre-total">
+      <span>下载资源</span><b id="preTotalSize">0 B</b>
+      <span>所需空间</span><b id="preNeedSize">0 B</b>
+    </div>
+    <div class="pre-note">资源会下载到游戏安装目录，下载期间可以正常进入游戏；版本更新时官方更新流程会直接使用这些资源。</div>
+    <div class="pre-actions">
+      <button class="ghost" id="preDismiss">取消</button>
+      <button class="primary" id="preConfirm">确认下载</button>
+    </div>
+  </div>
+</div>
+
 <div class="side" id="sidePanel" aria-label="壁纸控制">
   <div class="dots" id="dots"></div>
   <div class="divider"></div>
@@ -554,6 +711,7 @@
 
 <script>
   let state = null;
+  let prePlan = null;
   let webLang = 'zh-CN';
   let webTexts = {};
   const textOriginals = new WeakMap();
@@ -817,8 +975,9 @@
     pre.classList.toggle('on', !!g.preDownload);
     pre.disabled = !g.preDownload || !!(inst && inst.active);
     pre.title = g.preDownload
-      ? `官方预下载${g.preDownloadVersion ? ' · ' + g.preDownloadVersion : ''}，点击打开米哈游官方预下载`
+      ? `预下载${g.preDownloadVersion ? ' · ' + g.preDownloadVersion : ''}`
       : '当前没有官方预下载';
+    renderPre(g);
   }
 
   function formatSize(bytes) {
@@ -828,6 +987,147 @@
     if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
     return Math.round(n) + ' B';
   }
+
+  function formatSpeed(bytes) {
+    const n = Number(bytes) || 0;
+    if (n <= 0) return '—';
+    if (n >= 1024 * 1024 * 1024) return (n / 1024 / 1024 / 1024).toFixed(2) + ' GB/s';
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(2) + ' MB/s';
+    if (n >= 1024) return (n / 1024).toFixed(1) + ' KB/s';
+    return Math.round(n) + ' B/s';
+  }
+
+  function formatClock(seconds) {
+    const s = Math.max(0, Math.round(Number(seconds) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const p = v => String(v).padStart(2, '0');
+    return `${p(h)}:${p(m)}:${p(sec)}`;
+  }
+
+  function prePhaseText(phase) {
+    return ({
+      idle: '等待开始',
+      running: '下载中',
+      pausing: '正在暂停',
+      paused: '已暂停',
+      verifying: '正在校验',
+      cancelling: '正在取消',
+      done: '已完成',
+      failed: '下载失败',
+    })[phase] || '等待开始';
+  }
+
+  function renderPre(g) {
+    const p = state.pre || null;
+    const phase = p ? p.phase : 'idle';
+    const active = !!p && ['running', 'pausing', 'paused', 'verifying', 'cancelling', 'done', 'failed'].includes(phase);
+    const btn = $('btnPre');
+    const pop = $('prePop');
+    btn.classList.toggle('active', !!p && ['running', 'pausing', 'verifying'].includes(phase));
+    pop.classList.toggle('show', active);
+    if (p) {
+      const pct = Math.max(0, Math.min(100, Number(p.percent) || 0));
+      $('prePercent').textContent = pct >= 100 ? '100%' : pct.toFixed(1) + '%';
+      $('preBar').style.width = pct + '%';
+      $('preSize').textContent = `${formatSize(p.done)} / ${formatSize(p.total)}`;
+      $('preEta').textContent = phase === 'done' ? '已完成' :
+        (phase === 'paused' || phase === 'pausing') ? '已暂停' :
+        (Number(p.eta) > 0 ? formatClock(p.eta) : '计算中');
+      $('preSpeed').textContent = phase === 'done' ? '—' : formatSpeed(p.speed);
+      $('preVersion').textContent = p.version ? 'v' + p.version : '';
+      $('prePopState').textContent = prePhaseText(phase);
+      $('prePopTitle').textContent = phase === 'done' ? '预下载完成' : '预下载中';
+      $('preFoot').style.display = phase === 'done' || phase === 'failed' ? 'none' : 'flex';
+      const toggle = $('preToggle');
+      if (phase === 'paused') toggle.textContent = '继续';
+      else if (phase === 'pausing' || phase === 'cancelling') toggle.textContent = '请稍候';
+      else toggle.textContent = '暂停';
+      toggle.disabled = phase === 'pausing' || phase === 'cancelling';
+      if (phase === 'failed') $('prePopTitle').textContent = '预下载失败';
+    }
+    if (active) {
+      $('preLabel').textContent = '预下载';
+      btn.title = `预下载${p.version ? ' · ' + p.version : ''} · ${(Number(p.percent) || 0).toFixed(0)}%`;
+    } else {
+      $('preLabel').textContent = '预下载';
+    }
+  }
+
+  function renderPrePlan() {
+    if (!prePlan) return;
+    const rows = $('preRows');
+    rows.innerHTML = '';
+    const row = (checked, kind, name, sub, size, language) => {
+      const label = document.createElement('label');
+      label.className = 'pre-row pre-plan-row';
+      label.dataset.kind = kind;
+      if (language) label.dataset.language = language;
+      label.innerHTML = `
+        <input type="checkbox" ${checked ? 'checked' : ''}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 7.2c0-1 .8-1.8 1.8-1.8h4l2 2.2h7.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H5.3c-1 0-1.8-.8-1.8-1.8Z"/>
+          <path d="M3.8 10.4h16.4"/>
+        </svg>
+        <span class="name">${name}<small>${sub}</small></span>
+        <span class="size">${formatSize(size)}</span>`;
+      rows.appendChild(label);
+      label.querySelector('input').onchange = updatePreTotals;
+      return label;
+    };
+
+    row(true, 'game', '游戏资源',
+      `${prePlan.mode === 'patch' ? '增量更新包' : '完整客户端'} · ${prePlan.gameParts} 个文件`,
+      prePlan.gameSize);
+
+    const audios = prePlan.audioOptions || [];
+    const defaultLanguage = audios.some(x => x.language === 'zh-cn')
+      ? 'zh-cn' : (audios[0] ? audios[0].language : '');
+    audios.forEach(audio => {
+      row(audio.language === defaultLanguage, 'audio', `语音资源（${audio.label}）`,
+        `${audio.parts} 个语音包`, audio.size, audio.language);
+    });
+
+    $('preModalSub').textContent = prePlan.version
+      ? `预下载 v${prePlan.version}，下载时也可正常进入游戏哦~`
+      : '预下载时，也可正常进入游戏哦~';
+    updatePreTotals();
+  }
+
+  function preSelectedRows() {
+    return Array.from(document.querySelectorAll('.pre-plan-row')).filter(row => row.querySelector('input').checked);
+  }
+
+  function updatePreTotals() {
+    if (!prePlan) return;
+    let total = 0;
+    preSelectedRows().forEach(row => {
+      const kind = row.dataset.kind;
+      if (kind === 'game') total += Number(prePlan.gameSize) || 0;
+      else {
+        const audio = (prePlan.audioOptions || []).find(x => x.language === row.dataset.language);
+        if (audio) total += Number(audio.size) || 0;
+      }
+    });
+    $('preTotalSize').textContent = formatSize(total);
+    $('preNeedSize').textContent = formatSize(Math.round(total * 1.166));
+    $('preConfirm').disabled = total <= 0;
+  }
+
+  function openPreDialog() {
+    renderPrePlan();
+    $('preModal').classList.add('on');
+  }
+
+  function closePreDialog() {
+    $('preModal').classList.remove('on');
+  }
+
+  window.mikoPrePlan = function (data) {
+    prePlan = typeof data === 'string' ? JSON.parse(data) : data;
+    openPreDialog();
+  };
 
   function formatEta(seconds) {
     if (!Number.isFinite(seconds) || seconds <= 0) return '剩余时间：计算中';
@@ -1040,6 +1340,7 @@
   function render() {
     renderGames();
     renderMainButton();
+    renderPre(state.games.find(x => x.key === state.selected) || {});
     renderDots();
     applyUiFlags();
     renderFeed();
@@ -1116,7 +1417,37 @@
   $('gameMenu').onclick = e => e.stopPropagation();
   document.addEventListener('click', () => $('gameMenu').classList.remove('on'));
   $('btnMhyy').onclick = () => send({ type: 'mhyy' });
-  $('btnPre').onclick = () => send({ type: 'predownload' });
+  $('btnPre').onclick = () => {
+    const p = state.pre || {};
+    if (p.phase === 'running' || p.phase === 'verifying') return send({ type: 'prePause' });
+    if (p.phase === 'paused') return send({ type: 'preResume' });
+    if (p.phase === 'pausing' || p.phase === 'cancelling') return;
+    toast('正在获取预下载资源信息…');
+    send({ type: 'preOpen' });
+  };
+  $('preToggle').onclick = e => {
+    e.stopPropagation();
+    const p = state.pre || {};
+    if (p.phase === 'paused') send({ type: 'preResume' });
+    else if (p.phase === 'running') send({ type: 'prePause' });
+  };
+  $('preAbort').onclick = e => {
+    e.stopPropagation();
+    send({ type: 'preCancel' });
+    toast('已取消预下载');
+  };
+  $('preClose').onclick = closePreDialog;
+  $('preDismiss').onclick = closePreDialog;
+  $('preModal').addEventListener('click', e => {
+    if (e.target === $('preModal')) closePreDialog();
+  });
+  $('preConfirm').onclick = () => {
+    const includeGame = !!document.querySelector('.pre-plan-row[data-kind="game"] input')?.checked;
+    const languages = preSelectedRows().filter(row => row.dataset.kind === 'audio').map(row => row.dataset.language);
+    send({ type: 'preStart', includeGame, languages });
+    closePreDialog();
+    toast('已开始预下载，悬浮预下载按钮可查看进度');
+  };
   $('btnMain').onclick = () => {
     if (state.install && state.install.active) {
       return send({ type: 'installPauseToggle' });
@@ -1142,7 +1473,12 @@
   $('settingsModal').addEventListener('click', e => {
     if (e.target === $('settingsModal')) closeSettings();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeSettings();
+      closePreDialog();
+    }
+  });
   $('gsOpenDir').onclick = () => send({ type: 'openDir' });
   $('gsRelocate').onclick = () => send({ type: 'locate' });
   $('gsUninstall').onclick = () => send({ type: 'uninstall' });

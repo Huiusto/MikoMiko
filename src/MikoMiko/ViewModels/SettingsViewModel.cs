@@ -134,14 +134,17 @@ public sealed partial class SettingsViewModel : ObservableObject
     private static string LatestChangelogEntry => Loc.Instance.Language switch
     {
         "zh-TW" =>
-            "0.1.73 · 修復千星奇域頌願頁點「更新記錄」卻拉到原神普通祈願的問題：頌願改用 e20250716gacha 緩存頁與 getBeyondGachaLog 介面，只讀取 1000/2000 兩個卡池。" +
-            "更新按鈕現在按當前子頁面區分遊戲，頌願記錄不會再混入祈願資料；首次進入也會按緩存時間戳自動跟隨最近打開的頌願或祈願頁。",
+            "0.1.74 · 啟動頁「相關內容」卡片現在都能點擊進入對應網頁，活動頁與米遊社資訊統一在軟體內瀏覽器打開。" +
+            "新增原生預下載：偵測到官方預下載資源時，開始遊戲左側會出現預下載按鈕，可自選遊戲資源與語音包，即時查看進度、剩餘時間和速度，並支援暫停、繼續與取消。" +
+            "下載完成後會寫入遊戲設定，版本更新時可直接使用已下載的資源。",
         "en-US" =>
-            "0.1.73 · Fixed updating wish history on the Genshin Beyond page pulling regular Genshin wish data: Beyond now uses the e20250716gacha cache page and the getBeyondGachaLog endpoint, reading only pools 1000/2000. " +
-            "The update button now follows the current sub-page, so Beyond records no longer mix with regular wish data; the first visit also auto-follows the most recently opened wish or Beyond page by cache timestamp.",
+            "0.1.74 · The Related Content cards on Launch now open their target pages reliably, with event pages and miHoYo community posts loading in the built-in browser. " +
+            "Added native pre-download: when official pre-download resources are detected, a button appears left of Start Game, letting you choose game and voice packages with live progress, ETA and speed, plus pause, resume and cancel. " +
+            "Finished downloads are recorded in the game config so the upcoming update can reuse them.",
         _ =>
-            "0.1.73 · 修复千星奇域颂愿页点「更新记录」却拉到原神普通祈愿的问题：颂愿改用 e20250716gacha 缓存页与 getBeyondGachaLog 接口，只读取 1000/2000 两个卡池。" +
-            "更新按钮现在按当前子页面区分游戏，颂愿记录不会再混入祈愿数据；首次进入也会按缓存时间戳自动跟随最近打开的颂愿或祈愿页。",
+            "0.1.74 · 启动页「相关内容」卡片现在都能点击进入对应网页，活动页与米游社资讯统一在软件内浏览器打开。" +
+            "新增原生预下载：检测到官方预下载资源时，开始游戏左侧会出现预下载按钮，可自选游戏资源与语音包，实时查看进度、剩余时间和速度，并支持暂停、继续与取消。" +
+            "下载完成后会写入游戏配置，版本更新时可直接使用已下载的资源。",
     };
 
     private static readonly string[] ChangelogKaomoji =
@@ -160,7 +163,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var builder = new StringBuilder();
         var title = lines[0];
         var versions = lines.Skip(1).Where(line => line.StartsWith("0.1.", StringComparison.Ordinal)).ToList();
-        var hasLatest = versions.Any(line => line.StartsWith("0.1.73", StringComparison.Ordinal));
+        var hasLatest = versions.Any(line => line.StartsWith("0.1.74", StringComparison.Ordinal));
         if (!hasLatest) versions.Insert(0, LatestChangelogEntry);
 
         builder.AppendLine(title);

@@ -58,6 +58,8 @@ public partial class LaunchView : UserControl
     private List<string> _gameOrder = new();
     private Dictionary<string, GameUpdateService.UpdateState> _updateStates = new();
     private readonly Dictionary<string, InstallJob> _installJobs = new();
+    private readonly System.Windows.Threading.DispatcherTimer _preTimer;
+    private string _lastPreSignature = "";
 
     /// <summary>启动页安装任务：配置页关闭后继续在后台下载，按钮原位显示进度。</summary>
     private sealed class InstallJob
@@ -115,6 +117,11 @@ public partial class LaunchView : UserControl
         Unloaded += OnUnloaded;
         IsVisibleChanged += OnVisibleChanged;
         LauncherBackgroundService.BackgroundReady += OnBackgroundReady;
+        _preTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(900),
+        };
+        _preTimer.Tick += (_, _) => PushPreState();
     }
 
     /// <summary>页面被切回来后 WebView2 / 动态壁纸可能停在黑帧，重新推送并恢复播放。</summary>
@@ -131,6 +138,7 @@ public partial class LaunchView : UserControl
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        _preTimer.Start();
         MikoNestBridge.Reload();
         _gameOrder = LauncherBackgroundService.LoadGameOrder();
         var settings = App.SettingsService.Current;
@@ -147,6 +155,7 @@ public partial class LaunchView : UserControl
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        _preTimer.Stop();
         if (!_webReady) return;
         _ = Web.CoreWebView2?.ExecuteScriptAsync(
             "try { const v=document.getElementById('bgVideo'); if(v) v.pause(); } catch(e) {}");
@@ -410,12 +419,53 @@ public partial class LaunchView : UserControl
             customBackground = false,
             gameInfo,
             install = InstallStateFor(_selectedKey),
+            pre = PreStateFor(_selectedKey),
             lang = Loc.Instance.Language,
             texts = Services.LaunchWebTexts.BuildMap(),
         };
 
+        _lastPreSignature = PreSignature(_selectedKey);
         _ = Web.CoreWebView2.ExecuteScriptAsync(
             $"window.mikoInit({JsonSerializer.Serialize(state)});");
+    }
+
+    private object? PreStateFor(string key)
+    {
+        var status = GamePreDownloadService.GetStatus(key);
+        if (status is null) return null;
+        var percent = status.Total > 0
+            ? Math.Clamp(status.Done * 100.0 / status.Total, 0, 100)
+            : 0;
+        return new
+        {
+            phase = status.Phase,
+            version = status.Version,
+            percent,
+            done = status.Done,
+            total = status.Total,
+            speed = status.Speed,
+            eta = status.EtaSeconds,
+            includeGame = status.IncludeGame,
+            languages = status.Languages,
+            error = status.Error,
+        };
+    }
+
+    private void PushPreState()
+    {
+        if (!_webReady) return;
+        var signature = PreSignature(_selectedKey);
+        if (signature == _lastPreSignature) return;
+        _lastPreSignature = signature;
+        PushPatch(new { pre = PreStateFor(_selectedKey) });
+    }
+
+    private static string PreSignature(string key)
+    {
+        var status = GamePreDownloadService.GetStatus(key);
+        return status is null
+            ? "none"
+            : $"{status.Phase}|{status.Done}|{status.Total}|{status.Error}";
     }
 
     private object BuildFeed(string key)
@@ -848,15 +898,60 @@ public partial class LaunchView : UserControl
                     break;
 
                 case "predownload":
+                case "preOpen":
                 {
-                    var biz = UninstallBiz.TryGetValue(_selectedKey, out var value) ? value : null;
-                    if (biz != null)
+                    var plan = await GamePreDownloadService.GetPlanAsync(_selectedKey);
+                    if (plan is null)
                     {
-                        OpenOfficialLauncher(biz);
-                        Toast("已打开米哈游官方启动器，预下载进度可在官方启动器查看");
+                        Toast("当前没有可预下载的官方资源");
+                        break;
                     }
+                    var payload = new
+                    {
+                        version = plan.Version,
+                        currentVersion = plan.CurrentVersion,
+                        mode = plan.Mode,
+                        gameSize = plan.GameSize,
+                        gameParts = plan.GameParts,
+                        audioSize = plan.AudioSize,
+                        requiredSpace = plan.RequiredSpace,
+                        audioOptions = plan.AudioOptions.Select(x => new
+                        {
+                            language = x.Language,
+                            label = x.Label,
+                            size = x.Size,
+                            parts = x.Parts,
+                        }).ToList(),
+                    };
+                    _ = Web.CoreWebView2.ExecuteScriptAsync(
+                        $"window.mikoPrePlan({JsonSerializer.Serialize(payload)});");
                     break;
                 }
+
+                case "preStart":
+                {
+                    var includeGame = ReadBool(e.WebMessageAsJson, "includeGame");
+                    var languages = ReadStringArray(e.WebMessageAsJson, "languages");
+                    var ok = await GamePreDownloadService.StartAsync(_selectedKey, includeGame, languages);
+                    PushPreState();
+                    if (!ok) Toast("预下载启动失败，请检查磁盘空间或网络");
+                    break;
+                }
+
+                case "prePause":
+                    GamePreDownloadService.Pause(_selectedKey);
+                    PushPreState();
+                    break;
+
+                case "preResume":
+                    GamePreDownloadService.Resume(_selectedKey);
+                    PushPreState();
+                    break;
+
+                case "preCancel":
+                    GamePreDownloadService.Cancel(_selectedKey);
+                    PushPreState();
+                    break;
 
                 case "moveGame":
                 {
@@ -937,6 +1032,24 @@ public partial class LaunchView : UserControl
         => JsonDocument.Parse(json).RootElement.TryGetProperty(property, out var value) &&
            (value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False) &&
            value.GetBoolean();
+
+    private static List<string> ReadStringArray(string json, string property)
+    {
+        var result = new List<string>();
+        using var doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty(property, out var value) ||
+            value.ValueKind != JsonValueKind.Array)
+            return result;
+        foreach (var item in value.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.String)
+            {
+                var text = item.GetString();
+                if (!string.IsNullOrWhiteSpace(text)) result.Add(text);
+            }
+        }
+        return result;
+    }
 
     // ---------- 壁纸 ----------
 
