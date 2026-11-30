@@ -154,6 +154,15 @@ public partial class GachaView : UserControl
     {
         MikoNestBridge.Reload();
         _records = MikoNestBridge.LoadGachaRecords().ToList();
+        // 旧版本写盘的颂愿记录 Name / ItemType 为空，这里按 item_id 从内置名称表补全，
+        // 不需要用户重新同步也能显示正确的物品名称和图标首字。
+        foreach (var record in _records.Where(r => r.GameKey == "genshin_beyond"))
+        {
+            if (string.IsNullOrWhiteSpace(record.Name))
+                record.Name = GenshinBeyondItems.ResolveName(record.ItemId, record.Name);
+            if (string.IsNullOrWhiteSpace(record.ItemType))
+                record.ItemType = GenshinBeyondItems.ResolveType(record.ItemId, record.ItemType);
+        }
 
         if (!_gameInitialized)
         {
@@ -1353,6 +1362,15 @@ public partial class GachaView : UserControl
 
         MikoNestBridge.Reload();
         _records = MikoNestBridge.LoadGachaRecords().ToList();
+        // 旧版本写盘的颂愿记录 Name / ItemType 为空，这里按 item_id 从内置名称表补全，
+        // 不需要用户重新同步也能显示正确的物品名称和图标首字。
+        foreach (var record in _records.Where(r => r.GameKey == "genshin_beyond"))
+        {
+            if (string.IsNullOrWhiteSpace(record.Name))
+                record.Name = GenshinBeyondItems.ResolveName(record.ItemId, record.Name);
+            if (string.IsNullOrWhiteSpace(record.ItemType))
+                record.ItemType = GenshinBeyondItems.ResolveType(record.ItemId, record.ItemType);
+        }
         RefreshUids();
         Render();
         ShowToast(removed == 0

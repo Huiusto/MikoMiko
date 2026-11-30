@@ -134,17 +134,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     private static string LatestChangelogEntry => Loc.Instance.Language switch
     {
         "zh-TW" =>
-            "0.1.74 · 啟動頁「相關內容」卡片現在都能點擊進入對應網頁，活動頁與米遊社資訊統一在軟體內瀏覽器打開。" +
-            "新增原生預下載：偵測到官方預下載資源時，開始遊戲左側會出現預下載按鈕，可自選遊戲資源與語音包，即時查看進度、剩餘時間和速度，並支援暫停、繼續與取消。" +
-            "下載完成後會寫入遊戲設定，版本更新時可直接使用已下載的資源。",
+            "0.1.75 · 啟動頁：修復定位遊戲後預下載按鈕不再出現的問題，按鈕改為透明底雲圖示＋文字；定位完成後隱藏「已安裝？立即定位」整行；絕區零開始遊戲下方新增「使用DX12啟動」勾選與「說明」彈窗；抽卡記錄：修復千星奇域頌願物品名稱與圖示為空、只顯示「?」的問題。",
         "en-US" =>
-            "0.1.74 · The Related Content cards on Launch now open their target pages reliably, with event pages and miHoYo community posts loading in the built-in browser. " +
-            "Added native pre-download: when official pre-download resources are detected, a button appears left of Start Game, letting you choose game and voice packages with live progress, ETA and speed, plus pause, resume and cancel. " +
-            "Finished downloads are recorded in the game config so the upcoming update can reuse them.",
+            "0.1.75 · Launch: fixed the pre-download button disappearing after locating a game; it is now a transparent cloud icon with text. The locate row is hidden once a game is found. Zenless Zone Zero gains a Use DX12 checkbox and a Details dialog below Start Game. Gacha: fixed Genshin Beyond wish items showing blank names and ? icons. " +
+            "Everything follows the MikoMiko dark + blue palette.",
         _ =>
-            "0.1.74 · 启动页「相关内容」卡片现在都能点击进入对应网页，活动页与米游社资讯统一在软件内浏览器打开。" +
-            "新增原生预下载：检测到官方预下载资源时，开始游戏左侧会出现预下载按钮，可自选游戏资源与语音包，实时查看进度、剩余时间和速度，并支持暂停、继续与取消。" +
-            "下载完成后会写入游戏配置，版本更新时可直接使用已下载的资源。",
+            "0.1.75 · 启动页：修复定位游戏后预下载按钮不再出现的问题，按钮改为透明底云图标＋文字；定位完成后隐藏「已安装？立即定位」整行；绝区零开始游戏下方新增「使用DX12启动」勾选与「说明」弹窗；抽卡记录：修复千星奇域颂愿物品名称与图标为空、只显示「?」的问题。",
     };
 
     private static readonly string[] ChangelogKaomoji =
@@ -163,7 +158,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var builder = new StringBuilder();
         var title = lines[0];
         var versions = lines.Skip(1).Where(line => line.StartsWith("0.1.", StringComparison.Ordinal)).ToList();
-        var hasLatest = versions.Any(line => line.StartsWith("0.1.74", StringComparison.Ordinal));
+        var hasLatest = versions.Any(line => line.StartsWith("0.1.75", StringComparison.Ordinal));
         if (!hasLatest) versions.Insert(0, LatestChangelogEntry);
 
         builder.AppendLine(title);

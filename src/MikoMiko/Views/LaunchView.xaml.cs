@@ -60,6 +60,7 @@ public partial class LaunchView : UserControl
     private readonly Dictionary<string, InstallJob> _installJobs = new();
     private readonly System.Windows.Threading.DispatcherTimer _preTimer;
     private string _lastPreSignature = "";
+    private readonly Dictionary<string, bool> _dx12Prefs = new();
 
     /// <summary>启动页安装任务：配置页关闭后继续在后台下载，按钮原位显示进度。</summary>
     private sealed class InstallJob
@@ -140,6 +141,7 @@ public partial class LaunchView : UserControl
     {
         _preTimer.Start();
         MikoNestBridge.Reload();
+        LoadDx12Preferences();
         _gameOrder = LauncherBackgroundService.LoadGameOrder();
         var settings = App.SettingsService.Current;
         _showReserve = settings.ShowReserve;
@@ -339,6 +341,8 @@ public partial class LaunchView : UserControl
             running = _runningGames.Contains(game.Key),
             preDownload = _updateStates.TryGetValue(game.Key, out var update) && update.HasPreDownload,
             preDownloadVersion = _updateStates.TryGetValue(game.Key, out var version) ? version.PreVersion : "",
+            dx12Supported = game.Key == "zzz",
+            dx12Enabled = game.Key == "zzz" && IsDx12Enabled(game.Key),
             icon = IconFiles.TryGetValue(game.Key, out var iconFile)
                 ? ToUrl(Path.Combine(SettingsService.DataDirectory, "launch", "assets", "icons", iconFile))
                 : null,
@@ -975,6 +979,15 @@ public partial class LaunchView : UserControl
                     PickGame();
                     break;
 
+                case "dx12":
+                {
+                    var enabled = ReadBool(e.WebMessageAsJson, "enabled");
+                    _dx12Prefs[_selectedKey] = enabled;
+                    SaveDx12Preferences();
+                    PushState();
+                    break;
+                }
+
                 case "openDir":
                     OpenGameDir();
                     break;
@@ -1115,7 +1128,7 @@ public partial class LaunchView : UserControl
 
     // ---------- 定位与启动 ----------
 
-    private void PickGame()
+    private async void PickGame()
     {
         var game = MikoNestBridge.Games.FirstOrDefault(g => g.Key == _selectedKey);
         if (game == null) return;
@@ -1138,7 +1151,9 @@ public partial class LaunchView : UserControl
         if (string.IsNullOrEmpty(selected)) return;
 
         MikoNestBridge.SetLocalGamePath(_selectedKey, selected);
+        _updateStates.Remove(_selectedKey);
         PushState();
+        await RefreshUpdateStatesAsync();
         Toast($"已保存「{game.Name}」的安装位置");
     }
 
@@ -1318,6 +1333,46 @@ public partial class LaunchView : UserControl
         }
     }
 
+    private static string Dx12PreferencePath =>
+        Path.Combine(SettingsService.DataDirectory, "launch", "dx12.json");
+
+    private bool IsDx12Enabled(string key) => _dx12Prefs.TryGetValue(key, out var value) && value;
+
+    private void LoadDx12Preferences()
+    {
+        _dx12Prefs.Clear();
+        try
+        {
+            var file = Dx12PreferencePath;
+            if (!File.Exists(file)) return;
+            using var doc = JsonDocument.Parse(File.ReadAllText(file));
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return;
+            foreach (var property in doc.RootElement.EnumerateObject())
+            {
+                if (property.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                    _dx12Prefs[property.Name] = property.Value.GetBoolean();
+            }
+        }
+        catch
+        {
+            // 配置损坏时按 DX11 启动，不影响启动页。
+        }
+    }
+
+    private void SaveDx12Preferences()
+    {
+        try
+        {
+            var file = Dx12PreferencePath;
+            Directory.CreateDirectory(Path.GetDirectoryName(file) ?? SettingsService.DataDirectory);
+            File.WriteAllText(file, JsonSerializer.Serialize(_dx12Prefs), new System.Text.UTF8Encoding(false));
+        }
+        catch
+        {
+            // 写盘失败时本次勾选仍生效，下次启动回退默认。
+        }
+    }
+
     private async Task RefreshUpdateStatesAsync()
     {
         try
@@ -1349,6 +1404,7 @@ public partial class LaunchView : UserControl
         {
             Process.Start(new ProcessStartInfo(exe)
             {
+                Arguments = key == "zzz" && IsDx12Enabled(key) ? "-use-d3d12" : "",
                 WorkingDirectory = Path.GetDirectoryName(exe) ?? "",
                 UseShellExecute = true,
             });

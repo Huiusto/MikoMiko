@@ -304,6 +304,17 @@
 
   .locate { font-size: 11.5px; padding: 5px 14px; }
   .locate-row { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+  .locate-row[hidden] { display: none; }
+  .dx12-row { display: none; align-items: center; justify-content: flex-end; gap: 10px;
+              margin-top: 8px; color: rgba(255,255,255,.78); font-size: 12px;
+              text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .dx12-row.on { display: flex; }
+  .dx12-check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+  .dx12-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .dx12-check:hover { color: #fff; }
+  .dx12-help { border: 0; background: transparent; color: var(--accent); font-size: 12px; cursor: pointer;
+               padding: 2px 0; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .dx12-help:hover { text-decoration: underline; }
   .locate-tip { font-size: 11.5px; color: rgba(255,255,255,.82); text-shadow: 0 1px 3px rgba(0,0,0,.55); }
 
   /* 游戏设置弹窗 */
@@ -391,15 +402,15 @@
   .pre-btn {
     width: auto; min-width: 112px; height: 50px; padding: 0 16px; flex: none;
     border-radius: 13px; display: none; align-items: center; justify-content: center; gap: 8px;
-    position: relative; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .3px;
-    background: rgba(18,20,26,.58); border: 1px solid rgba(255,255,255,.30);
-    box-shadow: 0 8px 22px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.10);
-    backdrop-filter: blur(12px) saturate(1.05);
-    transition: color .18s ease, border-color .18s ease, background .18s ease;
+    position: relative; color: rgba(255,255,255,.96); font-size: 13px; font-weight: 600; letter-spacing: .3px;
+    background: transparent; border: 1px solid transparent;
+    box-shadow: none;
+    text-shadow: 0 1px 4px rgba(0,0,0,.55);
+    transition: color .18s ease, border-color .18s ease, background .18s ease, opacity .18s ease;
   }
   .pre-btn.on { display: flex; }
-  .pre-btn:hover { color: var(--accent); border-color: var(--accent-line);
-                   background: rgba(22,32,42,.78); }
+  .pre-btn:hover { color: var(--accent); border-color: rgba(78,164,221,.30);
+                   background: rgba(255,255,255,.055); }
   .pre-btn svg { width: 22px; height: 22px; flex: none; }
   .pre-btn .pre-play { display: none; }
   .pre-btn:hover .pre-play { display: block; }
@@ -448,6 +459,46 @@
   .pre-foot button.main { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .pre-foot button.main:hover { filter: brightness(1.08); }
   .pre-foot button.danger:hover { border-color: rgba(255,120,120,.65); color: #ff9b9b; }
+
+
+  /* ---------- DX12 说明 ---------- */
+  .dx12-modal { position: fixed; inset: 0; z-index: 74; display: none; align-items: center; justify-content: center;
+                padding: 28px; background: rgba(6,8,12,.58); backdrop-filter: blur(5px); }
+  .dx12-modal.on { display: flex; }
+  .dx12-dialog { width: min(620px, calc(100vw - 56px)); max-height: calc(100vh - 56px); overflow: auto;
+                 border-radius: 18px; color: #fff; background: linear-gradient(180deg, #1b1f28, #15181f 58%);
+                 border: 1px solid rgba(255,255,255,.14);
+                 box-shadow: 0 34px 100px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08); }
+  .dx12-head { position: relative; padding: 26px 30px 14px; }
+  .dx12-head h2 { font-size: 19px; font-weight: 700; letter-spacing: .3px; }
+  .dx12-head p { margin-top: 7px; font-size: 12px; color: rgba(255,255,255,.50); }
+  .dx12-close { position: absolute; right: 16px; top: 14px; width: 30px; height: 30px; border: 0; border-radius: 8px;
+                background: transparent; color: rgba(255,255,255,.58); font-size: 20px; cursor: pointer; }
+  .dx12-close:hover { background: rgba(255,255,255,.09); color: #fff; }
+  .dx12-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 6px 30px 4px; }
+  .dx12-shot { position: relative; height: 128px; border-radius: 11px; overflow: hidden;
+               border: 1px solid rgba(255,255,255,.12); background: #0d1119; }
+  .dx12-shot::before { content: ""; position: absolute; inset: 0;
+                       background: radial-gradient(circle at 32% 38%, rgba(232,196,120,.52), transparent 28%),
+                                   radial-gradient(circle at 72% 28%, rgba(92,153,205,.42), transparent 34%),
+                                   linear-gradient(160deg, #1f2b38 0%, #131821 52%, #0b0e14 100%); }
+  .dx12-shot.enhanced::before { background: radial-gradient(circle at 32% 38%, rgba(255,220,142,.88), transparent 34%),
+                                             radial-gradient(circle at 72% 28%, rgba(99,184,246,.70), transparent 40%),
+                                             linear-gradient(160deg, #22384c 0%, #111b28 52%, #090d14 100%); }
+  .dx12-shot.enhanced::after { content: ""; position: absolute; inset: 0;
+                               background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,.16) 45%, transparent 62%);
+                               mix-blend-mode: screen; }
+  .dx12-shot span { position: absolute; left: 10px; bottom: 9px; padding: 3px 8px; border-radius: 999px;
+                    font-size: 11px; color: rgba(255,255,255,.92); background: rgba(0,0,0,.45);
+                    border: 1px solid rgba(255,255,255,.16); }
+  .dx12-shot.enhanced span { color: #d9f2ff; border-color: rgba(78,164,221,.45); }
+  .dx12-copy { padding: 14px 30px 24px; font-size: 12.5px; line-height: 1.9; color: rgba(255,255,255,.68); }
+  .dx12-copy strong { color: var(--accent); font-weight: 600; }
+  .dx12-copy .warn { color: rgba(255,226,153,.85); }
+  .dx12-foot { display: flex; justify-content: flex-end; padding: 0 30px 24px; }
+  .dx12-ok { height: 34px; padding: 0 22px; border-radius: 9px; border: 1px solid var(--accent);
+             background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .dx12-ok:hover { filter: brightness(1.08); }
 
   .pre-modal {
     position: fixed; inset: 0; z-index: 75; display: none; align-items: center; justify-content: center;
@@ -626,7 +677,11 @@
           <span class="bars"><i></i><i></i><i></i></span>
         </button>
       </div>
-      <div class="locate-row">
+      <div class="dx12-row" id="dx12Row">
+        <label class="dx12-check"><input type="checkbox" id="dx12Toggle"><span>使用DX12启动</span></label>
+        <button class="dx12-help" id="dx12Help">说明 ›</button>
+      </div>
+      <div class="locate-row" id="locateRow">
         <span class="locate-tip">已安装？立即定位→ </span>
         <button class="btn ghost locate" id="btnLocate">定位游戏</button>
       </div>
@@ -668,6 +723,28 @@
       </div>
     </div>
     <div class="dialog-foot"><button class="dialog-close" id="gsClose">关闭</button></div>
+  </div>
+</div>
+
+
+<div class="dx12-modal" id="dx12Modal">
+  <div class="dx12-dialog" role="dialog" aria-modal="true" aria-labelledby="dx12Title">
+    <div class="dx12-head">
+      <button class="dx12-close" id="dx12Close" aria-label="关闭">×</button>
+      <h2 id="dx12Title">DX12 效果说明</h2>
+      <p>绝区零 · 光线追踪、超分辨率与帧生成</p>
+    </div>
+    <div class="dx12-compare">
+      <div class="dx12-shot"><span>常规画质</span></div>
+      <div class="dx12-shot enhanced"><span>DX12 增强画质</span></div>
+    </div>
+    <div class="dx12-copy">
+      选择 <strong>DirectX 12</strong> 启动可体验光线追踪、超分辨率及帧生成功能。<br>
+      需要较新的显卡与驱动：建议 NVIDIA GeForce RTX 20 系列及以上、AMD Radeon RX 7000 / 9000 系列，并将显卡驱动更新至最新版本。<br>
+      <span class="warn">若当前环境运行异常，请取消勾选，以 DirectX 11 兼容模式启动。</span><br>
+      首次以 DX12 启动时会触发着色器编译，可能需要等待一段时间，请耐心等待。
+    </div>
+    <div class="dx12-foot"><button class="dx12-ok" id="dx12Ok">知道了</button></div>
   </div>
 </div>
 
@@ -961,8 +1038,15 @@
     renderInstallCard(inst);
     $('gameLabel').textContent = `当前游戏：${g.name || ''}`;
     $('hintText').textContent = state.hint || '';
-    $('btnLocate').style.display = '';
+    const locateRow = $('locateRow');
+    locateRow.hidden = !!g.located && !(inst && inst.active);
     $('btnLocate').textContent = inst && inst.active ? '取消安装并清理' : '定位游戏';
+    const dx12 = $('dx12Row');
+    const dx12On = !!g.dx12Supported && !!g.located;
+    dx12.classList.toggle('on', dx12On);
+    const dx12Toggle = $('dx12Toggle');
+    dx12Toggle.checked = !!g.dx12Enabled;
+    dx12Toggle.disabled = !!g.running || !!(inst && inst.active);
     const pre = $('btnPre');
     pre.classList.toggle('on', !!g.preDownload);
     pre.disabled = !g.preDownload || !!(inst && inst.active);
@@ -1451,6 +1535,13 @@
     if (state.install && state.install.active) return send({ type: 'cancelInstall' });
     send({ type: 'locate' });
   };
+  $('dx12Toggle').onchange = e => send({ type: 'dx12', enabled: !!e.target.checked });
+  $('dx12Help').onclick = () => $('dx12Modal').classList.add('on');
+  $('dx12Close').onclick = () => $('dx12Modal').classList.remove('on');
+  $('dx12Ok').onclick = () => $('dx12Modal').classList.remove('on');
+  $('dx12Modal').addEventListener('click', e => {
+    if (e.target === $('dx12Modal')) $('dx12Modal').classList.remove('on');
+  });
   document.querySelectorAll('.reserve .card').forEach(c =>
     c.onclick = () => send({ type: 'reserve', game: c.dataset.game || '', url: c.dataset.url }));
   $('feedPrev').onclick = e => { e.stopPropagation(); stepFeed(-1); };
@@ -1469,6 +1560,7 @@
     if (e.key === 'Escape') {
       closeSettings();
       closePreDialog();
+      $('dx12Modal').classList.remove('on');
     }
   });
   $('gsOpenDir').onclick = () => send({ type: 'openDir' });

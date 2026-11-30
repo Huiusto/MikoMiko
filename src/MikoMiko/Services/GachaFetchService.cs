@@ -577,15 +577,26 @@ public static class GachaFetchService
                 // 本地还没有记录、也没有角色列表时 UID 为空，接口返回的每一条记录仍带真实 uid；
                 // 先用它补上，否则拉回来的 1228 条记录会因为 Uid 为空被界面全部过滤掉。
                 var recordUid = string.IsNullOrWhiteSpace(uid) ? item.GetProp("uid") : uid;
+                var itemId = item.GetProp("item_id");
+                var itemName = item.GetProp("name");
+                var itemType = item.GetProp("item_type");
+                // 千星奇域颂愿接口字段叫 item_name，普通祈愿才叫 name；
+                // 之前只读 name 导致颂愿记录 Name 全空，界面只剩“?”占位。
+                if (gameKey == "genshin_beyond")
+                {
+                    if (string.IsNullOrWhiteSpace(itemName)) itemName = item.GetProp("item_name");
+                    itemName = GenshinBeyondItems.ResolveName(itemId, itemName);
+                    itemType = GenshinBeyondItems.ResolveType(itemId, itemType);
+                }
                 records.Add(new GachaRecord
                 {
                     Uid = recordUid,
                     GameKey = gameKey,
                     GachaType = item.GetProp("gacha_type").Length > 0 ? item.GetProp("gacha_type") : gachaType,
-                    ItemId = item.GetProp("item_id"),
-                    Name = item.GetProp("name"),
+                    ItemId = itemId,
+                    Name = itemName,
                     RankType = rank,
-                    ItemType = item.GetProp("item_type"),
+                    ItemType = itemType,
                     Count = item.GetProp("count").Length > 0 ? item.GetProp("count") : "1",
                     Time = item.GetProp("time"),
                     Id = id,
@@ -630,14 +641,35 @@ public static class GachaFetchService
         foreach (var record in existing)
             map[$"{record.GameKey}|{record.Uid}|{record.Id}"] = record;
         var added = 0;
+        var repaired = 0;
         foreach (var record in incoming)
         {
             var key = $"{record.GameKey}|{record.Uid}|{record.Id}";
-            if (map.ContainsKey(key)) continue;
+            if (map.TryGetValue(key, out var old))
+            {
+                // 历史颂愿记录因为字段读错而 Name 为空，重新同步时补全名称/类型，
+                // 不新增重复行，也不覆盖用户本地已有的有效值。
+                if (string.IsNullOrWhiteSpace(old.Name) && !string.IsNullOrWhiteSpace(record.Name))
+                {
+                    old.Name = record.Name;
+                    repaired++;
+                }
+                if (string.IsNullOrWhiteSpace(old.ItemType) && !string.IsNullOrWhiteSpace(record.ItemType))
+                {
+                    old.ItemType = record.ItemType;
+                    repaired++;
+                }
+                if (string.IsNullOrWhiteSpace(old.PoolName) && !string.IsNullOrWhiteSpace(record.PoolName))
+                {
+                    old.PoolName = record.PoolName;
+                    repaired++;
+                }
+                continue;
+            }
             map[key] = record;
             added++;
         }
-        if (added == 0) return 0;
+        if (added == 0 && repaired == 0) return 0;
 
         try
         {
