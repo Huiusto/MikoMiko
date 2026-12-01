@@ -134,11 +134,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private static string LatestChangelogEntry => Loc.Instance.Language switch
     {
         "zh-TW" =>
-            "0.1.78 · 更新：軟體更新進度頁統一為白髮少女與 MikoMiko 淺藍白整頁插畫，狀態文字由「正在安裝」改為「正在更新」，進度條與百分比按圖稿對齊；乾淨安裝仍顯示「正在安裝」。\n0.1.77 · 啟動頁：星布谷地正式上線並加入全部遊戲，移除預約卡片，使用官方圖標、背景與星系綠配色，可在軟體內取得、定位與啟動；重裝軟體後會自動從官方啟動器目錄找回已安裝遊戲，只有官方存在預下載資源時才顯示預下載入口，絕區零等 chunk 遊戲依官方 pre_download 分支讀取新增資源包；右下角主按鈕、定位行與提示文字按新稿重新對齊。",
+            "0.1.79 · 更新：修復點擊「檢查更新」在 GitHub API 限流或網路異常時誤顯示「目前已是最新版本」的問題，檢查失敗會明確提示；API 不可用時自動改用 GitHub Release 頁面判斷最新版本，避免再次漏掉更新。\n0.1.78 · 更新：軟體更新進度頁統一為白髮少女與 MikoMiko 淺藍白整頁插畫，狀態文字由「正在安裝」改為「正在更新」，進度條與百分比按圖稿對齊；乾淨安裝仍顯示「正在安裝」。",
         "en-US" =>
-            "0.1.78 · Update: the update progress page now uses the full-page silver-haired girl and MikoMiko pale blue-and-white artwork, with the status line changed from Installing to Updating and the bar and percentage aligned to the reference; a clean install still says Installing.\n0.1.77 · Launch: Petit Planet is live and joins All Games, its reservation card is removed, and it uses the official icon, background and green accent, with in-app install, locate and launch. Reinstalling the app now restores installed game paths from the official launcher folders, the pre-download entry appears only when official pre-download resources exist, and chunk games such as ZZZ read the new packages from the official pre_download branch, and the bottom-right main button, locate row and hint text follow the new layout.",
+            "0.1.79 · Update: fixed Check for updates showing You are on the latest version when the GitHub API is rate limited or the network fails; a failed check now reports the failure, and the app falls back to the GitHub Release page to find the latest version. This prevents missed updates.\n0.1.78 · Update: the update progress page now uses the full-page silver-haired girl and MikoMiko pale blue-and-white artwork, with the status line changed from Installing to Updating and the bar and percentage aligned to the reference; a clean install still says Installing.",
         _ =>
-            "0.1.78 · 更新：软件更新进度页统一为白发少女与 MikoMiko 浅蓝白整页插画，状态文字由「正在安装」改为「正在更新」，进度条与百分比按图稿对齐；干净安装仍显示「正在安装」。\n0.1.77 · 启动页：星布谷地正式上线并加入全部游戏，移除预约卡片，使用官方图标、背景与星系绿配色，可在软件内获取、定位与启动；重装软件后会自动从官方启动器目录找回已安装游戏，只有官方存在预下载资源时才显示预下载入口，绝区零等 chunk 游戏按官方 pre_download 分支读取新增资源包；右下角主按钮、定位行与提示文字按新稿重新对齐。",
+            "0.1.79 · 更新：修复点击「检查更新」在 GitHub API 限流或网络异常时误显示「当前已是最新版本」的问题，检查失败会明确提示；API 不可用时自动改用 GitHub Release 页面判断最新版本，避免再次漏掉更新。\n0.1.78 · 更新：软件更新进度页统一为白发少女与 MikoMiko 浅蓝白整页插画，状态文字由「正在安装」改为「正在更新」，进度条与百分比按图稿对齐；干净安装仍显示「正在安装」。",
     };
 
     private static readonly string[] ChangelogKaomoji =
@@ -157,7 +157,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var builder = new StringBuilder();
         var title = lines[0];
         var versions = lines.Skip(1).Where(line => line.StartsWith("0.1.", StringComparison.Ordinal)).ToList();
-        var hasLatest = versions.Any(line => line.StartsWith("0.1.78", StringComparison.Ordinal));
+        var hasLatest = versions.Any(line => line.StartsWith("0.1.79", StringComparison.Ordinal));
         if (!hasLatest) versions.Insert(0, LatestChangelogEntry);
 
         builder.AppendLine(title);
@@ -420,13 +420,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         UpdateStatus = Loc.Instance["S.Checking"];
         try
         {
-            var found = await UpdateService.PromptIfAvailableAsync(
+            var result = await UpdateService.PromptIfAvailableAsync(
                 System.Windows.Application.Current?.MainWindow, Settings, manual: true);
-            UpdateStatus = found ? "已检查到可用更新" : Loc.Instance["S.UpToDate"];
+            UpdateStatus = result.Status switch
+            {
+                UpdateService.CheckStatus.Available => "已检查到可用更新",
+                UpdateService.CheckStatus.Failed => Loc.Instance["S.UpdateFailed"],
+                _ => Loc.Instance["S.UpToDate"],
+            };
         }
         catch
         {
-            UpdateStatus = Loc.Instance["S.UpToDate"];
+            UpdateStatus = Loc.Instance["S.UpdateFailed"];
         }
         finally
         {

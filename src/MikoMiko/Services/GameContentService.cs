@@ -37,7 +37,7 @@ public static class GameContentService
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.UserAgent.ParseAdd("MikoMiko/0.1.78 HoYoPlay/1.0");
+            request.Headers.UserAgent.ParseAdd("MikoMiko/0.1.79 HoYoPlay/1.0");
             using var response = await Http.SendAsync(request).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return new Content(info.Name, Array.Empty<Post>());
 
@@ -117,7 +117,7 @@ public static class GameContentService
                     HttpMethod.Get,
                     $"https://bbs-api.miyoushe.com/post/wapi/getPostFull?post_id={postId}");
                 request.Headers.UserAgent.ParseAdd(
-                    "Mozilla/5.0 (Linux; Android 13; MikoMiko/0.1.78) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+                    "Mozilla/5.0 (Linux; Android 13; MikoMiko/0.1.79) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
                 request.Headers.Referrer = new Uri("https://www.miyoushe.com/");
                 using var response = await Http.SendAsync(request, timeout.Token).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode) return;
