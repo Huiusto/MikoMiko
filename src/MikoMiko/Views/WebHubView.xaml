@@ -161,6 +161,16 @@
             </Border>
         </Grid>
 
+        <Popup x:Name="NovelPreview" PlacementTarget="{Binding ElementName=BtnNovel}" Placement="Top"
+               VerticalOffset="-10" StaysOpen="True" AllowsTransparency="True" PopupAnimation="Fade"
+               IsHitTestVisible="False">
+            <Border Background="{DynamicResource Brush.WindowBg}" BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="1" CornerRadius="10" Padding="6"
+                    Effect="{DynamicResource Shadow.Card}">
+                <Image Source="/Assets/Novel/novel-meiwuyu.png" Width="174" Height="214" Stretch="Uniform" />
+            </Border>
+        </Popup>
+
         <Popup x:Name="LinksPopup" PlacementTarget="{Binding ElementName=BtnLinks}" Placement="Bottom"
                StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="7"
                HorizontalOffset="-772">
@@ -191,8 +201,42 @@
                         </ItemsControl>
 
                         <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="4,8,14,10" />
-                        <ItemsControl x:Name="SoloLinks" ItemTemplate="{StaticResource SiteItemWide}"
-                                      HorizontalContentAlignment="Stretch" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="470" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ItemsControl x:Name="SoloLinks" ItemTemplate="{StaticResource SiteItemWide}"
+                                          HorizontalContentAlignment="Stretch" />
+                            <Button x:Name="BtnNovel" Grid.Column="1" Margin="0,0,14,6" Cursor="Hand"
+                                    Click="Novel_Click" MouseEnter="Novel_MouseEnter" MouseLeave="Novel_MouseLeave"
+                                    Background="Transparent" BorderThickness="0"
+                                    HorizontalContentAlignment="Stretch" AutomationProperties.Name="小说推荐：妹物语">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="{x:Type Button}">
+                                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent" Padding="11,8">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M3 3.5 H9 V15 H3 Z M9 3.5 C10.8 2.6 12.5 3.2 13 4.2 V15 C12 14 10.4 14.2 9 15"
+                                              Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.2"
+                                              Width="14" Height="13" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                        <TextBlock Text="小说推荐：妹物语" FontSize="13" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Text="番茄小说 · 手机扫码观看" FontSize="10.5" Margin="21,3,0,0"
+                                               Foreground="{DynamicResource Brush.TextTertiary}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
             </Border>

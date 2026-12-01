@@ -11,6 +11,7 @@ namespace MikoMiko.Views;
 public partial class WebHubView : UserControl
 {
     private const string DefaultUrl = "https://www.miyoushe.com/dby";
+    private const string NovelUrl = "https://fanqienovel.com/page/7246026499164212256";
     private bool _initialized;
 
     public WebHubView()
@@ -47,7 +48,11 @@ public partial class WebHubView : UserControl
         // 离开网页页时收起推荐列表，避免弹层残留在其它页面上。
         IsVisibleChanged += (_, _) =>
         {
-            if (!IsVisible) LinksPopup.IsOpen = false;
+            if (!IsVisible)
+            {
+                LinksPopup.IsOpen = false;
+                NovelPreview.IsOpen = false;
+            }
         };
     }
 
@@ -163,13 +168,32 @@ public partial class WebHubView : UserControl
     private void Links_Click(object sender, RoutedEventArgs e)
     {
         LinksPopup.IsOpen = !LinksPopup.IsOpen;
+        if (!LinksPopup.IsOpen) NovelPreview.IsOpen = false;
     }
 
     private void Site_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: WebLink link }) return;
         LinksPopup.IsOpen = false;
+        NovelPreview.IsOpen = false;
         Navigate(link.Url);
+    }
+
+    private void Novel_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (LinksPopup.IsOpen) NovelPreview.IsOpen = true;
+    }
+
+    private void Novel_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        NovelPreview.IsOpen = false;
+    }
+
+    private void Novel_Click(object sender, RoutedEventArgs e)
+    {
+        NovelPreview.IsOpen = false;
+        LinksPopup.IsOpen = false;
+        Navigate(NovelUrl);
     }
 
     private void UpdateNavigation()

@@ -229,9 +229,11 @@
   .reserve .card b { display: block; font-size: 13px; letter-spacing: .2px; }
   .reserve .card span { display: block; font-size: 10.5px; color: #ffd166; margin-top: 4px; letter-spacing: .3px; }
 
-  .actions { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; min-width: 280px; margin-left: auto; }
+  .actions { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; min-width: 280px; margin-left: auto;
+             margin-bottom: -14px; /* 主按钮整体下移一点，所有游戏保持一致 */ }
   .actions .hint { font-size: 11.5px; color: rgba(255,255,255,.85); max-width: 464px;
-                   text-align: right; line-height: 1.5;
+                   text-align: right; line-height: 1.5; min-height: 34px; max-height: 34px;
+                   overflow: hidden; display: flex; align-items: flex-end; justify-content: flex-end;
                    text-shadow: 0 1px 3px rgba(0,0,0,.55); }
   .main-row { display: flex; align-items: center; gap: 10px; position: relative; }
   .main-wrap { position: relative; display: flex; }
@@ -303,10 +305,13 @@
                           background: rgba(255,255,255,.94); box-shadow: 0 0 6px rgba(0,0,0,.25); }
 
   .locate { font-size: 11.5px; padding: 5px 14px; }
-  .locate-row { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
-  .locate-row[hidden] { display: none; }
+  /* 「定位游戏」和「使用DX12启动」共用同一行固定高度：定位后由 DX12 顶替，
+     所有游戏、所有状态下开始游戏按钮都保持同一垂直位置。 */
+  .action-slot { height: 30px; display: flex; align-items: center; justify-content: flex-end; }
+  .locate-row { display: none; align-items: center; justify-content: flex-end; gap: 2px; }
+  .locate-row.on { display: flex; }
   .dx12-row { display: none; align-items: center; justify-content: flex-end; gap: 10px;
-              margin-top: 8px; color: rgba(255,255,255,.78); font-size: 12px;
+              color: rgba(255,255,255,.78); font-size: 12px;
               text-shadow: 0 1px 3px rgba(0,0,0,.5); }
   .dx12-row.on { display: flex; }
   .dx12-check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
@@ -403,14 +408,16 @@
     width: auto; min-width: 112px; height: 50px; padding: 0 16px; flex: none;
     border-radius: 13px; display: none; align-items: center; justify-content: center; gap: 8px;
     position: relative; color: rgba(255,255,255,.96); font-size: 13px; font-weight: 600; letter-spacing: .3px;
-    background: transparent; border: 1px solid transparent;
+    background: transparent !important; border: 1px solid transparent;
     box-shadow: none;
     text-shadow: 0 1px 4px rgba(0,0,0,.55);
     transition: color .18s ease, border-color .18s ease, background .18s ease, opacity .18s ease;
   }
   .pre-btn.on { display: flex; }
-  .pre-btn:hover { color: var(--accent); border-color: rgba(78,164,221,.30);
-                   background: rgba(255,255,255,.055); }
+  .pre-btn:hover, .pre-btn:focus, .pre-btn:active {
+    color: var(--accent); border-color: transparent;
+    background: transparent !important; box-shadow: none;
+  }
   .pre-btn svg { width: 22px; height: 22px; flex: none; }
   .pre-btn .pre-play { display: none; }
   .pre-btn:hover .pre-play { display: block; }
@@ -677,13 +684,15 @@
           <span class="bars"><i></i><i></i><i></i></span>
         </button>
       </div>
-      <div class="dx12-row" id="dx12Row">
-        <label class="dx12-check"><input type="checkbox" id="dx12Toggle"><span>使用DX12启动</span></label>
-        <button class="dx12-help" id="dx12Help">说明 ›</button>
-      </div>
-      <div class="locate-row" id="locateRow">
-        <span class="locate-tip">已安装？立即定位→ </span>
-        <button class="btn ghost locate" id="btnLocate">定位游戏</button>
+      <div class="action-slot">
+        <div class="dx12-row" id="dx12Row">
+          <label class="dx12-check"><input type="checkbox" id="dx12Toggle"><span>使用DX12启动</span></label>
+          <button class="dx12-help" id="dx12Help">说明 ›</button>
+        </div>
+        <div class="locate-row" id="locateRow">
+          <span class="locate-tip">已安装？立即定位→ </span>
+          <button class="btn ghost locate" id="btnLocate">定位游戏</button>
+        </div>
       </div>
       <div class="hint" id="hintText"></div>
     </div>
@@ -1039,11 +1048,14 @@
     $('gameLabel').textContent = `当前游戏：${g.name || ''}`;
     $('hintText').textContent = state.hint || '';
     const locateRow = $('locateRow');
-    locateRow.hidden = !!g.located && !(inst && inst.active);
+    const locateHidden = !!g.located && !(inst && inst.active);
+    locateRow.classList.toggle('on', !locateHidden);
+    locateRow.setAttribute('aria-hidden', locateHidden ? 'true' : 'false');
     $('btnLocate').textContent = inst && inst.active ? '取消安装并清理' : '定位游戏';
     const dx12 = $('dx12Row');
     const dx12On = !!g.dx12Supported && !!g.located;
     dx12.classList.toggle('on', dx12On);
+    dx12.setAttribute('aria-hidden', dx12On ? 'false' : 'true');
     const dx12Toggle = $('dx12Toggle');
     dx12Toggle.checked = !!g.dx12Enabled;
     dx12Toggle.disabled = !!g.running || !!(inst && inst.active);

@@ -631,6 +631,7 @@ public partial class GachaView : UserControl
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Grid.SetRow(body, 0);
         root.Children.Add(body);
@@ -688,6 +689,60 @@ public partial class GachaView : UserControl
         Grid.SetRow(meta, 1);
         body.Children.Add(meta);
 
+        // 当前已垫抽数：距上次最高档位之后累计的抽数，一眼能看到离保底还差多少
+        var padded = Math.Max(0, stat.Pity);
+        var remain = Math.Max(0, stat.PityTarget - padded);
+        var padBorder = new Border
+        {
+            CornerRadius = new CornerRadius(8),
+            Background = Theme("Brush.AccentSoft"),
+            Padding = new Thickness(10, 6, 10, 6),
+            Margin = new Thickness(0, 8, 0, 0),
+        };
+        var padGrid = new Grid();
+        padGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        padGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var padLeft = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        padLeft.Children.Add(new TextBlock
+        {
+            Text = "已垫",
+            FontSize = 10.5,
+            Foreground = Theme("Brush.TextTertiary"),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        padLeft.Children.Add(new TextBlock
+        {
+            Text = padded.ToString(),
+            FontSize = 16,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = Theme("Brush.Accent"),
+            Margin = new Thickness(5, 0, 2, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        padLeft.Children.Add(new TextBlock
+        {
+            Text = "抽",
+            FontSize = 10.5,
+            Foreground = Theme("Brush.TextSecondary"),
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 0, 2),
+        });
+        padGrid.Children.Add(padLeft);
+        var padRight = new TextBlock
+        {
+            Text = remain > 0 ? $"距 {topLabel} 保底 {remain} 抽" : $"{topLabel} 已出",
+            FontSize = 9.5,
+            Foreground = Theme("Brush.TextTertiary"),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
+            Margin = new Thickness(6, 0, 0, 0),
+        };
+        Grid.SetColumn(padRight, 1);
+        padGrid.Children.Add(padRight);
+        padBorder.Child = padGrid;
+        Grid.SetRow(padBorder, 2);
+        body.Children.Add(padBorder);
+
         // 四行统计
         var statsPanel = new StackPanel { Margin = new Thickness(0, 10, 0, 9) };
         AddStatRow(statsPanel, $"{topLabel} 平均",
@@ -698,7 +753,7 @@ public partial class GachaView : UserControl
             $"[{stat.SecondRate:0.00}%]", new SolidColorBrush(secondColor), false);
         AddStatRow(statsPanel, $"{thirdLabel} 统计", stat.ThirdCount.ToString(),
             $"[{stat.ThirdRate:0.00}%]", new SolidColorBrush(thirdColor), false);
-        Grid.SetRow(statsPanel, 2);
+        Grid.SetRow(statsPanel, 3);
         body.Children.Add(statsPanel);
 
         // 5★ / 4★ 切换（隐藏 4★ 时只保留 5★）
@@ -755,7 +810,7 @@ public partial class GachaView : UserControl
         };
         Grid.SetColumn(secondBtn, 1);
         segmented.Children.Add(secondBtn);
-        Grid.SetRow(segmented, 3);
+        Grid.SetRow(segmented, 4);
         body.Children.Add(segmented);
 
         // 记录列表
@@ -813,7 +868,7 @@ public partial class GachaView : UserControl
         };
         scroll.LostMouseCapture += (_, _) => dragging = false;
 
-        Grid.SetRow(scroll, 4);
+        Grid.SetRow(scroll, 5);
         body.Children.Add(scroll);
 
         return card;

@@ -134,12 +134,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private static string LatestChangelogEntry => Loc.Instance.Language switch
     {
         "zh-TW" =>
-            "0.1.75 · 啟動頁：修復定位遊戲後預下載按鈕不再出現的問題，按鈕改為透明底雲圖示＋文字；定位完成後隱藏「已安裝？立即定位」整行；絕區零開始遊戲下方新增「使用DX12啟動」勾選與「說明」彈窗；抽卡記錄：修復千星奇域頌願物品名稱與圖示為空、只顯示「?」的問題。",
+            "0.1.76 · 抽卡記錄：每個卡池顯示目前已墊抽數與距離保底還差多少；啟動頁：統一所有遊戲的「開始遊戲」按鈕位置，定位後 DX12 勾選佔用原「定位遊戲」位置；預下載按鈕背景完全透明；網頁頁推薦網頁新增「小說推薦：妹物語」，懸浮顯示掃碼圖並在軟體內打開。",
         "en-US" =>
-            "0.1.75 · Launch: fixed the pre-download button disappearing after locating a game; it is now a transparent cloud icon with text. The locate row is hidden once a game is found. Zenless Zone Zero gains a Use DX12 checkbox and a Details dialog below Start Game. Gacha: fixed Genshin Beyond wish items showing blank names and ? icons. " +
-            "Everything follows the MikoMiko dark + blue palette.",
+            "0.1.76 · Gacha pool cards now show current pity and pulls left to the guaranteed top-tier drop. Start Game stays put across all games, and Use DX12 replaces the Locate button slot, and the pre-download button background is fully transparent. Web adds Novel Recommendation: Sister Story with a QR preview on hover and in-app navigation.",
         _ =>
-            "0.1.75 · 启动页：修复定位游戏后预下载按钮不再出现的问题，按钮改为透明底云图标＋文字；定位完成后隐藏「已安装？立即定位」整行；绝区零开始游戏下方新增「使用DX12启动」勾选与「说明」弹窗；抽卡记录：修复千星奇域颂愿物品名称与图标为空、只显示「?」的问题。",
+            "0.1.76 · 抽卡记录：每个卡池新增「已垫 X 抽 · 距保底 N 抽」，直接显示当前垫抽进度；启动页：统一所有游戏的「开始游戏」按钮位置，定位后 DX12 勾选占用原「定位游戏」位置；预下载按钮背景完全透明；网页页推荐网页新增「小说推荐：妹物语」，悬浮显示扫码图并可在软件内打开。",
     };
 
     private static readonly string[] ChangelogKaomoji =
@@ -158,7 +157,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var builder = new StringBuilder();
         var title = lines[0];
         var versions = lines.Skip(1).Where(line => line.StartsWith("0.1.", StringComparison.Ordinal)).ToList();
-        var hasLatest = versions.Any(line => line.StartsWith("0.1.75", StringComparison.Ordinal));
+        var hasLatest = versions.Any(line => line.StartsWith("0.1.76", StringComparison.Ordinal));
         if (!hasLatest) versions.Insert(0, LatestChangelogEntry);
 
         builder.AppendLine(title);
