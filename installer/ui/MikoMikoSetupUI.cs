@@ -19,15 +19,15 @@ using WinForms = System.Windows.Forms;
 [assembly: AssemblyProduct("MikoMiko")]
 [assembly: AssemblyCompany("MikoMiko Contributors")]
 [assembly: AssemblyDescription("MikoMiko 安装与卸载程序")]
-[assembly: AssemblyVersion("0.1.77.0")]
-[assembly: AssemblyFileVersion("0.1.77.0")]
+[assembly: AssemblyVersion("0.1.78.0")]
+[assembly: AssemblyFileVersion("0.1.78.0")]
 
 namespace MikoMikoSetup
 {
     internal static class Program
     {
         private const string AppName = "MikoMiko";
-        private const string AppVersion = "0.1.77";
+        private const string AppVersion = "0.1.78";
         private const string AppExe = "MikoMiko.exe";
         private const string Publisher = "MikoMiko Contributors";
         private const string AppUrl = "https://github.com/Huiusto/MikoMiko";
@@ -573,6 +573,11 @@ namespace MikoMikoSetup
             if (string.IsNullOrEmpty(_previewPage)) return false;
             if (_previewPage == "directory") ShowDirectory();
             else if (_previewPage == "progress") ShowProgress("正在安装...");
+            else if (_previewPage == "update-progress")
+            {
+                ShowProgress("正在更新...");
+                UpdateProgress(70);
+            }
             else if (_previewPage == "finish") ShowFinish();
             else if (_previewPage == "uninstall-confirm") ShowUninstallConfirm();
             else if (_previewPage == "uninstall-finish") ShowUninstallFinish();
@@ -841,10 +846,12 @@ namespace MikoMikoSetup
                 MessageBox.Show(this, "安装包数据不完整，请重新下载安装包。", "MikoMiko", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
-            ShowProgress("正在安装...");
+            var isUpdate = IsUpdateFlow();
+            ShowProgress(isUpdate ? "正在更新..." : "正在安装...");
             _busy = true;
             var progress = new Progress<double>(value => UpdateProgress(value));
-            var status = new Progress<string>(text => SetStatus(text));
+            var status = new Progress<string>(text =>
+                SetStatus(isUpdate && text != null ? text.Replace("正在安装", "正在更新") : text));
             Task.Run(delegate
             {
                 Program.InstallWorker(_target, value => ((IProgress<double>)progress).Report(value),
@@ -867,6 +874,20 @@ namespace MikoMikoSetup
                     }
                 }));
             });
+        }
+
+        private bool IsUpdateFlow()
+        {
+            try
+            {
+                var target = Program.NormalizeInstallTarget((_pathBox == null ? _target : _pathBox.Text).Trim());
+                var installed = Program.ReadInstallDir();
+                return File.Exists(Path.Combine(target, "MikoMiko.exe")) ||
+                       (!string.IsNullOrWhiteSpace(installed) &&
+                        string.Equals(Program.NormalizeInstallTarget(installed), target,
+                            StringComparison.OrdinalIgnoreCase));
+            }
+            catch { return false; }
         }
 
         private void ShowProgress(string status)

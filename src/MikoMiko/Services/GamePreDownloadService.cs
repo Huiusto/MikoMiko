@@ -15,7 +15,7 @@ public static class GamePreDownloadService
 {
     private const string LauncherId = "jGHBHlcOq1";
     private const string PackageApi = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGamePackages";
-    private const string UserAgent = "MikoMiko/0.1.77";
+    private const string UserAgent = "MikoMiko/0.1.78";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
