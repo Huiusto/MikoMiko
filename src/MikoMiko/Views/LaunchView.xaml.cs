@@ -25,6 +25,12 @@ public partial class LaunchView : UserControl
         ["starrail"] = "icon_starrail.png",
         ["zzz"] = "icon_zzz.png",
         ["bh3"] = "icon_bh3.png",
+        ["hyg"] = "icon_hyg.png",
+    };
+
+    private static readonly string[] LogoFiles =
+    {
+        "tl_zzz.png", "tl_starrail.png", "tl_bh3.png", "tl_hyg.png",
     };
 
     private static readonly Dictionary<string, (string Source, string Target)> FallbackFiles = new()
@@ -33,6 +39,7 @@ public partial class LaunchView : UserControl
         ["starrail"] = ("Assets/Launch/bg_StarRail.jpg", "fallback_starrail.jpg"),
         ["zzz"] = ("Assets/Launch/bg_zzz.jpg", "fallback_zzz.jpg"),
         ["bh3"] = ("Assets/Launch/bg_bh3.jpg", "fallback_bh3.jpg"),
+        ["hyg"] = ("Assets/Launch/bg_hyg.jpg", "fallback_hyg.jpg"),
     };
 
     private static readonly Dictionary<string, string> Websites = new()
@@ -41,6 +48,7 @@ public partial class LaunchView : UserControl
         ["starrail"] = "https://sr.mihoyo.com/",
         ["zzz"] = "https://zzz.mihoyo.com/",
         ["bh3"] = "https://bh3.mihoyo.com/",
+        ["hyg"] = "https://planet.mihoyo.com/",
     };
 
     private string _selectedKey = "genshin";
@@ -53,6 +61,7 @@ public partial class LaunchView : UserControl
     private bool _showReserve = true;
     private bool _showMhyy = true;
     private bool _showFeed = true;
+    private bool _showGameText = true;
     private bool _webReady;
     private readonly HashSet<string> _runningGames = new();
     private List<string> _gameOrder = new();
@@ -109,6 +118,7 @@ public partial class LaunchView : UserControl
         ["starrail"] = "hkrpg_cn",
         ["zzz"] = "nap_cn",
         ["bh3"] = "bh3_cn",
+        ["hyg"] = "hyg_cn",
     };
 
     public LaunchView()
@@ -118,6 +128,7 @@ public partial class LaunchView : UserControl
         Unloaded += OnUnloaded;
         IsVisibleChanged += OnVisibleChanged;
         LauncherBackgroundService.BackgroundReady += OnBackgroundReady;
+        GamePreDownloadService.PlanReady += OnPlanReady;
         _preTimer = new System.Windows.Threading.DispatcherTimer
         {
             Interval = TimeSpan.FromMilliseconds(900),
@@ -147,6 +158,7 @@ public partial class LaunchView : UserControl
         _showReserve = settings.ShowReserve;
         _showMhyy = settings.ShowMhyy;
         _showFeed = settings.ShowFeed;
+        _showGameText = settings.ShowGameText;
         if (_webReady)
         {
             PushState();
@@ -185,14 +197,45 @@ public partial class LaunchView : UserControl
             Web.CoreWebView2.SetVirtualHostNameToFolderMapping(
                 VirtualHost, SettingsService.DataDirectory, CoreWebView2HostResourceAccessKind.Allow);
             Web.CoreWebView2.WebMessageReceived += OnWebMessage;
+
+            // 米游社图床会校验 Referer，直接 <img src> 会被拦截成空白；统一补上官方来源。
+            const string feedImageReferer = "https://www.miyoushe.com/";
+            foreach (var pattern in new[]
+                     {
+                         "https://upload-bbs.miyoushe.com/*",
+                         "https://upload-bbs.mihoyo.com/*",
+                         "https://launcher-webstatic.mihoyo.com/*",
+                     })
+            {
+                Web.CoreWebView2.AddWebResourceRequestedFilter(
+                    pattern, CoreWebView2WebResourceContext.All);
+            }
+            Web.CoreWebView2.WebResourceRequested += (_, e) =>
+            {
+                try
+                {
+                    var host = new Uri(e.Request.Uri).Host;
+                    if (host.Contains("miyoushe.com", StringComparison.OrdinalIgnoreCase) ||
+                        host.Contains("mihoyo.com", StringComparison.OrdinalIgnoreCase))
+                    {
+                        e.Request.Headers.SetHeader("Referer", feedImageReferer);
+                    }
+                }
+                catch
+                {
+                    // 非图片请求或非法 URI 直接忽略。
+                }
+            };
             Web.CoreWebView2.NavigationCompleted += async (_, __) =>
             {
                 _webReady = true;
                 SelectFirstGame();
                 LoadBackgrounds(_selectedKey);
                 PushState();
-                await EnsureCurrentVideoAsync();
+                _ = PrefetchFeedsAsync();
                 _ = LauncherBackgroundService.PrefetchAllAsync();
+                _ = GamePreDownloadService.PrefetchAllAsync();
+                _ = EnsureCurrentVideoAsync();
                 _ = RefreshUpdateStatesAsync();
             };
             Web.CoreWebView2.Navigate($"https://{VirtualHost}/launch/launch.html");
@@ -225,6 +268,9 @@ public partial class LaunchView : UserControl
             CopyResource(source, Path.Combine(assetDir, target));
 
         foreach (var file in IconFiles.Values)
+            CopyResource("Assets/Launch/icons/" + file, Path.Combine(iconDir, file));
+
+        foreach (var file in LogoFiles)
             CopyResource("Assets/Launch/icons/" + file, Path.Combine(iconDir, file));
     }
 
@@ -279,14 +325,19 @@ public partial class LaunchView : UserControl
         _paused = false;
         _preparing = false;
         _ = LoadFeedAsync(key);
+        _ = PrefetchFeedsAsync();
         _ = RefreshOfficialAsync(key);
     }
+
+    /// <summary>后台预取全部游戏的「相关内容」，包括封面图，切换游戏时不再等图片。</summary>
+    private Task PrefetchFeedsAsync() =>
+        Task.WhenAll(new[] { "genshin", "starrail", "zzz", "bh3", "hyg" }.Select(LoadFeedAsync));
 
     /// <summary>官方启动器「相关内容」：活动 / 公告 / 资讯，直接取 HoYoPlay 数据。</summary>
     private async Task LoadFeedAsync(string key)
     {
         if (_feedCache.ContainsKey(key) || !_feedLoading.Add(key)) return;
-        PushState();
+        if (key == _selectedKey) PushState();
 
         var content = await GameContentService.LoadAsync(key).ConfigureAwait(false);
         _ = Dispatcher.BeginInvoke(new Action(() =>
@@ -323,6 +374,36 @@ public partial class LaunchView : UserControl
         }));
     }
 
+    private void OnPlanReady(string key)
+    {
+        if (!_webReady) return;
+        Dispatcher.BeginInvoke(new Action(PushState), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    private static object? PrePlanFor(string key)
+    {
+        var plan = GamePreDownloadService.GetCachedPlan(key);
+        return plan is null ? null : PrePlanPayload(plan);
+    }
+
+    private static object PrePlanPayload(GamePreDownloadService.PlanInfo plan) => new
+    {
+        version = plan.Version,
+        currentVersion = plan.CurrentVersion,
+        mode = plan.Mode,
+        gameSize = plan.GameSize,
+        gameParts = plan.GameParts,
+        audioSize = plan.AudioSize,
+        requiredSpace = plan.RequiredSpace,
+        audioOptions = plan.AudioOptions.Select(x => new
+        {
+            language = x.Language,
+            label = x.Label,
+            size = x.Size,
+            parts = x.Parts,
+        }).ToList(),
+    };
+
     private void PushState()
     {
         if (!_webReady) return;
@@ -332,6 +413,7 @@ public partial class LaunchView : UserControl
         _showReserve = saved.ShowReserve;
         _showMhyy = saved.ShowMhyy;
         _showFeed = saved.ShowFeed;
+        _showGameText = saved.ShowGameText;
 
         var games = OrderedGames().Select(game => new
         {
@@ -340,7 +422,9 @@ public partial class LaunchView : UserControl
             located = IsLocated(game.Key),
             running = _runningGames.Contains(game.Key),
             preDownload = _updateStates.TryGetValue(game.Key, out var update) && update.HasPreDownload,
+            preDownloadVisible = _updateStates.TryGetValue(game.Key, out var preState) && preState.HasPreDownload,
             preDownloadVersion = _updateStates.TryGetValue(game.Key, out var version) ? version.PreVersion : "",
+            prePlan = PrePlanFor(game.Key),
             dx12Supported = game.Key == "zzz",
             dx12Enabled = game.Key == "zzz" && IsDx12Enabled(game.Key),
             icon = IconFiles.TryGetValue(game.Key, out var iconFile)
@@ -356,7 +440,10 @@ public partial class LaunchView : UserControl
             {
                 id = item.Id,
                 image = ToUrl(item.ImagePath),
-                video = ToUrl(item.VideoPath),
+                // 本地缓存尚未下载完成时先直接播放官方视频流，
+                // 与官方启动器一致，避免选中动态壁纸后长时间停在静态首帧。
+                video = ToUrl(item.VideoPath) ?? item.VideoUrl,
+                localVideo = ToUrl(item.VideoPath),
             });
         }
 
@@ -391,7 +478,15 @@ public partial class LaunchView : UserControl
         };
 
         var preloadImages = new List<string>();
-        foreach (var gameKey in new[] { "genshin", "starrail", "zzz", "bh3" })
+        foreach (var feed in _feedCache.Values)
+        {
+            foreach (var post in feed.Posts)
+            {
+                if (!string.IsNullOrWhiteSpace(post.Cover) && !preloadImages.Contains(post.Cover))
+                    preloadImages.Add(post.Cover);
+            }
+        }
+        foreach (var gameKey in new[] { "genshin", "starrail", "zzz", "bh3", "hyg" })
         {
             var cached = LauncherBackgroundService.GetCached(gameKey);
             if (cached == null) continue;
@@ -418,6 +513,7 @@ public partial class LaunchView : UserControl
             showReserve = _showReserve,
             showMhyy = _showMhyy,
             showFeed = _showFeed,
+            showGameText = _showGameText,
             accent = "#4EA4DD",
             hint = BuildHint(),
             customBackground = false,
@@ -846,7 +942,8 @@ public partial class LaunchView : UserControl
                     _selectedKey = key;
                     LoadBackgrounds(key);
                     PushState();
-                    await EnsureCurrentVideoAsync();
+                    _ = EnsureCurrentVideoAsync();
+                    _ = GamePreDownloadService.PrefetchPlanAsync(key);
                     break;
                 }
 
@@ -870,13 +967,15 @@ public partial class LaunchView : UserControl
                     if (name == "showReserve") _showReserve = value;
                     else if (name == "showMhyy") _showMhyy = value;
                     else if (name == "showFeed") _showFeed = value;
+                    else if (name == "showGameText") _showGameText = value;
                     else break;
 
                     var settings = App.SettingsService.Current;
                     settings.ShowReserve = _showReserve;
                     settings.ShowMhyy = _showMhyy;
                     settings.ShowFeed = _showFeed;
-                    PushPatch(new { showReserve = _showReserve, showMhyy = _showMhyy, showFeed = _showFeed });
+                    settings.ShowGameText = _showGameText;
+                    PushPatch(new { showReserve = _showReserve, showMhyy = _showMhyy, showFeed = _showFeed, showGameText = _showGameText });
                     break;
                 }
 
@@ -904,31 +1003,17 @@ public partial class LaunchView : UserControl
                 case "predownload":
                 case "preOpen":
                 {
-                    var plan = await GamePreDownloadService.GetPlanAsync(_selectedKey);
+                    // 启动页打开时已经预取过计划，这里直接取缓存，点击即时弹出。
+                    var plan = GamePreDownloadService.GetCachedPlan(_selectedKey);
+                    if (plan is null)
+                        plan = await GamePreDownloadService.GetPlanAsync(_selectedKey);
                     if (plan is null)
                     {
                         Toast("当前没有可预下载的官方资源");
                         break;
                     }
-                    var payload = new
-                    {
-                        version = plan.Version,
-                        currentVersion = plan.CurrentVersion,
-                        mode = plan.Mode,
-                        gameSize = plan.GameSize,
-                        gameParts = plan.GameParts,
-                        audioSize = plan.AudioSize,
-                        requiredSpace = plan.RequiredSpace,
-                        audioOptions = plan.AudioOptions.Select(x => new
-                        {
-                            language = x.Language,
-                            label = x.Label,
-                            size = x.Size,
-                            parts = x.Parts,
-                        }).ToList(),
-                    };
                     _ = Web.CoreWebView2.ExecuteScriptAsync(
-                        $"window.mikoPrePlan({JsonSerializer.Serialize(payload)});");
+                        $"window.mikoPrePlan({JsonSerializer.Serialize(PrePlanPayload(plan))});");
                     break;
                 }
 
@@ -954,6 +1039,11 @@ public partial class LaunchView : UserControl
 
                 case "preCancel":
                     GamePreDownloadService.Cancel(_selectedKey);
+                    PushPreState();
+                    break;
+
+                case "preClear":
+                    await GamePreDownloadService.ClearAsync(_selectedKey);
                     PushPreState();
                     break;
 
@@ -1074,28 +1164,25 @@ public partial class LaunchView : UserControl
         _paused = false;
         LauncherBackgroundService.SaveIndex(_selectedKey, index);
 
+        // 静态图立即上屏，动态壁纸在后台落盘；未落盘时 HTML 直接用官方视频流播放。
         var item = _bgItems[index];
-        if (item.VideoPath == null && !string.IsNullOrWhiteSpace(item.VideoUrl))
-        {
-            _preparing = true;
-            PushState();
-            await LauncherBackgroundService.EnsureVideoAsync(_selectedKey, item.Id);
-            _preparing = false;
-            var cached = LauncherBackgroundService.GetCached(_selectedKey);
-            if (cached != null) _bgItems = cached.Items;
-        }
         PushState();
+        if (item.VideoPath == null && !string.IsNullOrWhiteSpace(item.VideoUrl))
+            _ = BackgroundVideoAsync(_selectedKey, item);
     }
 
     private async Task EnsureCurrentVideoAsync()
     {
         var item = _bgIndex >= 0 && _bgIndex < _bgItems.Count ? _bgItems[_bgIndex] : null;
         if (item == null || item.VideoPath != null || string.IsNullOrWhiteSpace(item.VideoUrl)) return;
-        _preparing = true;
-        PushState();
-        await LauncherBackgroundService.EnsureVideoAsync(_selectedKey, item.Id);
-        _preparing = false;
-        var cached = LauncherBackgroundService.GetCached(_selectedKey);
+        await BackgroundVideoAsync(_selectedKey, item);
+    }
+
+    private async Task BackgroundVideoAsync(string key, LauncherBackgroundService.BackgroundItem item)
+    {
+        await LauncherBackgroundService.EnsureVideoAsync(key, item.Id);
+        if (key != _selectedKey) return;
+        var cached = LauncherBackgroundService.GetCached(key);
         if (cached != null) _bgItems = cached.Items;
         PushState();
     }

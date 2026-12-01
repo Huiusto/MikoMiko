@@ -126,6 +126,9 @@ public partial class App : Application
             ShowMainWindow();
         }
 
+        // 官方启动页壁纸每小时检查一次；发现新壁纸后自动下载并替换旧缓存。
+        StartLaunchBackgroundLoop();
+
         // 每次启动自动检查一次更新；点了「取消」的版本不再打扰
         if (settings.CheckUpdateOnStartup && !e.Args.Contains("--shot"))
         {
@@ -184,6 +187,25 @@ public partial class App : Application
             verifyTimer.Start();
         }
 #endif
+    }
+
+    private static void StartLaunchBackgroundLoop()
+    {
+        _ = Task.Run(async () =>
+        {
+            while (true)
+            {
+                await Task.Delay(TimeSpan.FromMinutes(30)).ConfigureAwait(false);
+                try
+                {
+                    await LauncherBackgroundService.PrefetchAllAsync().ConfigureAwait(false);
+                }
+                catch
+                {
+                    // 后台检查失败时下一轮继续
+                }
+            }
+        });
     }
 
     // ---------------------------------------------------------------- 单实例唤醒

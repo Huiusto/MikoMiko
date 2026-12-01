@@ -35,6 +35,17 @@ public partial class BrowserView : UserControl
             Directory.CreateDirectory(dataDir);
             var environment = await CoreWebView2Environment.CreateAsync(null, dataDir);
             await Web.EnsureCoreWebView2Async(environment);
+            // 默认 WebView2 UA 会被米游社等站点识别为嵌入式浏览器并返回空页/验证页。
+            try
+            {
+                Web.CoreWebView2.Settings.UserAgent =
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+                    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+            }
+            catch
+            {
+                // 个别旧版 WebView2 运行时不支持修改 UA。
+            }
             await InjectAccountCookiesAsync();
             Web.CoreWebView2.NavigationCompleted += async (_, args) =>
             {

@@ -40,6 +40,72 @@ public static class MikoNestBridge
         LoadLocalPaths();
         LoadSettings();
         LoadAccounts();
+        AutoLocateMissingGames();
+    }
+
+    /// <summary>
+    /// 重装软件后本地定位记录可能丢失，按官方启动器常见安装根目录补回游戏路径。
+    /// 只在缺失定位时扫描一次，找到后写入 launch_paths.json，后续启动不再全盘扫描。
+    /// </summary>
+    private static void AutoLocateMissingGames()
+    {
+        foreach (var game in Games)
+        {
+            if (GetGameDir(game.Key) != null) continue;
+            var found = FindInKnownLocations(game);
+            if (found != null) SetLocalGamePath(game.Key, found);
+        }
+    }
+
+    private static string? FindInKnownLocations(NestGame game)
+    {
+        var roots = new List<string>();
+        foreach (var drive in DriveInfo.GetDrives())
+        {
+            if (!drive.IsReady || drive.DriveType != DriveType.Fixed) continue;
+            var d = drive.Name.TrimEnd('\\');
+            roots.Add(Path.Combine(d, "miHoYo", "miHoYo Launcher", "games"));
+            roots.Add(Path.Combine(d, "miHoYo Launcher", "games"));
+            roots.Add(Path.Combine(d, "HoYoPlay", "games"));
+            roots.Add(Path.Combine(d, "Program Files", "HoYoPlay", "games"));
+            roots.Add(Path.Combine(d, "Program Files", "miHoYo Launcher", "games"));
+            roots.Add(Path.Combine(d, "Program Files (x86)", "HoYoPlay", "games"));
+            roots.Add(Path.Combine(d, "Games"));
+        }
+        roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "HoYoPlay", "games"));
+        roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "HoYoPlay", "games"));
+        roots.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "miHoYo Launcher", "games"));
+
+        foreach (var root in roots.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                if (!Directory.Exists(root)) continue;
+                foreach (var exe in game.ExeNames)
+                {
+                    var direct = Path.Combine(root, exe);
+                    if (File.Exists(direct)) return root;
+                }
+                foreach (var child in Directory.EnumerateDirectories(root))
+                {
+                    if (ContainsExe(child, game.ExeNames)) return child;
+                    foreach (var grand in Directory.EnumerateDirectories(child))
+                        if (ContainsExe(grand, game.ExeNames)) return grand;
+                }
+            }
+            catch
+            {
+                // 某个目录没有权限时继续尝试下一个
+            }
+        }
+        return null;
+    }
+
+    private static bool ContainsExe(string dir, string[] exeNames)
+    {
+        foreach (var exe in exeNames)
+            if (File.Exists(Path.Combine(dir, exe))) return true;
+        return false;
     }
 
     private static void LoadLocalPaths()
@@ -180,6 +246,8 @@ public static class MikoNestBridge
             "pack://application:,,,/Assets/Launch/bg_zzz.jpg", "pack://application:,,,/Assets/Launch/icons/icon_zzz.png", "#FFB74D"),
         new("bh3", "崩坏3", new[] { "BH3.exe" },
             "pack://application:,,,/Assets/Launch/bg_bh3.jpg", "pack://application:,,,/Assets/Launch/icons/icon_bh3.png", "#E58BD8"),
+        new("hyg", "星布谷地", new[] { "PetitPlanet.exe" },
+            "pack://application:,,,/Assets/Launch/bg_hyg.jpg", "pack://application:,,,/Assets/Launch/icons/icon_hyg.png", "#74C69D"),
     };
 }
 

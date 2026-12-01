@@ -27,10 +27,13 @@ public sealed partial class VideoViewModel : ObservableObject
         _content = content;
         _openUser = openUser;
         _settings = settings;
-        _authorHistory = authorHistory ?? new VideoAuthorHistory();
+        // 普通用户账号 6 小时内不再重复出现；官方账号 3 小时内不再重复出现。
+        _authorHistory = authorHistory ?? new VideoAuthorHistory(
+            Path.Combine(SettingsService.DataDirectory, "video-user-history.json"),
+            TimeSpan.FromHours(6));
         _officialHistory = officialHistory ?? new VideoAuthorHistory(
             Path.Combine(SettingsService.DataDirectory, "video-official-history.json"),
-            TimeSpan.FromHours(2));
+            TimeSpan.FromHours(3));
     }
 
     public ObservableCollection<FeedItem> Videos { get; } = new();
@@ -58,6 +61,12 @@ public sealed partial class VideoViewModel : ObservableObject
     [ObservableProperty] private bool _isMuted;
     [ObservableProperty] private double _volume = 60;
     [ObservableProperty] private bool _showDanmaku = true;
+    /// <summary>视频左下角的 UP 主与标题信息，默认常驻显示。</summary>
+    [ObservableProperty] private bool _showPageInfo = true;
+    /// <summary>页面信息关闭时连同弹幕层一起隐藏。</summary>
+    public bool ShowDanmakuLayer => ShowPageInfo && ShowDanmaku;
+    partial void OnShowPageInfoChanged(bool value) => OnPropertyChanged(nameof(ShowDanmakuLayer));
+    partial void OnShowDanmakuChanged(bool value) => OnPropertyChanged(nameof(ShowDanmakuLayer));
     [ObservableProperty] private string _speedText = "倍速";
     [ObservableProperty] private string _filter = string.Empty;
     [ObservableProperty] private string _indexText = string.Empty;
@@ -142,19 +151,7 @@ public sealed partial class VideoViewModel : ObservableObject
             }
             IsDemo = _content.IsDemo;
 
-            // 36 条候选可能全部来自刚刷过的作者。此时宁可临时放宽冷却，也不能让视频页空白。
-            if (Videos.Count == 0)
-            {
-                foreach (var item in fetched)
-                {
-                    if (IsDuplicatedInBatch(item)) continue;
-                    _seen.Add(item.PostId);
-                    MarkBatch(item);
-                    _all.Add(item);
-                    Videos.Add(item);
-                    if (Videos.Count >= 12) break;
-                }
-            }
+            // 冷却期内不重复推送任何账号；候选不足时宁可提示稍后刷新，也不打破 3/6 小时规则。
 
             if (Videos.Count > 0)
             {
@@ -184,11 +181,16 @@ public sealed partial class VideoViewModel : ObservableObject
 
     public void Select(FeedItem item)
     {
-        // 真正展示给用户时才写入后台记录：普通作者 1 天、官方视频 2 小时内不再推送。
+        // 真正展示给用户时才写入后台记录：普通账号 6 小时、官方账号 3 小时内不再推送。
         if (item.IsOfficial)
         {
-            var videoKey = OfficialVideoKeyOf(item);
-            if (videoKey.Length > 0) _officialHistory.RememberKey(videoKey, item.AuthorUid, item.Author);
+            var authorKey = AuthorKeyOf(item);
+            if (authorKey.Length > 0) _officialHistory.Remember(item.AuthorUid, item.Author);
+            else
+            {
+                var videoKey = OfficialVideoKeyOf(item);
+                if (videoKey.Length > 0) _officialHistory.RememberKey(videoKey, item.AuthorUid, item.Author);
+            }
         }
         else
         {
@@ -365,9 +367,10 @@ public sealed partial class VideoViewModel : ObservableObject
     {
         if (item.IsOfficial)
         {
-            var videoKey = OfficialVideoKeyOf(item);
-            if (videoKey.Length == 0) return true;
-            return !_batchOfficialVideos.Contains(videoKey) && !_officialHistory.IsBlockedKey(videoKey);
+            var authorKey = AuthorKeyOf(item);
+            if (authorKey.Length == 0) return true;
+            return !_batchOfficialVideos.Contains(authorKey) &&
+                   !_officialHistory.IsBlocked(item.AuthorUid, item.Author);
         }
 
         var key = AuthorKeyOf(item);
@@ -380,8 +383,8 @@ public sealed partial class VideoViewModel : ObservableObject
     {
         if (item.IsOfficial)
         {
-            var videoKey = OfficialVideoKeyOf(item);
-            return videoKey.Length > 0 && _batchOfficialVideos.Contains(videoKey);
+            var officialKey = AuthorKeyOf(item);
+            return officialKey.Length > 0 && _batchOfficialVideos.Contains(officialKey);
         }
 
         var key = AuthorKeyOf(item);
@@ -392,8 +395,9 @@ public sealed partial class VideoViewModel : ObservableObject
     {
         if (item.IsOfficial)
         {
-            var videoKey = OfficialVideoKeyOf(item);
-            if (videoKey.Length > 0) _batchOfficialVideos.Add(videoKey);
+            var officialKey = AuthorKeyOf(item);
+            if (officialKey.Length == 0) officialKey = OfficialVideoKeyOf(item);
+            if (officialKey.Length > 0) _batchOfficialVideos.Add(officialKey);
             return;
         }
 
@@ -533,6 +537,9 @@ public sealed partial class VideoViewModel : ObservableObject
     [RelayCommand]
     private void ToggleDanmaku() => ShowDanmaku = !ShowDanmaku;
 
+    [RelayCommand]
+    private void TogglePageInfo() => ShowPageInfo = !ShowPageInfo;
+
     /// <summary>「自动」按钮真实切清晰度：自动 → 1080P → 720P → 480P 循环。</summary>
     public async Task ChangeQualityAsync()
     {
@@ -549,12 +556,16 @@ public sealed partial class VideoViewModel : ObservableObject
         SourceVersion++;
     }
 
-    /// <summary>预加载后三个视频的详情与播放直链，下滑时无需再等接口。</summary>
+    private const int PrefetchCount = 5;
+    private static readonly SemaphoreSlim PrefetchGate = new(2);
+
+    /// <summary>当前视频播放时，后台解析并缓存后面 5 条，下滑时直接本地播放。</summary>
     private async Task PreloadNextAsync()
     {
         if (Selected is null) return;
         var index = Videos.IndexOf(Selected);
-        for (var i = 1; i <= 3 && index + i < Videos.Count; i++)
+        var downloads = new List<Task>();
+        for (var i = 1; i <= PrefetchCount && index + i < Videos.Count; i++)
         {
             var item = Videos[index + i];
             try
@@ -567,13 +578,42 @@ public sealed partial class VideoViewModel : ObservableObject
 
                 if (string.IsNullOrWhiteSpace(item.AuthorFansText))
                 {
-                    item.AuthorFansText = await _content.Api.GetAuthorFansAsync(item.AuthorUid);
+                    _ = LoadAuthorFansAsync(item);
+                }
+
+                var url = item.VideoUrl;
+                if (!string.IsNullOrWhiteSpace(url) && VideoCacheService.TryGetCached(url) is null)
+                {
+                    downloads.Add(DownloadForPrefetchAsync(url));
                 }
             }
             catch
             {
                 // 预加载失败下次进入再补
             }
+        }
+
+        await Task.WhenAll(downloads);
+    }
+
+    /// <summary>最多同时预缓冲 2 条，避免和正在播放的视频抢带宽。</summary>
+    private static async Task DownloadForPrefetchAsync(string url)
+    {
+        await PrefetchGate.WaitAsync();
+        try
+        {
+            if (VideoCacheService.TryGetCached(url) is null)
+            {
+                await VideoCacheService.GetLocalAsync(url);
+            }
+        }
+        catch
+        {
+            // 预缓冲失败不影响下滑时的即时加载
+        }
+        finally
+        {
+            PrefetchGate.Release();
         }
     }
 

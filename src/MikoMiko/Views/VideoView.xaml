@@ -69,7 +69,8 @@
                 </Grid>
 
                 <!-- 播放时常驻的信息层：左下 UP 信息 + 标题 -->
-                <StackPanel x:Name="InfoPanel" VerticalAlignment="Bottom" Margin="24,0,0,70" HorizontalAlignment="Left">
+                <StackPanel x:Name="InfoPanel" VerticalAlignment="Bottom" Margin="24,0,0,70" HorizontalAlignment="Left"
+                            Visibility="{Binding ShowPageInfo, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource LinkButton}" Padding="0" Command="{Binding OpenAuthorCommand}" Cursor="Hand">
                             <Border Width="40" Height="40" CornerRadius="20" ClipToBounds="True">
@@ -128,7 +129,8 @@
                 </StackPanel>
 
                 <!-- 播放时常驻的操作列（米游社原生：点赞 / 收藏 / 分享） -->
-                <StackPanel x:Name="ActionBar" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,22,72">
+                <StackPanel x:Name="ActionBar" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,22,72"
+                            Visibility="{Binding ShowPageInfo, Converter={StaticResource BoolToVis}}">
                     <StackPanel HorizontalAlignment="Center" Margin="0,0,0,14">
                         <Button Command="{Binding LikeCommand}" Style="{StaticResource CircleActionButton}" Width="36" Height="36">
                             <Path Data="M8 15 C8 15 1 10.5 1 5.6 C1 2.8 3.9 1.2 5.9 2.6 L8 4.6 L10.1 2.6 C12.1 1.2 15 2.8 15 5.6 C15 10.5 8 15 8 15 Z"
@@ -191,7 +193,7 @@
                 <!-- 弹幕层：受「弹幕」按钮控制显隐 -->
                 <Canvas x:Name="DanmakuHost" Height="280" VerticalAlignment="Top" Margin="0,54,330,0"
                         IsHitTestVisible="False" ClipToBounds="True"
-                        Visibility="{Binding ShowDanmaku, Converter={StaticResource BoolToVis}}" />
+                        Visibility="{Binding ShowDanmakuLayer, Converter={StaticResource BoolToVis}}" />
 
                 <!-- 右上角不再放画质入口；清晰度已移到下方倍速旁。 -->
 
@@ -210,6 +212,7 @@
 
                 <!-- 三色进度条：白色=未加载，灰色=已缓冲，米蓝=已播放；无常驻滑块、悬停不改变粗细 -->
                 <Grid x:Name="ProgressTrack" Height="16" VerticalAlignment="Bottom" Margin="16,0,16,54"
+                      Visibility="{Binding ShowPageInfo, Converter={StaticResource BoolToVis}}"
                       Cursor="Arrow" Background="Transparent">
                     <Border Height="3" VerticalAlignment="Center" Background="#FFFFFF" CornerRadius="1.5" />
                     <Border x:Name="BufferBar" Height="3" Width="0" HorizontalAlignment="Left"
@@ -228,11 +231,15 @@
                                     <Track x:Name="PART_Track">
                                         <Track.DecreaseRepeatButton>
                                             <RepeatButton Command="Slider.DecreaseLarge" Background="Transparent"
-                                                          BorderThickness="0" Focusable="False" />
+                                                          BorderThickness="0" Focusable="False">
+                                                <RepeatButton.Template><ControlTemplate TargetType="{x:Type RepeatButton}"><Border Background="Transparent" /></ControlTemplate></RepeatButton.Template>
+                                            </RepeatButton>
                                         </Track.DecreaseRepeatButton>
                                         <Track.IncreaseRepeatButton>
                                             <RepeatButton Command="Slider.IncreaseLarge" Background="Transparent"
-                                                          BorderThickness="0" Focusable="False" />
+                                                          BorderThickness="0" Focusable="False">
+                                                <RepeatButton.Template><ControlTemplate TargetType="{x:Type RepeatButton}"><Border Background="Transparent" /></ControlTemplate></RepeatButton.Template>
+                                            </RepeatButton>
                                         </Track.IncreaseRepeatButton>
                                         <Track.Thumb>
                                             <Thumb Width="12" Height="16" Cursor="Hand">
@@ -254,7 +261,8 @@
                 </Grid>
 
                 <!-- 底部控制栏 -->
-                <Border x:Name="ControlBar" VerticalAlignment="Bottom" Height="54" Background="#D9000000">
+                <Border x:Name="ControlBar" VerticalAlignment="Bottom" Height="54" Background="#D9000000"
+                        Visibility="{Binding ShowPageInfo, Converter={StaticResource BoolToVis}}">
                     <Grid Margin="12,0,14,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -314,6 +322,22 @@
                                     Command="{Binding ToggleSpeedCommand}">
                                 <TextBlock Text="{Binding SpeedText}" Foreground="#E8FFFFFF" FontSize="12" />
                             </Button>
+                            <Button x:Name="PageInfoButton" Foreground="#E8FFFFFF" Style="{StaticResource PlayerBarButton}"
+                                    Command="{Binding TogglePageInfoCommand}" ToolTip="页面信息">
+                                <TextBlock Text="{Binding [Video.PageInfo], Source={x:Static loc:Loc.Instance}}"
+                                           FontSize="12">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#88FFFFFF" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowPageInfo}" Value="True">
+                                                    <Setter Property="Foreground" Value="#FFFFFFFF" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Button>
                             <Button Foreground="#E8FFFFFF" Style="{StaticResource PlayerBarButton}"
                                     Command="{Binding ToggleDanmakuCommand}">
                                 <TextBlock Text="{Binding [Video.Danmaku], Source={x:Static loc:Loc.Instance}}"
@@ -345,6 +369,19 @@
                         </StackPanel>
                     </Grid>
                 </Border>
+
+                <!-- 页面信息关闭后，右下角保留一个小按钮用于恢复全部播放器控件 -->
+                <Button x:Name="RestorePageInfoButton" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Margin="0,0,18,18" Padding="12,6" Style="{StaticResource PlayerBarButton}"
+                        Command="{Binding TogglePageInfoCommand}" ToolTip="显示页面信息"
+                        Visibility="{Binding ShowPageInfo, Converter={StaticResource InverseBoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M1 1 H10 V10 H1 Z M3 5 H8" Stroke="#E8FFFFFF" StrokeThickness="1.2"
+                              Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding [Video.PageInfo], Source={x:Static loc:Loc.Instance}}"
+                                   Foreground="#FFFFFFFF" FontSize="12" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
 
                 <!-- 清晰度/倍速浮层的透明遮罩：点击播放器其它位置自动收起 -->
                 <Border Background="Transparent" MouseLeftButtonDown="ClosePlayerMenus_Click"

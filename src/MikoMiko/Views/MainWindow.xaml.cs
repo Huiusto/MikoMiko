@@ -391,13 +391,18 @@ public partial class MainWindow : Window
         var icon = stream is null ? SystemIcons.Application : new Icon(stream);
 
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("显示主窗口", null, (_, _) => ShowFromTray());
-        menu.Items.Add("退出 MikoMiko", null, (_, _) =>
+        TrayMenuStyle.Apply(menu);
+        var open = TrayMenuStyle.Item("打开主窗口");
+        open.Click += (_, _) => ShowFromTray();
+        menu.Items.Add(open);
+        var exit = TrayMenuStyle.Item("退出程序");
+        exit.Click += (_, _) =>
         {
             _allowClose = true;
             if (_tray is not null) _tray.Visible = false;
             Application.Current.Shutdown();
-        });
+        };
+        menu.Items.Add(exit);
 
         var notify = new Forms.NotifyIcon
         {

@@ -39,7 +39,6 @@ public partial class VideoView : UserControl
     private bool _commentLightboxPanning;
     private Point _commentLightboxLastPoint;
     private Window? _hostWindow;
-    private DispatcherTimer? _chromeTimer;
     private bool _chromeVisible = true;
 
     public VideoView(VideoViewModel viewModel, AppSettings settings)
@@ -51,9 +50,6 @@ public partial class VideoView : UserControl
 
         _positionTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         _positionTimer.Tick += (_, _) => UpdatePosition();
-
-        _chromeTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.6) };
-        _chromeTimer.Tick += (_, _) => HideChrome();
 
         ApplyPlayerSettings();
         _vm.PropertyChanged += OnViewModelChanged;
@@ -72,7 +68,6 @@ public partial class VideoView : UserControl
         Unloaded += (_, _) =>
         {
             PausePlayback();
-            _chromeTimer?.Stop();
             Media.Source = null;
             if (_hostWindow is not null) _hostWindow.PreviewKeyDown -= OnHostPreviewKeyDown;
             _hostWindow = null;
@@ -198,7 +193,7 @@ public partial class VideoView : UserControl
 
     private void PlayerCard_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (_vm.IsPlaying) HideChrome();
+        // 播放器信息、右侧操作列、进度条和底部控制栏常驻，不再随鼠标移出自动隐藏。
     }
 
     private void ShowChrome()
@@ -206,27 +201,16 @@ public partial class VideoView : UserControl
         _chromeVisible = true;
         SetChromeOpacity(1, true);
         PlayerCard.Cursor = System.Windows.Input.Cursors.Arrow;
-        _chromeTimer?.Stop();
-        if (_vm.IsPlaying) _chromeTimer?.Start();
     }
 
     private void HideChrome()
     {
-        _chromeTimer?.Stop();
-        if (!_vm.IsPlaying || _vm.IsCommentsOpen || _vm.IsQualityOpen || _vm.IsSpeedOpen)
-        {
-            ShowChrome();
-            return;
-        }
-        if (!_chromeVisible) return;
-        _chromeVisible = false;
-        SetChromeOpacity(0, false);
-        PlayerCard.Cursor = System.Windows.Input.Cursors.None;
+        // 所有播放器控件常驻显示，保留空实现以兼容旧调用点。
     }
 
     private void SetChromeOpacity(double opacity, bool hitTest)
     {
-        foreach (var element in new UIElement[] { InfoPanel, ActionBar, ProgressTrack, ControlBar, ReturnCoverButton })
+        foreach (var element in new UIElement[] { ActionBar, ProgressTrack, ControlBar, ReturnCoverButton })
         {
             element.IsHitTestVisible = hitTest;
             var fade = new DoubleAnimation(opacity, TimeSpan.FromMilliseconds(150))

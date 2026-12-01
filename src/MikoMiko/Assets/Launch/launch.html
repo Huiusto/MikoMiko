@@ -97,6 +97,13 @@
 
   .brand { font-size: 10px; letter-spacing: 2.4px; color: rgba(255,255,255,.58);
            text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  /* 左上角官方透明文本图，直接使用启动器 top_left_logo 资源 */
+  .game-logo {
+    position: absolute; left: 46px; top: 156px; width: 184px; height: 110px; object-fit: contain; max-width: none;
+    opacity: 0; transition: opacity .25s ease; pointer-events: none; z-index: 1;
+    filter: drop-shadow(0 3px 12px rgba(0,0,0,.42));
+  }
+  .game-logo.on { opacity: 1; }
 
   .spacer { flex: 1; }
 
@@ -187,7 +194,7 @@
                               filter: drop-shadow(0 4px 12px rgba(0,0,0,.4)); }
   .feed-cover .fallback span { font-size: 12.5px; font-weight: 600; letter-spacing: 3px; }
   .feed-cover.noimg .fallback { display: flex; }
-  .feed-cover.noimg img { visibility: hidden; }
+  .feed-cover.noimg #feedImg, .feed-cover.noimg #feedBg { visibility: hidden; }
   .feed-card:hover .feed-cover #feedImg { transform: scale(1.03); }
   .feed-cover::after { content: ""; position: absolute; inset: 0;
                        background: linear-gradient(90deg, rgba(10,13,19,0) 55%, rgba(10,13,19,.72) 100%); }
@@ -231,10 +238,16 @@
 
   .actions { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; min-width: 280px; margin-left: auto;
              margin-bottom: -14px; /* 主按钮整体下移一点，所有游戏保持一致 */ }
-  .actions .hint { font-size: 11.5px; color: rgba(255,255,255,.85); max-width: 464px;
-                   text-align: right; line-height: 1.5; min-height: 34px; max-height: 34px;
-                   overflow: hidden; display: flex; align-items: flex-end; justify-content: flex-end;
+  .actions .hint { font-size: 11.5px; color: rgba(255,255,255,.85); width: 100%; max-width: 464px;
+                   padding-left: 40px; text-align: left; line-height: 1.5; min-height: 34px; max-height: 34px;
+                   overflow: hidden; display: flex; align-items: flex-end; justify-content: flex-start;
                    text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+  /* 有预下载按钮时，提示文本跟随主按钮左缘，不跟预下载左缘。 */
+  .actions:has(.pre-btn.on) .hint { padding-left: 162px; }
+  /* 已定位路径固定单行，靠右下角右缘展示，不折成两排。 */
+  .actions .hint.loc { display: block; width: max-content; max-width: 82vw; padding-left: 0;
+                       line-height: 34px; white-space: nowrap; text-align: right;
+                       text-overflow: ellipsis; }
   .main-row { display: flex; align-items: center; gap: 10px; position: relative; }
   .main-wrap { position: relative; display: flex; }
   .install-card {
@@ -315,7 +328,17 @@
               text-shadow: 0 1px 3px rgba(0,0,0,.5); }
   .dx12-row.on { display: flex; }
   .dx12-check { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
-  .dx12-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  /* 勾选框用半透明自绘方框，避免系统 checkbox 的实心高饱和底色。 */
+  .dx12-check input { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0;
+                      opacity: 0; pointer-events: none; }
+  .dx12-box { width: 15px; height: 15px; flex: none; display: inline-flex; align-items: center;
+              justify-content: center; border-radius: 4px; border: 1px solid rgba(255,255,255,.50);
+              background: rgba(255,255,255,.14); transition: background .16s ease, border-color .16s ease; }
+  .dx12-box svg { width: 10px; height: 10px; opacity: 0; color: rgba(255,255,255,.92);
+                  transition: opacity .14s ease; }
+  .dx12-check input:checked + .dx12-box { background: rgba(78,164,221,.58); border-color: rgba(78,164,221,.92); }
+  .dx12-check input:checked + .dx12-box svg { opacity: 1; }
+  .dx12-check input:focus-visible + .dx12-box { outline: 1px solid rgba(255,255,255,.72); outline-offset: 2px; }
   .dx12-check:hover { color: #fff; }
   .dx12-help { border: 0; background: transparent; color: var(--accent); font-size: 12px; cursor: pointer;
                padding: 2px 0; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
@@ -410,10 +433,15 @@
     position: relative; color: rgba(255,255,255,.96); font-size: 13px; font-weight: 600; letter-spacing: .3px;
     background: transparent !important; border: 1px solid transparent;
     box-shadow: none;
-    text-shadow: 0 1px 4px rgba(0,0,0,.55);
+    /* 不要文字/图标背后的黑色模糊阴影，也不要按钮残留的背景模糊 */
+    text-shadow: none;
+    filter: none;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     transition: color .18s ease, border-color .18s ease, background .18s ease, opacity .18s ease;
   }
   .pre-btn.on { display: flex; }
+  .pre-btn.off { opacity: .38; }
   .pre-btn:hover, .pre-btn:focus, .pre-btn:active {
     color: var(--accent); border-color: transparent;
     background: transparent !important; box-shadow: none;
@@ -443,6 +471,7 @@
     border-bottom: 1px solid rgba(255,255,255,.13); transform: rotate(45deg);
   }
   .pre-pop.show { visibility: visible; }
+  .pre-wrap.open .pre-pop.show,
   .pre-wrap:hover .pre-pop.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
   .pre-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.92); }
   .pre-head .ic { width: 18px; height: 18px; color: var(--accent); }
@@ -554,6 +583,70 @@
                           box-shadow: 0 8px 20px var(--accent-soft); }
   .pre-actions .primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
   .pre-actions .primary:disabled { opacity: .45; cursor: default; filter: none; transform: none; }
+
+  /* ============================================================
+     预下载 / DX12 说明：白色为主，沿用设置弹窗的浅色配色
+     ============================================================ */
+  .pre-dialog,
+  .dx12-dialog {
+    color: #1d1f24;
+    border: 1px solid rgba(214,224,235,.96);
+    background: linear-gradient(180deg, #ffffff, #fbfdff);
+    box-shadow: 0 36px 104px rgba(8,20,34,.34), 0 6px 22px rgba(20,40,64,.12),
+                inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(120,145,170,.10);
+  }
+  .pre-dialog-head h2,
+  .dx12-head h2 { color: #1d1f24; }
+  .pre-dialog-head p,
+  .dx12-head p { color: #8a94a2; }
+  .pre-close,
+  .dx12-close { color: #77818e; }
+  .pre-close:hover,
+  .dx12-close:hover { background: #edf3f9; color: #1d1f24; }
+
+  .pre-rows { border-color: #dce4ee; background: #f7f9fc; }
+  .pre-row { color: #34404d; border-bottom-color: #e7edf4; }
+  .pre-row:hover { background: #eef6fd; }
+  .pre-row svg { color: #8d99a6; }
+  .pre-row .name small { color: #8a94a2; }
+  .pre-row .size { color: #5f6a77; }
+  .pre-total { color: #8a94a2; }
+  .pre-total b { color: #1d1f24; }
+  .pre-note { color: #8a94a2; }
+  .pre-actions .ghost { color: #4b5563; background: #f6f8fb; border-color: #d6dee8; }
+  .pre-actions .ghost:hover { background: #eaf3fb; border-color: #add2ea; }
+  .pre-actions .primary { box-shadow: 0 8px 20px rgba(47,155,229,.22); }
+
+  /* 预下载进度浮层也统一为白色卡片 */
+  .pre-pop {
+    color: #1d1f24;
+    background: #ffffff;
+    border: 1px solid #dbe4ef;
+    box-shadow: 0 20px 52px rgba(10,25,42,.30), inset 0 1px 0 rgba(255,255,255,.98);
+  }
+  .pre-pop::after {
+    background: #ffffff;
+    border-right: 1px solid #dbe4ef;
+    border-bottom: 1px solid #dbe4ef;
+  }
+  .pre-head { color: #2c3744; }
+  .pre-head .state { color: #8a94a2; }
+  .pre-percent small { color: #6b7684; }
+  .pre-bar { background: #e8edf4; }
+  .pre-meta div { color: #6b7684; }
+  .pre-meta b { color: #1d1f24; }
+  .pre-foot button { color: #4b5563; background: #f6f8fb; border-color: #d6dee8; }
+  .pre-foot button:hover { background: #eaf3fb; border-color: #add2ea; }
+  .pre-foot button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pre-foot button.danger:hover { border-color: #e8a3a3; color: #c64545; background: #fff4f4; }
+
+  /* DX12 说明正文与预览框 */
+  .dx12-copy { color: #5c6673; }
+  .dx12-copy strong { color: #2f9be5; }
+  .dx12-copy .warn { color: #b06400; }
+  .dx12-shot { border-color: #cfdae6; box-shadow: 0 4px 14px rgba(40,60,85,.10); }
+  .dx12-ok { background: var(--accent); border-color: var(--accent); color: #fff;
+             box-shadow: 0 8px 20px rgba(47,155,229,.22); }
 </style>
 </head>
 <body>
@@ -573,6 +666,8 @@
     </div>
     <div class="brand">MIKOMIKO · LAUNCHER</div>
   </div>
+
+  <img class="game-logo" id="gameLogo" alt="">
 
   <div class="spacer"></div>
 
@@ -610,7 +705,6 @@
   <div class="bottom">
     <div class="reserve" id="reserveGroup">
       <span class="title">预约游戏</span>
-      <div class="card" data-game="planet" data-url="https://planet.mihoyo.com"><b>星布谷地</b><span>未上线 · 预约</span></div>
       <div class="card" data-game="nodusfall" data-url="https://nodusfall.mihoyo.com/home"><b>源初之结</b><span>未上线 · 预约</span></div>
       <div class="card" data-game="yinyuan" data-url="https://yyjl.mihoyo.com"><b>因缘精灵</b><span>未上线 · 预约</span></div>
       <div class="card" data-game="varsapura" data-url="https://varsapura.city/"><b>Varsapura</b><span>第三方 · 介绍</span></div>
@@ -642,7 +736,7 @@
             </div>
             <div class="pre-foot" id="preFoot">
               <button id="preToggle">暂停</button>
-              <button id="preAbort" class="danger">取消下载</button>
+              <button id="preAbort" class="danger">清除预下载内容</button>
             </div>
           </div>
           <button class="btn pre-btn" id="btnPre" title="预下载" aria-label="预下载">
@@ -686,7 +780,7 @@
       </div>
       <div class="action-slot">
         <div class="dx12-row" id="dx12Row">
-          <label class="dx12-check"><input type="checkbox" id="dx12Toggle"><span>使用DX12启动</span></label>
+          <label class="dx12-check"><input type="checkbox" id="dx12Toggle"><span class="dx12-box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.2 4.8 8.7 9.8 3.4"/></svg></span><span>使用DX12启动</span></label>
           <button class="dx12-help" id="dx12Help">说明 ›</button>
         </div>
         <div class="locate-row" id="locateRow">
@@ -715,6 +809,7 @@
         <button class="gs-btn" id="gsReserve">预约游戏卡片：显示</button>
         <button class="gs-btn" id="gsMhyy">米哈云游按钮：显示</button>
         <button class="gs-btn" id="gsFeed">相关内容：显示</button>
+        <button class="gs-btn" id="gsGameText">游戏logo图：显示</button>
       </div>
       <div class="gs-actions">
         <button class="gs-btn" id="gsOpenDir">
@@ -934,12 +1029,15 @@
         bgVideo.dataset.src = item.video;
         bgVideo.src = item.video;
       }
-      bgVideo.classList.add('on');
       if (!state.paused) {
+        bgVideo.classList.add('on');
         const p = bgVideo.play();
         if (p && p.catch) p.catch(() => {});
       } else {
+        // 暂停时改用官方背景图作为暂停壁纸，不保留视频暂停帧。
         bgVideo.pause();
+        bgVideo.classList.remove('on');
+        bgImage.classList.remove('hide');
       }
     } else {
       bgVideo.pause();
@@ -1013,6 +1111,25 @@
     });
   }
 
+  const GAME_LOGOS = {
+    zzz: 'assets/icons/tl_zzz.png',
+    starrail: 'assets/icons/tl_starrail.png',
+    bh3: 'assets/icons/tl_bh3.png',
+    hyg: 'assets/icons/tl_hyg.png',
+  };
+
+  function renderGameLogo(g) {
+    const img = $('gameLogo');
+    const src = GAME_LOGOS[g.key];
+    if (src) {
+      if (img.getAttribute('src') !== src) img.src = src;
+      img.classList.toggle('on', state ? state.showGameText !== false : true);
+    } else {
+      img.removeAttribute('src');
+      img.classList.remove('on');
+    }
+  }
+
   function renderMainButton() {
     const g = state.games.find(x => x.key === state.selected) || {};
     const btn = $('btnMain');
@@ -1045,8 +1162,11 @@
       btn.title = '';
     }
     renderInstallCard(inst);
+    renderGameLogo(g);
     $('gameLabel').textContent = `当前游戏：${g.name || ''}`;
-    $('hintText').textContent = state.hint || '';
+    const hintText = state.hint || '';
+    $('hintText').textContent = hintText;
+    $('hintText').classList.toggle('loc', hintText.startsWith('已定位'));
     const locateRow = $('locateRow');
     const locateHidden = !!g.located && !(inst && inst.active);
     locateRow.classList.toggle('on', !locateHidden);
@@ -1060,11 +1180,12 @@
     dx12Toggle.checked = !!g.dx12Enabled;
     dx12Toggle.disabled = !!g.running || !!(inst && inst.active);
     const pre = $('btnPre');
-    pre.classList.toggle('on', !!g.preDownload);
+    pre.classList.toggle('on', !!g.preDownloadVisible);
+    pre.classList.toggle('off', !!g.preDownloadVisible && !g.preDownload);
     pre.disabled = !g.preDownload || !!(inst && inst.active);
     pre.title = g.preDownload
       ? `预下载${g.preDownloadVersion ? ' · ' + g.preDownloadVersion : ''}`
-      : '当前没有官方预下载';
+      : '';
     renderPre(g);
   }
 
@@ -1135,6 +1256,7 @@
       toggle.disabled = phase === 'pausing' || phase === 'cancelling';
       if (phase === 'failed') $('prePopTitle').textContent = '预下载失败';
     }
+    if (!active) $('preWrap').classList.remove('open');
     if (active) {
       $('preLabel').textContent = '预下载';
       btn.title = `预下载${p.version ? ' · ' + p.version : ''} · ${(Number(p.percent) || 0).toFixed(0)}%`;
@@ -1256,12 +1378,15 @@
     const showReserve = state.showReserve !== false;
     const showMhyy = state.showMhyy !== false;
     const showFeed = state.showFeed !== false;
+    const showGameText = state.showGameText !== false;
     $('gsReserve').textContent = `预约游戏卡片：${showReserve ? '显示' : '不显示'}`;
     $('gsMhyy').textContent = `米哈云游按钮：${showMhyy ? '显示' : '不显示'}`;
     $('gsFeed').textContent = `相关内容：${showFeed ? '显示' : '不显示'}`;
+    $('gsGameText').textContent = `游戏logo图：${showGameText ? '显示' : '不显示'}`;
     $('gsReserve').classList.toggle('on', showReserve);
     $('gsMhyy').classList.toggle('on', showMhyy);
     $('gsFeed').classList.toggle('on', showFeed);
+    $('gsGameText').classList.toggle('on', showGameText);
   }
 
   function applyUiFlags() {
@@ -1272,6 +1397,9 @@
     if (reserve) reserve.style.display = state.showReserve === false ? 'none' : '';
     if (mhyy) mhyy.style.display = state.showMhyy === false ? 'none' : '';
     if (feed) feed.style.display = state.showFeed === false ? 'none' : '';
+    const logo = $('gameLogo');
+    const text = state.showGameText !== false;
+    if (logo) logo.classList.toggle('on', text && !!logo.getAttribute('src'));
   }
 
   function setUiFlag(name, value) {
@@ -1312,7 +1440,10 @@
       feedKey = state.selected;
       feedSig = sig;
       feedIndex = 0;
-      feedTab = 'activity';
+      const kinds = all.map(x => x.kind || 'info');
+      feedTab = kinds.includes('activity') ? 'activity'
+        : kinds.includes('announce') ? 'announce'
+        : kinds.includes('info') ? 'info' : 'activity';
     }
 
     $('feedGame').textContent = data.title || '当前游戏 · 相关内容';
@@ -1337,10 +1468,16 @@
 
     if (!list.length) {
       $('feedKicker').textContent = '官方相关内容';
-      $('feedTitle').textContent = loading ? '正在同步官方内容…' : '相关内容暂时无法加载';
-      $('feedSub').textContent = loading
-        ? '活动、公告、资讯均来自官方启动器数据源'
-        : '请检查网络后重新进入启动页';
+      if (loading) {
+        $('feedTitle').textContent = '正在同步官方内容…';
+        $('feedSub').textContent = '活动、公告、资讯均来自官方启动器数据源';
+      } else if (!all.length && data.failed) {
+        $('feedTitle').textContent = '相关内容暂时无法加载';
+        $('feedSub').textContent = '请检查网络后重新进入启动页';
+      } else {
+        $('feedTitle').textContent = `暂无${label}`;
+        $('feedSub').textContent = `官方${label}内容将在此展示`;
+      }
       $('feedMore').textContent = '';
       $('feedCoverLabel').textContent = label;
       cover.classList.add('noimg');
@@ -1503,16 +1640,30 @@
 
   $('btnAllGames').onclick = e => { e.stopPropagation(); $('gameMenu').classList.toggle('on'); };
   $('gameMenu').onclick = e => e.stopPropagation();
-  document.addEventListener('click', () => $('gameMenu').classList.remove('on'));
+  document.addEventListener('click', () => {
+    $('gameMenu').classList.remove('on');
+    $('preWrap').classList.remove('open');
+  });
   $('btnMhyy').onclick = () => send({ type: 'mhyy' });
-  $('btnPre').onclick = () => {
+  $('btnPre').onclick = e => {
+    e.stopPropagation();
     const p = state.pre || {};
-    if (p.phase === 'running' || p.phase === 'verifying') return send({ type: 'prePause' });
-    if (p.phase === 'paused') return send({ type: 'preResume' });
-    if (p.phase === 'pausing' || p.phase === 'cancelling') return;
+    const active = !!p.phase && ['running', 'pausing', 'paused', 'verifying', 'done', 'failed'].includes(p.phase);
+    if (active) {
+      $('preWrap').classList.add('open');
+      if (p.phase === 'running') send({ type: 'prePause' });
+      else if (p.phase === 'paused') send({ type: 'preResume' });
+      return;
+    }
+    const game = state.games.find(x => x.key === state.selected);
+    if (game && game.prePlan) {
+      window.mikoPrePlan(game.prePlan);
+      return;
+    }
     toast('正在获取预下载资源信息…');
     send({ type: 'preOpen' });
   };
+  $('preWrap').addEventListener('click', e => e.stopPropagation());
   $('preToggle').onclick = e => {
     e.stopPropagation();
     const p = state.pre || {};
@@ -1521,8 +1672,9 @@
   };
   $('preAbort').onclick = e => {
     e.stopPropagation();
-    send({ type: 'preCancel' });
-    toast('已取消预下载');
+    send({ type: 'preClear' });
+    $('preWrap').classList.remove('open');
+    toast('已清除预下载内容');
   };
   $('preClose').onclick = closePreDialog;
   $('preDismiss').onclick = closePreDialog;
@@ -1581,6 +1733,7 @@
   $('gsReserve').onclick = () => setUiFlag('showReserve', !(state.showReserve !== false));
   $('gsMhyy').onclick = () => setUiFlag('showMhyy', !(state.showMhyy !== false));
   $('gsFeed').onclick = () => setUiFlag('showFeed', !(state.showFeed !== false));
+  $('gsGameText').onclick = () => setUiFlag('showGameText', !(state.showGameText !== false));
 
   $('btnSaveBg').onclick = () => send({ type: 'saveBg' });
   $('btnPause').onclick = () => send({ type: 'pauseToggle' });
@@ -1590,7 +1743,10 @@
     toast('该动态壁纸无法播放，已显示静态壁纸');
   });
   bgVideo.addEventListener('playing', () => bgImage.classList.add('hide'));
-  bgVideo.addEventListener('pause', () => bgImage.classList.remove('hide'));
+  bgVideo.addEventListener('pause', () => {
+    bgVideo.classList.remove('on');
+    bgImage.classList.remove('hide');
+  });
   bgVideo.addEventListener('ended', () => { bgVideo.currentTime = 0; bgVideo.play().catch(() => {}); });
 
   send({ type: 'ready' });

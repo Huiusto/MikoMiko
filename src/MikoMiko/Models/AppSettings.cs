@@ -30,6 +30,7 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _showReserve = true;
     [ObservableProperty] private bool _showMhyy = true;
     [ObservableProperty] private bool _showFeed = true;
+    [ObservableProperty] private bool _showGameText = true;
     [ObservableProperty] private string _closeAction = "Tray";    // Tray / Exit / Ask
 
     /// <summary>启动首页、视频页与启动页三选一：勾选其一时自动取消另外两个。</summary>

@@ -15,7 +15,7 @@ public static class GamePreDownloadService
 {
     private const string LauncherId = "jGHBHlcOq1";
     private const string PackageApi = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGamePackages";
-    private const string UserAgent = "MikoMiko/0.1.76";
+    private const string UserAgent = "MikoMiko/0.1.77";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
@@ -25,6 +25,7 @@ public static class GamePreDownloadService
         ["starrail"] = "hkrpg_cn",
         ["zzz"] = "nap_cn",
         ["bh3"] = "bh3_cn",
+        ["hyg"] = "hyg_cn",
     };
 
     private static readonly Dictionary<string, string> LanguageLabels = new()
@@ -40,6 +41,10 @@ public static class GamePreDownloadService
     private static readonly Dictionary<string, DateTime> PackageFetched = new();
     private static readonly Dictionary<string, Plan> Plans = new();
     private static readonly Dictionary<string, Job> Jobs = new();
+    private static int _planPrefetchStarted;
+
+    /// <summary>某个游戏的预下载计划已在后台取好。</summary>
+    public static event Action<string>? PlanReady;
 
     public sealed record AudioOption(string Language, string Label, long Size, int Parts);
 
@@ -72,6 +77,7 @@ public static class GamePreDownloadService
         public string Md5 { get; init; } = "";
         public long Size { get; init; }
         public string Language { get; init; } = "";
+        public string Name { get; init; } = "";
     }
 
     private sealed class Plan
@@ -81,6 +87,7 @@ public static class GamePreDownloadService
         public string CurrentVersion { get; init; } = "";
         public string Mode { get; init; } = "full";
         public string Directory { get; init; } = "";
+        public bool ChunkMode { get; init; }
         public List<PackageFile> GameFiles { get; init; } = new();
         public Dictionary<string, List<PackageFile>> AudioFiles { get; init; } = new();
         public long GameSize => GameFiles.Sum(x => x.Size);
@@ -128,6 +135,46 @@ public static class GamePreDownloadService
             var eta = Speed > 0 ? (long)Math.Max(0, (Total - Done) / Speed) : 0;
             return new Status(GameKey, Phase, Plan.Version, Done, Total, Speed, eta,
                 IncludeGame, Languages, Error);
+        }
+    }
+
+    /// <summary>预下载计划已在启动页后台取到时，点击按钮可直接展示，不再重新查接口。</summary>
+    public static PlanInfo? GetCachedPlan(string key)
+    {
+        lock (Gate)
+        {
+            return Plans.TryGetValue(key, out var plan) ? plan.ToInfo() : null;
+        }
+    }
+
+    /// <summary>启动页打开后后台把各游戏预下载计划取好，用户点预下载时直接弹内容。</summary>
+    public static async Task PrefetchAllAsync()
+    {
+        if (Interlocked.Exchange(ref _planPrefetchStarted, 1) == 1) return;
+        try
+        {
+            var tasks = BizMap.Keys.Select(PrefetchPlanAsync).ToArray();
+            await Task.WhenAll(tasks).ConfigureAwait(false);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _planPrefetchStarted, 0);
+        }
+    }
+
+    public static async Task PrefetchPlanAsync(string key)
+    {
+        try
+        {
+            await EnsurePlanAsync(key).ConfigureAwait(false);
+        }
+        catch
+        {
+            // 预取失败时点击预下载仍会再试一次
+        }
+        finally
+        {
+            PlanReady?.Invoke(key);
         }
     }
 
@@ -230,7 +277,7 @@ public static class GamePreDownloadService
             {
                 try
                 {
-                    var part = PartPath(job.Plan.Directory, file.Url);
+                    var part = PartPath(job.Plan, file);
                     if (File.Exists(part)) File.Delete(part);
                 }
                 catch { }
@@ -240,6 +287,52 @@ public static class GamePreDownloadService
                 if (Jobs.TryGetValue(key, out var current) && current == job) Jobs.Remove(key);
             }
         });
+    }
+
+    /// <summary>清除已下载/下载中的预下载内容：取消任务、删除缓存块和 predownload 标记。</summary>
+    public static async Task ClearAsync(string key)
+    {
+        Job? job = null;
+        lock (Gate) Jobs.TryGetValue(key, out job);
+        if (job is not null)
+        {
+            job.CancelRequested = true;
+            job.Phase = "cancelling";
+            try { job.Cts.Cancel(); } catch { }
+            try { if (job.Runner is not null) await job.Runner.ConfigureAwait(false); } catch { }
+        }
+
+        Plan? plan = null;
+        lock (Gate)
+        {
+            Plans.TryGetValue(key, out plan);
+            Jobs.Remove(key);
+            Plans.Remove(key);
+        }
+        if (plan is null) return;
+
+        try
+        {
+            if (plan.ChunkMode)
+            {
+                var chunkDir = Path.Combine(plan.Directory, "chunk");
+                if (Directory.Exists(chunkDir)) Directory.Delete(chunkDir, true);
+            }
+            else
+            {
+                var files = BuildFiles(plan, true, plan.AudioFiles.Keys.ToList());
+                foreach (var file in files)
+                {
+                    foreach (var path in new[] { FinalPath(plan, file), PartPath(plan, file) })
+                    {
+                        try { if (File.Exists(path)) File.Delete(path); } catch { }
+                    }
+                }
+            }
+        }
+        catch { }
+
+        RemovePredownloadMarker(plan.Directory);
     }
 
     private static void ResumeCore(Job job)
@@ -262,7 +355,7 @@ public static class GamePreDownloadService
             foreach (var file in files)
             {
                 job.Cts.Token.ThrowIfCancellationRequested();
-                var finalPath = FinalPath(job.Plan.Directory, file.Url);
+                var finalPath = FinalPath(job.Plan, file);
                 if (File.Exists(finalPath) && new FileInfo(finalPath).Length == file.Size)
                 {
                     completed += file.Size;
@@ -270,7 +363,8 @@ public static class GamePreDownloadService
                     continue;
                 }
 
-                var partPath = PartPath(job.Plan.Directory, file.Url);
+                var partPath = PartPath(job.Plan, file);
+                Directory.CreateDirectory(Path.GetDirectoryName(partPath)!);
                 var have = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
                 if (have > file.Size) have = 0;
 
@@ -341,8 +435,8 @@ public static class GamePreDownloadService
                 job.Phase = "running";
             }
 
-            if (job.IncludeGame)
-                WritePredownloadMarker(job.Plan, job.Languages);
+            if (job.IncludeGame || job.Plan.ChunkMode)
+                WritePredownloadMarker(job.Plan, job.Plan.ChunkMode ? new[] { "zh-cn" } : job.Languages);
             job.Phase = "done";
             job.Done = job.Total;
             job.Speed = 0;
@@ -363,7 +457,7 @@ public static class GamePreDownloadService
     private static List<PackageFile> BuildFiles(Plan plan, bool includeGame, IReadOnlyList<string> languages)
     {
         var files = new List<PackageFile>();
-        if (includeGame) files.AddRange(plan.GameFiles);
+        if (includeGame || plan.ChunkMode) files.AddRange(plan.GameFiles);
         foreach (var language in languages.Distinct())
         {
             if (plan.AudioFiles.TryGetValue(language, out var audio)) files.AddRange(audio);
@@ -387,12 +481,27 @@ public static class GamePreDownloadService
         }
 
         if (!BizMap.TryGetValue(key, out var biz)) return null;
-        var node = await GetPackageNodeAsync(biz).ConfigureAwait(false);
-        if (node is null) return null;
 
-        if (!node.Value.TryGetProperty("pre_download", out var pre) ||
+        // Sophon chunk 游戏（绝区零、星布谷地等）的预下载必须走 getGameBranches：
+        // getGamePackages 里的 pre_download 对 chunk 游戏可能是当前正式版本（例如
+        // 绝区零 3.3.0 的 major），拿它判断“已是最新”会误判成没有预下载资源。
+        // 官方启动器与 Starward 都读取 pre_download 分支，把新增 chunk 落到
+        // <游戏目录>/chunk，并写入 config.ini 的 predownload。
+        if (key is "zzz" or "hyg")
+        {
+            var chunkPlan = await BuildChunkPlanAsync(key, dir, installed).ConfigureAwait(false);
+            if (chunkPlan is not null) return chunkPlan;
+        }
+
+        var node = await GetPackageNodeAsync(biz).ConfigureAwait(false);
+
+        if (node is null || !node.Value.TryGetProperty("pre_download", out var pre) ||
             pre.ValueKind != JsonValueKind.Object)
-            return null;
+        {
+            return key is "zzz" or "hyg"
+                ? null
+                : await BuildChunkPlanAsync(key, dir, installed).ConfigureAwait(false);
+        }
 
         var patch = default(JsonElement?);
         if (pre.TryGetProperty("patches", out var patches) && patches.ValueKind == JsonValueKind.Array)
@@ -454,6 +563,129 @@ public static class GamePreDownloadService
 
         lock (Gate) Plans[key] = plan;
         return plan;
+    }
+
+    /// <summary>
+    /// chunk 预下载计划：读取官方 pre_download 分支的 build/manifests，
+    /// 去掉正式版本已有的 chunk，只下载新增块，和官方启动器的缓存布局一致。
+    /// </summary>
+    private static async Task<Plan?> BuildChunkPlanAsync(string key, string dir, string installed)
+    {
+        var preBuild = await GameInstallApi.GetChunkBuildAsync(key, "zh-cn", true).ConfigureAwait(false);
+        if (preBuild is null || string.IsNullOrWhiteSpace(preBuild.Version) ||
+            string.Equals(preBuild.Version, installed, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        var mainBuild = await GameInstallApi.GetChunkBuildAsync(key, "zh-cn", false).ConfigureAwait(false);
+        var oldChunks = mainBuild is null
+            ? new List<(SophonChunk Chunk, GameInstallApi.ChunkManifestInfo Manifest)>()
+            : await LoadChunksAsync(mainBuild.Manifests, "zh-cn").ConfigureAwait(false);
+        var oldChunkIds = new HashSet<string>(
+            oldChunks.Select(x => x.Chunk.Id), StringComparer.OrdinalIgnoreCase);
+
+        var plan = new Plan
+        {
+            GameKey = key,
+            Version = preBuild.Version,
+            CurrentVersion = installed,
+            Mode = "chunk",
+            Directory = dir,
+            ChunkMode = true,
+        };
+
+        var newChunks = await LoadChunksAsync(preBuild.Manifests, "zh-cn").ConfigureAwait(false);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (chunk, manifest) in newChunks)
+        {
+            if (string.IsNullOrWhiteSpace(chunk.Id) || chunk.CompressedSize <= 0) continue;
+            if (oldChunkIds.Contains(chunk.Id) || !seen.Add(chunk.Id)) continue;
+            plan.GameFiles.Add(new PackageFile
+            {
+                Url = JoinUrl(manifest.ChunkUrlPrefix, manifest.ChunkUrlSuffix, chunk.Id),
+                Md5 = chunk.CompressedMd5,
+                Size = chunk.CompressedSize,
+                Language = "zh-cn",
+                Name = chunk.Id,
+            });
+        }
+
+        if (plan.GameFiles.Count == 0) return null;
+        lock (Gate) Plans[key] = plan;
+        return plan;
+    }
+
+    private static async Task<List<(SophonChunk Chunk, GameInstallApi.ChunkManifestInfo Manifest)>>
+        LoadChunksAsync(IEnumerable<GameInstallApi.ChunkManifestInfo> manifests, string language)
+    {
+        var jobs = manifests.Where(x => UseManifest(x, language)).ToList();
+        var gate = new SemaphoreSlim(8, 8);
+        var results = new List<(SophonChunk, GameInstallApi.ChunkManifestInfo)>();
+        var sync = new object();
+
+        async Task OneAsync(GameInstallApi.ChunkManifestInfo manifest)
+        {
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                var bytes = await DownloadManifestAsync(manifest).ConfigureAwait(false);
+                var files = SophonManifest.Parse(bytes);
+                lock (sync)
+                {
+                    foreach (var file in files)
+                    foreach (var chunk in file.Chunks)
+                        if (!string.IsNullOrWhiteSpace(chunk.Id))
+                            results.Add((chunk, manifest));
+                }
+            }
+            catch
+            {
+                // 单个分类清单失败不影响其他块
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        await Task.WhenAll(jobs.Select(OneAsync)).ConfigureAwait(false);
+        return results;
+    }
+
+    private static bool UseManifest(GameInstallApi.ChunkManifestInfo manifest, string language)
+    {
+        // 只取基础游戏清单和当前语音清单；其余 matching_field 是分类资源/其他语言，
+        // 例如 10108、ja-jp-10108，不能全部算进预下载计划。
+        var field = manifest.MatchingField;
+        return string.Equals(field, "game", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(field, language, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(field, "mini-" + language, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static async Task<byte[]> DownloadManifestAsync(GameInstallApi.ChunkManifestInfo info)
+    {
+        var url = JoinUrl(info.ManifestUrlPrefix, info.ManifestUrlSuffix, info.ManifestId);
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+        using var response = await Http.SendAsync(request).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        var raw = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+        if (!info.ManifestCompressed) return raw;
+        try
+        {
+            using var decompressor = new ZstdSharp.Decompressor();
+            return decompressor.Unwrap(raw).ToArray();
+        }
+        catch
+        {
+            return raw;
+        }
+    }
+
+    private static string JoinUrl(string prefix, string suffix, string id)
+    {
+        var p = (prefix ?? "").TrimEnd('/');
+        var s = suffix ?? "";
+        return p + "/" + id + s;
     }
 
     private static IEnumerable<PackageFile> ReadFiles(JsonElement root, string languageField)
@@ -526,13 +758,12 @@ public static class GamePreDownloadService
         return Convert.ToHexString(hash);
     }
 
-    private static string FinalPath(string dir, string url)
-    {
-        var name = FileNameFromUrl(url);
-        return Path.Combine(dir, name);
-    }
+    private static string FinalPath(Plan plan, PackageFile file) =>
+        plan.ChunkMode
+            ? Path.Combine(plan.Directory, "chunk", file.Name)
+            : Path.Combine(plan.Directory, FileNameFromUrl(file.Url));
 
-    private static string PartPath(string dir, string url) => FinalPath(dir, url) + ".mikodl";
+    private static string PartPath(Plan plan, PackageFile file) => FinalPath(plan, file) + ".mikodl";
 
     private static string FileNameFromUrl(string url)
     {
@@ -562,6 +793,18 @@ public static class GamePreDownloadService
         {
             return true;
         }
+    }
+
+    private static void RemovePredownloadMarker(string dir)
+    {
+        try
+        {
+            var config = Path.Combine(dir, "config.ini");
+            if (!File.Exists(config)) return;
+            var lines = File.ReadAllLines(config).Where(x => !x.TrimStart().StartsWith("predownload=", StringComparison.OrdinalIgnoreCase)).ToList();
+            File.WriteAllLines(config, lines);
+        }
+        catch { }
     }
 
     private static void WritePredownloadMarker(Plan plan, IReadOnlyList<string> languages)

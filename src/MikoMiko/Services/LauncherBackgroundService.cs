@@ -14,7 +14,9 @@ public static class LauncherBackgroundService
 {
     private const string LauncherId = "jGHBHlcOq1";
     private const string ApiBase = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getAllGameBasicInfo";
-    private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(6);
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(1);
+    private static readonly TimeSpan RetiredRetention = TimeSpan.FromDays(1);
+    private static string RetiredFile => Path.Combine(CacheDir, "retired-bg.json");
 
     private static readonly Dictionary<string, string> BizMap = new()
     {
@@ -22,6 +24,7 @@ public static class LauncherBackgroundService
         ["starrail"] = "hkrpg_cn",
         ["zzz"] = "nap_cn",
         ["bh3"] = "bh3_cn",
+        ["hyg"] = "hyg_cn",
     };
 
     private static readonly Dictionary<string, string> FallbackMap = new()
@@ -30,6 +33,7 @@ public static class LauncherBackgroundService
         ["starrail"] = "fallback_starrail.jpg",
         ["zzz"] = "fallback_zzz.jpg",
         ["bh3"] = "fallback_bh3.jpg",
+        ["hyg"] = "fallback_hyg.jpg",
     };
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };
@@ -238,20 +242,29 @@ public static class LauncherBackgroundService
         return item.VideoPath;
     }
 
-    /// <summary>启动页打开时后台把四款游戏的壁纸与动态壁纸全部拉好，切换游戏不再等待。</summary>
+    /// <summary>启动页打开时后台把所有游戏的壁纸与动态壁纸一起拉好，切换游戏不再等待。</summary>
     public static async Task PrefetchAllAsync()
     {
         if (Interlocked.Exchange(ref _prefetchStarted, 1) == 1) return;
         try
         {
-            foreach (var key in BizMap.Keys.ToList())
-            {
-                var meta = await RefreshAsync(key).ConfigureAwait(false);
-                if (meta == null || meta.Items.Count == 0) continue;
-                BackgroundReady?.Invoke(key);
+            var keys = BizMap.Keys.ToList();
 
-                using var gate = new SemaphoreSlim(2);
-                var jobs = new List<Task>();
+            // 先并行刷新全部游戏的元数据与静态图，这样切游戏时首帧已经在本地。
+            var metas = await Task.WhenAll(keys.Select(k => RefreshAsync(k))).ConfigureAwait(false);
+            for (var i = 0; i < keys.Count; i++)
+            {
+                if (metas[i] is { Items.Count: > 0 }) BackgroundReady?.Invoke(keys[i]);
+            }
+
+            // 再统一预下载所有动态壁纸，最多同时 3 条，避免和当前播放的视频抢带宽。
+            using var gate = new SemaphoreSlim(3);
+            var jobs = new List<Task>();
+            for (var i = 0; i < keys.Count; i++)
+            {
+                var key = keys[i];
+                var meta = metas[i];
+                if (meta == null) continue;
                 foreach (var item in meta.Items)
                 {
                     if (string.IsNullOrWhiteSpace(item.VideoUrl) || item.VideoPath != null) continue;
@@ -269,8 +282,8 @@ public static class LauncherBackgroundService
                         }
                     }));
                 }
-                if (jobs.Count > 0) await Task.WhenAll(jobs).ConfigureAwait(false);
             }
+            if (jobs.Count > 0) await Task.WhenAll(jobs).ConfigureAwait(false);
             CleanupUnused();
         }
         catch
@@ -552,20 +565,77 @@ public static class LauncherBackgroundService
                 }
             }
 
+            var retired = LoadRetired();
+            var changed = false;
+            var now = DateTime.UtcNow;
+
             foreach (var file in Directory.GetFiles(CacheDir))
             {
                 var name = Path.GetFileName(file);
+                if (name.Equals("retired-bg.json", StringComparison.OrdinalIgnoreCase)) continue;
                 if (name.StartsWith("official_", StringComparison.OrdinalIgnoreCase) &&
                     name.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                     continue;
-                if (keep.Contains(name)) continue;
+                // 用户手动设置的背景不参与官方壁纸替换。
+                if (name.StartsWith("custom-", StringComparison.OrdinalIgnoreCase)) continue;
+
+                if (keep.Contains(name))
+                {
+                    if (retired.Remove(name)) changed = true;
+                    continue;
+                }
+
                 if (DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < TimeSpan.FromMinutes(10)) continue;
-                File.Delete(file);
+
+                if (!retired.TryGetValue(name, out var retiredAt))
+                {
+                    // 新壁纸已经安装完成，旧文件从这里开始计时，满 24 小时再删除。
+                    retired[name] = now;
+                    changed = true;
+                    continue;
+                }
+
+                if (now - retiredAt < RetiredRetention) continue;
+
+                try { File.Delete(file); } catch { }
+                retired.Remove(name);
+                changed = true;
             }
+
+            if (changed) SaveRetired(retired);
         }
         catch
         {
             // 忽略
+        }
+    }
+
+    private static Dictionary<string, DateTime> LoadRetired()
+    {
+        try
+        {
+            if (!File.Exists(RetiredFile)) return new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+            var data = JsonSerializer.Deserialize<Dictionary<string, DateTime>>(File.ReadAllText(RetiredFile));
+            return data == null
+                ? new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, DateTime>(data, StringComparer.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
+    private static void SaveRetired(Dictionary<string, DateTime> retired)
+    {
+        try
+        {
+            Directory.CreateDirectory(CacheDir);
+            File.WriteAllText(RetiredFile, JsonSerializer.Serialize(retired));
+        }
+        catch
+        {
+            // 清理记录写失败时下次重新计时
         }
     }
 }

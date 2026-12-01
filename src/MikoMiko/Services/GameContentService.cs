@@ -26,6 +26,7 @@ public static class GameContentService
         ["starrail"] = ("64kMb5iAWu", "崩坏：星穹铁道"),
         ["zzz"] = ("x6znKlJ0xK", "绝区零"),
         ["bh3"] = ("osvnlOc0S8", "崩坏3"),
+        ["hyg"] = ("ERYDdvf0w8", "星布谷地"),
     };
 
     public static async Task<Content> LoadAsync(string key)
@@ -36,7 +37,7 @@ public static class GameContentService
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.UserAgent.ParseAdd("MikoMiko/0.1.76 HoYoPlay/1.0");
+            request.Headers.UserAgent.ParseAdd("MikoMiko/0.1.77 HoYoPlay/1.0");
             using var response = await Http.SendAsync(request).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return new Content(info.Name, Array.Empty<Post>());
 
@@ -116,7 +117,7 @@ public static class GameContentService
                     HttpMethod.Get,
                     $"https://bbs-api.miyoushe.com/post/wapi/getPostFull?post_id={postId}");
                 request.Headers.UserAgent.ParseAdd(
-                    "Mozilla/5.0 (Linux; Android 13; MikoMiko/0.1.76) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+                    "Mozilla/5.0 (Linux; Android 13; MikoMiko/0.1.77) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
                 request.Headers.Referrer = new Uri("https://www.miyoushe.com/");
                 using var response = await Http.SendAsync(request, timeout.Token).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode) return;
@@ -130,9 +131,20 @@ public static class GameContentService
                     return;
 
                 var cover = Str(detail, "cover").Trim();
+                if (cover.Length == 0 && detail.TryGetProperty("images", out var images) &&
+                    images.ValueKind == JsonValueKind.Array)
+                {
+                    // 不少活动帖没有 cover 字段，但会返回 images 数组，取第一张作为封面。
+                    foreach (var image in images.EnumerateArray())
+                    {
+                        if (image.ValueKind != JsonValueKind.String) continue;
+                        var candidate = image.GetString();
+                        if (!string.IsNullOrWhiteSpace(candidate)) { cover = candidate.Trim(); break; }
+                    }
+                }
                 if (cover.Length == 0)
                 {
-                    // 少数帖子没有 cover 字段，退而取正文第一张官方图片。
+                    // 仍没有封面时，退而取正文第一张官方图片。
                     var content = Str(detail, "content");
                     var match = Regex.Match(
                         content,

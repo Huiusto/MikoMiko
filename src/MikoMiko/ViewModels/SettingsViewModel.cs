@@ -134,11 +134,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private static string LatestChangelogEntry => Loc.Instance.Language switch
     {
         "zh-TW" =>
-            "0.1.76 · 抽卡記錄：每個卡池顯示目前已墊抽數與距離保底還差多少；啟動頁：統一所有遊戲的「開始遊戲」按鈕位置，定位後 DX12 勾選佔用原「定位遊戲」位置；預下載按鈕背景完全透明；網頁頁推薦網頁新增「小說推薦：妹物語」，懸浮顯示掃碼圖並在軟體內打開。",
+            "0.1.77 · 啟動頁：星布谷地正式上線並加入全部遊戲，移除預約卡片，使用官方圖標、背景與星系綠配色，可在軟體內取得、定位與啟動；重裝軟體後會自動從官方啟動器目錄找回已安裝遊戲，只有官方存在預下載資源時才顯示預下載入口，絕區零等 chunk 遊戲依官方 pre_download 分支讀取新增資源包；右下角主按鈕、定位行與提示文字按新稿重新對齊。",
         "en-US" =>
-            "0.1.76 · Gacha pool cards now show current pity and pulls left to the guaranteed top-tier drop. Start Game stays put across all games, and Use DX12 replaces the Locate button slot, and the pre-download button background is fully transparent. Web adds Novel Recommendation: Sister Story with a QR preview on hover and in-app navigation.",
+            "0.1.77 · Launch: Petit Planet is live and joins All Games, its reservation card is removed, and it uses the official icon, background and green accent, with in-app install, locate and launch. Reinstalling the app now restores installed game paths from the official launcher folders, the pre-download entry appears only when official pre-download resources exist, and chunk games such as ZZZ read the new packages from the official pre_download branch, and the bottom-right main button, locate row and hint text follow the new layout.",
         _ =>
-            "0.1.76 · 抽卡记录：每个卡池新增「已垫 X 抽 · 距保底 N 抽」，直接显示当前垫抽进度；启动页：统一所有游戏的「开始游戏」按钮位置，定位后 DX12 勾选占用原「定位游戏」位置；预下载按钮背景完全透明；网页页推荐网页新增「小说推荐：妹物语」，悬浮显示扫码图并可在软件内打开。",
+            "0.1.77 · 启动页：星布谷地正式上线并加入全部游戏，移除预约卡片，使用官方图标、背景与星系绿配色，可在软件内获取、定位与启动；重装软件后会自动从官方启动器目录找回已安装游戏，只有官方存在预下载资源时才显示预下载入口，绝区零等 chunk 游戏按官方 pre_download 分支读取新增资源包；右下角主按钮、定位行与提示文字按新稿重新对齐。",
     };
 
     private static readonly string[] ChangelogKaomoji =
@@ -157,7 +157,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var builder = new StringBuilder();
         var title = lines[0];
         var versions = lines.Skip(1).Where(line => line.StartsWith("0.1.", StringComparison.Ordinal)).ToList();
-        var hasLatest = versions.Any(line => line.StartsWith("0.1.76", StringComparison.Ordinal));
+        var hasLatest = versions.Any(line => line.StartsWith("0.1.77", StringComparison.Ordinal));
         if (!hasLatest) versions.Insert(0, LatestChangelogEntry);
 
         builder.AppendLine(title);

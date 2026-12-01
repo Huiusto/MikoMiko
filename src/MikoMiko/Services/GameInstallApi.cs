@@ -12,6 +12,7 @@ public static class GameInstallApi
 {
     private const string LauncherId = "jGHBHlcOq1";
     private const string PackageApi = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGamePackages";
+    private const string BranchApi = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGameBranches";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
     private static readonly Dictionary<string, string> BizMap = new()
     {
@@ -19,6 +20,7 @@ public static class GameInstallApi
         ["starrail"] = "hkrpg_cn",
         ["zzz"] = "nap_cn",
         ["bh3"] = "bh3_cn",
+        ["hyg"] = "hyg_cn",
     };
 
     public sealed class ChunkManifestInfo
@@ -61,7 +63,8 @@ public static class GameInstallApi
     }
 
     /// <summary>官方 Sophon chunk 构建信息：当前正式版本 + 需要下载的清单。</summary>
-    public static async Task<ChunkBuildInfo?> GetChunkBuildAsync(string gameKey, string language)
+    public static async Task<ChunkBuildInfo?> GetChunkBuildAsync(
+        string gameKey, string language, bool preDownload = false)
     {
         var biz = BizMap.TryGetValue(gameKey, out var b) ? b : null;
         if (string.IsNullOrEmpty(biz)) return null;
@@ -70,8 +73,7 @@ public static class GameInstallApi
 
         try
         {
-            var branchUrl = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGameBranches" +
-                            $"?launcher_id={LauncherId}&language={language}&game_ids[]={gameId}";
+            var branchUrl = $"{BranchApi}?launcher_id={LauncherId}&language={language}&game_ids[]={gameId}";
             using var branchDoc = await GetJsonAsync(branchUrl).ConfigureAwait(false);
             if (branchDoc == null) return null;
             if (!branchDoc.RootElement.TryGetProperty("data", out var data) ||
@@ -79,7 +81,8 @@ public static class GameInstallApi
                 branches.ValueKind != JsonValueKind.Array || branches.GetArrayLength() == 0)
                 return null;
 
-            var package = branches[0].TryGetProperty("main", out var main) && main.ValueKind == JsonValueKind.Object
+            var branchField = preDownload ? "pre_download" : "main";
+            var package = branches[0].TryGetProperty(branchField, out var main) && main.ValueKind == JsonValueKind.Object
                 ? main : default;
             if (package.ValueKind != JsonValueKind.Object) return null;
             var packageId = Str(package, "package_id");
@@ -178,7 +181,8 @@ public static class GameInstallApi
         {
             // 接口异常时返回空信息
         }
-        return ("", 0);
+        var chunk = await GetChunkBuildAsync(gameKey, "zh-cn").ConfigureAwait(false);
+        return chunk is null ? ("", 0) : (chunk.Version, chunk.TotalUncompressedBytes);
     }
 
     public static async Task<InstallPackage?> GetInstallPackageAsync(string gameKey, string language)
@@ -273,6 +277,7 @@ public static class GameInstallApi
         "hkrpg_cn" => "64kMb5iAWu",
         "nap_cn" => "x6znKlJ0xK",
         "bh3_cn" => "osvnlOc0S8",
+        "hyg_cn" => "ERYDdvf0w8",
         _ => "",
     };
 
