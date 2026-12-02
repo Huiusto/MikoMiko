@@ -371,6 +371,7 @@ public sealed class MiHoYoLoginService
             ("bh3_cn", "崩坏3", "#E86A9A", 1),
             ("bh2_cn", "崩坏学园2", "#7EC8E3", 3),
             ("nxx_cn", "未定事件簿", "#C9A063", 4),
+            ("hyg_cn", "星布谷地", "#7FB6E8", 10),
         };
 
         var result = new List<GameRole>();

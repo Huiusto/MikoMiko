@@ -43,8 +43,8 @@ public sealed partial class UploadViewModel : ObservableObject
         new UploadSection { Name = "崩坏3", Slug = "bh3", Accent = "#4EA4DD", ImagePath = "pack://application:,,,/Assets/Sections/bh3.jpg" },
         new UploadSection { Name = "未定事件簿", Slug = "wd", Accent = "#C56C87", ImagePath = "pack://application:,,,/Assets/Sections/wd.jpg" },
         new UploadSection { Name = "原神", Slug = "ys", Accent = "#6AA9D8", ImagePath = "pack://application:,,,/Assets/Sections/ys.jpg" },
-        new UploadSection { Name = "崩坏：星穹铁道", Slug = "sr", Accent = "#8A83D6", ImagePath = "pack://application:,,,/Assets/Sections/sr.png" },
-        new UploadSection { Name = "绝区零", Slug = "zzz", Accent = "#D2A53A", ImagePath = "pack://application:,,,/Assets/Sections/zzz.png" },
+        new UploadSection { Name = "崩坏：星穹铁道", Slug = "sr", Accent = "#8A83D6", ImagePath = "pack://application:,,,/Assets/Sections/zzz.png" },
+        new UploadSection { Name = "绝区零", Slug = "zzz", Accent = "#D2A53A", ImagePath = "pack://application:,,,/Assets/Sections/sr.png" },
         new UploadSection { Name = "星布谷地", Slug = "planet", Accent = "#63B68B", ImagePath = "pack://application:,,,/Assets/Sections/planet.png" },
         new UploadSection { Name = "崩坏：因缘精灵", Slug = "hna", Accent = "#8E7BC4", ImagePath = "pack://application:,,,/Assets/Sections/hna.png" },
     });

@@ -304,6 +304,70 @@
                                 <TextBlock Text="游戏角色显示" FontSize="13.5" FontWeight="SemiBold" />
                                 <TextBlock Text="勾选要展示的游戏，使用箭头调整顺序。" FontSize="11"
                                            Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,4,0,10" />
+                                <!-- 0.1.80：角色卡每行数量，默认四款，可切回三款 -->
+                                <Border Background="{DynamicResource Brush.Card}" CornerRadius="9"
+                                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                        Padding="10,8" Margin="0,0,0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="每行显示" FontSize="11.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="角色卡排列数量" FontSize="10"
+                                                       Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <Button Width="58" Height="28" Padding="0" Cursor="Hand" Focusable="False"
+                                                    Command="{Binding SetGameColumnsCommand}" CommandParameter="3">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border x:Name="Bd" CornerRadius="7" Background="Transparent"
+                                                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                                                            <TextBlock x:Name="Tx" Text="三款" FontSize="11"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding GameColumns}" Value="3">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.TagBlueBg}" />
+                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.TagBlue}" />
+                                                                <Setter TargetName="Tx" Property="Foreground" Value="{DynamicResource Brush.TagBlue}" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            <Button Width="58" Height="28" Padding="0" Cursor="Hand" Focusable="False" Margin="6,0,0,0"
+                                                    Command="{Binding SetGameColumnsCommand}" CommandParameter="4">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border x:Name="Bd" CornerRadius="7" Background="Transparent"
+                                                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                                                            <TextBlock x:Name="Tx" Text="四款" FontSize="11"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                       Foreground="{DynamicResource Brush.TextSecondary}" />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding GameColumns}" Value="4">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.TagBlueBg}" />
+                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.TagBlue}" />
+                                                                <Setter TargetName="Tx" Property="Foreground" Value="{DynamicResource Brush.TagBlue}" />
+                                                            </DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
                                 <ItemsControl ItemsSource="{Binding Games}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -355,7 +419,7 @@
                     <ItemsControl ItemsSource="{Binding VisibleGames}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <UniformGrid Columns="3" />
+                                <UniformGrid Columns="{Binding GameColumns}" />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>

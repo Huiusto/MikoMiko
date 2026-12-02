@@ -225,16 +225,16 @@ public sealed class MiyousheApi
             var n when n.Contains("崩坏3") || n.Contains("崩坏三") => "ic_section_honkai3",
             var n when n.Contains("未定事件簿") => "ic_section_tot",
             var n when n.Contains("原神") => "ic_section_genshin",
-            var n when n.Contains("星穹") || n.Contains("星铁") => "ic_section_starrail",
-            var n when n.Contains("绝区零") => "ic_section_zzz",
+            var n when n.Contains("星穹") || n.Contains("星铁") => "ic_section_zzz",
+            var n when n.Contains("绝区零") => "ic_section_starrail",
             var n when n.Contains("星布谷地") => "ic_section_starbud",
             var n when n.Contains("因缘精灵") => "ic_section_yinyuan",
             _ => gameId switch
             {
                 2 => "ic_section_genshin",
                 1 => "ic_section_honkai3",
-                6 => "ic_section_starrail",
-                8 => "ic_section_zzz",
+                6 => "ic_section_zzz",
+                8 => "ic_section_starrail",
                 _ => "",
             },
         };

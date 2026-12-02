@@ -58,6 +58,22 @@ public sealed partial class MineViewModel : ObservableObject
     public bool HasNoCollections => MyCollections.Count == 0;
     public bool IsGuest => !IsLoggedIn;
 
+    /// <summary>角色卡每行数量：默认四款，也允许切回三款。</summary>
+    public int GameColumns => _settings.GameColumns == 3 ? 3 : 4;
+
+    public bool FourGamesPerRow
+    {
+        get => GameColumns == 4;
+        set
+        {
+            var columns = value ? 4 : 3;
+            if (_settings.GameColumns == columns) return;
+            _settings.GameColumns = columns;
+            OnPropertyChanged(nameof(GameColumns));
+            OnPropertyChanged(nameof(FourGamesPerRow));
+        }
+    }
+
     [ObservableProperty] private UserProfile _profile;
     [ObservableProperty] private bool _isLoggedIn;
     [ObservableProperty] private bool _isGameSettingsOpen;
@@ -694,6 +710,9 @@ public sealed partial class MineViewModel : ObservableObject
     private void ToggleGameSettings() => IsGameSettingsOpen = !IsGameSettingsOpen;
 
     [RelayCommand]
+    private void SetGameColumns(string? columns) => FourGamesPerRow = columns != "3";
+
+    [RelayCommand]
     private void ToggleGameVisible(GameAccount? game)
     {
         if (game is null) return;
@@ -758,6 +777,7 @@ public sealed partial class MineViewModel : ObservableObject
             : name.Contains("崩坏3") || name.Contains("崩坏三") ? "honkai3"
             : name.Contains("崩坏学园") ? "ggz"
             : name.Contains("未定") ? "tot"
+            : name.Contains("星布谷地") ? "ic_section_starbud"
             : gameId switch
             {
                 2 => "genshin",
@@ -766,6 +786,7 @@ public sealed partial class MineViewModel : ObservableObject
                 1 => "honkai3",
                 5 => "ggz",
                 4 => "tot",
+                10 => "ic_section_starbud",
                 _ => "icon",
             };
         try
@@ -773,7 +794,7 @@ public sealed partial class MineViewModel : ObservableObject
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.UriSource = new Uri($"pack://application:,,,/Assets/{(file == "icon" ? "icon" : "Games/" + file)}.png", UriKind.Absolute);
+            bitmap.UriSource = new Uri($"pack://application:,,,/Assets/{(file == "icon" ? "icon" : file.StartsWith("ic_section_") ? file : "Games/" + file)}.png", UriKind.Absolute);
             bitmap.EndInit();
             bitmap.Freeze();
             return bitmap;

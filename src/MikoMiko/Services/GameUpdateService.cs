@@ -23,7 +23,7 @@ public static class GameUpdateService
     private static DateTime _fetchedUtc;
     private static Dictionary<string, (string Main, string Pre)> _versions = new();
 
-    public sealed record UpdateState(string MainVersion, string PreVersion, bool HasPreDownload);
+    public sealed record UpdateState(string MainVersion, string PreVersion, bool HasPreDownload, bool HasUpdate);
 
     /// <summary>返回每款游戏的官方预下载状态；网络失败时返回空缓存，不阻断启动页。</summary>
     public static async Task<Dictionary<string, UpdateState>> GetStatesAsync()
@@ -41,7 +41,11 @@ public static class GameUpdateService
             var target = pre;
             var hasPre = !string.IsNullOrWhiteSpace(pre) && !string.IsNullOrWhiteSpace(installed)
                          && !string.Equals(pre, installed, StringComparison.OrdinalIgnoreCase);
-            result[key] = new UpdateState(main, target, hasPre);
+            // 官方当前正式版本与本地 config.ini 不一致时，主按钮显示「更新游戏」。
+            var hasUpdate = !string.IsNullOrWhiteSpace(main) && !string.IsNullOrWhiteSpace(installed)
+                            && !string.Equals(main.TrimStart('v', 'V'), installed.TrimStart('v', 'V'),
+                                StringComparison.OrdinalIgnoreCase);
+            result[key] = new UpdateState(main, target, hasPre, hasUpdate);
         }
         return result;
     }
@@ -59,7 +63,7 @@ public static class GameUpdateService
         {
             using var req = new HttpRequestMessage(HttpMethod.Get,
                 $"{PackageApi}?launcher_id={LauncherId}&language=zh-cn");
-            req.Headers.TryAddWithoutValidation("User-Agent", "MikoMiko/0.1.79");
+            req.Headers.TryAddWithoutValidation("User-Agent", "MikoMiko/0.1.80");
             using var resp = await Http.SendAsync(req).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode) return _versions;
             using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));

@@ -766,7 +766,7 @@
               <div class="ic-stat">
                 <div class="ic-stat-label">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5h10v7H3zM5.5 4.5V2.8h5v1.7"/><path d="M5.8 8h4.4"/></svg>
-                  <span>安装</span>
+                  <span id="icInstallLabel">安装</span>
                 </div>
                 <div class="ic-stat-size" id="icInstallSize">0 B / 0 B</div>
                 <div class="ic-stat-speed" id="icInstallSpeed"></div>
@@ -895,6 +895,22 @@
   const $ = id => document.getElementById(id);
   const bgImage = $('bgImage'), bgVideo = $('bgVideo');
   const preloadedImages = [];
+  const feedPreload = Object.create(null);
+
+  // 「相关内容」封面在后台先全部解码，轮播到哪一条都能立刻出图。
+  function preloadFeedCovers() {
+    if (!state) return;
+    const items = (state.feed && state.feed.items) || [];
+    items.forEach(item => {
+      const src = item && item.cover;
+      if (!src || feedPreload[src]) return;
+      const img = new Image();
+      img.decoding = 'sync';
+      img.loading = 'eager';
+      img.src = src;
+      feedPreload[src] = img;
+    });
+  }
 
   // 启动页所有静态/动态中文都由 C# 按当前语言生成对照表后注入；
   // 这里对文本节点和常见属性做替换，切回中文时恢复原文。
@@ -1141,10 +1157,10 @@
       const pct = Math.max(0, Math.min(100, Number(inst.percent) || 0));
       fill.style.width = pct.toFixed(2) + '%';
       if (inst.cancelling) {
-        label.textContent = '正在取消安装…';
+        label.textContent = inst.isUpdate ? '正在取消更新…' : '正在取消安装…';
         btn.disabled = true;
       } else {
-        label.textContent = `${inst.paused ? '已暂停' : '安装中'} ${pct.toFixed(2)}%`;
+        label.textContent = `${inst.paused ? '已暂停' : (inst.isUpdate ? '更新中' : '安装中')} ${pct.toFixed(2)}%`;
         btn.disabled = false;
       }
       btn.title = '';
@@ -1153,9 +1169,9 @@
       btn.disabled = true;
       btn.title = '';
     } else if (g.located) {
-      label.textContent = '开始游戏';
+      label.textContent = g.hasUpdate ? '更新游戏' : '开始游戏';
       btn.disabled = false;
-      btn.title = '';
+      btn.title = g.hasUpdate ? `更新到 ${g.updateVersion || '最新版本'}` : '';
     } else {
       label.textContent = '获取游戏';
       btn.disabled = false;
@@ -1365,6 +1381,7 @@
     $('icDownloadSpeed').textContent = inst.downloadSpeed || '';
     $('icInstallSize').textContent = `${inst.installDone || '0 B'} / ${inst.installTotal || '0 B'}`;
     $('icInstallSpeed').textContent = inst.installSpeed || '';
+    $('icInstallLabel').textContent = inst.isUpdate ? '更新' : '安装';
   }
 
   function updateSettingsView() {
@@ -1611,6 +1628,7 @@
     const prevVideo = curBg() ? curBg().video : null;
     state = Object.assign({}, state, patch);
     if (patch.accent) applyAccent(state.accent);
+    if (patch.feed || patch.preloadImages) preloadFeedCovers();
     if (patch.backgrounds || patch.index !== undefined || patch.customBackground !== undefined)
       preloadBackgrounds();
     render();
@@ -1693,7 +1711,8 @@
       return send({ type: 'installPauseToggle' });
     }
     const game = state.games.find(x => x.key === state.selected);
-    return send({ type: game && game.located ? 'start' : 'install' });
+    if (!game || !game.located) return send({ type: 'install' });
+    return send({ type: game.hasUpdate ? 'update' : 'start' });
   };
   $('btnLocate').onclick = () => {
     if (state.install && state.install.active) return send({ type: 'cancelInstall' });

@@ -80,6 +80,8 @@ public sealed partial class AppSettings : ObservableObject
 
     // 「我的」页游戏角色展示：隐藏的游戏与展示顺序
     [ObservableProperty] private List<string> _hiddenGameIds = new();
+    // 角色卡每行数量：默认四款，可切回三款
+    [ObservableProperty] private int _gameColumns = 4;
     [ObservableProperty] private List<string> _gameOrder = new();
     [ObservableProperty] private bool _showGameRecords = true;
 

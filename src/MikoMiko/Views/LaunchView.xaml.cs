@@ -1,5 +1,8 @@
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -54,6 +57,7 @@ public partial class LaunchView : UserControl
     private string _selectedKey = "genshin";
     private List<LauncherBackgroundService.BackgroundItem> _bgItems = new();
     private readonly Dictionary<string, GameContentService.Content> _feedCache = new();
+    private readonly Dictionary<string, string> _feedCoverCache = new();
     private readonly HashSet<string> _feedLoading = new();
     private int _bgIndex;
     private bool _paused;
@@ -63,6 +67,7 @@ public partial class LaunchView : UserControl
     private bool _showFeed = true;
     private bool _showGameText = true;
     private bool _webReady;
+    private bool _webInit;
     private readonly HashSet<string> _runningGames = new();
     private List<string> _gameOrder = new();
     private Dictionary<string, GameUpdateService.UpdateState> _updateStates = new();
@@ -93,6 +98,7 @@ public partial class LaunchView : UserControl
         public long LastInstallBytes { get; set; }
         public bool Cancelling { get; set; }
         public bool OwnsTarget { get; set; }
+        public bool IsUpdate { get; set; }
 
         public double Percent => Total > 0 ? Math.Clamp(Done * 100.0 / Total, 0, 100) : 0;
     }
@@ -177,14 +183,15 @@ public partial class LaunchView : UserControl
 
     private async Task InitWebAsync()
     {
+        // 页面切回会重复触发 Loaded；WebView2 controller 不能并发创建，否则报 0x800700AA。
+        if (_webInit || _webReady) return;
+        _webInit = true;
         try
         {
             Directory.CreateDirectory(SettingsService.DataDirectory);
             PrepareFiles();
 
-            var env = await CoreWebView2Environment.CreateAsync(
-                null, Path.Combine(SettingsService.CacheDirectory, "webview2-launch"));
-            await Web.EnsureCoreWebView2Async(env);
+            await Web.EnsureCoreWebView2Async();
 
             var settings = Web.CoreWebView2.Settings;
             settings.AreDevToolsEnabled = false;
@@ -242,6 +249,7 @@ public partial class LaunchView : UserControl
         }
         catch (Exception ex)
         {
+            _webInit = false;
             MessageBox.Show("启动页初始化失败：" + ex.Message, "MikoMiko",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -329,9 +337,97 @@ public partial class LaunchView : UserControl
         _ = RefreshOfficialAsync(key);
     }
 
-    /// <summary>后台预取全部游戏的「相关内容」，包括封面图，切换游戏时不再等图片。</summary>
-    private Task PrefetchFeedsAsync() =>
-        Task.WhenAll(new[] { "genshin", "starrail", "zzz", "bh3", "hyg" }.Select(LoadFeedAsync));
+    /// <summary>后台逐个游戏预取「相关内容」，避免并发请求被米游社接口限流导致大量卡片没有封面。</summary>
+    private async Task PrefetchFeedsAsync()
+    {
+        var keys = new[] { "genshin", "starrail", "zzz", "bh3", "hyg" };
+        foreach (var key in keys)
+        {
+            await LoadFeedAsync(key).ConfigureAwait(false);
+            await Task.Delay(350).ConfigureAwait(false);
+        }
+        // 首轮失败或只拿到部分内容的游戏再补一次，封面下载不阻塞下一轮。
+        foreach (var key in keys.Where(k => !_feedCache.ContainsKey(k)))
+        {
+            await LoadFeedAsync(key).ConfigureAwait(false);
+            await Task.Delay(350).ConfigureAwait(false);
+        }
+    }
+
+    private static readonly HttpClient FeedImageHttp = new() { Timeout = TimeSpan.FromSeconds(20) };
+
+    /// <summary>把「相关内容」的封面提前下载到本地虚拟目录，卡片轮播时直接读本地图，避免现场加载空白。</summary>
+    private async Task CacheFeedCoversAsync(GameContentService.Content content)
+    {
+        var dir = Path.Combine(SettingsService.DataDirectory, "launch", "feed-cache");
+        Directory.CreateDirectory(dir);
+        using var gate = new SemaphoreSlim(4, 4);
+        var added = false;
+
+        async Task DownloadAsync(GameContentService.Post post)
+        {
+            var src = post.Cover;
+            if (string.IsNullOrWhiteSpace(src)) return;
+            if (src.StartsWith("//", StringComparison.Ordinal)) src = "https:" + src;
+            if (_feedCoverCache.ContainsKey(post.Cover)) return;
+
+            string? local = null;
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                var name = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(src)).AsSpan(0, 10));
+                var existing = Directory.EnumerateFiles(dir, name + ".*").FirstOrDefault();
+                if (existing != null)
+                {
+                    local = existing;
+                }
+                else
+                {
+                    using var request = new HttpRequestMessage(HttpMethod.Get, src);
+                    request.Headers.UserAgent.ParseAdd(
+                        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MikoMiko/" + AppInfo.Version +
+                        " AppleWebKit/537.36 Chrome/120 Safari/537.36");
+                    request.Headers.Referrer = new Uri("https://www.miyoushe.com/");
+                    using var response = await FeedImageHttp.SendAsync(request).ConfigureAwait(false);
+                    if (!response.IsSuccessStatusCode) return;
+                    var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    if (bytes.Length == 0 || bytes.Length > 12 * 1024 * 1024) return;
+                    var media = response.Content.Headers.ContentType?.MediaType?.ToLowerInvariant() ?? "";
+                    var ext = media.Contains("png") ? ".png"
+                        : media.Contains("webp") ? ".webp"
+                        : media.Contains("gif") ? ".gif"
+                        : media.Contains("jpeg") || media.Contains("jpg") ? ".jpg"
+                        : ".jpg";
+                    var path = Path.Combine(dir, name + ext);
+                    await File.WriteAllBytesAsync(path, bytes).ConfigureAwait(false);
+                    local = path;
+                }
+            }
+            catch
+            {
+                return;
+            }
+            finally
+            {
+                gate.Release();
+            }
+
+            if (local == null) return;
+            var url = ToUrl(local);
+            if (url == null) return;
+            _feedCoverCache[post.Cover] = url;
+            added = true;
+        }
+
+        await Task.WhenAll(content.Posts.Select(DownloadAsync)).ConfigureAwait(false);
+        if (added)
+        {
+            _ = Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_webReady) PushState();
+            }));
+        }
+    }
 
     /// <summary>官方启动器「相关内容」：活动 / 公告 / 资讯，直接取 HoYoPlay 数据。</summary>
     private async Task LoadFeedAsync(string key)
@@ -343,7 +439,13 @@ public partial class LaunchView : UserControl
         _ = Dispatcher.BeginInvoke(new Action(() =>
         {
             _feedLoading.Remove(key);
-            if (content.Posts.Count > 0) _feedCache[key] = content;
+            if (content.Posts.Count > 0)
+            {
+                _feedCache[key] = content;
+                if (key == _selectedKey) PushState();
+                _ = CacheFeedCoversAsync(content);
+                return;
+            }
             if (key == _selectedKey) PushState();
         }));
     }
@@ -424,6 +526,8 @@ public partial class LaunchView : UserControl
             preDownload = _updateStates.TryGetValue(game.Key, out var update) && update.HasPreDownload,
             preDownloadVisible = _updateStates.TryGetValue(game.Key, out var preState) && preState.HasPreDownload,
             preDownloadVersion = _updateStates.TryGetValue(game.Key, out var version) ? version.PreVersion : "",
+            hasUpdate = _updateStates.TryGetValue(game.Key, out var pending) && pending.HasUpdate,
+            updateVersion = _updateStates.TryGetValue(game.Key, out var pendingVersion) ? pendingVersion.MainVersion : "",
             prePlan = PrePlanFor(game.Key),
             dx12Supported = game.Key == "zzz",
             dx12Enabled = game.Key == "zzz" && IsDx12Enabled(game.Key),
@@ -482,8 +586,9 @@ public partial class LaunchView : UserControl
         {
             foreach (var post in feed.Posts)
             {
-                if (!string.IsNullOrWhiteSpace(post.Cover) && !preloadImages.Contains(post.Cover))
-                    preloadImages.Add(post.Cover);
+                if (string.IsNullOrWhiteSpace(post.Cover)) continue;
+                var cover = _feedCoverCache.TryGetValue(post.Cover, out var localCover) ? localCover : post.Cover;
+                if (!preloadImages.Contains(cover)) preloadImages.Add(cover);
             }
         }
         foreach (var gameKey in new[] { "genshin", "starrail", "zzz", "bh3", "hyg" })
@@ -578,7 +683,7 @@ public partial class LaunchView : UserControl
             title = post.Title,
             date = post.Date,
             url = post.Url,
-            cover = post.Cover,
+            cover = _feedCoverCache.TryGetValue(post.Cover, out var localCover) ? localCover : post.Cover,
         }).ToArray() ?? Array.Empty<object>();
 
         return new
@@ -614,6 +719,7 @@ public partial class LaunchView : UserControl
             active = true,
             paused = job.Pause.IsPaused,
             cancelling = job.Cancelling,
+            isUpdate = job.IsUpdate,
             percent = Math.Round(job.Percent, 1),
             stage = job.Stage,
             done = FormatSize(job.Done),
@@ -643,11 +749,11 @@ public partial class LaunchView : UserControl
         });
     }
 
-    private async Task RunInstallAsync(string key, string name, string target, string language)
+    private async Task RunInstallAsync(string key, string name, string target, string language, bool isUpdate = false)
     {
         if (_installJobs.ContainsKey(key)) return;
 
-        var job = new InstallJob { GameKey = key, Target = target };
+        var job = new InstallJob { GameKey = key, Target = target, IsUpdate = isUpdate };
         try
         {
             // 安装前目标目录为空时，整个目录都是这次安装新建的，取消可以直接清掉。
@@ -708,16 +814,16 @@ public partial class LaunchView : UserControl
             MikoNestBridge.SetLocalGamePath(key, installed);
             SaveInstalledByApp(key, installed);
             _updateStates.Remove(key);
-            Toast($"「{name}」安装完成，可以开始游戏了");
+            Toast(isUpdate ? $"「{name}」更新完成，可以开始游戏了" : $"「{name}」安装完成，可以开始游戏了");
         }
         catch (OperationCanceledException)
         {
             CleanupCancelledInstall(job);
-            Toast("已取消安装，本次写入的文件已清理");
+            Toast(isUpdate ? "已取消更新，本次写入的文件已清理" : "已取消安装，本次写入的文件已清理");
         }
         catch (Exception ex)
         {
-            Toast($"「{name}」安装失败：{ex.Message}");
+            Toast(isUpdate ? $"「{name}」更新失败：{ex.Message}" : $"「{name}」安装失败：{ex.Message}");
         }
         finally
         {
@@ -732,14 +838,14 @@ public partial class LaunchView : UserControl
         if (job.Pause.IsPaused)
         {
             job.Pause.Resume();
-            job.Stage = "继续安装…";
-            Toast("已继续安装");
+            job.Stage = job.IsUpdate ? "继续更新…" : "继续安装…";
+            Toast(job.IsUpdate ? "已继续更新" : "已继续安装");
         }
         else
         {
             job.Pause.Pause();
             job.Stage = "已暂停，正在完成当前分块";
-            Toast("安装已暂停");
+            Toast(job.IsUpdate ? "更新已暂停" : "安装已暂停");
         }
         PushInstallState(key);
     }
@@ -748,11 +854,11 @@ public partial class LaunchView : UserControl
     {
         if (!_installJobs.TryGetValue(key, out var job) || job.Cancelling) return;
         job.Cancelling = true;
-        job.Stage = "正在取消安装并清理…";
+        job.Stage = job.IsUpdate ? "正在取消更新并清理…" : "正在取消安装并清理…";
         job.Cts.Cancel();
         job.Pause.Resume();
         PushInstallState(key);
-        Toast("正在取消安装并清理本次写入的文件");
+        Toast(job.IsUpdate ? "正在取消更新并清理本次写入的文件" : "正在取消安装并清理本次写入的文件");
     }
 
     /// <summary>取消安装后收拾目录：本次新建的目录整体删除，原来就有内容的只清空目录壳。</summary>
@@ -985,6 +1091,10 @@ public partial class LaunchView : UserControl
 
                 case "start":
                     await StartGameAsync();
+                    break;
+
+                case "update":
+                    UpdateGame();
                     break;
 
                 case "install":
@@ -1388,6 +1498,39 @@ public partial class LaunchView : UserControl
 
         // 配置页已经关闭；实际安装转到启动页按钮的进度状态里继续执行。
         _ = RunInstallAsync(key, game.Name, dialog.TargetDirectory!, dialog.InstallLanguage);
+    }
+
+    /// <summary>0.1.80：游戏有新版本时，直接沿用增量安装流程更新现有目录。</summary>
+    private void UpdateGame()
+    {
+        var key = _selectedKey;
+        var game = MikoNestBridge.Games.FirstOrDefault(g => g.Key == key);
+        if (game == null) return;
+        if (_installJobs.ContainsKey(key))
+        {
+            ToggleInstallPause(key);
+            return;
+        }
+        if (_runningGames.Contains(key))
+        {
+            Toast("游戏正在运行，请先退出游戏再更新");
+            return;
+        }
+
+        var dir = MikoNestBridge.GetGameDir(key);
+        if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
+        {
+            Toast("尚未定位到游戏安装目录，请先点「定位游戏」");
+            return;
+        }
+        if (!_updateStates.TryGetValue(key, out var state) || !state.HasUpdate)
+        {
+            Toast("当前已是最新版本");
+            PushState();
+            return;
+        }
+
+        _ = RunInstallAsync(key, game.Name, dir, "zh-cn", isUpdate: true);
     }
 
     private void OpenOfficialLauncher(string biz)

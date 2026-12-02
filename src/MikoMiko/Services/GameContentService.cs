@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -37,7 +38,7 @@ public static class GameContentService
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.UserAgent.ParseAdd("MikoMiko/0.1.79 HoYoPlay/1.0");
+            request.Headers.UserAgent.ParseAdd("MikoMiko/0.1.80 HoYoPlay/1.0");
             using var response = await Http.SendAsync(request).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return new Content(info.Name, Array.Empty<Post>());
 
@@ -52,12 +53,15 @@ public static class GameContentService
 
             // 官方启动器给部分资讯配了 banner 大图，按去掉查询参数后的链接与 posts 对齐。
             var covers = new Dictionary<string, string>();
+            var bannerImages = new List<string>();
             if (content.TryGetProperty("banners", out var banners) && banners.ValueKind == JsonValueKind.Array)
             {
                 foreach (var banner in banners.EnumerateArray())
                 {
                     if (!banner.TryGetProperty("image", out var image)) continue;
                     var imageUrl = Str(image, "url");
+                    if (imageUrl.Length > 0 && !bannerImages.Contains(imageUrl))
+                        bannerImages.Add(imageUrl);
                     var link = Normalize(Str(image, "link"));
                     if (link.Length > 0 && imageUrl.Length > 0 && !covers.ContainsKey(link))
                         covers[link] = imageUrl;
@@ -84,6 +88,16 @@ public static class GameContentService
 
             // 官方 posts 不带封面；米游社文章详情里有官方 cover，逐条补齐。
             await FillPostCoversAsync(posts).ConfigureAwait(false);
+            await FillPageCoversAsync(posts).ConfigureAwait(false);
+            // 仍然没有封面的公告/资讯用官方 banner 兜底，避免「相关内容」卡片轮播到大片空白。
+            if (bannerImages.Count > 0)
+            {
+                for (var i = 0; i < posts.Count; i++)
+                {
+                    if (posts[i].Cover.Length == 0)
+                        posts[i] = posts[i] with { Cover = bannerImages[i % bannerImages.Count] };
+                }
+            }
             return new Content(info.Name, posts);
         }
         catch
@@ -117,8 +131,12 @@ public static class GameContentService
                     HttpMethod.Get,
                     $"https://bbs-api.miyoushe.com/post/wapi/getPostFull?post_id={postId}");
                 request.Headers.UserAgent.ParseAdd(
-                    "Mozilla/5.0 (Linux; Android 13; MikoMiko/0.1.79) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+                    "Mozilla/5.0 (Linux; Android 13; MikoMiko/0.1.80) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
                 request.Headers.Referrer = new Uri("https://www.miyoushe.com/");
+                // 带上已登录通行证 Cookie，可绕开匿名请求的 1034 风控，拿到帖子封面。
+                var cookie = HoyoAccountService.Active?.Cookie;
+                if (!string.IsNullOrWhiteSpace(cookie))
+                    request.Headers.TryAddWithoutValidation("Cookie", cookie);
                 using var response = await Http.SendAsync(request, timeout.Token).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode) return;
 
@@ -168,6 +186,67 @@ public static class GameContentService
         foreach (var (index, cover) in results)
         {
             if (index >= 0 && index < posts.Count)
+                posts[index] = posts[index] with { Cover = cover };
+        }
+    }
+
+    /// <summary>米游社接口拿不到封面时，再读帖子/活动网页的 og:image，尽量让每张「相关内容」卡片都有图。</summary>
+    private static async Task FillPageCoversAsync(List<Post> posts)
+    {
+        var jobs = Enumerable.Range(0, posts.Count)
+            .Where(i => posts[i].Cover.Length == 0 && posts[i].Url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (jobs.Count == 0) return;
+
+        using var gate = new SemaphoreSlim(3, 3);
+        var results = new ConcurrentDictionary<int, string>();
+        var metaRegex = new Regex(@"<meta\b[^>]*>", RegexOptions.IgnoreCase);
+
+        async Task FetchAsync(int index)
+        {
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+                using var request = new HttpRequestMessage(HttpMethod.Get, posts[index].Url);
+                request.Headers.UserAgent.ParseAdd(
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36");
+                request.Headers.Referrer = new Uri("https://www.miyoushe.com/");
+                using var response = await Http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode) return;
+                var html = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
+                if (html.Length > 2 * 1024 * 1024) html = html[..(2 * 1024 * 1024)];
+
+                foreach (Match match in metaRegex.Matches(html))
+                {
+                    var tag = match.Value;
+                    if (!Regex.IsMatch(tag, @"(?:property|name)\s*=\s*[""'](?:og:image|og:image:url|twitter:image)[""']",
+                            RegexOptions.IgnoreCase)) continue;
+                    var content = Regex.Match(tag, @"content\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase);
+                    if (!content.Success) continue;
+                    var image = WebUtility.HtmlDecode(content.Groups[1].Value).Trim();
+                    if (image.Length == 0) continue;
+                    if (image.StartsWith("//", StringComparison.Ordinal)) image = "https:" + image;
+                    else if (image.StartsWith("/", StringComparison.Ordinal))
+                        image = new Uri(new Uri(posts[index].Url), image).ToString();
+                    results[index] = image;
+                    return;
+                }
+            }
+            catch
+            {
+                // 页面可能禁止抓取，保持图标兜底。
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        await Task.WhenAll(jobs.Select(FetchAsync)).ConfigureAwait(false);
+        foreach (var (index, cover) in results)
+        {
+            if (index >= 0 && index < posts.Count && posts[index].Cover.Length == 0)
                 posts[index] = posts[index] with { Cover = cover };
         }
     }
