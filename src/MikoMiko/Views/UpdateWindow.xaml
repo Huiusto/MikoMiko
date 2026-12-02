@@ -13,78 +13,104 @@
                 <DropShadowEffect BlurRadius="34" ShadowDepth="8" Direction="270" Opacity="0.20" Color="#6A92B9" />
             </Border.Effect>
             <Grid>
-                <Image Source="/Assets/Setup/update-notice-full.png" Stretch="Fill" />
+                <!-- 一、更新提示页 -->
+                <Grid x:Name="NoticePage">
+                    <Image Source="/Assets/Setup/update-notice-full.png" Stretch="Fill" />
 
-                <!-- 版本号覆盖图内烘焙的 V1.8.0，始终显示当前检测到的新版本 -->
-                <Border Width="140" Height="36" Background="#F8FAFD"
-                        HorizontalAlignment="Left" VerticalAlignment="Top" Margin="624,299,0,0" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top"
-                            Margin="633,303,0,0">
-                    <TextBlock Text="版本" FontSize="18" FontWeight="SemiBold" Foreground="#6B8AAA" />
-                    <TextBlock x:Name="VersionText" FontSize="18" FontWeight="SemiBold" Foreground="#2C7FC4"
-                               Margin="5,0,0,0" />
-                </StackPanel>
-
-                <!-- 图内自带关闭 ×：透明热点 -->
-                <Button HorizontalAlignment="Left" VerticalAlignment="Top" Width="46" Height="38"
-                        Margin="898,20,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand"
-                        Click="Close_Click" ToolTip="关闭">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="Transparent" />
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-
-                <!-- 图内自带「忽略」「更新」按钮：透明热点承接原有点击逻辑 -->
-                <Button x:Name="IgnoreButton" HorizontalAlignment="Left" VerticalAlignment="Top"
-                        Width="310" Height="50" Margin="148,515,0,0"
-                        Background="Transparent" BorderThickness="0" Cursor="Hand"
-                        Click="Cancel_Click" ToolTip="忽略此版本">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="Transparent" />
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-
-                <Button x:Name="InstallButton" HorizontalAlignment="Left" VerticalAlignment="Top"
-                        Width="320" Height="50" Margin="520,515,0,0"
-                        Background="Transparent" BorderThickness="0" Cursor="Hand"
-                        Click="Install_Click">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="Transparent" />
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-
-                <!-- 下载/安装状态浮层，默认隐藏，不遮挡原图 -->
-                <Border x:Name="DownloadPanel" Visibility="Collapsed"
-                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
-                        Background="#F4FFFFFF" BorderBrush="#D7E8FA" BorderThickness="1"
-                        CornerRadius="14" Padding="18,10" MinWidth="460">
-                    <StackPanel>
-                        <TextBlock x:Name="StatusText" FontSize="11.5" Foreground="#5F7F9A"
-                                   HorizontalAlignment="Center" TextAlignment="Center" />
-                        <ProgressBar x:Name="DownloadProgress" Height="7" Minimum="0" Maximum="1" Value="0"
-                                     Margin="0,8,0,0" Foreground="#63A7DB" Background="#E6F1FB"
-                                     BorderThickness="0">
-                            <ProgressBar.Template>
-                                <ControlTemplate TargetType="ProgressBar">
-                                    <Grid>
-                                        <Border x:Name="PART_Track" CornerRadius="3.5" Background="#E6F1FB" />
-                                        <Border x:Name="PART_Indicator" CornerRadius="3.5" Background="#63A7DB"
-                                                HorizontalAlignment="Left" />
-                                    </Grid>
-                                </ControlTemplate>
-                            </ProgressBar.Template>
-                        </ProgressBar>
+                    <!-- 版本号覆盖图内烘焙的 V1.8.0，始终显示当前检测到的新版本 -->
+                    <Border Width="140" Height="36" Background="#F8FAFD"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="624,299,0,0" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                Margin="633,303,0,0">
+                        <TextBlock Text="版本" FontSize="18" FontWeight="SemiBold" Foreground="#6B8AAA" />
+                        <TextBlock x:Name="VersionText" FontSize="18" FontWeight="SemiBold" Foreground="#2C7FC4"
+                                   Margin="5,0,0,0" />
                     </StackPanel>
-                </Border>
 
-                <!-- 代码兼容占位：新提示图不再显示更新说明文本 -->
-                <TextBlock x:Name="NotesText" Visibility="Collapsed" />
+                    <!-- 图内自带关闭 ×：透明热点 -->
+                    <Button HorizontalAlignment="Left" VerticalAlignment="Top" Width="46" Height="38"
+                            Margin="898,20,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Click="Close_Click" ToolTip="关闭">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="Transparent" />
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- 图内自带「忽略」「更新」按钮：透明热点承接原有点击逻辑 -->
+                    <Button x:Name="IgnoreButton" HorizontalAlignment="Left" VerticalAlignment="Top"
+                            Width="310" Height="50" Margin="148,515,0,0"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Click="Cancel_Click" ToolTip="忽略此版本">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="Transparent" />
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button x:Name="InstallButton" HorizontalAlignment="Left" VerticalAlignment="Top"
+                            Width="320" Height="50" Margin="520,515,0,0"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Click="Install_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="Transparent" />
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- 下载失败等提示浮层，默认隐藏，不遮挡原图 -->
+                    <Border x:Name="DownloadPanel" Visibility="Collapsed"
+                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
+                            Background="#F4FFFFFF" BorderBrush="#D7E8FA" BorderThickness="1"
+                            CornerRadius="14" Padding="18,10" MinWidth="460">
+                        <StackPanel>
+                            <TextBlock x:Name="StatusText" FontSize="11.5" Foreground="#5F7F9A"
+                                       HorizontalAlignment="Center" TextAlignment="Center" />
+                            <ProgressBar x:Name="DownloadProgress" Visibility="Collapsed" Height="7"
+                                         Minimum="0" Maximum="1" Value="0" Margin="0,8,0,0"
+                                         Foreground="#63A7DB" Background="#E6F1FB" BorderThickness="0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 代码兼容占位：新提示图不再显示更新说明文本 -->
+                    <TextBlock x:Name="NotesText" Visibility="Collapsed" />
+                </Grid>
+
+                <!-- 二、下载安装包进度页（与安装器进度页同一张整页插画） -->
+                <Grid x:Name="ProgressPage" Visibility="Collapsed">
+                    <Image Source="/Assets/Setup/update-progress.png" Stretch="Fill" />
+
+                    <Canvas Width="960" Height="640">
+                        <TextBlock x:Name="ProgressStatus" Text="正在下载安装包"
+                                   Canvas.Left="0" Canvas.Top="462" Width="960" Height="38"
+                                   FontSize="23.5" FontWeight="SemiBold" Foreground="#3D4C5E"
+                                   TextAlignment="Center" />
+
+                        <Border Canvas.Left="164" Canvas.Top="494" Width="570" Height="26"
+                                CornerRadius="13" Background="#DDEBFB" />
+
+                        <Border x:Name="ProgressFill" Canvas.Left="164" Canvas.Top="494"
+                                Width="0" Height="26" CornerRadius="13" Background="#3FA9F5" />
+
+                        <TextBlock x:Name="ProgressPercent" Text="0%"
+                                   Canvas.Left="752" Canvas.Top="489" Width="76" Height="34"
+                                   FontSize="22" FontWeight="SemiBold" Foreground="#6B7A90" />
+                    </Canvas>
+
+                    <!-- 图内自带关闭 ×：下载中关闭即取消 -->
+                    <Button HorizontalAlignment="Left" VerticalAlignment="Top" Width="46" Height="38"
+                            Margin="898,20,0,0" Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Click="ProgressClose_Click" ToolTip="取消下载">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="Transparent" />
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
             </Grid>
         </Border>
     </Grid>

@@ -134,11 +134,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private static string LatestChangelogEntry => Loc.Instance.Language switch
     {
         "zh-TW" =>
-            "0.1.80 · 更新：首頁板塊與上傳發布頁互換「崩壞：星穹鐵道」「絕區零」遊戲圖示；啟動頁偵測到遊戲新版本時主按鈕改為「更新遊戲」，可直接在軟體內完成增量更新；「我的」角色管理預設四款遊戲一排，可在左側小設定切回三款，並補上星布谷地圖示與角色識別，遊戲上線後自動展示。\n0.1.79 · 更新：修復點擊「檢查更新」在 GitHub API 限流或網路異常時誤顯示「目前已是最新版本」的問題，檢查失敗會明確提示；API 不可用時自動改用 GitHub Release 頁面判斷最新版本，避免再次漏掉更新。\n0.1.78 · 更新：軟體更新進度頁統一為白髮少女與 MikoMiko 淺藍白整頁插畫，狀態文字由「正在安裝」改為「正在更新」，進度條與百分比按圖稿對齊；乾淨安裝仍顯示「正在安裝」。",
+            "0.1.81 · 更新：軟體更新改為整頁插畫下載進度頁，文字顯示「正在下載安裝包」；重寫安裝包下載器，自動選最快線路、分段併發下載並支援斷點續傳，修復網速正常時下載仍很慢的問題。\n0.1.80 · 更新：首頁板塊與上傳發布頁互換「崩壞：星穹鐵道」「絕區零」遊戲圖示；啟動頁偵測到遊戲新版本時主按鈕改為「更新遊戲」，可直接在軟體內完成增量更新；「我的」角色管理預設四款遊戲一排，可在左側小設定切回三款，並補上星布谷地圖示與角色識別，遊戲上線後自動展示。\n0.1.79 · 更新：修復點擊「檢查更新」在 GitHub API 限流或網路異常時誤顯示「目前已是最新版本」的問題，檢查失敗會明確提示；API 不可用時自動改用 GitHub Release 頁面判斷最新版本，避免再次漏掉更新。\n0.1.78 · 更新：軟體更新進度頁統一為白髮少女與 MikoMiko 淺藍白整頁插畫，狀態文字由「正在安裝」改為「正在更新」，進度條與百分比按圖稿對齊；乾淨安裝仍顯示「正在安裝」。",
         "en-US" =>
-            "0.1.80 · Update: swapped the Honkai: Star Rail and Zenless Zone Zero icons between Home sections and the upload page; the launch page now turns the main button into Update game when a newer game version is detected and updates in-app; the Mine character manager now shows four games per row by default, with a three-game option and the Star Bud icon, appearing automatically when the game links a role.\n0.1.79 · Update: fixed Check for updates showing You are on the latest version when the GitHub API is rate limited or the network fails; a failed check now reports the failure, and the app falls back to the GitHub Release page to find the latest version. This prevents missed updates.\n0.1.78 · Update: the update progress page now uses the full-page silver-haired girl and MikoMiko pale blue-and-white artwork, with the status line changed from Installing to Updating and the bar and percentage aligned to the reference; a clean install still says Installing.",
+            "0.1.81 · Update: app updates now use the full-page illustrated download screen with the text Downloading the installer; the downloader was rewritten to pick the fastest route, fetch chunks in parallel and resume, fixing slow downloads on fast networks.\n0.1.80 · Update: swapped the Honkai: Star Rail and Zenless Zone Zero icons between Home sections and the upload page; the launch page now turns the main button into Update game when a newer game version is detected and updates in-app; the Mine character manager now shows four games per row by default, with a three-game option and the Star Bud icon, appearing automatically when the game links a role.\n0.1.79 · Update: fixed Check for updates showing You are on the latest version when the GitHub API is rate limited or the network fails; a failed check now reports the failure, and the app falls back to the GitHub Release page to find the latest version. This prevents missed updates.\n0.1.78 · Update: the update progress page now uses the full-page silver-haired girl and MikoMiko pale blue-and-white artwork, with the status line changed from Installing to Updating and the bar and percentage aligned to the reference; a clean install still says Installing.",
         _ =>
-            "0.1.80 · 更新：首页板块与上传发布页互换「崩坏：星穹铁道」「绝区零」游戏图标；启动页检测到游戏新版本时主按钮改为「更新游戏」，可直接在软件内完成增量更新；「我的」角色管理默认四款游戏一排，可在左侧小设置切回三款，并补上星布谷地图标与角色识别，游戏上线后自动展示。\n0.1.79 · 更新：修复点击「检查更新」在 GitHub API 限流或网络异常时误显示「当前已是最新版本」的问题，检查失败会明确提示；API 不可用时自动改用 GitHub Release 页面判断最新版本，避免再次漏掉更新。\n0.1.78 · 更新：软件更新进度页统一为白发少女与 MikoMiko 浅蓝白整页插画，状态文字由「正在安装」改为「正在更新」，进度条与百分比按图稿对齐；干净安装仍显示「正在安装」。",
+            "0.1.81 · 更新：软件更新改为整页插画下载进度页，文字显示「正在下载安装包」；重写安装包下载器，自动选择最快线路、分段并发下载并支持断点续传，修复网速正常时下载仍很慢的问题。\n0.1.80 · 更新：首页板块与上传发布页互换「崩坏：星穹铁道」「绝区零」游戏图标；启动页检测到游戏新版本时主按钮改为「更新游戏」，可直接在软件内完成增量更新；「我的」角色管理默认四款游戏一排，可在左侧小设置切回三款，并补上星布谷地图标与角色识别，游戏上线后自动展示。\n0.1.79 · 更新：修复点击「检查更新」在 GitHub API 限流或网络异常时误显示「当前已是最新版本」的问题，检查失败会明确提示；API 不可用时自动改用 GitHub Release 页面判断最新版本，避免再次漏掉更新。\n0.1.78 · 更新：软件更新进度页统一为白发少女与 MikoMiko 浅蓝白整页插画，状态文字由「正在安装」改为「正在更新」，进度条与百分比按图稿对齐；干净安装仍显示「正在安装」。",
     };
 
     private static readonly string[] ChangelogKaomoji =
@@ -157,7 +157,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var builder = new StringBuilder();
         var title = lines[0];
         var versions = lines.Skip(1).Where(line => line.StartsWith("0.1.", StringComparison.Ordinal)).ToList();
-        var hasLatest = versions.Any(line => line.StartsWith("0.1.80", StringComparison.Ordinal));
+        var hasLatest = versions.Any(line => line.StartsWith("0.1.81", StringComparison.Ordinal));
         if (!hasLatest) versions.Insert(0, LatestChangelogEntry);
 
         builder.AppendLine(title);

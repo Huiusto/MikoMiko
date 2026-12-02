@@ -10,6 +10,8 @@ public partial class UpdateWindow : Window
 {
     private readonly UpdateService.UpdateInfo _info;
     private readonly AppSettings _settings;
+    private readonly CancellationTokenSource _downloadCancel = new();
+    private bool _downloading;
 
     public UpdateWindow(UpdateService.UpdateInfo info, AppSettings settings)
     {
@@ -34,6 +36,19 @@ public partial class UpdateWindow : Window
         Close();
     }
 
+    protected override void OnClosed(EventArgs e)
+    {
+        if (_downloading) _downloadCancel.Cancel();
+        base.OnClosed(e);
+    }
+
+    private void ProgressClose_Click(object sender, RoutedEventArgs e)
+    {
+        // 下载中关闭：先停掉所有分段连接，再关窗。
+        if (_downloading) _downloadCancel.Cancel();
+        Close();
+    }
+
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
         // 用户明确取消：记住该版本，启动时不再弹出
@@ -54,6 +69,29 @@ public partial class UpdateWindow : Window
         }
     }
 
+    private void ShowProgressPage()
+    {
+        NoticePage.Visibility = Visibility.Collapsed;
+        ProgressPage.Visibility = Visibility.Visible;
+        ProgressStatus.Text = "正在下载安装包";
+        SetProgress(0);
+    }
+
+    private void ShowNoticePage(string message)
+    {
+        ProgressPage.Visibility = Visibility.Collapsed;
+        NoticePage.Visibility = Visibility.Visible;
+        DownloadPanel.Visibility = Visibility.Visible;
+        StatusText.Text = message;
+    }
+
+    private void SetProgress(double value)
+    {
+        value = Math.Clamp(value, 0, 1);
+        ProgressFill.Width = 570 * value;
+        ProgressPercent.Text = $"{(int)Math.Round(value * 100)}%";
+    }
+
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(_info.AssetUrl))
@@ -63,32 +101,39 @@ public partial class UpdateWindow : Window
         }
 
         InstallButton.IsEnabled = false;
-        DownloadPanel.Visibility = Visibility.Visible;
-        DownloadProgress.Visibility = Visibility.Visible;
-        StatusText.Text = "正在下载安装包，请稍候…";
+        _downloading = true;
+        ShowProgressPage();
 
-        var progress = new Progress<double>(value =>
+        var progress = new Progress<double>(SetProgress);
+        string? path;
+        try
         {
-            DownloadProgress.Value = value;
-            StatusText.Text = $"正在下载安装包 {value:P0}";
-        });
-        var path = await UpdateService.DownloadAsync(_info, progress);
+            path = await UpdateService.DownloadAsync(_info, progress, _downloadCancel.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            path = null;
+        }
+
+        _downloading = false;
         if (path is null)
         {
             InstallButton.IsEnabled = true;
-            StatusText.Text = "下载失败，请检查网络后重试";
+            ShowNoticePage("下载失败，请检查网络后重试");
             return;
         }
 
-        StatusText.Text = "下载完成，正在静默安装并重启…";
+        SetProgress(1);
+        ProgressStatus.Text = "正在安装，即将重启…";
+        await Task.Delay(300);
+
         if (UpdateService.RunInstaller(path))
         {
             Application.Current.Shutdown();
         }
         else
         {
-            InstallButton.IsEnabled = true;
-            StatusText.Text = $"安装包已下载：{path}";
+            ProgressStatus.Text = "安装包已下载，请手动运行";
             Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
         }
     }
