@@ -6,24 +6,24 @@
 
 <p align="center">一个更轻盈的米游社多功能第三方桌面客户端</p>
 
-> 当前版本 **0.1.82** · 主色 **#4EA4DD（米蓝）**
+> 当前版本 **0.1.82** · 主色 **#4EA4DD（米蓝）** · 平台 **Windows 10 1809 及以上（x64）** · 技术栈 **WPF / .NET 8 / WebView2**
 
-一个基于 **WPF (.NET 8)** 的米游社第三方桌面客户端
+MikoMiko 把米游社的社区浏览、视频、关注动态、抽卡记录、每日任务和角色资料，与米哈游官方启动器的游戏获取 / 更新 / 预下载能力，收在同一个无边框窗口里。
 
-左侧竖排导航（首页 / 启动 / 视频 / 关注 / 抽卡记录 / 每日任务 / 我的，左下上传、设置），浅色卡片流。
+左侧竖排导航为 **首页 / 启动 / 视频 / 关注 / 抽卡记录 / 每日任务 / 我的**，左下角是 **上传** 与 **设置**；整体为浅色卡片流，窗口无边框并带 Win11 圆角与自定义标题栏。
 
 ## 主要功能
 
-- **启动页**：米哈云游多游戏切换、官方壁纸、与官方启动器同步的「相关内容」五秒轮播，支持原生预下载与绝区零 DX12 启动开关，支持游戏设置与显示开关
-- **首页**：推荐 / 板块 / 网页 / 追番·影视频道，四列卡片流，下滑自动加载更多
-- **视频**：支持刷视频，支持 W/S 与方向键切换、Q 点赞、E 收藏、本机 Range 代理边下边播
-- **关注**：只看登录后关注用户的动态，支持阅读器评论、刷新与返回顶部
-- **抽卡记录**：多游戏卡池汇总、保底统计、记录导入与导出
-- **每日任务**：米游社签到、游戏任务执行与验证码内嵌显示
-- **我的**：官方通行证二维码登录、个人主页、角色管理与自定义背景
+- **启动页**：米哈云游多游戏切换、官方壁纸（含动态壁纸），与官方启动器同步的「相关内容」五秒轮播；主按钮随游戏状态自动切换为开始游戏 / 更新游戏 / 获取游戏 / 预约；三横游戏设置（主程序、安装目录、磁盘占用、打开目录、重新定位、卸载）；原生预下载可自选资源与语音包，支持暂停、续传与取消；绝区零可切换 DX12 启动
+- **首页**：推荐 / 板块 / 网页 / 追番·影视 四个页签，帖子四列卡片流、下滑自动加载；帖子、视频帖、用户主页、搜索与合集阅读器都在软件内打开
+- **视频**：整屏刷视频，`W/S` 与方向键切换、`Q` 点赞、`E` 收藏；清晰度切换、下载与全屏；本机 Range 代理边下边播；弹幕只在本机生成与显示，不发送到服务器
+- **关注**：只展示已登录账号关注用户的动态，可进阅读器评论，右下角提供刷新与返回顶部
+- **抽卡记录**：原神 / 崩坏：星穹铁道 / 绝区零 / 崩坏3 / 千星奇域多游戏汇总，卡池概览、UP 标记、已垫抽数、保底进度、出货分析与 CSV 导出
+- **每日任务**：米游社签到与米游币任务，验证码在软件内嵌完成，支持多账号切换
+- **我的**：扫码或 Cookie 登录，个人主页与自定义背景，角色管理（三款 / 四款一排可切，读取官方战绩），我的发布 / 评论 / 合集 / 收藏
 - **上传**：按板块发布长文、图片或视频，内容在软件内直接编辑
-- **追番 / 影视**：内置番剧与音乐会，全部在软件内解析播放，失败只在本机提示
-- **设置**：常规、配色、字体、启动方式、缓存与下载位置、应用维护、应用信息、更新日志
+- **追番 / 影视**：规则引擎聚合八个在线影视源 + B 站搜索，站内播放器支持选集、线路切换、Anime4K 与弹幕
+- **设置**：常规设置、缓存管理、应用维护、应用信息、免责说明、开源说明
 
 ## 功能页预览
 
@@ -49,40 +49,45 @@
 
 | 页面 | 说明 |
 | --- | --- |
-| 首页 | **推荐 / 板块 / 网页 / 追番·影视** 四个页签；帖子分区筛选与 4 列卡片流，向下滑动自动加载更多；帖子（含视频帖）点击后在软件内直接打开 |
-| 追番/影视 | 首页页签与独立入口共用；顶部为银发少女横幅；内置 7 部番剧与 10 场音乐会，点击即可在软件内播放，播放失败只在软件内提示、不跳网页 |
-| 视频 | **整屏刷视频**：上下滑动或 `W/S`、方向键切下一条；`Q` 点赞 / 取消，`E` 收藏 / 取消；**本机 Range 代理边缓冲边播放**，进度条可拖动；底部恢复弹幕输入与发送，弹幕仅保存在本机；支持全屏播放 |
-| 关注 | **只展示登录后关注的人**的动态；卡片可点入阅读器评论，右下角提供刷新与返回顶部 |
-| 我的 | **应用内嵌官方通行证二维码登录**，登录后展示蓝色横幅个人主页；支持自定义背景、恢复默认背景；角色管理可点开对应游戏详情与帖子 |
-| 设置 | 单列分区排版，右侧目录点击同步选中；常规、配色、字体、启动方式、缓存与下载位置、应用维护、应用信息、免责声明、更新日志 |
+| 首页 | **推荐 / 板块 / 网页 / 追番·影视** 四个页签；板块按游戏分区筛选，四列卡片流下滑自动加载更多；帖子（含视频帖）点击后在软件内打开阅读器，可看评论、点赞、进合集 |
+| 启动 | 米哈云游多游戏切换；官方壁纸与五秒轮播；主按钮随状态变为开始游戏 / 更新游戏 / 获取游戏 / 预约；三横游戏设置与原生预下载（自选资源、语音包、暂停续传） |
+| 视频 | **整屏刷视频**：上下滑动或 `W/S`、方向键切下一条；`Q` 点赞/取消，`E` 收藏/取消；本机 Range 代理边缓冲边播放，进度条可拖动；支持清晰度切换、下载与全屏；弹幕为本机生成，仅保存在本机 |
+| 关注 | **只展示已登录账号关注的人**的动态；卡片可点进阅读器评论，右下角提供刷新与返回顶部 |
+| 抽卡记录 | 原神、崩坏：星穹铁道、绝区零、崩坏3、千星奇域；读取游戏日志获取记录（绝区零按真实卡池类型区分），提供卡池概览、UP 标记、已垫抽数、保底进度、出货分析、CSV 导出与账号数据清理 |
+| 每日任务 | 米游社签到 + 米游币任务；需要验证时在软件内弹出验证窗口；支持多账号管理 |
+| 我的 | **内嵌官方通行证二维码登录**，也支持 Cookie 登录；登录后展示个人主页与自定义背景；**角色管理**默认四款游戏一排、可切三款一排，读取官方战绩卡片并点开进对应游戏详情；我的发布 / 评论 / 合集 / 收藏 |
+| 上传 | 选择板块后发布长文、图片或视频，正文在软件内编辑，支持图片上传 |
+| 追番/影视 | 首页页签与独立入口共用；规则引擎从八个在线影视站聚合片源，并支持 B 站番剧搜索；站内播放器支持选集、线路切换、Anime4K 超分与弹幕，全程不出软件 |
+| 设置 | 单列分区排版，右侧目录点击同步选中：**常规设置**（配色模式、字体、启动方式、关闭行为）、**缓存管理**（缓存大小、每小时自动清理过期缓存、下载位置）、**应用维护**（检查更新、卸载）、**应用信息**（版本、框架、数据目录、打开 / 更改数据目录）、免责说明、开源说明 |
 
-> 0.1.7 起左侧导航顺序为首页、视频、关注、我的，入口 key 仍为 `Moment`。
+> 界面固定简体中文；左侧导航项的入口 key 仍为 `Home` / `Launch` / `Video` / `Moment` / `Gacha` / `Daily` / `Mine`。
 
 其它能力：
 
-- 视频推荐：普通作者 1 天内不重复，官方视频按 BV / 帖子 2 小时内不重复，重启后仍生效
+- **应用内更新**：从 GitHub Releases 检查新版本 → 整页插画下载页 → 下载完成后静默安装并重启；下载器多线路并发测速（官方直连 + 多个公共加速镜像）、6 段并行 Range、断点续传、失败换线路，并做文件长度与 MZ 头校验
 - 无边框窗口（`WindowChrome` + Win11 圆角），自定义标题栏的最小化 / 最大化 / 关闭
-- 浅色 / 深色主题实时切换（运行时替换 `Palette.*.xaml`）
-- 十套主题色实时切换（`ThemeService.ApplyAccent` 覆盖 `Brush.Accent*`）
-- 界面固定简体中文，不再运行时切换语言
-- 关闭行为可选：最小化到托盘 / 退出 / 询问
-- 设置持久化到 `%LOCALAPPDATA%\MikoMiko\settings.json`
-- 接口失败自动回落到内置演示数据，离线也能浏览界面
+- 浅色 / 深色主题实时切换（运行时替换 `Palette.Light|Dark.xaml`）
+- 十套主题色实时切换：米蓝 `#4EA4DD`、原青 `#38BFB0`、星金 `#E2B23C`、绝黄 `#F2C230`、崩2橙 `#FF8A3D`、崩3蓝 `#5B8FF9`、未定冷 `#7FA8CF`、萝莉粉 `#FF8FB5`、御姐紫 `#A277D6`、胡桃红 `#E2553F`
+- 单实例运行：重复启动会唤醒已有窗口；关闭行为可选最小化到托盘 / 直接退出 / 每次询问
+- 设置与缓存都在 `%LOCALAPPDATA%\MikoMiko`（`settings.json`、图片缓存、WebView2 数据），可在「设置 → 应用信息」打开或更改数据目录
+- 接口失败自动回落到内置演示数据，断网也能浏览界面
+- 安装包为自绘安装器：自选安装目录、单用户安装、无需管理员，自动创建开始菜单与桌面快捷方式
 
 ## 环境要求
 
-- Windows 10 1809 及以上
+- Windows 10 1809 及以上（x64）
+- 系统需具备 **WebView2 运行时**（Windows 11 通常已内置）
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - Visual Studio 2022（安装 **「.NET 桌面开发」** 工作负载，含 .NET 8 目标包）
 
 ## 构建与运行
 
-已提供安装包：`dist/MikoMiko-Setup-0.1.82.exe`（WPF 自绘安装器，安装时可自选目录并自动创建 `MikoMiko` 文件夹，单用户安装、无需管理员，自动创建开始菜单与桌面快捷方式，可在「设置 → 应用维护 → 卸载」或控制面板卸载）。
+已提供安装包，见 [Releases](https://github.com/Huiusto/MikoMiko/releases/latest) 的 `MikoMiko-Setup-0.1.82.exe`（单用户安装、无需管理员，可在「设置 → 应用维护 → 卸载」或控制面板卸载）。
 
 Visual Studio：
 
 1. 打开 `MikoMiko.sln`
-2. 还原 NuGet 包（唯一依赖：`CommunityToolkit.Mvvm 8.2.2`）
+2. 还原 NuGet 包（依赖：`CommunityToolkit.Mvvm 8.2.2`、`Microsoft.Web.WebView2 1.0.4370.26`、`QRCoder 1.4.3`、`System.Security.Cryptography.ProtectedData 8.0.0`、`ZstdSharp.Port 0.8.1`）
 3. F5 运行
 
 命令行：
@@ -90,9 +95,12 @@ Visual Studio：
 ```powershell
 dotnet build MikoMiko.sln -c Release
 dotnet run --project src/MikoMiko/MikoMiko.csproj
+
+# 生成自包含的免安装版本
+dotnet publish src/MikoMiko/MikoMiko.csproj -c Release -r win-x64 --self-contained true -o dist/app
 ```
 
-首次启动会联网请求米游社公开接口；若被限流/断网，会自动使用内置演示数据，并把状态标示为「演示数据」。
+首次启动会联网请求米游社公开接口；若被限流或断网，会自动使用内置演示数据，并把状态标示为「演示数据」。
 
 ## 项目结构
 
@@ -100,43 +108,67 @@ dotnet run --project src/MikoMiko/MikoMiko.csproj
 MikoMiko/
 ├─ MikoMiko.sln
 ├─ LICENSE
-├─ docs/shots/            各页面渲染截图
-└─ src/MikoMiko/
-   ├─ App.xaml(.cs)        启动、主题/语言初始化、单实例
-   ├─ GlobalUsings.cs      WinForms/WPF 同名类型别名
-   ├─ Assets/              图标、logo、演示素材
-   ├─ Controls/            AsyncImage（异步图片）、AdaptiveGridPanel（自适应列数）
-   ├─ Converters/          值转换器
-   ├─ Localization/        Loc 三语字典
-   ├─ Models/              FeedItem、MomentItem、GameAccount、UserProfile、AppSettings …
-   ├─ Services/            设置、主题、字体、图片缓存、米游社 API、内容聚合、演示数据
-   ├─ Themes/              Palette.Light/Dark.xaml、Styles.xaml
-   ├─ ViewModels/          Shell / Home / Video / Moment / Mine / Settings / PostDetail
-   └─ Views/               MainWindow、五个页面、帖子详情窗口
+├─ docs/readme/            README 预览图
+├─ docs/shots/             各页面渲染截图
+├─ installer/ui/           WPF 自绘安装器与打包脚本
+└─ src/
+   ├─ MikoMiko/
+   │  ├─ App.xaml(.cs)      启动、主题初始化、单实例、命令参数
+   │  ├─ Assets/            图标、各游戏 logo（Assets/Games）、追番素材与规则
+   │  ├─ Controls/          AsyncImage（异步图片）、AdaptiveGridPanel（自适应列数）
+   │  ├─ Converters/        值转换器
+   │  ├─ Interaction/       托盘、窗口交互等胶水代码
+   │  ├─ Localization/      Loc 字典（固定简体中文）
+   │  ├─ Models/            FeedItem、MomentItem、GameAccount、UserProfile、AppSettings …
+   │  ├─ Services/          30+ 服务：米游社 API、内容聚合、登录、抽卡、签到、
+   │  │                     游戏安装 / 更新 / 预下载 / 预约、Sophon、下载器、
+   │  │                     视频代理与缓存、追番（Anime*）、更新、主题、字体、缓存清理
+   │  ├─ Themes/            Palette.Light/Dark.xaml、Styles.xaml
+   │  ├─ ViewModels/        Shell / Home / Video / Moment / Mine / Upload / Settings /
+   │  │                     PostDetail / PostReader / UserProfile / Anime
+   │  └─ Views/             主窗口与全部页面：启动、首页、视频、关注、抽卡、每日任务、
+   │                        我的、上传、设置、阅读器、帖子详情、用户主页、追番·影视
+   │                        （含站内播放器）、登录 / 验证 / 安装 / 更新 / 启动画面
+   └─ FlutterAnime/         追番播放模块（Dart，内置 8 个站点规则）
 ```
 
 ## 数据来源
 
-使用的米游社公开接口（只读，均需 `User-Agent` / `Referer` / `Origin` 请求头）：
+公开接口（只读为主，需 `User-Agent` / `Referer` / `Origin` 请求头）：
 
 - `bbs-api-static.miyoushe.com/apihub/wapi/webHome` —— 首页推荐流
-- `bbs-api.miyoushe.com/post/wapi/getForumPostList` —— 板块帖子
-- `bbs-api.miyoushe.com/post/wapi/getPostFull` —— 帖子详情、视频直链
-- `bbs-api.miyoushe.com/post/wapi/searchPosts` —— 全站搜索（首页搜索）
-- `bbs-api.miyoushe.com/post/wapi/getPostReplies` —— 评论与楼中楼
-- `bbs-api.miyoushe.com/post/wapi/releaseReply` —— 发表评论 / 回复（需登录）
-- `bbs-api.miyoushe.com/user/wapi/getUserFullInfo` —— 用户信息
+- `bbs-api.miyoushe.com/apihub/wapi/getAllGamesForums` —— 板块分区与游戏列表
+- `bbs-api.miyoushe.com/post/wapi/*` —— 板块帖子、帖子详情与视频直链、全站搜索、评论与楼中楼、发表评论（需登录）
+- `bbs-api.miyoushe.com/user/wapi/*`、`getUserFullInfo` —— 用户信息与关注动态
+- `bbs-api.miyoushe.com/collection/wapi/collection/list` —— 合集阅读
+- `passport-api.mihoyo.com/account/ma-cn-passport/*` —— 扫码登录（二维码创建 / 状态轮询 / 换取 token）
+- `api-takumi.mihoyo.com/binding/api/*` —— 账号绑定角色、`genAuthKey`
+- `api-takumi-record.mihoyo.com/game_record/card/wapi/getGameRecordCard` —— 角色管理的战绩卡片
+- `public-operation-*.mihoyo.com/*/getGachaLog` —— 抽卡记录（原神 / 星铁 / 绝区零 / 崩坏3 / 千星奇域，含绝区零真实卡池类型）
+- `api-takumi.mihoyo.com/event/luna` —— 米游社签到与米游币任务
+- `hyp-api.mihoyo.com/hyp/hyp-connect/api/*`、`downloader-api.mihoyo.com`（Sophon）—— 游戏列表、分支与包体信息、分块下载
+- 追番：内置八站规则抓取，加 `api.bilibili.com` 番剧搜索与播放地址解析
 
-本项目与米哈游 / 米游社官方无任何关联，接口可能随时变更。
+本项目与米哈游 / 米游社官方无任何关联，所有接口均可能随时变更；登录信息只保存在本机。
 
 ## 开发调试
 
 ```powershell
-# 渲染指定页面为 PNG（开发调试用）
-MikoMiko.exe --shot Home  docs\shots\Home.png
+# 渲染指定页面为 1614×940 的 PNG（开发调试用）
+MikoMiko.exe --shot Home docs\shots\Home.png
+
+# 预览应用内更新提示页
+MikoMiko.exe --update-preview
+
+# 预览验证码弹窗
+MikoMiko.exe --captcha-preview
+
+# 安装完成后由安装器调用，预置启动页状态
+MikoMiko.exe --prepare-launch
 ```
+
+`--shot` 支持 `Home` / `Launch` / `Video` / `Gacha` / `Daily` / `Mine` / `Settings` / `Anime` / `Upload` / `Reader` 等页面名，部分页面还能追加参数（如 `--shot Gacha out.png genshin` 直接切到对应游戏）。
 
 ## 许可证
 
 [MIT](LICENSE)
-
