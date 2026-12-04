@@ -789,12 +789,21 @@ public sealed partial class MineViewModel : ObservableObject
                 10 => "ic_section_starbud",
                 _ => "icon",
             };
+        // 游戏图标统一放在 Assets/Games 下（含 ic_section_* 系列），只有通用占位图在 Assets 根目录。
+        var uri = file == "icon"
+            ? "pack://application:,,,/Assets/icon.png"
+            : $"pack://application:,,,/Assets/Games/{file}.png";
+        return LoadBitmap(uri) ?? LoadBitmap("pack://application:,,,/Assets/icon.png");
+    }
+
+    private static BitmapImage? LoadBitmap(string uri)
+    {
         try
         {
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.UriSource = new Uri($"pack://application:,,,/Assets/{(file == "icon" ? "icon" : file.StartsWith("ic_section_") ? file : "Games/" + file)}.png", UriKind.Absolute);
+            bitmap.UriSource = new Uri(uri, UriKind.Absolute);
             bitmap.EndInit();
             bitmap.Freeze();
             return bitmap;
