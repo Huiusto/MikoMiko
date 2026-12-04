@@ -163,10 +163,10 @@
                                        FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
 
-                        <Border Grid.Column="3" Background="#FFF1F5" CornerRadius="4"
+                        <Border Grid.Column="3" Background="{Binding CertBadgeBackground}" CornerRadius="4"
                                 Padding="5,1" Margin="0,0,6,0" VerticalAlignment="Center"
                                 Visibility="{Binding ShowCertBadge, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="V" Foreground="#F0A9BD" FontSize="9.5" FontWeight="SemiBold"
+                            <TextBlock Text="V" Foreground="{Binding CertBadgeForeground}" FontSize="9.5" FontWeight="SemiBold"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
 

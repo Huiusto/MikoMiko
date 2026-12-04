@@ -88,6 +88,19 @@ public static class GachaFetchService
                 new PoolDef("4", "装备补给"),
                 new PoolDef("5", "人偶补给"),
             }),
+        // 0.1.83：星布谷地「唤舟记录」。官方客户端内记录页为原生界面，webview 缓存里没有 authkey，
+        // 这里保留 game_record_hyg 的记录接口与卡池定义，接口开放后即可直接拉取。
+        ["hyg"] = new("hyg", "hyg_cn", "PetitPlanet_Data", "PetitPlanet_Data",
+            "https://webstatic.mihoyo.com/hyg/event/gacha",
+            "",
+            "https://api-takumi.mihoyo.com/event/game_record_hyg/api/hyg/gacha_record",
+            new[]
+            {
+                new PoolDef("1", "高级服装唤舟"),
+                new PoolDef("2", "普通服装唤舟"),
+                new PoolDef("3", "高级家居唤舟"),
+                new PoolDef("4", "普通家居唤舟"),
+            }),
     };
 
     public static IReadOnlyList<string> SupportedGames => Games.Keys.ToList();

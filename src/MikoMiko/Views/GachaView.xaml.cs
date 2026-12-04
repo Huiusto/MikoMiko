@@ -71,6 +71,8 @@ public partial class GachaView : UserControl
         new("starrail", "星穹铁道", "pack://application:,,,/Assets/Launch/icons/icon_starrail.png"),
         new("zzz", "绝区零", "pack://application:,,,/Assets/Launch/icons/icon_zzz.png"),
         new("bh3", "崩坏3", "pack://application:,,,/Assets/Launch/icons/icon_bh3.png"),
+        // 0.1.83：星布谷地「唤舟记录」，图标使用官方星布谷地图标
+        new("hyg", "星布谷地", "pack://application:,,,/Assets/Games/ic_section_starbud.png"),
     };
 
     private static readonly Dictionary<string, PoolDef[]> PoolDefs = new()
@@ -114,6 +116,15 @@ public partial class GachaView : UserControl
             new PoolDef { Name = "人偶补给", Types = new[] { "5" }, PoolNames = new[] { "人偶" }, PityTarget = 100, PityNote = "100 抽必出初始 S 人偶" },
             new PoolDef { Name = "进阶补给", Types = new[] { "6" }, PoolNames = new[] { "进阶" }, PityTarget = 100, PityNote = "100 抽保底当期 S" },
             new PoolDef { Name = "活动补给", Types = new[] { "7" }, PoolNames = new[] { "活动", "庆典" }, PityTarget = 100, PityNote = "100 抽必出 S 级" },
+        },
+        // 0.1.83：星布谷地「星海唤舟」分为服装与家居两条线，各自有高级池与普通池；
+        // 高级池 10 连必出当期套装散件，普通池只出兑换碎片，套装一般按 800 抽集齐。
+        ["hyg"] = new[]
+        {
+            new PoolDef { Name = "高级服装唤舟", Types = new[] { "1" }, PoolNames = new[] { "高级服装", "服装" }, PityTarget = 10, PityNote = "10 连必出当期套装散件（蓝/金/彩）" },
+            new PoolDef { Name = "普通服装唤舟", Types = new[] { "2" }, PoolNames = new[] { "普通服装" }, PityTarget = 10, PityNote = "10 连只出兑换代币碎片" },
+            new PoolDef { Name = "高级家居唤舟", Types = new[] { "3" }, PoolNames = new[] { "高级家居", "家居" }, PityTarget = 10, PityNote = "10 连必出当期家居（紫/金/彩）" },
+            new PoolDef { Name = "普通家居唤舟", Types = new[] { "4" }, PoolNames = new[] { "普通家居" }, PityTarget = 10, PityNote = "10 连只出积木碎片" },
         },
     };
 
@@ -1223,6 +1234,16 @@ public partial class GachaView : UserControl
         var gameLabel = _game == "genshin_beyond"
             ? "千星奇域"
             : Games.FirstOrDefault(g => g.Key == gameKey)?.Name ?? gameKey;
+
+        // 0.1.83：星布谷地唤舟记录目前没有公开查询接口（官方记录页为原生界面，不写 webview 缓存），
+        // 先展示卡池与说明，接口开放后走同一条拉取链路。
+        if (gameKey == "hyg")
+        {
+            TxtStatus.Text = "官方暂未开放星布谷地唤舟记录的查询接口";
+            ShowToast("星布谷地唤舟记录接口尚未开放");
+            Render();
+            return;
+        }
 
         // 更新前先确认对应游戏正在运行，并且最近确实打开过抽卡记录页。
         // 只凭历史缓存会读到几小时前甚至上次启动的 authkey，游戏内的记录页其实并没有打开。

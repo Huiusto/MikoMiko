@@ -90,10 +90,10 @@
                                     <TextBlock Text="{Binding Selected.MikoBadgeText}" Foreground="{Binding Selected.MikoBadgeForeground}"
                                                FontSize="9.5" FontWeight="SemiBold" />
                                 </Border>
-                                <Border Background="#FFF1F5" CornerRadius="4" Padding="5,1" Margin="0,0,6,0"
+                                <Border Background="{Binding Selected.CertBadgeBackground}" CornerRadius="4" Padding="5,1" Margin="0,0,6,0"
                                         VerticalAlignment="Center"
                                         Visibility="{Binding Selected.ShowCertBadge, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="V" Foreground="#F0A9BD" FontSize="9.5" FontWeight="SemiBold" />
+                                    <TextBlock Text="V" Foreground="{Binding Selected.CertBadgeForeground}" FontSize="9.5" FontWeight="SemiBold" />
                                 </Border>
                                 <Button Style="{StaticResource LinkButton}" Padding="0" Command="{Binding OpenAuthorCommand}" Cursor="Hand">
                                     <TextBlock Text="{Binding Selected.Author}" Foreground="White" FontSize="14"

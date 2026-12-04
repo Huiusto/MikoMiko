@@ -466,6 +466,35 @@ public sealed class MiyousheApi
         }
     }
 
+    /// <summary>0.1.83：关注页按需分页读取某人帖子（每次只取一页，避免一次性翻满 8 页把接口打限流）。
+    /// 返回本页条目、下一页 offset 与是否到底。</summary>
+    public async Task<(IReadOnlyList<FeedItem> Items, string NextOffset, bool IsLast)> GetUserPostsPageAsync(
+        string uid, string offset, int size = 5, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(uid)) return (Array.Empty<FeedItem>(), string.Empty, true);
+        try
+        {
+            var url = $"{PostApi}/userPost?uid={Uri.EscapeDataString(uid)}&size={Math.Clamp(size, 1, 30)}";
+            if (!string.IsNullOrWhiteSpace(offset)) url += $"&offset={Uri.EscapeDataString(offset)}";
+            var root = await GetJsonAsync(url, ct);
+            var data = Obj(root, "data");
+            var items = new List<FeedItem>();
+            foreach (var element in Items(Obj(data, "list")))
+            {
+                var item = ParseHomeItem(element);
+                if (item is not null) items.Add(item);
+            }
+            var next = Str(data, "next_offset");
+            var isLast = Obj(data, "is_last")?.ValueKind == JsonValueKind.True
+                         || string.IsNullOrWhiteSpace(next) || next == offset;
+            return (items, next ?? string.Empty, isLast);
+        }
+        catch
+        {
+            return (Array.Empty<FeedItem>(), string.Empty, true);
+        }
+    }
+
     /// <summary>关注 / 取消关注用户（timeline/wapi/follow）。</summary>
     public async Task<bool> SetFollowAsync(string uid, bool follow, CancellationToken ct = default)
     {
@@ -876,11 +905,13 @@ public sealed class MiyousheApi
                             ? string.IsNullOrWhiteSpace(Str(tag, "label")) ? Str(tag, "title") : Str(tag, "label")
                             : Str(tag, "name");
                     if (string.IsNullOrWhiteSpace(label)) label = Str(tag, "tag_name");
+                    // 0.1.83：认证信息已在名字后的蓝色认证标签里展示，不再重复追加「官方认证：/个人认证：/机构认证：」文本标签。
+                    if ((!string.IsNullOrWhiteSpace(profile.Certification) && label == profile.Certification)
+                        || label.StartsWith("官方认证") || label.StartsWith("个人认证") || label.StartsWith("机构认证"))
+                        continue;
                     if (!string.IsNullOrWhiteSpace(label) && !profile.Tags.Contains(label)) profile.Tags.Add(label);
                 }
             }
-            if (!string.IsNullOrWhiteSpace(profile.Certification) && !profile.Tags.Contains(profile.Certification))
-                profile.Tags.Add(profile.Certification);
             if ((profile.CertificationType == 0 && profile.Certification.Contains("官方"))
                 || profile.Certification.StartsWith("官方"))
                 profile.CertificationType = 1;

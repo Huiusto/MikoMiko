@@ -45,6 +45,7 @@ public sealed partial class MomentViewModel : ObservableObject
     {
         IsLoading = true;
         NeedsLogin = !_content.Api.HasCookie;
+        _loadedMore.Clear();
         if (NeedsLogin)
         {
             _all.Clear();
@@ -96,6 +97,54 @@ public sealed partial class MomentViewModel : ObservableObject
 
     [RelayCommand]
     private Task Refresh() => LoadAsync();
+
+    /// <summary>0.1.83：向下滑时加载更多——单人视图只补该用户更早的动态，全部视图轮流补几位关注用户。</summary>
+    public async Task LoadMoreAsync()
+    {
+        if (IsLoadingMore || _all.Count == 0) return;
+        IsLoadingMore = true;
+        try
+        {
+            List<string> targets;
+            if (!string.IsNullOrEmpty(SelectedAuthorUid))
+            {
+                targets = new List<string> { SelectedAuthorUid };
+            }
+            else
+            {
+                targets = FollowingUsers.Select(u => u.Uid)
+                    .Where(u => !_loadedMore.Contains(u))
+                    .Take(6)
+                    .ToList();
+            }
+
+            var added = 0;
+            foreach (var uid in targets)
+            {
+                var items = await _content.GetMoreUserMomentsAsync(uid);
+                _loadedMore.Add(uid);
+                foreach (var item in items)
+                {
+                    if (_all.Any(m => m.PostId == item.PostId)) continue;
+                    _all.Add(item);
+                    added++;
+                }
+            }
+            if (added > 0) Apply();
+        }
+        catch
+        {
+            // 忽略：下一页失败时保持当前列表
+        }
+        finally
+        {
+            IsLoadingMore = false;
+        }
+    }
+
+    private readonly HashSet<string> _loadedMore = new();
+
+    [ObservableProperty] private bool _isLoadingMore;
 
     [RelayCommand]
     private void Open(MomentItem? item)

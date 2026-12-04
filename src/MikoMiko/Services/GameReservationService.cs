@@ -68,7 +68,7 @@ public static class GameReservationService
         {
             var url = $"{ApiRoot}/getGameReservationContent?launcher_id={LauncherId}&language=zh-cn&game_id={info.GameId}";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.UserAgent.ParseAdd("MikoMiko/0.1.82 HoYoPlay/1.0");
+            request.Headers.UserAgent.ParseAdd("MikoMiko/0.1.83 HoYoPlay/1.0");
             using var response = await Http.SendAsync(request).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
@@ -150,7 +150,7 @@ public static class GameReservationService
     private static Content LoadVarsapura(string name, string officialUrl)
     {
         const string baseUrl = "https://miko.local/reservation-varsapura/";
-        var medias = Enumerable.Range(1, 9)
+        var medias = Enumerable.Range(1, 10)
             .Select(i =>
             {
                 var url = $"{baseUrl}{i:00}.jpg";

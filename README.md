@@ -6,7 +6,7 @@
 
 <p align="center">一个更轻盈的米游社多功能第三方桌面客户端</p>
 
-> 当前版本 **0.1.82** · 主色 **#4EA4DD（米蓝）** · 平台 **Windows 10 1809 及以上（x64）** · 技术栈 **WPF / .NET 8 / WebView2**
+> 当前版本 **0.1.83** · 主色 **#4EA4DD（米蓝）** · 平台 **Windows 10 1809 及以上（x64）** · 技术栈 **WPF / .NET 8 / WebView2**
 
 MikoMiko 把米游社的社区浏览、视频、关注动态、抽卡记录、每日任务和角色资料，与米哈游官方启动器的游戏获取 / 更新 / 预下载能力，收在同一个无边框窗口里。
 
@@ -82,7 +82,7 @@ MikoMiko 把米游社的社区浏览、视频、关注动态、抽卡记录、�
 
 ## 构建与运行
 
-已提供安装包，见 [Releases](https://github.com/Huiusto/MikoMiko/releases/latest) 的 `MikoMiko-Setup-0.1.82.exe`（单用户安装、无需管理员，可在「设置 → 应用维护 → 卸载」或控制面板卸载）。
+已提供安装包，见 [Releases](https://github.com/Huiusto/MikoMiko/releases/latest) 的 `MikoMiko-Setup-0.1.83.exe`（单用户安装、无需管理员，可在「设置 → 应用维护 → 卸载」或控制面板卸载）。
 
 Visual Studio：
 

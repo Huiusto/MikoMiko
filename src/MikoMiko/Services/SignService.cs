@@ -26,8 +26,10 @@ public static class SignService
         new("bh3", "崩坏3", "e202306201626331", "bh3", "bh3_cn", "game_bh3.jpg"),
         new("bh2", "崩坏学园2", "e202203291431091", "bh2", "bh2_cn", "game_bh2.jpg"),
         new("nxx", "未定事件簿", "e202202251749321", "nxx", "nxx_cn", "game_nxx.jpg"),
-        // 以下两款暂无签到配置，仅用于图标展示
-        new("miliastra", "星布谷地", "", "", "", "game_miliastra.png", false),
+        // 0.1.83：星布谷地（biz=hyg_cn / signgame=hyg）加入每日签到；配置取自官方 luna 活动 e202611241658231
+        new("hyg", "星布谷地", "e202611241658231", "hyg", "hyg_cn", "game_hyg.png"),
+        // 以下一款暂无签到配置，仅用于图标展示（千星奇域为绝区零玩法，不走游戏签到）
+        new("miliastra", "千星奇域", "", "", "", "game_miliastra.png", false),
         new("bhyj", "崩坏：因缘精灵", "", "", "", "game_bhyj.png", false),
     };
 

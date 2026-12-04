@@ -747,6 +747,9 @@ public partial class DailyTaskView : UserControl
             if (_account?.Uid == row.Account.Uid)
             {
                 BuildRoles(roles);
+                // 0.1.83：一键执行所有账号后，下方「签到任务」卡片同步刷新签到状态，不再停留在「查询中…」
+                foreach (var roleRow in _roleRows.Take(30))
+                    await LoadRoleStateAsync(roleRow);
                 await RefreshMissionsInternalAsync();
             }
             UpdateAccountMeta(row);

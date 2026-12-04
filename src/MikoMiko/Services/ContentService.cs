@@ -317,26 +317,33 @@ public sealed class ContentService
     {
         if (!Api.HasCookie) return Array.Empty<MomentItem>();
 
-        // 先拿到完整关注列表，再逐个取作者发布过的帖子（不限新旧），按发布时间倒序聚合。
+        // 0.1.83：先拿到关注列表，再逐个取作者最新 5 条动态（每人只请求一页）。
+        // 旧实现每人一次性翻满 8 页 × 24 条，几十人并发会触发限流，接口空返回被误判成「暂无动态」。
         var users = await Api.GetFollowingAsync(ct);
-        var posts = new List<FeedItem>();
+        var posts = new List<MomentItem>();
+        _momentOffsets.Clear();
+        _momentFinished.Clear();
         if (users.Count > 0)
         {
-            // 并发拉取关注作者的帖子，最多 40 人、每人 24 条；不再限制“仅新动态”。
-            using var gate = new SemaphoreSlim(6);
-            var tasks = users.Take(40).Select(async user =>
+            using var gate = new SemaphoreSlim(5);
+            var tasks = users.Take(200).Select(async user =>
             {
                 await gate.WaitAsync(ct);
                 try
                 {
-                    // 不指定 gids，取该用户在所有版块（原神、星铁、绝区零、大别野等）的最新发布。
-                    var items = await Api.GetUserPostsAsync(user.Uid, 0, 24, ct);
-                    foreach (var item in items)
+                    var (items, next, isLast) = await Api.GetUserPostsPageAsync(user.Uid, string.Empty, 5, ct);
+                    lock (_momentOffsets)
+                    {
+                        _momentOffsets[user.Uid] = next;
+                        if (isLast) _momentFinished.Add(user.Uid);
+                    }
+                    var list = items.ToList();
+                    foreach (var item in list)
                     {
                         if (string.IsNullOrWhiteSpace(item.AuthorUid)) item.AuthorUid = user.Uid;
                         if (string.IsNullOrWhiteSpace(item.Author)) item.Author = user.Nickname;
                     }
-                    return items;
+                    return list;
                 }
                 catch
                 {
@@ -351,61 +358,62 @@ public sealed class ContentService
             var lists = await Task.WhenAll(tasks);
             foreach (var list in lists)
             {
-                if (posts.Count >= 400) break;
-                posts.AddRange(list.Take(400 - posts.Count));
-            }
-        }
-
-        // 关注接口不可用时，退回从推荐流中挑选已关注作者的帖子
-        if (posts.Count == 0)
-        {
-            var tasks = Games.Select(async gids =>
-            {
-                try
+                if (posts.Count >= 1200) break;
+                foreach (var item in list)
                 {
-                    var items = await Api.GetRecommendedAsync(gids, 20, ct);
-                    return items.Where(i => i.IsFollowing).ToArray();
+                    posts.Add(ToMoment(item));
                 }
-                catch
-                {
-                    return Array.Empty<FeedItem>();
-                }
-            }).ToArray();
-
-            foreach (var list in await Task.WhenAll(tasks))
-            {
-                if (posts.Count >= 50) break;
-                posts.AddRange(list.Take(50 - posts.Count));
             }
         }
 
         IsDemo = false;
         return posts
             .GroupBy(i => i.PostId)
-            .Select(g => g.OrderByDescending(i => i.CreatedAt).First())
+            .Select(g => g.First())
             .OrderByDescending(i => i.CreatedAt)
-            .Select(i => new MomentItem
-            {
-                Id = i.PostId,
-                PostId = i.PostId,
-                Author = i.Author,
-                AuthorUid = i.AuthorUid,
-                Avatar = i.AuthorAvatar,
-                TimeText = i.TimeText,
-                CreatedAt = i.CreatedAt,
-                Text = string.IsNullOrWhiteSpace(i.Summary) ? i.Title : i.Summary,
-                Topic = string.IsNullOrEmpty(i.ForumName) ? string.Empty : $"#{i.ForumName}#",
-                LikeText = i.LikeText,
-                ReplyText = i.ReplyText,
-                IsOfficial = i.IsOfficial,
-                IsFollowing = true,
-                IsVideo = i.IsVideo,
-                VideoCover = i.Cover,
-                DurationText = i.DurationText,
-                Images = i.Images.Take(3).ToList(),
-            })
             .ToList();
     }
+
+    private readonly Dictionary<string, string> _momentOffsets = new();
+    private readonly HashSet<string> _momentFinished = new();
+
+    /// <summary>0.1.83：关注页向下滑时，为某位关注用户继续加载更早的动态（默认再取 15 条）。</summary>
+    public async Task<IReadOnlyList<MomentItem>> GetMoreUserMomentsAsync(string uid, int size = 15,
+        CancellationToken ct = default)
+    {
+        if (!Api.HasCookie || string.IsNullOrWhiteSpace(uid)) return Array.Empty<MomentItem>();
+        if (_momentFinished.Contains(uid)) return Array.Empty<MomentItem>();
+        var offset = _momentOffsets.TryGetValue(uid, out var stored) ? stored : string.Empty;
+        var (items, next, isLast) = await Api.GetUserPostsPageAsync(uid, offset, size, ct);
+        _momentOffsets[uid] = next;
+        if (isLast) _momentFinished.Add(uid);
+        return items.Select(i =>
+        {
+            if (string.IsNullOrWhiteSpace(i.AuthorUid)) i.AuthorUid = uid;
+            return ToMoment(i);
+        }).ToList();
+    }
+
+    private static MomentItem ToMoment(FeedItem i) => new()
+    {
+        Id = i.PostId,
+        PostId = i.PostId,
+        Author = i.Author,
+        AuthorUid = i.AuthorUid,
+        Avatar = i.AuthorAvatar,
+        TimeText = i.TimeText,
+        CreatedAt = i.CreatedAt,
+        Text = string.IsNullOrWhiteSpace(i.Summary) ? i.Title : i.Summary,
+        Topic = string.IsNullOrEmpty(i.ForumName) ? string.Empty : $"#{i.ForumName}#",
+        LikeText = i.LikeText,
+        ReplyText = i.ReplyText,
+        IsOfficial = i.IsOfficial,
+        IsFollowing = true,
+        IsVideo = i.IsVideo,
+        VideoCover = i.Cover,
+        DurationText = i.DurationText,
+        Images = i.Images.Take(3).ToList(),
+    };
 
     /// <summary>关注页左侧导航使用的关注用户列表（UID / 昵称 / 头像）。</summary>
     public Task<IReadOnlyList<(string Uid, string Nickname, string Avatar)>> GetFollowingUsersAsync(

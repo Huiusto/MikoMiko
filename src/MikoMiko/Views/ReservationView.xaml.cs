@@ -69,8 +69,15 @@ public partial class ReservationView : UserControl
             await Web.EnsureCoreWebView2Async(environment);
             // 原生素材（源初之结 logo / slogan / 宣传图）放在输出目录，映射成本地 https 域名，
             // 这样 NavigateToString 里的相对资源不会受 about:blank 限制。
-            var launchAssets = Path.Combine(AppContext.BaseDirectory, "Assets", "Launch");
-            if (Directory.Exists(launchAssets))
+            // 0.1.83：安装包把素材平铺到 Launch\ 下（不是 Assets\Launch\），两种布局都要能找到，
+            // 否则虚拟域名未映射，源初之结 / Varsapura 预约页的 logo 与宣传图全部显示不出来。
+            var launchAssets = new[]
+                {
+                    Path.Combine(AppContext.BaseDirectory, "Assets", "Launch"),
+                    Path.Combine(AppContext.BaseDirectory, "Launch"),
+                }
+                .FirstOrDefault(Directory.Exists);
+            if (!string.IsNullOrEmpty(launchAssets))
             {
                 Web.CoreWebView2.SetVirtualHostNameToFolderMapping(
                     "miko.local", launchAssets, CoreWebView2HostResourceAccessKind.Allow);

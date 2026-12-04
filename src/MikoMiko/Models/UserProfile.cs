@@ -35,7 +35,8 @@ public sealed class UserProfile
 
     public string IdentityBadgeBackground => IsDeveloper
         ? "#F1E8FC"
-        : IdentityBadgeText == "官" ? "#FFF2D6" : "#FF6FA5";
+        : IdentityBadgeText == "官" ? "#FFF2D6"
+        : CertificationType >= 3 ? "#8B5CF6" : "#FF6FA5";
 
     public string IdentityBadgeForeground => IsDeveloper
         ? "#8B5CF6"

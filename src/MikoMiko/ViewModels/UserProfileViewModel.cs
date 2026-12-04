@@ -273,6 +273,7 @@ public sealed partial class UserProfileViewModel : ObservableObject
             : name.Contains("崩坏3") || name.Contains("崩坏三") ? "honkai3"
             : name.Contains("崩坏学园") ? "ggz"
             : name.Contains("未定") ? "tot"
+            : name.Contains("星布谷地") ? "ic_section_starbud"
             : gameId switch
             {
                 2 => "genshin",
@@ -281,6 +282,7 @@ public sealed partial class UserProfileViewModel : ObservableObject
                 1 => "honkai3",
                 5 => "ggz",
                 4 => "tot",
+                10 => "ic_section_starbud",
                 _ => "icon",
             };
         try
