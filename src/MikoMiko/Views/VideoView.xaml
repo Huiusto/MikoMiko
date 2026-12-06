@@ -491,8 +491,8 @@
                 <Border Background="Transparent" Cursor="Hand"
                         Visibility="{Binding IsCommentsOpen, Converter={StaticResource BoolToVis}}"
                         MouseLeftButtonUp="CommentBackdrop_Click" />
-                <Border Width="390" HorizontalAlignment="Right" Margin="0,0,0,54" Background="#EBFFFFFF"
-                        BorderBrush="#33FFFFFF" BorderThickness="1,0,0,0"
+                <Border Width="390" HorizontalAlignment="Right" Margin="0,0,0,54" Background="#FFFFFFFF"
+                        BorderBrush="#E5E6EB" BorderThickness="1,0,0,0"
                         Visibility="{Binding IsCommentsOpen, Converter={StaticResource BoolToVis}}">
                     <Grid Margin="16,12,16,14">
                         <Grid.RowDefinitions>
