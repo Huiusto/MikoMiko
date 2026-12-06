@@ -491,8 +491,8 @@
                 <Border Background="Transparent" Cursor="Hand"
                         Visibility="{Binding IsCommentsOpen, Converter={StaticResource BoolToVis}}"
                         MouseLeftButtonUp="CommentBackdrop_Click" />
-                <Border Width="390" HorizontalAlignment="Right" Margin="0,0,0,54" Background="#FFFFFFFF"
-                        BorderBrush="#E5E6EB" BorderThickness="1,0,0,0"
+                <Border Width="390" HorizontalAlignment="Right" Margin="0,0,0,54" Background="#EBFFFFFF"
+                        BorderBrush="#33FFFFFF" BorderThickness="1,0,0,0"
                         Visibility="{Binding IsCommentsOpen, Converter={StaticResource BoolToVis}}">
                     <Grid Margin="16,12,16,14">
                         <Grid.RowDefinitions>
@@ -582,7 +582,7 @@
                             <ItemsControl ItemsSource="{Binding Comments}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel Margin="0,0,0,14" MouseLeftButtonUp="CommentCard_Click">
+                                        <StackPanel Margin="0,0,0,14">
                                             <StackPanel Orientation="Horizontal">
                                                 <Button Cursor="Hand" Width="28" Height="28" Padding="0" BorderThickness="0"
                                                         Background="Transparent"
@@ -618,8 +618,8 @@
                                                                FontSize="10.5" Margin="0,5,0,0"
                                                                Visibility="{Binding IsCollapsed, Converter={StaticResource BoolToVis}}" />
                                                     <StackPanel Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="{Binding Content}" Foreground="#1F2329" FontSize="12.5"
-                                                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                                                    <controls:SelectableText Text="{Binding Content, Mode=OneWay}" Foreground="#1F2329" FontSize="12.5"
+                                                               Margin="0,4,0,0" />
                                                     <ItemsControl ItemsSource="{Binding Images}" Margin="0,6,0,0"
                                                                   Visibility="{Binding HasImages, Converter={StaticResource BoolToVis}}">
                                                         <ItemsControl.ItemsPanel>
@@ -693,16 +693,35 @@
                                                                 Padding="8,0,0,0" Margin="0,0,0,7">
                                                             <StackPanel>
                                                                 <StackPanel Orientation="Horizontal">
-                                                                    <TextBlock Text="{Binding Author}" Foreground="#4EA4DD"
-                                                                               FontSize="11" FontWeight="SemiBold" />
+                                                                    <Button Cursor="Hand" Width="20" Height="20" Padding="0" BorderThickness="0"
+                                                                            Background="Transparent" VerticalAlignment="Center"
+                                                                            Command="{Binding DataContext.OpenCommentUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                            CommandParameter="{Binding}" ToolTip="查看用户主页">
+                                                                        <Button.Template>
+                                                                            <ControlTemplate TargetType="{x:Type Button}">
+                                                                                <Border Width="20" Height="20" CornerRadius="10" ClipToBounds="True"
+                                                                                        Background="#F2F3F5">
+                                                                                    <ContentPresenter />
+                                                                                </Border>
+                                                                            </ControlTemplate>
+                                                                        </Button.Template>
+                                                                        <Image controls:AsyncImage.Url="{Binding Avatar}" Stretch="UniformToFill" />
+                                                                    </Button>
+                                                                    <Button Cursor="Hand" Padding="0" BorderThickness="0" Background="Transparent"
+                                                                            Margin="6,0,0,0" VerticalAlignment="Center"
+                                                                            Command="{Binding DataContext.OpenCommentUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                            CommandParameter="{Binding}" ToolTip="查看用户主页">
+                                                                        <TextBlock Text="{Binding Author}" Foreground="#4EA4DD"
+                                                                                   FontSize="11" FontWeight="SemiBold" />
+                                                                    </Button>
                                                                     <TextBlock Text="{Binding TimeText}" Foreground="#86909C"
-                                                                               FontSize="9.5" Margin="7,1,0,0" />
+                                                                               FontSize="9.5" Margin="7,1,0,0" VerticalAlignment="Center" />
                                                                 </StackPanel>
                                                                 <TextBlock FontSize="10.5" Foreground="#86909C" Margin="0,3,0,0"
                                                                            Text="{Binding ReplyToName, Mode=OneWay, StringFormat='回复 @{0}：'}"
                                                                            Visibility="{Binding HasReplyTo, Converter={StaticResource BoolToVis}}" />
-                                                                <TextBlock Text="{Binding Content}" Foreground="#1F2329"
-                                                                           FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                                <controls:SelectableText Text="{Binding Content, Mode=OneWay}" Foreground="#1F2329"
+                                                                           FontSize="12" Margin="0,2,0,0" />
                                                                 <ItemsControl ItemsSource="{Binding Images}" Margin="0,4,0,0"
                                                                               Visibility="{Binding HasImages, Converter={StaticResource BoolToVis}}">
                                                                     <ItemsControl.ItemsPanel>

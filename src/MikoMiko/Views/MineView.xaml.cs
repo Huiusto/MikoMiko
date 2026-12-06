@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using Brushes = System.Windows.Media.Brushes;
@@ -21,6 +22,9 @@ public partial class MineView : UserControl
     private Popup? _accountPopup;
     private GameAccount? _dragGame;
     private bool _dragMoved;
+    private bool _dragArmed;
+    private Point _dragStart;
+    private FrameworkElement? _dragContainer;
 
     public MineView(MineViewModel viewModel)
     {
@@ -29,30 +33,105 @@ public partial class MineView : UserControl
         DataContext = viewModel;
     }
 
-    /// <summary>角色卡设置里的游戏排序：按住鼠标右键上下拖动。</summary>
-    private void GameOrderList_RightButtonDown(object sender, MouseButtonEventArgs e)
+    /// <summary>角色卡设置里的游戏排序：按住鼠标左键上下拖动。</summary>
+    private void GameOrderList_LeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        _dragGame = FindGame(e.OriginalSource as DependencyObject);
+        _dragGame = null;
         _dragMoved = false;
-        if (_dragGame is not null) e.Handled = true;
+        _dragArmed = false;
+        _dragContainer = null;
+
+        if (IsOrderButton(e.OriginalSource as DependencyObject)) return;
+        var game = FindGame(e.OriginalSource as DependencyObject);
+        if (game is null) return;
+
+        _dragGame = game;
+        _dragStart = e.GetPosition(GameOrderList);
+        AnimateScale(FindContainer(game), 0.975, 90, false);
     }
 
     private void GameOrderList_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (_dragGame is null || e.RightButton != MouseButtonState.Pressed) return;
+        if (_dragGame is null || e.LeftButton != MouseButtonState.Pressed) return;
+
+        if (!_dragArmed)
+        {
+            var pos = e.GetPosition(GameOrderList);
+            if (Math.Abs(pos.X - _dragStart.X) < 4 && Math.Abs(pos.Y - _dragStart.Y) < 4) return;
+            _dragArmed = true;
+            GameOrderList.CaptureMouse();
+            _dragContainer = FindContainer(_dragGame);
+            AnimateScale(_dragContainer, 1.035, 120, true);
+        }
+
         var target = FindGame(e.OriginalSource as DependencyObject);
         if (target is null || ReferenceEquals(target, _dragGame)) return;
         _vm.MoveGameForDrag(_dragGame, target);
         _dragMoved = true;
     }
 
-    private void GameOrderList_RightButtonUp(object sender, MouseButtonEventArgs e)
+    private void GameOrderList_LeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         if (_dragGame is null) return;
+
+        if (_dragArmed && GameOrderList.IsMouseCaptured) GameOrderList.ReleaseMouseCapture();
+        AnimateScale(_dragContainer ?? FindContainer(_dragGame), 1.0, 140, false);
         if (_dragMoved) _vm.PersistGameOrder();
+        if (_dragArmed) e.Handled = true;
+
         _dragGame = null;
         _dragMoved = false;
-        e.Handled = true;
+        _dragArmed = false;
+        _dragContainer = null;
+    }
+
+    private FrameworkElement? FindContainer(GameAccount? game)
+    {
+        if (game is null) return null;
+        return GameOrderList.ItemContainerGenerator.ContainerFromItem(game) as FrameworkElement;
+    }
+
+    private static void AnimateScale(FrameworkElement? element, double scale, int milliseconds, bool shadow)
+    {
+        if (element is null) return;
+        element.RenderTransformOrigin = new Point(0.5, 0.5);
+        if (element.RenderTransform is not ScaleTransform transform)
+        {
+            transform = new ScaleTransform(1, 1);
+            element.RenderTransform = transform;
+        }
+
+        var duration = TimeSpan.FromMilliseconds(milliseconds);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        transform.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scale, duration) { EasingFunction = ease });
+        transform.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scale, duration) { EasingFunction = ease });
+
+        if (shadow && element.Effect is null)
+        {
+            element.Effect = new DropShadowEffect
+            {
+                BlurRadius = 14,
+                ShadowDepth = 2,
+                Direction = 270,
+                Opacity = 0.28,
+                Color = Colors.Black,
+            };
+        }
+        else if (!shadow && element.Effect is not null)
+        {
+            element.Effect = null;
+        }
+    }
+
+    private static bool IsOrderButton(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is FrameworkElement { Tag: "order" }) return true;
+            if (source is System.Windows.Controls.Button) return false;
+            source = VisualTreeHelper.GetParent(source);
+        }
+        return false;
     }
 
     private static GameAccount? FindGame(DependencyObject? source)

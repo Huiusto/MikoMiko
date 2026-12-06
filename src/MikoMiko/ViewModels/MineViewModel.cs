@@ -832,7 +832,8 @@ public sealed partial class MineViewModel : ObservableObject
     {
         try
         {
-            var postsTask = _content.Api.GetUserPostsAsync(uid, 2, 20);
+            // gids=0 → 不加 gids 参数，取全部版块（0.1.85 修复：原先固定 gids=2 只出原神版块的帖子）
+            var postsTask = _content.Api.GetUserPostsAsync(uid, 0, 30);
             var repliesTask = _content.Api.GetUserRepliesAsync(uid, 20);
             var collectionsTask = _content.Api.GetUserCollectionsAsync();
             var favoritesTask = _content.Api.GetFavoritePostsAsync(uid, 20);

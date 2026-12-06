@@ -77,7 +77,20 @@
   .menu-tip { padding: 4px 10px 8px; font-size: 10.5px; color: rgba(255,255,255,.42);
               border-bottom: 1px solid rgba(255,255,255,.08); margin-bottom: 4px; }
   .menu .item { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 12px;
-                border-radius: 9px; cursor: pointer; transition: background .14s ease; }
+                border-radius: 9px; cursor: pointer;
+                transition: background .14s ease, transform .16s cubic-bezier(.2,.8,.3,1),
+                            box-shadow .16s ease, opacity .16s ease; }
+  .menu .item.pressing { transform: scale(.975); }
+  .menu .item.dragging { position: relative; z-index: 6; cursor: grabbing;
+                         transform: scale(1.035); opacity: .96;
+                         background: rgba(255,255,255,.16);
+                         box-shadow: 0 12px 28px rgba(0,0,0,.5); }
+  .menu .item.dropped { animation: itemDrop .22s cubic-bezier(.2,.8,.3,1); }
+  @keyframes itemDrop {
+    0% { transform: scale(1.035); }
+    60% { transform: scale(.995); }
+    100% { transform: scale(1); }
+  }
   .menu .item:hover { background: rgba(255,255,255,.1); }
   .menu .item .gicon { flex: none; width: 30px; height: 30px; border-radius: 8px;
                        object-fit: cover; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
@@ -1088,7 +1101,7 @@
     menu.innerHTML = '';
     const tip = document.createElement('div');
     tip.className = 'menu-tip';
-    tip.textContent = '选择要启动的游戏 · 右键拖动调整顺序';
+    tip.textContent = '选择要启动的游戏 · 按住拖动或点 ↑ ↓ 调整顺序';
     menu.appendChild(tip);
 
     state.games.forEach((g, index) => {
@@ -1098,15 +1111,27 @@
       const iconHtml = g.icon ? `<img class="gicon" src="${g.icon}" alt="">` : '';
       item.innerHTML = `${iconHtml}<div class="meta"><div class="name">${g.name}</div>
         <div class="sub ${g.located ? 'ok' : 'no'}">${g.located ? '● 已定位' : '○ 未定位'}${g.running ? ' · 运行中' : ''}</div></div>
-        <span class="check">${g.key === state.selected ? '✓' : ''}</span>`;
+        <span class="check">${g.key === state.selected ? '✓' : ''}</span>
+        <span class="order"><button type="button" data-dir="-1" title="上移">↑</button><button type="button" data-dir="1" title="下移">↓</button></span>`;
+      item.querySelectorAll('.order button').forEach(btn => {
+        const stop = e => { e.preventDefault(); e.stopPropagation(); };
+        btn.addEventListener('mousedown', stop);
+        btn.addEventListener('contextmenu', stop);
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          send({ type: 'moveGame', key: g.key, delta: Number(btn.dataset.dir) });
+        });
+      });
       item.addEventListener('contextmenu', e => e.preventDefault());
       item.addEventListener('mousedown', e => {
-        if (e.button !== 2) return;
+        if (e.button !== 0) return;
+        if (e.target.closest && e.target.closest('.order')) return;
         e.preventDefault();
         e.stopPropagation();
-        startGameDrag(item, menu);
+        pressGameItem(item, menu, e);
       });
       item.onclick = () => {
+        if (suppressItemClick) return;
         menu.classList.remove('on');
         if (g.key !== state.selected) send({ type: 'selectGame', key: g.key });
       };
@@ -1115,35 +1140,46 @@
   }
 
   let gameDrag = null;
+  let suppressItemClick = false;
 
-  function startGameDrag(item, menu) {
+  function pressGameItem(item, menu, down) {
     if (gameDrag) return;
-    gameDrag = { item, menu, moved: false };
-    item.classList.add('dragging');
-    window.addEventListener('mousemove', onGameDragMove);
+    gameDrag = { item, menu, moved: false, x: down.clientX, y: down.clientY };
+    item.classList.add('pressing');
+    window.addEventListener('mousemove', onGamePressMove);
     window.addEventListener('mouseup', endGameDrag);
   }
 
-  function onGameDragMove(e) {
+  function onGamePressMove(e) {
     if (!gameDrag) return;
-    const { item, menu } = gameDrag;
+    const drag = gameDrag;
+    if (!drag.moved) {
+      if (Math.abs(e.clientX - drag.x) < 4 && Math.abs(e.clientY - drag.y) < 4) return;
+      drag.moved = true;
+      drag.item.classList.remove('pressing');
+      drag.item.classList.add('dragging');
+    }
+    const { item, menu } = drag;
     const over = document.elementFromPoint(e.clientX, e.clientY);
     const target = over && over.closest ? over.closest('.item') : null;
     if (!target || target === item || target.parentElement !== menu) return;
     const rect = target.getBoundingClientRect();
     const after = e.clientY > rect.top + rect.height / 2;
     menu.insertBefore(item, after ? target.nextSibling : target);
-    gameDrag.moved = true;
   }
 
   function endGameDrag() {
     if (!gameDrag) return;
     const { item, menu, moved } = gameDrag;
-    item.classList.remove('dragging');
-    window.removeEventListener('mousemove', onGameDragMove);
+    item.classList.remove('dragging', 'pressing');
+    window.removeEventListener('mousemove', onGamePressMove);
     window.removeEventListener('mouseup', endGameDrag);
     gameDrag = null;
     if (!moved) return;
+    item.classList.add('dropped');
+    setTimeout(() => item.classList.remove('dropped'), 240);
+    suppressItemClick = true;
+    setTimeout(() => { suppressItemClick = false; }, 120);
     const keys = Array.from(menu.querySelectorAll('.item'))
       .map(el => el.dataset.key)
       .filter(Boolean);
