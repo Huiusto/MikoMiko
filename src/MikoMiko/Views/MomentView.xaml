@@ -114,9 +114,6 @@
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,0,0">
                                             <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis"
                                                        Foreground="{DynamicResource Brush.TextPrimary}" />
-                                            <TextBlock Text="{Binding PostCountText}" FontSize="10.5" Margin="0,2,0,0"
-                                                       Foreground="{DynamicResource Brush.TextTertiary}"
-                                                       TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </Grid>
                                 </Button>
@@ -129,11 +126,6 @@
 
         <ScrollViewer x:Name="MomentScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
             <StackPanel Margin="26,18,18,30" MaxWidth="1160" HorizontalAlignment="Stretch">
-
-                <!-- 板块状态提示 -->
-                <TextBlock Text="该板块内容缺失，正在优化中~"
-                           Foreground="#E04848" FontSize="12.5" FontWeight="SemiBold"
-                           Margin="2,0,0,10" TextWrapping="Wrap" />
 
                 <!-- 头部 -->
                 <StackPanel Orientation="Horizontal" Margin="2,0,0,16">
@@ -246,66 +238,6 @@
                                             </Grid>
                                         </Border>
 
-                                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                            <Button Style="{StaticResource LinkButton}" Padding="0" Margin="0,0,22,0"
-                                                    Command="{Binding DataContext.ToggleLikeCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                                    CommandParameter="{Binding}">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Path Data="M0 0 L3.4 7 L9 8 L4.9 12 L6 17.6 L0.6 14.6"
-                                                          Stroke="{DynamicResource Brush.TextTertiary}" StrokeThickness="1.3"
-                                                          Width="13" Height="14" Stretch="Uniform" VerticalAlignment="Center">
-                                                        <Path.Style>
-                                                            <Style TargetType="Path">
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsLiked}" Value="True">
-                                                                        <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </Path.Style>
-                                                    </Path>
-                                                    <TextBlock Text="{Binding LikeText}" FontSize="12"
-                                                               Foreground="{DynamicResource Brush.TextTertiary}" Margin="5,0,0,0">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsLiked}" Value="True">
-                                                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                </StackPanel>
-                                            </Button>
-                                            <Button Style="{StaticResource LinkButton}" Padding="0" Margin="0,0,22,0"
-                                                    Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                                    CommandParameter="{Binding}"
-                                                    ToolTip="收藏这条动态">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="☆" FontSize="13" Foreground="{DynamicResource Brush.TextTertiary}">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsFavorited}" Value="True">
-                                                                        <Setter Property="Text" Value="★" />
-                                                                        <Setter Property="Foreground" Value="#E8B33A" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                    <TextBlock Text="收藏" FontSize="12" Foreground="{DynamicResource Brush.TextTertiary}"
-                                                               Margin="4,0,0,0" />
-                                                </StackPanel>
-                                            </Button>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Path Data="M0 9 L5 4 L10 9 M2.5 9 V1 H7.5 V9" Stroke="{DynamicResource Brush.TextTertiary}"
-                                                      StrokeThickness="1.2" Width="11" Height="10" Stretch="Uniform" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding [Video.Share], Source={x:Static loc:Loc.Instance}}" FontSize="12"
-                                                           Foreground="{DynamicResource Brush.TextTertiary}" Margin="5,0,0,0" />
-                                            </StackPanel>
-                                        </StackPanel>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -328,6 +260,14 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
+
+        <!-- 点赞等操作的一次性提示 -->
+        <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,26"
+                Background="#E6101A24" CornerRadius="14" Padding="16,8"
+                IsHitTestVisible="False"
+                Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding StatusText}" Foreground="White" FontSize="12.5" />
+        </Border>
 
         <!-- 内容右下角：刷新 / 返回顶部 -->
         <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,22,22">

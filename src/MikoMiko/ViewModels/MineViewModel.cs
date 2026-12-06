@@ -743,6 +743,19 @@ public sealed partial class MineViewModel : ObservableObject
         SyncGamePreferences();
     }
 
+    /// <summary>右键拖动排序：把 dragged 移动到 target 当前所在位置。</summary>
+    public void MoveGameForDrag(GameAccount dragged, GameAccount target)
+    {
+        var from = Games.IndexOf(dragged);
+        var to = Games.IndexOf(target);
+        if (from < 0 || to < 0 || from == to) return;
+        Games.Move(from, to);
+        RefreshVisibleGames();
+    }
+
+    /// <summary>拖动结束后落盘：顺序只由用户拖动决定，软件不自动改写。</summary>
+    public void PersistGameOrder() => SyncGamePreferences();
+
     /// <summary>把所有游戏的公开战绩补到角色卡上（与游戏详情共用 getGameRecordCard）。</summary>
     private async Task FillGameCardsAsync()
     {

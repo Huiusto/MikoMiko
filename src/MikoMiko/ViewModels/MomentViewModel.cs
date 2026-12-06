@@ -67,18 +67,29 @@ public sealed partial class MomentViewModel : ObservableObject
             OnlyFollowing = true;
 
             FollowingUsers.Clear();
-            foreach (var user in users)
+            // 左侧关注的用户按「最近一次发布时间」倒序：谁刚发了新内容就排到最上面。
+            foreach (var user in users
+                         .Select(u => new
+                         {
+                             User = u,
+                             Latest = _all.Where(m => m.AuthorUid == u.Uid)
+                                 .Select(m => m.CreatedAt)
+                                 .DefaultIfEmpty(0)
+                                 .Max(),
+                             Count = _all.Count(m => m.AuthorUid == u.Uid),
+                         })
+                         .OrderByDescending(x => x.Latest)
+                         .ThenBy(x => x.User.Nickname, StringComparer.CurrentCulture))
             {
-                var count = _all.Count(m => m.AuthorUid == user.Uid);
                 FollowingUsers.Add(new FollowUserItem
                 {
-                    Uid = user.Uid,
-                    Name = user.Nickname,
-                    Avatar = string.IsNullOrWhiteSpace(user.Avatar)
+                    Uid = user.User.Uid,
+                    Name = user.User.Nickname,
+                    Avatar = string.IsNullOrWhiteSpace(user.User.Avatar)
                         ? "pack://application:,,,/Assets/avatar-placeholder.png"
-                        : user.Avatar,
-                    PostCount = count,
-                    HasUpdate = count > 0,
+                        : user.User.Avatar,
+                    PostCount = user.Count,
+                    HasUpdate = user.Count > 0,
                 });
             }
 
@@ -208,10 +219,47 @@ public sealed partial class MomentViewModel : ObservableObject
     private async Task ToggleLikeAsync(MomentItem? item)
     {
         if (item is null || string.IsNullOrWhiteSpace(item.PostId)) return;
+        if (!_content.Api.HasCookie)
+        {
+            StatusText = "请先在「我的」扫码登录米游社";
+            return;
+        }
         var target = !item.IsLiked;
-        if (!await _content.Api.LikePostAsync(item.PostId)) return;
+        if (!await _content.Api.LikePostAsync(item.PostId, cancel: item.IsLiked))
+        {
+            StatusText = "点赞同步失败，请稍后重试";
+            return;
+        }
         item.IsLiked = target;
         item.LikeText = BumpCount(item.LikeText, target);
+        StatusText = target ? "已点赞，同步到米游社" : "已取消点赞";
+    }
+
+    /// <summary>页面底部的一次性提示（点赞结果等）。</summary>
+    [ObservableProperty] private string _statusText = string.Empty;
+
+    public bool HasStatus => !string.IsNullOrEmpty(StatusText);
+
+    partial void OnStatusTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasStatus));
+        _statusTimer?.Stop();
+        if (string.IsNullOrEmpty(value)) return;
+        _statusTimer ??= new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(2.4),
+        };
+        _statusTimer.Tick -= ClearStatus;
+        _statusTimer.Tick += ClearStatus;
+        _statusTimer.Start();
+    }
+
+    private System.Windows.Threading.DispatcherTimer? _statusTimer;
+
+    private void ClearStatus(object? sender, EventArgs e)
+    {
+        _statusTimer?.Stop();
+        StatusText = string.Empty;
     }
 
     [RelayCommand]

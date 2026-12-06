@@ -475,7 +475,7 @@ public sealed partial class PostReaderViewModel : ObservableObject
     private async Task Like()
     {
         var target = !IsLiked;
-        if (await _content.Api.LikePostAsync(Item.PostId))
+        if (await _content.Api.LikePostAsync(Item.PostId, cancel: IsLiked))
         {
             IsLiked = target;
             LikeText = BumpCount(LikeText, target);

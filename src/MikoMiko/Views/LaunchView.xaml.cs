@@ -1175,6 +1175,19 @@ public partial class LaunchView : UserControl
                     break;
                 }
 
+                case "reorderGames":
+                {
+                    var keys = ReadStringArray(e.WebMessageAsJson, "keys");
+                    if (keys.Count == 0) break;
+                    var ordered = OrderedGames().Select(g => g.Key).ToList();
+                    // 只接受同一批游戏的重排结果，避免前端状态过期时把列表改乱
+                    if (keys.Count != ordered.Count || keys.Any(k => !ordered.Contains(k))) break;
+                    _gameOrder = keys;
+                    LauncherBackgroundService.SaveGameOrder(keys);
+                    PushState();
+                    break;
+                }
+
                 case "locate":
                     PickGame();
                     break;

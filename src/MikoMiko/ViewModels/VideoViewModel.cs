@@ -808,15 +808,9 @@ public sealed partial class VideoViewModel : ObservableObject
         Selected.LikeText = BumpCount(Selected.LikeText, next);
         VideoLikeText = Selected.LikeText;
         // 不触发 Selected 变更通知：点赞只更新计数，不能让播放器重新加载视频。
-        if (!next)
-        {
-            Toast = "已取消点赞";
-            return;
-        }
-
-        var ok = await _content.Api.LikePostAsync(Selected.PostId);
+        var ok = await _content.Api.LikePostAsync(Selected.PostId, cancel: !next);
         Toast = ok
-            ? Localization.Loc.Instance["Video.Sync"]
+            ? (next ? Localization.Loc.Instance["Video.Sync"] : "已取消点赞")
             : Localization.Loc.Instance["Video.SyncFail"];
     }
 

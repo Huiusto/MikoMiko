@@ -491,7 +491,8 @@
                 <Border Background="Transparent" Cursor="Hand"
                         Visibility="{Binding IsCommentsOpen, Converter={StaticResource BoolToVis}}"
                         MouseLeftButtonUp="CommentBackdrop_Click" />
-                <Border Width="390" HorizontalAlignment="Right" Margin="0,0,0,54" Background="#F2181820"
+                <Border Width="390" HorizontalAlignment="Right" Margin="0,0,0,54" Background="#FFFFFFFF"
+                        BorderBrush="#E5E6EB" BorderThickness="1,0,0,0"
                         Visibility="{Binding IsCommentsOpen, Converter={StaticResource BoolToVis}}">
                     <Grid Margin="16,12,16,14">
                         <Grid.RowDefinitions>
@@ -502,13 +503,13 @@
 
                         <Grid Grid.Row="0" Margin="0,0,0,10">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="评论" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="评论" Foreground="#1F2329" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <Button Height="22" Padding="9,0" Margin="12,0,0,0" BorderThickness="0"
-                                        Foreground="White" FontSize="10.5" Cursor="Hand"
+                                        FontSize="10.5" Cursor="Hand"
                                         Command="{Binding SortCommentsDefaultCommand}">
                                     <Button.Style>
                                         <Style TargetType="{x:Type Button}">
-                                            <Setter Property="Background" Value="#22FFFFFF" />
+                                            <Setter Property="Background" Value="#F2F3F5" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsCommentLatest}" Value="False">
                                                     <Setter Property="Background" Value="#4EA4DD" />
@@ -519,19 +520,29 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="{x:Type Button}">
                                             <Border Background="{TemplateBinding Background}" CornerRadius="11">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                  TextElement.Foreground="White" />
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
                                         </ControlTemplate>
                                     </Button.Template>
-                                    <TextBlock Text="默认" Foreground="White" />
+                                    <TextBlock Text="默认" FontSize="10.5" Foreground="#4E5969">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#4E5969" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCommentLatest}" Value="False">
+                                                        <Setter Property="Foreground" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </Button>
                                 <Button Height="22" Padding="9,0" Margin="5,0,0,0" BorderThickness="0"
-                                        Foreground="White" FontSize="10.5" Cursor="Hand"
+                                        FontSize="10.5" Cursor="Hand"
                                         Command="{Binding SortCommentsLatestCommand}">
                                     <Button.Style>
                                         <Style TargetType="{x:Type Button}">
-                                            <Setter Property="Background" Value="#22FFFFFF" />
+                                            <Setter Property="Background" Value="#F2F3F5" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsCommentLatest}" Value="True">
                                                     <Setter Property="Background" Value="#4EA4DD" />
@@ -542,17 +553,27 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="{x:Type Button}">
                                             <Border Background="{TemplateBinding Background}" CornerRadius="11">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                  TextElement.Foreground="White" />
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
                                         </ControlTemplate>
                                     </Button.Template>
-                                    <TextBlock Text="最新" Foreground="White" />
+                                    <TextBlock Text="最新" FontSize="10.5" Foreground="#4E5969">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#4E5969" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCommentLatest}" Value="True">
+                                                        <Setter Property="Foreground" Value="White" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </Button>
                             </StackPanel>
                             <Button HorizontalAlignment="Right" Cursor="Hand" Background="Transparent" BorderThickness="0"
                                     Command="{Binding ToggleCommentsCommand}">
-                                <Path Data="M1 1 L11 11 M11 1 L1 11" Stroke="#CCFFFFFF" StrokeThickness="1.4"
+                                <Path Data="M1 1 L11 11 M11 1 L1 11" Stroke="#86909C" StrokeThickness="1.4"
                                       Width="12" Height="12" Stretch="Uniform" />
                             </Button>
                         </Grid>
@@ -570,7 +591,7 @@
                                                     <Button.Template>
                                                         <ControlTemplate TargetType="{x:Type Button}">
                                                             <Border Width="28" Height="28" CornerRadius="14" ClipToBounds="True"
-                                                                    Background="#33FFFFFF">
+                                                                    Background="#F2F3F5">
                                                                 <ContentPresenter />
                                                             </Border>
                                                         </ControlTemplate>
@@ -582,22 +603,22 @@
                                                         <Button Cursor="Hand" Padding="0" BorderThickness="0" Background="Transparent"
                                                                 Command="{Binding DataContext.OpenCommentUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}" ToolTip="查看用户主页">
-                                                            <TextBlock Text="{Binding Author}" Foreground="#4EA4DD" FontSize="11.5"
+                                                            <TextBlock Text="{Binding Author}" Foreground="#1F2329" FontSize="11.5"
                                                                        FontWeight="SemiBold" VerticalAlignment="Center" />
                                                         </Button>
-                                                        <Border Background="#334EA4DD" CornerRadius="3" Padding="4,0"
+                                                        <Border Background="#E8F3FC" CornerRadius="3" Padding="4,0"
                                                                 Margin="6,0,0,0" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding Level, StringFormat=Lv.{0}}" FontSize="9.5"
-                                                                       Foreground="#8FD0FF" />
+                                                                       Foreground="#4EA4DD" />
                                                         </Border>
-                                                        <TextBlock Text="{Binding TimeText}" Foreground="#66FFFFFF" FontSize="10"
+                                                        <TextBlock Text="{Binding TimeText}" Foreground="#86909C" FontSize="10"
                                                                    Margin="8,1,0,0" VerticalAlignment="Center" />
                                                     </StackPanel>
-                                                    <TextBlock Text="该评论已折叠，取消「踩」即可恢复" Foreground="#80FFFFFF"
+                                                    <TextBlock Text="该评论已折叠，取消「踩」即可恢复" Foreground="#86909C"
                                                                FontSize="10.5" Margin="0,5,0,0"
                                                                Visibility="{Binding IsCollapsed, Converter={StaticResource BoolToVis}}" />
                                                     <StackPanel Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="{Binding Content}" Foreground="#EEFFFFFF" FontSize="12.5"
+                                                    <TextBlock Text="{Binding Content}" Foreground="#1F2329" FontSize="12.5"
                                                                TextWrapping="Wrap" Margin="0,4,0,0" />
                                                     <ItemsControl ItemsSource="{Binding Images}" Margin="0,6,0,0"
                                                                   Visibility="{Binding HasImages, Converter={StaticResource BoolToVis}}">
@@ -609,7 +630,7 @@
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
                                                                 <Border CornerRadius="6" ClipToBounds="True" Margin="0,0,6,6"
-                                                                        MaxWidth="120" MaxHeight="90" Background="#22FFFFFF"
+                                                                        MaxWidth="120" MaxHeight="90" Background="#F7F8FA"
                                                                         Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="CommentImage_Click">
                                                                     <Image controls:AsyncImage.Url="{Binding}" Stretch="Uniform" />
                                                                 </Border>
@@ -625,7 +646,7 @@
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock">
                                                                         <Setter Property="Text" Value="♡" />
-                                                                        <Setter Property="Foreground" Value="#80FFFFFF" />
+                                                                        <Setter Property="Foreground" Value="#86909C" />
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding IsLiked}" Value="True">
                                                                                 <Setter Property="Text" Value="♥" />
@@ -636,13 +657,13 @@
                                                                 </TextBlock.Style>
                                                             </TextBlock>
                                                         </Button>
-                                                        <TextBlock Text="{Binding LikeText}" Foreground="#66FFFFFF" FontSize="10"
+                                                        <TextBlock Text="{Binding LikeText}" Foreground="#86909C" FontSize="10"
                                                                    Margin="4,0,0,0" VerticalAlignment="Center" />
                                                         <Button Style="{StaticResource LinkButton}" Height="18" Padding="0"
                                                                 Margin="12,0,0,0"
                                                                 Command="{Binding DataContext.DislikeCommentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}">
-                                                            <TextBlock Text="👎︎" FontSize="10.5" Foreground="#8CFFFFFF">
+                                                            <TextBlock Text="👎︎" FontSize="10.5" Foreground="#86909C">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock">
                                                                         <Setter Property="Text" Value="👎︎" />
@@ -656,29 +677,31 @@
                                                             </TextBlock>
                                                         </Button>
                                                         <Button Content="回复" Style="{StaticResource LinkButton}" Height="18" Padding="0"
-                                                                Margin="12,0,0,0" FontSize="10.5" Foreground="#99FFFFFF"
+                                                                Margin="12,0,0,0" FontSize="10.5" Foreground="#4E5969"
                                                                 Command="{Binding DataContext.ReplyToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}" />
                                                     </StackPanel>
                                                 </StackPanel>
                                             </StackPanel>
 
+                                            <Border Height="1" Background="#F2F3F5" Margin="0,0,0,12" />
+
                                             <ItemsControl ItemsSource="{Binding Children}" Margin="36,8,0,0">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Border BorderBrush="#33FFFFFF" BorderThickness="1,0,0,0"
+                                                        <Border BorderBrush="#E5E6EB" BorderThickness="1,0,0,0"
                                                                 Padding="8,0,0,0" Margin="0,0,0,7">
                                                             <StackPanel>
                                                                 <StackPanel Orientation="Horizontal">
                                                                     <TextBlock Text="{Binding Author}" Foreground="#4EA4DD"
                                                                                FontSize="11" FontWeight="SemiBold" />
-                                                                    <TextBlock Text="{Binding TimeText}" Foreground="#66FFFFFF"
+                                                                    <TextBlock Text="{Binding TimeText}" Foreground="#86909C"
                                                                                FontSize="9.5" Margin="7,1,0,0" />
                                                                 </StackPanel>
-                                                                <TextBlock FontSize="10.5" Foreground="#99FFFFFF" Margin="0,3,0,0"
+                                                                <TextBlock FontSize="10.5" Foreground="#86909C" Margin="0,3,0,0"
                                                                            Text="{Binding ReplyToName, Mode=OneWay, StringFormat='回复 @{0}：'}"
                                                                            Visibility="{Binding HasReplyTo, Converter={StaticResource BoolToVis}}" />
-                                                                <TextBlock Text="{Binding Content}" Foreground="#DDFFFFFF"
+                                                                <TextBlock Text="{Binding Content}" Foreground="#1F2329"
                                                                            FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
                                                                 <ItemsControl ItemsSource="{Binding Images}" Margin="0,4,0,0"
                                                                               Visibility="{Binding HasImages, Converter={StaticResource BoolToVis}}">
@@ -688,7 +711,7 @@
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate>
                                                                             <Border CornerRadius="5" ClipToBounds="True" Margin="0,0,5,5"
-                                                                                    MaxWidth="92" MaxHeight="70" Background="#22FFFFFF"
+                                                                                    MaxWidth="92" MaxHeight="70" Background="#F7F8FA"
                                                                                     Cursor="Hand" Tag="{Binding}" MouseLeftButtonUp="CommentImage_Click">
                                                                                 <Image controls:AsyncImage.Url="{Binding}" Stretch="Uniform" />
                                                                             </Border>
@@ -696,7 +719,7 @@
                                                                     </ItemsControl.ItemTemplate>
                                                                 </ItemsControl>
                                                                 <Button Content="回复" Style="{StaticResource LinkButton}" Height="18"
-                                                                        Padding="0" Margin="0,4,0,0" FontSize="10" Foreground="#99FFFFFF"
+                                                                        Padding="0" Margin="0,4,0,0" FontSize="10" Foreground="#4E5969"
                                                                         HorizontalAlignment="Left"
                                                                         Command="{Binding DataContext.ReplyToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                         CommandParameter="{Binding}" />
@@ -712,16 +735,16 @@
                         </ScrollViewer>
 
                         <StackPanel Grid.Row="2" Margin="0,8,0,0">
-                            <TextBlock Text="{Binding CommentStatus}" Foreground="#80FFFFFF" FontSize="10.5"
+                            <TextBlock Text="{Binding CommentStatus}" Foreground="#86909C" FontSize="10.5"
                                        Margin="0,0,0,5" Visibility="{Binding CommentStatus, Converter={StaticResource NotEmptyToVis}}" />
-                            <Border Background="#334EA4DD" CornerRadius="8" Padding="8,3" Margin="0,0,0,6"
+                            <Border Background="#E8F3FC" CornerRadius="8" Padding="8,3" Margin="0,0,0,6"
                                     HorizontalAlignment="Left"
                                     Visibility="{Binding HasReplyTarget, Converter={StaticResource BoolToVis}}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding ReplyTargetName, StringFormat=回复 @{0}}" Foreground="#99FFFFFF"
+                                    <TextBlock Text="{Binding ReplyTargetName, StringFormat=回复 @{0}}" Foreground="#4E5969"
                                                FontSize="10.5" VerticalAlignment="Center" />
                                     <Button Content="取消" Style="{StaticResource LinkButton}" Height="16" Padding="0"
-                                            Margin="8,0,0,0" FontSize="10" Foreground="#CCFFFFFF"
+                                            Margin="8,0,0,0" FontSize="10" Foreground="#4E5969"
                                             Command="{Binding CancelReplyCommand}" />
                                 </StackPanel>
                             </Border>
@@ -730,9 +753,9 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Border CornerRadius="16" Background="#26FFFFFF" Padding="10,4" VerticalAlignment="Center">
+                                <Border CornerRadius="16" Background="#F2F3F5" Padding="10,4" VerticalAlignment="Center">
                                     <TextBox Text="{Binding CommentInput, UpdateSourceTrigger=PropertyChanged}"
-                                             Height="40" MinHeight="36" MaxHeight="80" Background="Transparent" Foreground="White"
+                                             Height="40" MinHeight="36" MaxHeight="80" Background="Transparent" Foreground="#1F2329"
                                              BorderThickness="0" AcceptsReturn="True" TextWrapping="Wrap"
                                              VerticalContentAlignment="Center" Padding="0" FontSize="12" />
                                 </Border>

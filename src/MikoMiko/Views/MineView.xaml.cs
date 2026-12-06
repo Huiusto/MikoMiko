@@ -19,12 +19,50 @@ public partial class MineView : UserControl
 {
     private readonly MineViewModel _vm;
     private Popup? _accountPopup;
+    private GameAccount? _dragGame;
+    private bool _dragMoved;
 
     public MineView(MineViewModel viewModel)
     {
         InitializeComponent();
         _vm = viewModel;
         DataContext = viewModel;
+    }
+
+    /// <summary>角色卡设置里的游戏排序：按住鼠标右键上下拖动。</summary>
+    private void GameOrderList_RightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragGame = FindGame(e.OriginalSource as DependencyObject);
+        _dragMoved = false;
+        if (_dragGame is not null) e.Handled = true;
+    }
+
+    private void GameOrderList_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (_dragGame is null || e.RightButton != MouseButtonState.Pressed) return;
+        var target = FindGame(e.OriginalSource as DependencyObject);
+        if (target is null || ReferenceEquals(target, _dragGame)) return;
+        _vm.MoveGameForDrag(_dragGame, target);
+        _dragMoved = true;
+    }
+
+    private void GameOrderList_RightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_dragGame is null) return;
+        if (_dragMoved) _vm.PersistGameOrder();
+        _dragGame = null;
+        _dragMoved = false;
+        e.Handled = true;
+    }
+
+    private static GameAccount? FindGame(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is FrameworkElement element && element.DataContext is GameAccount game) return game;
+            source = VisualTreeHelper.GetParent(source);
+        }
+        return null;
     }
 
     private void Collection_Click(object sender, MouseButtonEventArgs e)

@@ -72,9 +72,13 @@ public sealed class MiyousheApi
     /// <summary>当前 Cookie（只读），用于复用登录态读取公开战绩。</summary>
     public string Cookie => _cookie;
 
-    /// <summary>点赞（同步到当前 Cookie 对应的米游社账号）。</summary>
-    public Task<bool> LikePostAsync(string postId, CancellationToken ct = default)
-        => PostActionAsync("likePost", postId, ct);
+    /// <summary>
+    /// 点赞（同步到当前 Cookie 对应的米游社账号）。
+    /// 官方的 post/wapi/likePost 已下线，现网是 apihub/api/upvotePost 且需要网页端 DS 签名，
+    /// 这里转交给隐藏 WebView2 借用站点自身签名器完成，cancel 表示取消点赞。
+    /// </summary>
+    public Task<bool> LikePostAsync(string postId, bool cancel = false, CancellationToken ct = default)
+        => WebLikeService.LikeAsync(postId, cancel, _cookie);
 
     /// <summary>收藏。</summary>
     public Task<bool> FavoritePostAsync(string postId, CancellationToken ct = default)
