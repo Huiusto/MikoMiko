@@ -8,6 +8,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Themes/Palette.Light.xaml" />
                 <ResourceDictionary Source="Themes/Styles.xaml" />
+                <ResourceDictionary Source="Themes/InteractionIcons.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- 全站统一加载动画：MikoMiko 手写 Logo + 进度线 GIF -->

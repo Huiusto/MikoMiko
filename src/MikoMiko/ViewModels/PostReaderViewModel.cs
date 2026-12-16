@@ -505,12 +505,13 @@ public sealed partial class PostReaderViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenInBrowser()
+    private void CopyLink()
     {
         if (string.IsNullOrWhiteSpace(WebUrl)) return;
         try
         {
-            App.Shell.OpenLink(WebUrl);
+            Clipboard.SetText(WebUrl);
+            Toast = "已复制链接";
         }
         catch
         {

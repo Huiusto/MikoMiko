@@ -101,6 +101,8 @@ public static class GameInstallService
         public string UrlPrefix = "";
         public string UrlSuffix = "";
         public bool Compressed = true;
+        /// <summary>更新预检：本地已存在且大小与 MD5 均一致，无需下载/写入。</summary>
+        public bool AlreadyMatched;
 
         public long CompressedTotal => Chunks.Sum(c => c.CompressedSize);
     }
@@ -150,8 +152,38 @@ public static class GameInstallService
         foreach (var rel in folders)
             Directory.CreateDirectory(SafeFullPath(destDir, rel)!);
 
-        var totalInstall = entries.Sum(x => Math.Max(0, x.Size));
-        var totalDownload = entries.Sum(x => x.CompressedTotal);
+        // 更新（目录已存在）场景：先并行预检，标记本地已存在且大小 + MD5 一致的
+        // 文件。统计待下载/待安装容量时排除这些已匹配项，避免把整份清单都计入，
+        // 导致更新时显示成整包（150+ G）。全新安装（目录原本不存在）仍按整份清单统计。
+        if (existedBefore)
+        {
+            var preGate = new SemaphoreSlim(ParallelDownloads);
+            await Task.WhenAll(entries.Select(async entry =>
+            {
+                await preGate.WaitAsync(token).ConfigureAwait(false);
+                try
+                {
+                    var full = SafeFullPath(destDir, entry.Rel);
+                    if (full != null && File.Exists(full) && new FileInfo(full).Length == entry.Size
+                        && await FileMd5EqualsAsync(full, entry.Md5, token).ConfigureAwait(false))
+                    {
+                        entry.AlreadyMatched = true;
+                    }
+                }
+                catch
+                {
+                    // 预检失败按未匹配处理，安装循环沿用现有跳过/校验逻辑兜底。
+                }
+                finally
+                {
+                    preGate.Release();
+                }
+            })).ConfigureAwait(false);
+        }
+
+        var pending = entries.Where(x => !x.AlreadyMatched).ToList();
+        var totalInstall = pending.Sum(x => Math.Max(0, x.Size));
+        var totalDownload = pending.Sum(x => x.CompressedTotal);
         EnsureSpace(destDir, totalInstall, "安装目录");
 
         var journal = Path.Combine(destDir, JournalName);
@@ -207,11 +239,11 @@ public static class GameInstallService
         }
 
         EnsureJournal();
-        var tasks = new List<Task>(entries.Count);
+        var tasks = new List<Task>(pending.Count);
         try
         {
             var gate = new SemaphoreSlim(ParallelDownloads);
-            foreach (var entry in entries)
+            foreach (var entry in pending)
             {
                 token.ThrowIfCancellationRequested();
                 if (pause != null) await pause.WaitAsync(token).ConfigureAwait(false);

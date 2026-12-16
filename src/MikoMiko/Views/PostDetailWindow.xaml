@@ -132,9 +132,11 @@
             <Border Grid.Row="2" Background="{DynamicResource Brush.Surface}" CornerRadius="0,0,10,10"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="20,12">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="{Binding [Common.OpenInBrowser], Source={x:Static loc:Loc.Instance}}"
+                    <TextBlock Text="{Binding Toast}" VerticalAlignment="Center" Margin="0,0,12,0"
+                               FontSize="11.5" Foreground="{DynamicResource Brush.Accent}" />
+                    <Button Content="复制帖子链接"
                             Style="{StaticResource GhostButton}" Height="34" Padding="16,0"
-                            Command="{Binding OpenInBrowserCommand}" />
+                            Command="{Binding CopyLinkCommand}" />
                     <Button Content="{Binding [Common.Close], Source={x:Static loc:Loc.Instance}}"
                             Style="{StaticResource AccentButton}" Height="34" Padding="18,0" Margin="10,0,0,0"
                             Click="Close_Click" />

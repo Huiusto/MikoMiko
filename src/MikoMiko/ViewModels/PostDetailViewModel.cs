@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MikoMiko.Models;
 using MikoMiko.Services;
-using System.Diagnostics;
 
 namespace MikoMiko.ViewModels;
 
@@ -19,6 +18,7 @@ public sealed partial class PostDetailViewModel : ObservableObject
 
     [ObservableProperty] private FeedItem _detail;
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private string _toast = string.Empty;
 
     public async Task LoadAsync()
     {
@@ -34,12 +34,13 @@ public sealed partial class PostDetailViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenInBrowser()
+    private void CopyLink()
     {
         if (string.IsNullOrWhiteSpace(Detail.WebUrl)) return;
         try
         {
-            Process.Start(new ProcessStartInfo(Detail.WebUrl) { UseShellExecute = true });
+            Clipboard.SetText(Detail.WebUrl);
+            Toast = "已复制链接";
         }
         catch
         {

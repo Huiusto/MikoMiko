@@ -15,7 +15,7 @@ public static class GamePreDownloadService
 {
     private const string LauncherId = "jGHBHlcOq1";
     private const string PackageApi = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGamePackages";
-    private const string UserAgent = "MikoMiko/0.1.85";
+    private const string UserAgent = "MikoMiko/0.1.86";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
@@ -559,7 +559,13 @@ public static class GamePreDownloadService
             }
         }
 
-        if (plan.GameFiles.Count == 0 && plan.AudioFiles.Count == 0) return null;
+        // 口径对齐：getGameBranches 的 pre_download.tag 表示官方存在预下载分支，
+        // 但 getGamePackages 的 pre_download 节点在部分游戏上可能只带版本号、
+        // game_pkgs/audio_pkgs 解析为空。此时不能据此误判“没有预下载资源”，
+        // 回退到 chunk 构建（pre_download 分支）按新增块取计划；chunk 路径也
+        // 取不到时才返回 null，沿用原有“无预下载时隐藏入口”的行为。
+        if (plan.GameFiles.Count == 0 && plan.AudioFiles.Count == 0)
+            return await BuildChunkPlanAsync(key, dir, installed).ConfigureAwait(false);
 
         lock (Gate) Plans[key] = plan;
         return plan;
