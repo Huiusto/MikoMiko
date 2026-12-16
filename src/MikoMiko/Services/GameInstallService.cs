@@ -202,8 +202,11 @@ public static class GameInstallService
 
         // 命中预取计划：复用已解析的清单、预检结果与待下载/待安装总量，直接进入下载；
         // 仅当清单版本、安装目录与预取快照一致时才复用，否则回退到实时解析 + 预检。
+        // 预取阶段若算出空增量（全部命中或预检异常），不复用该空计划，进入时重新实时预检，
+        // 避免把「待下载/待安装总量」一直停在 0B/0B 的假更新状态。
         PreparedPlan? cachedPlan = null;
         if (cachedEntry.Plan is not null &&
+            cachedEntry.Plan.Pending.Count > 0 &&
             string.Equals(cachedEntry.Plan.SnapshotDir, destDir, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(cachedEntry.BuildVersion, build.Version, StringComparison.Ordinal))
         {
@@ -223,17 +226,26 @@ public static class GameInstallService
             pending = cachedPlan.Pending;
             totalInstall = cachedPlan.TotalInstall;
             totalDownload = cachedPlan.TotalDownload;
-            progress?.Report(new Progress("正在准备更新…", 0, totalDownload, 0));
+            progress?.Report(new Progress("正在准备更新…", 0, totalDownload, 0, 0, totalInstall));
         }
         else
         {
-            progress?.Report(new Progress("正在读取官方文件清单…", 0, 0, 0));
+            progress?.Report(new Progress("正在校验本地文件…", 0, 0, 0));
             var fresh = await PreparePlanAsync(build, destDir, existedBefore, token).ConfigureAwait(false);
             entries = fresh.Entries;
             folders = fresh.Folders;
             pending = fresh.Pending;
             totalInstall = fresh.TotalInstall;
             totalDownload = fresh.TotalDownload;
+            progress?.Report(new Progress("已就绪，开始写入…", 0, totalDownload, 0, 0, totalInstall));
+        }
+
+        // 预检后本地与清单完全一致：没有需要下载/写入的增量，直接收尾，不要进入空的安装循环。
+        if (pending.Count == 0)
+        {
+            progress?.Report(new Progress("已是最新版本", 0, 0, 0, 0, 0));
+            WriteConfig(destDir, build.Version, build.GameBiz);
+            return FinishInstall(gameKey, destDir);
         }
 
         foreach (var rel in folders)
@@ -1096,11 +1108,13 @@ public static class GameInstallService
                 }
             }
             values["game_version"] = version;
-            values["channel"] = "1";
-            values["sub_channel"] = "1";
-            values["cps"] = "hyp_mihoyo";
+            // 更新已有游戏时保留原有渠道（官服/B 服等）、子渠道与 cps，不覆盖成默认官服配置，
+            // 避免更新后渠道标识被改写导致无法启动或登录。
+            if (!values.ContainsKey("channel")) values["channel"] = "1";
+            if (!values.ContainsKey("sub_channel")) values["sub_channel"] = "1";
+            if (!values.ContainsKey("cps")) values["cps"] = "hyp_mihoyo";
             values["sdk_version"] = values.TryGetValue("sdk_version", out var sdk) ? sdk : "";
-            values["game_biz"] = gameBiz;
+            if (!values.ContainsKey("game_biz")) values["game_biz"] = gameBiz;
 
             var sb = new StringBuilder();
             sb.AppendLine("[General]");

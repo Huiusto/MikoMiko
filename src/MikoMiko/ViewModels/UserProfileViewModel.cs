@@ -2,7 +2,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MikoMiko.Models;
 using MikoMiko.Services;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -101,12 +103,19 @@ public sealed partial class UserProfileViewModel : ObservableObject
             var repliesTask = _content.Api.GetUserRepliesAsync(Uid, 20);
             var collectionsTask = _content.Api.GetUserCollectionsAsync(Uid);
             var favoritesTask = _content.Api.GetFavoritePostsAsync(Uid, 20);
+            // getUserFullInfo 不返回 is_following 字段，主页关注关系只能用「我的关注列表」比对 uid 得到。
+            var followingTask = _content.Api.HasCookie
+                ? _content.Api.GetFollowingAsync()
+                : Task.FromResult<IReadOnlyList<(string Uid, string Nickname, string Avatar)>>(
+                    Array.Empty<(string, string, string)>());
             var cardsTask = _content.Api.HasCookie
                 ? _login.GetRecordCardsAsync(_content.Api.Cookie, Uid)
                 : Task.FromResult(new List<MiHoYoLoginService.GameRecordCard>());
 
-            await Task.WhenAll(profileTask, postsTask, repliesTask, collectionsTask, favoritesTask, cardsTask);
+            await Task.WhenAll(profileTask, postsTask, repliesTask, collectionsTask, favoritesTask, followingTask, cardsTask);
             var profile = profileTask.Result;
+            var followingUids = new HashSet<string>(
+                followingTask.Result.Select(f => f.Uid), StringComparer.OrdinalIgnoreCase);
             if (profile is not null)
             {
                 Nickname = profile.Nickname;
@@ -119,7 +128,7 @@ public sealed partial class UserProfileViewModel : ObservableObject
                 FollowingText = profile.Following;
                 LikeText = profile.Likes;
                 PostText = profile.Posts;
-                IsFollowing = profile.IsFollowing;
+                IsFollowing = profile.IsFollowing || followingUids.Contains(Uid);
                 UserUidText = profile.UidText;
                 IdentityBadgeText = profile.IdentityBadgeText;
                 IdentityBadgeBackground = profile.IdentityBadgeBackground;

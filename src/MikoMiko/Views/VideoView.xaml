@@ -150,6 +150,13 @@
                                    HorizontalAlignment="Center" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center" Margin="0,0,0,14">
+                        <Button Command="{Binding ToggleCommentsCommand}" Style="{StaticResource CircleActionButton}" Width="36" Height="36">
+                            <Image Width="15" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                                   Source="pack://application:,,,/Assets/Icons/Interaction/icon-comment-default.png" />
+                        </Button>
+                        <TextBlock Text="{Binding CommentCountText}" Foreground="#E6FFFFFF" FontSize="10.5" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel HorizontalAlignment="Center" Margin="0,0,0,14">
                         <Button Command="{Binding FavoriteCommand}" Style="{StaticResource CircleActionButton}" Width="36" Height="36">
                             <Image Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center">
                                 <Image.Style>
@@ -166,13 +173,6 @@
                         </Button>
                         <TextBlock Text="{Binding FavoriteText}"
                                    Foreground="#E6FFFFFF" FontSize="10.5" HorizontalAlignment="Center" Margin="0,4,0,0" />
-                    </StackPanel>
-                    <StackPanel HorizontalAlignment="Center" Margin="0,0,0,14">
-                        <Button Command="{Binding ToggleCommentsCommand}" Style="{StaticResource CircleActionButton}" Width="36" Height="36">
-                            <Image Width="15" Height="14" Stretch="Uniform" VerticalAlignment="Center"
-                                   Source="pack://application:,,,/Assets/Icons/Interaction/icon-comment-default.png" />
-                        </Button>
-                        <TextBlock Text="{Binding CommentCountText}" Foreground="#E6FFFFFF" FontSize="10.5" HorizontalAlignment="Center" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center">
                         <Button Command="{Binding OpenInBrowserCommand}" Style="{StaticResource CircleActionButton}" Width="36" Height="36">
