@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Windows;
 
 namespace MikoMiko.Services;
@@ -57,8 +58,11 @@ public static class UpdateService
         Exception? apiError = null;
         try
         {
-            var json = await Http.GetStringAsync("https://api.github.com/repos/Huiusto/MikoMiko/releases/latest", ct);
-            var result = ParseApiResult(json);
+            // /releases/latest 只返回最新的稳定版，预发布（测试版）会被过滤掉；
+            // 这里改取 /releases 列表，跳过草稿，在含预发布的版本里按版本号取最新。
+            var json = await Http.GetStringAsync(
+                "https://api.github.com/repos/Huiusto/MikoMiko/releases?per_page=30", ct);
+            var result = ParseReleaseList(json);
             if (result is not null) return result;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -71,7 +75,7 @@ public static class UpdateService
         }
 
         // GitHub 未登录 API 每小时只有 60 次额度。额度耗尽、证书错误或 API 临时异常时，
-        // 改读 releases/latest 的网页跳转，仍能拿到最新 tag，不会再把失败当成已是最新版本。
+        // 改读 releases 列表页的网页标签链接，仍能拿到最新 tag，不会再把失败当成已是最新版本。
         var fallback = await CheckViaReleasePageAsync(ct);
         if (fallback is not null) return fallback;
 
@@ -79,10 +83,38 @@ public static class UpdateService
         return new CheckResult(CheckStatus.Failed, null);
     }
 
-    private static CheckResult? ParseApiResult(string json)
+    private static CheckResult? ParseReleaseList(string json)
     {
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Array) return BuildResult(root);
+
+        Version? bestVersion = null;
+        JsonElement bestRelease = default;
+        foreach (var release in root.EnumerateArray())
+        {
+            if (release.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True)
+            {
+                continue;
+            }
+
+            var tag = release.TryGetProperty("tag_name", out var tagElement)
+                ? tagElement.GetString() ?? string.Empty
+                : string.Empty;
+            if (!TryParseVersion(tag, out var version)) continue;
+
+            if (bestVersion is null || version > bestVersion)
+            {
+                bestVersion = version;
+                bestRelease = release;
+            }
+        }
+
+        return bestVersion is null ? null : BuildResult(bestRelease);
+    }
+
+    private static CheckResult? BuildResult(JsonElement root)
+    {
         if (root.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True)
         {
             return new CheckResult(CheckStatus.UpToDate, null);
@@ -131,29 +163,37 @@ public static class UpdateService
         try
         {
             using var response = await PageHttp.GetAsync(
-                $"{AppInfo.RepositoryUrl}/releases/latest", HttpCompletionOption.ResponseHeadersRead, ct);
+                $"{AppInfo.RepositoryUrl}/releases", HttpCompletionOption.ResponseHeadersRead, ct);
             if (!response.IsSuccessStatusCode) return null;
 
-            var finalUri = response.RequestMessage?.RequestUri;
-            if (finalUri is null) return null;
-            var path = finalUri.AbsolutePath.TrimEnd('/');
-            const string marker = "/releases/tag/";
-            var markerIndex = path.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-            if (markerIndex < 0) return null;
+            var html = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
 
-            var tag = Uri.UnescapeDataString(path[(markerIndex + marker.Length)..]);
-            if (string.IsNullOrWhiteSpace(tag)) return null;
-            if (!TryParseVersion(tag, out var version)) return null;
-            if (version <= Version.Parse(AppInfo.Version))
+            // /releases/latest 跳转同样会跳过预发布；直接解析列表页 HTML 里的 tag 链接，
+            // 在所有非草稿版本里取版本号最高的一个（含预发布）。
+            Version? bestVersion = null;
+            string? bestTag = null;
+            foreach (Match match in Regex.Matches(html, "/releases/tag/([^\"#?\\s]+)"))
+            {
+                var tag = Uri.UnescapeDataString(match.Groups[1].Value);
+                if (!TryParseVersion(tag, out var version)) continue;
+                if (bestVersion is null || version > bestVersion)
+                {
+                    bestVersion = version;
+                    bestTag = tag;
+                }
+            }
+
+            if (bestVersion is null || bestTag is null) return null;
+            if (bestVersion <= Version.Parse(AppInfo.Version))
             {
                 return new CheckResult(CheckStatus.UpToDate, null);
             }
 
-            var assetName = $"MikoMiko-Setup-{version}.exe";
-            var pageUrl = $"{AppInfo.RepositoryUrl}/releases/tag/{tag}";
-            var assetUrl = $"{AppInfo.RepositoryUrl}/releases/download/{tag}/{assetName}";
+            var assetName = $"MikoMiko-Setup-{bestVersion}.exe";
+            var pageUrl = $"{AppInfo.RepositoryUrl}/releases/tag/{bestTag}";
+            var assetUrl = $"{AppInfo.RepositoryUrl}/releases/download/{bestTag}/{assetName}";
             return new CheckResult(CheckStatus.Available,
-                new UpdateInfo(version, tag, $"MikoMiko {version}", string.Empty, pageUrl, assetName, assetUrl));
+                new UpdateInfo(bestVersion, bestTag, $"MikoMiko {bestVersion}", string.Empty, pageUrl, assetName, assetUrl));
         }
         catch
         {
@@ -163,14 +203,21 @@ public static class UpdateService
 
     private static bool TryParseVersion(string tag, out Version version)
     {
-        var normalized = tag.Trim().TrimStart('v', 'V').Split('-')[0];
+        version = new Version(0, 0);
+        if (string.IsNullOrWhiteSpace(tag)) return false;
+
+        var normalized = tag.Trim().TrimStart('v', 'V');
+        var dash = normalized.IndexOf('-');
+        if (dash >= 0) normalized = normalized[..dash];
+        var plus = normalized.IndexOf('+');
+        if (plus >= 0) normalized = normalized[..plus];
+        normalized = normalized.Trim().Trim('.', ' ');
+
         if (Version.TryParse(normalized, out var parsed) && parsed is not null)
         {
             version = parsed;
             return true;
         }
-
-        version = new Version(0, 0);
         return false;
     }
 

@@ -4,9 +4,9 @@ namespace MikoMiko.Services;
 public static class AppInfo
 {
     public const string Name = "MikoMiko";
-    public const string Version = "0.1.88";
+    public const string Version = "0.1.89";
     public const string RepositoryUrl = "https://github.com/Huiusto/MikoMiko";
-    public const string ReleasesApi = "https://api.github.com/repos/Huiusto/MikoMiko/releases/latest";
+    public const string ReleasesApi = "https://api.github.com/repos/Huiusto/MikoMiko/releases?per_page=30";
     public const string License = "MIT License";
 
     public static string InstallDirectory => AppContext.BaseDirectory;
