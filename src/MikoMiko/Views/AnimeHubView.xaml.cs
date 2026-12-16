@@ -316,7 +316,7 @@ public partial class AnimeHubView : UserControl
                 if (ct.IsCancellationRequested) return;
                 var brush = string.IsNullOrWhiteSpace(cover)
                     ? null
-                    : await CreateImageBrushAsync(cover, "https://www.yhdmtv.cc/");
+                    : await CreateImageBrushAsync(cover);
                 await Dispatcher.InvokeAsync(() =>
                 {
                     if (!string.IsNullOrWhiteSpace(meta)) entry.Meta.Text = meta;
@@ -360,6 +360,15 @@ public partial class AnimeHubView : UserControl
         return (cover, meta);
     }
 
+    private static string? RefererFor(string url, string? fallback)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+            (uri.Host.EndsWith("hdslb.com", StringComparison.OrdinalIgnoreCase) ||
+             uri.Host.EndsWith("bilibili.com", StringComparison.OrdinalIgnoreCase)))
+            return "https://www.bilibili.com/";
+        return fallback;
+    }
+
     private async Task<Brush?> CreateImageBrushAsync(string url, string? referer = null)
     {
         if (string.IsNullOrWhiteSpace(url)) return null;
@@ -373,8 +382,9 @@ public partial class AnimeHubView : UserControl
             else
             {
                 using var request = new HttpRequestMessage(HttpMethod.Get, url);
-                if (!string.IsNullOrWhiteSpace(referer))
-                    request.Headers.Referrer = new Uri(referer, UriKind.Absolute);
+                var referrer = RefererFor(url, referer);
+                if (!string.IsNullOrWhiteSpace(referrer))
+                    request.Headers.Referrer = new Uri(referrer, UriKind.Absolute);
                 using var response = await Http.SendAsync(request);
                 if (!response.IsSuccessStatusCode) return null;
                 var bytes = await response.Content.ReadAsByteArrayAsync();

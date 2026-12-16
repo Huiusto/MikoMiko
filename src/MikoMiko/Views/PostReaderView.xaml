@@ -112,9 +112,12 @@
                            VerticalAlignment="Center" Margin="14,0,0,0" />
 
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CopyLinkHint}" VerticalAlignment="Center" Margin="0,0,8,0"
+                               FontSize="11.5" Foreground="{DynamicResource Brush.Accent}"
+                               Visibility="{Binding CopyLinkHint, Converter={StaticResource NotEmptyToVis}}" />
                     <Button Content="复制帖子链接"
                             Style="{StaticResource LinkButton}" Height="30" Padding="10,0"
-                            Command="{Binding CopyLinkCommand}" />
+                            Command="{Binding CopyLinkCommand}" VerticalAlignment="Center" />
                     <Button Style="{StaticResource CaptionButton}" Width="30" Height="30" Margin="8,0,0,0"
                             Command="{Binding CloseCommand}" ToolTip="{Binding [Common.Close], Source={x:Static loc:Loc.Instance}}">
                         <Path Data="M0 0 L10 10 M10 0 L0 10" Stroke="{DynamicResource Brush.TextPrimary}"
@@ -399,7 +402,7 @@
                                               Stroke="{DynamicResource Brush.TextTertiary}"
                                               StrokeThickness="1.4" Fill="Transparent" />
                                         <Path Data="{StaticResource Geometry.CommentEyes}" Stretch="Uniform"
-                                              Fill="{DynamicResource Brush.TextTertiary}" Stroke="None" />
+                                              Fill="{DynamicResource Brush.TextTertiary}" />
                                     </Grid>
                                     <TextBlock Text="{Binding ReplyText}" FontSize="12.5"
                                                Foreground="{DynamicResource Brush.TextSecondary}" />
@@ -407,19 +410,35 @@
                             </Border>
                             <Button Style="{StaticResource SoftButton}" Margin="8,0,0,0" Command="{Binding FavoriteCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource Geometry.Favorite}" Width="15" Height="15" Margin="0,-1,6,0">
-                                        <Path.Style>
-                                            <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
-                                                <Setter Property="Stroke" Value="{DynamicResource Brush.TextSecondary}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsFavorited}" Value="True">
-                                                        <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
-                                                        <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Path.Style>
-                                    </Path>
+                                    <Grid Width="15" Height="15" Margin="0,-1,6,0" VerticalAlignment="Center">
+                                        <Path Data="{StaticResource Geometry.Favorite}" Stretch="Uniform">
+                                            <Path.Style>
+                                                <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
+                                                    <Setter Property="Stroke" Value="{DynamicResource Brush.TextSecondary}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFavorited}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
+                                                            <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
+                                        <Path Data="{StaticResource Geometry.FavoriteSmile}" Stretch="Uniform"
+                                              Fill="Transparent" StrokeThickness="1.2"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Path.Style>
+                                                <Style TargetType="Path">
+                                                    <Setter Property="Stroke" Value="{DynamicResource Brush.TextSecondary}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFavorited}" Value="True">
+                                                            <Setter Property="Stroke" Value="#FFFFFF" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
+                                    </Grid>
                                     <TextBlock Text="{Binding FavoriteText}" FontSize="12.5"
                                                Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
                                 </StackPanel>
@@ -708,6 +727,28 @@
                                                                         </Path.Style>
                                                                     </Path>
                                                                     <TextBlock Text="{Binding LikeText}" FontSize="10"
+                                                                               Foreground="{DynamicResource Brush.TextTertiary}"
+                                                                               Margin="3,0,0,0" VerticalAlignment="Center" />
+                                                                </StackPanel>
+                                                            </Button>
+                                                            <Button Command="{Binding DataContext.DislikeCommentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}" Style="{StaticResource LinkButton}"
+                                                                    Margin="12,0,0,0" Height="18" Padding="0">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <Path Data="{StaticResource Geometry.Dislike}" Width="12.5" Height="12.5">
+                                                                        <Path.Style>
+                                                                            <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
+                                                                                <Setter Property="Stroke" Value="#B9C2CC" />
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding IsDisliked}" Value="True">
+                                                                                        <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
+                                                                                        <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </Path.Style>
+                                                                    </Path>
+                                                                    <TextBlock Text="{Binding DislikeText}" FontSize="10"
                                                                                Foreground="{DynamicResource Brush.TextTertiary}"
                                                                                Margin="3,0,0,0" VerticalAlignment="Center" />
                                                                 </StackPanel>

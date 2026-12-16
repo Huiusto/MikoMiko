@@ -22,6 +22,7 @@ public sealed partial class HomeViewModel : ObservableObject
     private string _forumLastId = string.Empty;
     private bool _forumHasMore;
     private bool _suppressFilterLoad;
+    private bool _autoRefreshed;
     private int _forumRequest;
     private List<FeedItem> _searchResults = new();
     private List<SearchUser> _searchUserResults = new();
@@ -198,6 +199,18 @@ public sealed partial class HomeViewModel : ObservableObject
             IsLoading = false;
         }
     }
+
+    /// <summary>进入首页后静默后台拉取一次最新内容（等价手动点一次刷新），整个会话只触发一次；
+    /// 不弹窗、不重复刷屏，正在初次加载 / 帖子分区 / 搜索态时跳过。</summary>
+    public async Task AutoRefreshOnceAsync()
+    {
+        if (_autoRefreshed || IsLoading || IsPostsTab || IsSearchMode) return;
+        _autoRefreshed = true;
+        await LoadAsync(IsLatest);
+    }
+
+    /// <summary>把刚完成的初次加载计为本次自动刷新，避免冷启动再重复拉取一次。</summary>
+    public void MarkAutoRefreshed() => _autoRefreshed = true;
 
     // ---------------------------------------------------------------- 「板块」分区流
 

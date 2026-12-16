@@ -517,7 +517,15 @@ public sealed partial class ShellViewModel : ObservableObject
                 if (IsAnimePageOpen) { /* Flutter 模块自行加载内置规则 */ }
                 else if (IsWebHubOpen) { /* 网页页签由 WebView2 自行加载 */ }
                 else if (_home.IsPostsTab) await _home.ActivatePostsAsync();
-                else if (_home.Items.Count == 0) await _home.LoadAsync(_home.IsLatest);
+                else if (_home.Items.Count == 0)
+                {
+                    await _home.LoadAsync(_home.IsLatest);
+                    _home.MarkAutoRefreshed();
+                }
+                else
+                {
+                    _ = _home.AutoRefreshOnceAsync();
+                }
                 break;
             case "Video":
                 if (_video.Videos.Count == 0) await _video.LoadAsync();

@@ -19,6 +19,7 @@ public sealed partial class PostDetailViewModel : ObservableObject
     [ObservableProperty] private FeedItem _detail;
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private string _toast = string.Empty;
+    [ObservableProperty] private string _copyLinkHint = string.Empty;
 
     public async Task LoadAsync()
     {
@@ -40,7 +41,7 @@ public sealed partial class PostDetailViewModel : ObservableObject
         try
         {
             Clipboard.SetText(Detail.WebUrl);
-            Toast = "已复制链接";
+            CopyLinkHint = "已复制链接";
         }
         catch
         {

@@ -1621,6 +1621,16 @@ public partial class LaunchView : UserControl
         try
         {
             _updateStates = await GameUpdateService.GetStatesAsync();
+            // 对已有更新的游戏提前后台预取 chunk 清单并解析增量计划（含待下载/待安装总量），
+            // 点击「更新游戏」时直接进入下载，不再等待清单请求与逐文件预检。
+            foreach (var state in _updateStates)
+            {
+                if (state.Value.HasUpdate)
+                {
+                    var dir = MikoNestBridge.GetGameDir(state.Key);
+                    _ = GameInstallService.PrefetchChunkBuildAsync(state.Key, "zh-cn", dir);
+                }
+            }
             if (_webReady) PushState();
         }
         catch

@@ -27,6 +27,87 @@ public static class GameInstallService
 
     private static readonly HttpClient Http = CreateClient();
 
+    // 更新清单 + 增量计划缓存：启动页刷新状态时后台预取，点击「更新游戏」直接复用，
+    // 避免点完再等清单请求与逐文件预检计算。条目绑定清单自身版本号并带失效时间；
+    // 版本变化、安装目录不一致或过期后丢弃旧计划，重新实时拉取/预检。
+    private static readonly object BuildCacheGate = new();
+    private static readonly TimeSpan BuildCacheTtl = TimeSpan.FromMinutes(10);
+
+    private sealed class PreparedPlan
+    {
+        public List<ChunkEntry> Entries = new();
+        public List<string> Folders = new();
+        public List<ChunkEntry> Pending = new();
+        public long TotalInstall;
+        public long TotalDownload;
+        public string? SnapshotDir;
+    }
+
+    private sealed class BuildCacheEntry
+    {
+        public GameInstallApi.ChunkBuildInfo Build = null!;
+        public string BuildVersion = "";
+        public DateTime CachedUtc;
+        public PreparedPlan? Plan;
+    }
+
+    private static readonly Dictionary<string, BuildCacheEntry> BuildCache = new();
+
+    /// <summary>后台预取某款游戏的 chunk 清单，并（在已知安装目录时）解析增量计划与待下载/待安装总量；
+    /// 失败静默，不阻断启动页。</summary>
+    public static async Task PrefetchChunkBuildAsync(
+        string gameKey, string language, string? destDir, CancellationToken token = default)
+    {
+        try
+        {
+            var build = await GameInstallApi.GetChunkBuildAsync(gameKey, language).ConfigureAwait(false);
+            if (build is null || build.Manifests.Count == 0) return;
+            PreparedPlan? plan = null;
+            if (!string.IsNullOrWhiteSpace(destDir) && Directory.Exists(destDir))
+                plan = await PreparePlanAsync(build, destDir, true, token).ConfigureAwait(false);
+            lock (BuildCacheGate)
+            {
+                BuildCache[gameKey] = new BuildCacheEntry
+                {
+                    Build = build,
+                    BuildVersion = build.Version,
+                    CachedUtc = DateTime.UtcNow,
+                    Plan = plan,
+                };
+            }
+        }
+        catch
+        {
+            // 预取失败不影响启动页；点击更新时会再实时拉取、预检。
+        }
+    }
+
+    private static async Task<BuildCacheEntry?> GetCachedBuildAsync(
+        string gameKey, string language, CancellationToken token)
+    {
+        lock (BuildCacheGate)
+        {
+            if (BuildCache.TryGetValue(gameKey, out var cached) &&
+                DateTime.UtcNow - cached.CachedUtc < BuildCacheTtl)
+            {
+                return cached;
+            }
+            BuildCache.Remove(gameKey);
+        }
+
+        var build = await GameInstallApi.GetChunkBuildAsync(gameKey, language).ConfigureAwait(false);
+        if (build is null || build.Manifests.Count == 0) return null;
+        var entry = new BuildCacheEntry
+        {
+            Build = build,
+            BuildVersion = build.Version,
+            CachedUtc = DateTime.UtcNow,
+            Plan = null,
+        };
+        lock (BuildCacheGate) BuildCache[gameKey] = entry;
+        return entry;
+    }
+
     private static HttpClient CreateClient()
     {
         var c = new HttpClient(new HttpClientHandler { AllowAutoRedirect = true })
@@ -76,9 +157,11 @@ public static class GameInstallService
         Directory.CreateDirectory(destDir);
 
         // 官方启动器当前使用的安装方式：getGameBranches + getBuild + Sophon chunk。
-        var chunkBuild = await GameInstallApi.GetChunkBuildAsync(gameKey, language).ConfigureAwait(false);
-        if (chunkBuild is not null)
-            return await InstallFromChunksAsync(gameKey, chunkBuild, destDir, existedBefore, progress, token, pause).ConfigureAwait(false);
+        // 优先复用启动页状态刷新时预取并缓存的清单与增量计划，点击更新后立即进入下载；
+        // 缓存过期、目录/版本不一致或未命中时再实时拉取、预检。
+        var cached = await GetCachedBuildAsync(gameKey, language, token).ConfigureAwait(false);
+        if (cached is not null)
+            return await InstallFromChunksAsync(gameKey, cached, destDir, existedBefore, progress, token, pause).ConfigureAwait(false);
 
         // 老接口兜底。注意 getGamePackages 的版本可能落后于当前正式版本。
         var pkg = await GameInstallApi.GetInstallPackageAsync(gameKey, language)
@@ -112,78 +195,49 @@ public static class GameInstallService
     /// 先写 *.miNest.part，校验完整文件 MD5 后再替换正式文件；更新已有文件时先备份旧文件，停止时回滚。
     /// </summary>
     private static async Task<string> InstallFromChunksAsync(
-        string gameKey, GameInstallApi.ChunkBuildInfo build, string destDir,
+        string gameKey, BuildCacheEntry cachedEntry, string destDir,
         bool existedBefore, IProgress<Progress>? progress, CancellationToken token, PauseController? pause)
     {
-        progress?.Report(new Progress("正在读取官方文件清单…", 0, 0, 0));
+        var build = cachedEntry.Build;
 
-        var entries = new List<ChunkEntry>();
-        var folders = new List<string>();
-        foreach (var manifest in build.Manifests)
+        // 命中预取计划：复用已解析的清单、预检结果与待下载/待安装总量，直接进入下载；
+        // 仅当清单版本、安装目录与预取快照一致时才复用，否则回退到实时解析 + 预检。
+        PreparedPlan? cachedPlan = null;
+        if (cachedEntry.Plan is not null &&
+            string.Equals(cachedEntry.Plan.SnapshotDir, destDir, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(cachedEntry.BuildVersion, build.Version, StringComparison.Ordinal))
         {
-            token.ThrowIfCancellationRequested();
-            var bytes = await DownloadManifestBytesAsync(manifest, token).ConfigureAwait(false);
-            var files = SophonManifest.Parse(bytes);
-            foreach (var f in files)
-            {
-                var rel = NormalizeRel(f.File);
-                if (string.IsNullOrEmpty(rel)) continue;
-                if (f.IsFolder)
-                {
-                    folders.Add(rel);
-                    continue;
-                }
-                entries.Add(new ChunkEntry
-                {
-                    Rel = rel,
-                    Size = f.Size,
-                    Md5 = f.Md5,
-                    Chunks = f.Chunks,
-                    UrlPrefix = manifest.ChunkUrlPrefix,
-                    UrlSuffix = manifest.ChunkUrlSuffix,
-                    Compressed = manifest.ChunkCompressed,
-                });
-            }
+            cachedPlan = cachedEntry.Plan;
         }
 
-        if (entries.Count == 0)
-            throw new InvalidOperationException("官方文件清单为空，请稍后重试。");
+        List<ChunkEntry> entries;
+        List<string> folders;
+        List<ChunkEntry> pending;
+        long totalInstall;
+        long totalDownload;
+
+        if (cachedPlan is not null)
+        {
+            entries = cachedPlan.Entries;
+            folders = cachedPlan.Folders;
+            pending = cachedPlan.Pending;
+            totalInstall = cachedPlan.TotalInstall;
+            totalDownload = cachedPlan.TotalDownload;
+            progress?.Report(new Progress("正在准备更新…", 0, totalDownload, 0));
+        }
+        else
+        {
+            progress?.Report(new Progress("正在读取官方文件清单…", 0, 0, 0));
+            var fresh = await PreparePlanAsync(build, destDir, existedBefore, token).ConfigureAwait(false);
+            entries = fresh.Entries;
+            folders = fresh.Folders;
+            pending = fresh.Pending;
+            totalInstall = fresh.TotalInstall;
+            totalDownload = fresh.TotalDownload;
+        }
 
         foreach (var rel in folders)
             Directory.CreateDirectory(SafeFullPath(destDir, rel)!);
-
-        // 更新（目录已存在）场景：先并行预检，标记本地已存在且大小 + MD5 一致的
-        // 文件。统计待下载/待安装容量时排除这些已匹配项，避免把整份清单都计入，
-        // 导致更新时显示成整包（150+ G）。全新安装（目录原本不存在）仍按整份清单统计。
-        if (existedBefore)
-        {
-            var preGate = new SemaphoreSlim(ParallelDownloads);
-            await Task.WhenAll(entries.Select(async entry =>
-            {
-                await preGate.WaitAsync(token).ConfigureAwait(false);
-                try
-                {
-                    var full = SafeFullPath(destDir, entry.Rel);
-                    if (full != null && File.Exists(full) && new FileInfo(full).Length == entry.Size
-                        && await FileMd5EqualsAsync(full, entry.Md5, token).ConfigureAwait(false))
-                    {
-                        entry.AlreadyMatched = true;
-                    }
-                }
-                catch
-                {
-                    // 预检失败按未匹配处理，安装循环沿用现有跳过/校验逻辑兜底。
-                }
-                finally
-                {
-                    preGate.Release();
-                }
-            })).ConfigureAwait(false);
-        }
-
-        var pending = entries.Where(x => !x.AlreadyMatched).ToList();
-        var totalInstall = pending.Sum(x => Math.Max(0, x.Size));
-        var totalDownload = pending.Sum(x => x.CompressedTotal);
         EnsureSpace(destDir, totalInstall, "安装目录");
 
         var journal = Path.Combine(destDir, JournalName);
@@ -293,6 +347,85 @@ public static class GameInstallService
         }
     }
 
+    /// <summary>解析清单、并行预检本地已一致文件，并算出待下载/待安装总量。
+    /// 可在启动页后台预取阶段先跑完，点击更新时直接复用结果。</summary>
+    private static async Task<PreparedPlan> PreparePlanAsync(
+        GameInstallApi.ChunkBuildInfo build, string destDir, bool existedBefore, CancellationToken token)
+    {
+        var entries = new List<ChunkEntry>();
+        var folders = new List<string>();
+        foreach (var manifest in build.Manifests)
+        {
+            token.ThrowIfCancellationRequested();
+            var bytes = await DownloadManifestBytesAsync(manifest, token).ConfigureAwait(false);
+            var files = SophonManifest.Parse(bytes);
+            foreach (var f in files)
+            {
+                var rel = NormalizeRel(f.File);
+                if (string.IsNullOrEmpty(rel)) continue;
+                if (f.IsFolder)
+                {
+                    folders.Add(rel);
+                    continue;
+                }
+                entries.Add(new ChunkEntry
+                {
+                    Rel = rel,
+                    Size = f.Size,
+                    Md5 = f.Md5,
+                    Chunks = f.Chunks,
+                    UrlPrefix = manifest.ChunkUrlPrefix,
+                    UrlSuffix = manifest.ChunkUrlSuffix,
+                    Compressed = manifest.ChunkCompressed,
+                });
+            }
+        }
+
+        if (entries.Count == 0)
+            throw new InvalidOperationException("官方文件清单为空，请稍后重试。");
+
+        // 更新（目录已存在）场景：先并行预检，标记本地已存在且大小 + MD5 一致的
+        // 文件。统计待下载/待安装容量时排除这些已匹配项，避免把整份清单都计入，
+        // 导致更新时显示成整包（150+ G）。全新安装（目录原本不存在）仍按整份清单统计。
+        if (existedBefore)
+        {
+            var preGate = new SemaphoreSlim(ParallelDownloads);
+            await Task.WhenAll(entries.Select(async entry =>
+            {
+                await preGate.WaitAsync(token).ConfigureAwait(false);
+                try
+                {
+                    var full = SafeFullPath(destDir, entry.Rel);
+                    if (full != null && await LocalFileMatchesAsync(full, entry.Size, entry.Md5, token).ConfigureAwait(false))
+                    {
+                        entry.AlreadyMatched = true;
+                    }
+                }
+                catch
+                {
+                    // 预检失败按未匹配处理，安装循环沿用现有跳过/校验逻辑兜底。
+                }
+                finally
+                {
+                    preGate.Release();
+                }
+            })).ConfigureAwait(false);
+        }
+
+        var pending = entries.Where(x => !x.AlreadyMatched).ToList();
+        var totalInstall = pending.Sum(x => Math.Max(0, x.Size));
+        var totalDownload = pending.Sum(x => x.CompressedTotal);
+        return new PreparedPlan
+        {
+            Entries = entries,
+            Folders = folders,
+            Pending = pending,
+            TotalInstall = totalInstall,
+            TotalDownload = totalDownload,
+            SnapshotDir = destDir,
+        };
+    }
+
     private static async Task<byte[]> DownloadManifestBytesAsync(
         GameInstallApi.ChunkManifestInfo info, CancellationToken token)
     {
@@ -320,9 +453,8 @@ public static class GameInstallService
         var bak = full + ".miNest.bak";
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
 
-        // 已安装且 MD5 一致，跳过整个文件。
-        if (File.Exists(full) && new FileInfo(full).Length == entry.Size
-            && await FileMd5EqualsAsync(full, entry.Md5, token).ConfigureAwait(false))
+        // 已安装且大小、MD5 均一致，跳过整个文件；缺哈希时不据此跳过，交给下载后校验兜底。
+        if (await LocalFileMatchesAsync(full, entry.Size, entry.Md5, token).ConfigureAwait(false))
         {
             onDelta(entry.CompressedTotal, entry.Size);
             return false;
@@ -430,6 +562,26 @@ public static class GameInstallService
 
     private static bool LooksLikeZstd(byte[] data)
         => data.Length >= 4 && data[0] == 0x28 && data[1] == 0xB5 && data[2] == 0x2F && data[3] == 0xFD;
+
+    /// <summary>
+    /// 判断本地文件是否与清单一致，可安全跳过。必须同时满足：存在、大小一致、
+    /// 清单携带非空 MD5 且哈希一致；清单没有 MD5 时不做大小猜测式跳过，避免把
+    /// 需要更新的文件误判为一致而漏写增量。
+    /// </summary>
+    private static async Task<bool> LocalFileMatchesAsync(string path, long size, string expectedMd5, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(expectedMd5)) return false;
+        if (!File.Exists(path)) return false;
+        try
+        {
+            if (new FileInfo(path).Length != size) return false;
+        }
+        catch
+        {
+            return false;
+        }
+        return await FileMd5EqualsAsync(path, expectedMd5, token).ConfigureAwait(false);
+    }
 
     private static async Task<bool> FileMd5EqualsAsync(string path, string expected, CancellationToken token)
     {

@@ -9,7 +9,7 @@ namespace MikoMiko.Services;
 public sealed class BilibiliMediaInfo
 {
     public string Title { get; init; } = string.Empty;
-    public string Cover { get; init; } = string.Empty;
+    public string Cover { get; set; } = string.Empty;
     public string Meta { get; init; } = string.Empty;
     public string Description { get; init; } = string.Empty;
     public int EpisodeCount { get; init; }
@@ -36,6 +36,8 @@ public sealed class BilibiliAnimeService
     private static readonly Regex PagePattern = new(@"(?:^|&)p=(?<p>\d+)", RegexOptions.IgnoreCase);
     private static readonly Regex BangumiPattern = new(@"/bangumi/play/(?<id>ss|ep)(?<n>\d+)", RegexOptions.IgnoreCase);
     private static readonly Regex MediaPattern = new(@"/bangumi/media/md(?<n>\d+)", RegexOptions.IgnoreCase);
+    private static readonly Regex MediaCoverPattern = new(@"""cover""\s*:\s*""(?<c>(?:[^""\\]|\\.)*)""", RegexOptions.IgnoreCase);
+    private static readonly Regex MediaSeasonIdPattern = new(@"""season_id""\s*:\s*(?<id>\d+)", RegexOptions.IgnoreCase);
     private static readonly Regex VideoPattern = new(@"/video/(?<bv>BV[0-9A-Za-z]+)", RegexOptions.IgnoreCase);
     private static readonly Regex DmPattern = new(
         @"<d\s+p=""(?<p>[^""]+)""[^>]*>(?<text>.*?)</d>",
@@ -108,8 +110,20 @@ public sealed class BilibiliAnimeService
             var media = MediaPattern.Match(pageUrl);
             if (media.Success)
             {
-                var seasonId = await ResolveSeasonIdFromMediaAsync(long.Parse(media.Groups["n"].Value), ct);
-                return seasonId > 0 ? await GetSeasonInfoAsync(seasonId, fallbackTitle, ct) : null;
+                var (seasonId, pageCover) = await ResolveMediaPageAsync(long.Parse(media.Groups["n"].Value), ct);
+                if (seasonId > 0)
+                {
+                    var info = await GetSeasonInfoAsync(seasonId, fallbackTitle, ct);
+                    if (info is not null)
+                    {
+                        if (string.IsNullOrWhiteSpace(info.Cover)) info.Cover = pageCover;
+                        return info;
+                    }
+                }
+                // 季节接口取不到时，回退用 md 页面里解析到的封面，避免空白卡片。
+                return string.IsNullOrWhiteSpace(pageCover)
+                    ? null
+                    : new BilibiliMediaInfo { Title = fallbackTitle, Cover = pageCover };
             }
 
             var bangumi = BangumiPattern.Match(pageUrl);
@@ -174,19 +188,34 @@ public sealed class BilibiliAnimeService
 
     private static async Task<long> ResolveSeasonIdFromMediaAsync(long mediaId, CancellationToken ct)
     {
+        var (seasonId, _) = await ResolveMediaPageAsync(mediaId, ct).ConfigureAwait(false);
+        return seasonId;
+    }
+
+    private static async Task<(long SeasonId, string Cover)> ResolveMediaPageAsync(long mediaId, CancellationToken ct)
+    {
         try
         {
             using var response = await Http.GetAsync($"https://www.bilibili.com/bangumi/media/md{mediaId}", ct);
-            if (!response.IsSuccessStatusCode) return 0;
+            if (!response.IsSuccessStatusCode) return (0, "");
             var html = await response.Content.ReadAsStringAsync(ct);
-            var match = Regex.Match(html, @"""season_id""\s*:\s*(?<id>\d+)", RegexOptions.IgnoreCase);
-            return match.Success && long.TryParse(match.Groups["id"].Value, out var id) ? id : 0;
+            long seasonId = 0;
+            var sidMatch = MediaSeasonIdPattern.Match(html);
+            if (sidMatch.Success) long.TryParse(sidMatch.Groups["id"].Value, out seasonId);
+            var cover = "";
+            var coverMatch = MediaCoverPattern.Match(html);
+            if (coverMatch.Success) cover = UnescapeBilibili(coverMatch.Groups["c"].Value);
+            return (seasonId, cover);
         }
         catch
         {
-            return 0;
+            return (0, "");
         }
     }
+
+    private static string UnescapeBilibili(string value)
+        => value.Replace("\\u002F", "/", StringComparison.OrdinalIgnoreCase)
+                .Replace("\\u0026", "&", StringComparison.OrdinalIgnoreCase);
 
     private async Task<AnimePlayback?> ResolveVideoAsync(string bvid, int pageIndex, string fallbackTitle,
         CancellationToken ct)

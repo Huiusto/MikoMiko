@@ -16,6 +16,7 @@ public partial class PostReaderView : UserControl
     private readonly PostReaderViewModel _vm;
     private readonly DispatcherTimer _inlineTimer;
     private readonly DispatcherTimer _videoTimer;
+    private readonly DispatcherTimer _copyHintTimer;
     private bool _localApplied;
     private bool _updatingInlineSlider;
     private bool _draggingInline;
@@ -37,6 +38,13 @@ public partial class PostReaderView : UserControl
         _inlineTimer.Tick += (_, _) => UpdateInlineProgress();
         _videoTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _videoTimer.Tick += (_, _) => UpdateVideoProgress();
+
+        _copyHintTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _copyHintTimer.Tick += (_, _) =>
+        {
+            _copyHintTimer.Stop();
+            _vm.CopyLinkHint = string.Empty;
+        };
 
         Media.MediaOpened += (_, _) =>
         {
@@ -62,6 +70,7 @@ public partial class PostReaderView : UserControl
             Media.Source = null;
             _inlineTimer.Stop();
             _videoTimer.Stop();
+            _copyHintTimer.Stop();
             InlineMedia.Pause();
             InlineMedia.Source = null;
         };
@@ -73,6 +82,11 @@ public partial class PostReaderView : UserControl
         {
             _localApplied = false;
             if (!string.IsNullOrWhiteSpace(_vm.VideoLocalPath)) ApplyLocal();
+        }
+        else if (e.PropertyName == nameof(PostReaderViewModel.CopyLinkHint))
+        {
+            _copyHintTimer.Stop();
+            if (!string.IsNullOrWhiteSpace(_vm.CopyLinkHint)) _copyHintTimer.Start();
         }
     }
 

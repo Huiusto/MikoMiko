@@ -1,8 +1,10 @@
 using MikoMiko.Models;
 using MikoMiko.Services;
 using MikoMiko.ViewModels;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace MikoMiko.Views;
 
@@ -10,13 +12,33 @@ namespace MikoMiko.Views;
 public partial class PostDetailWindow : Window
 {
     private readonly PostDetailViewModel _viewModel;
+    private readonly DispatcherTimer _copyHintTimer;
 
     public PostDetailWindow(FeedItem item, ContentService content)
     {
         InitializeComponent();
         _viewModel = new PostDetailViewModel(item, content);
         DataContext = _viewModel;
+
+        _copyHintTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _copyHintTimer.Tick += (_, _) =>
+        {
+            _copyHintTimer.Stop();
+            _viewModel.CopyLinkHint = string.Empty;
+        };
+        _viewModel.PropertyChanged += OnViewModelChanged;
+
         Loaded += async (_, _) => await _viewModel.LoadAsync();
+        Closed += (_, _) => _copyHintTimer.Stop();
+    }
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PostDetailViewModel.CopyLinkHint))
+        {
+            _copyHintTimer.Stop();
+            if (!string.IsNullOrWhiteSpace(_viewModel.CopyLinkHint)) _copyHintTimer.Start();
+        }
     }
 
     /// <summary>打开详情窗口（非模态，同一时间只保留一个）。</summary>

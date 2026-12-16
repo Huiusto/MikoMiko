@@ -135,6 +135,7 @@ public sealed partial class PostReaderViewModel : ObservableObject
     [ObservableProperty] private bool _isLiked;
     [ObservableProperty] private bool _isFavorited;
     [ObservableProperty] private string _toast = string.Empty;
+    [ObservableProperty] private string _copyLinkHint = string.Empty;
 
     [ObservableProperty] private bool _isVideo;
     [ObservableProperty] private string _durationText = string.Empty;
@@ -511,7 +512,7 @@ public sealed partial class PostReaderViewModel : ObservableObject
         try
         {
             Clipboard.SetText(WebUrl);
-            Toast = "已复制链接";
+            CopyLinkHint = "已复制链接";
         }
         catch
         {
