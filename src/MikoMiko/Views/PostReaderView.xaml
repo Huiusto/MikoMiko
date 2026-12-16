@@ -377,19 +377,18 @@
                         <StackPanel Orientation="Horizontal">
                             <Button Style="{StaticResource SoftButton}" Command="{Binding LikeCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource Geometry.Like}" Width="15" Height="15" Margin="0,-1,6,0">
-                                        <Path.Style>
-                                            <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
-                                                <Setter Property="Stroke" Value="{DynamicResource Brush.TextSecondary}" />
+                                    <Image Width="15" Height="15" Margin="0,-1,6,0" Stretch="Uniform" VerticalAlignment="Center">
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-default.png" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsLiked}" Value="True">
-                                                        <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
-                                                        <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
+                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-active.png" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </Path.Style>
-                                    </Path>
+                                        </Image.Style>
+                                    </Image>
                                     <TextBlock Text="{Binding LikeText}" FontSize="12.5"
                                                Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
                                 </StackPanel>
@@ -397,48 +396,26 @@
                             <Border Background="{DynamicResource Brush.Card}" CornerRadius="16" Padding="12,6"
                                     Margin="8,0,0,0" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <Grid Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource Geometry.Comment}" Stretch="Uniform"
-                                              Stroke="{DynamicResource Brush.TextTertiary}"
-                                              StrokeThickness="1.4" Fill="Transparent" />
-                                        <Path Data="{StaticResource Geometry.CommentEyes}" Stretch="Uniform"
-                                              Fill="{DynamicResource Brush.TextTertiary}" />
-                                    </Grid>
+                                    <Image Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center" Stretch="Uniform"
+                                           Source="pack://application:,,,/Assets/Icons/Interaction/icon-comment-default.png" />
                                     <TextBlock Text="{Binding ReplyText}" FontSize="12.5"
                                                Foreground="{DynamicResource Brush.TextSecondary}" />
                                 </StackPanel>
                             </Border>
                             <Button Style="{StaticResource SoftButton}" Margin="8,0,0,0" Command="{Binding FavoriteCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Grid Width="15" Height="15" Margin="0,-1,6,0" VerticalAlignment="Center">
-                                        <Path Data="{StaticResource Geometry.Favorite}" Stretch="Uniform">
-                                            <Path.Style>
-                                                <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
-                                                    <Setter Property="Stroke" Value="{DynamicResource Brush.TextSecondary}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsFavorited}" Value="True">
-                                                            <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
-                                                            <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Path.Style>
-                                        </Path>
-                                        <Path Data="{StaticResource Geometry.FavoriteSmile}" Stretch="Uniform"
-                                              Fill="Transparent" StrokeThickness="1.2"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Path.Style>
-                                                <Style TargetType="Path">
-                                                    <Setter Property="Stroke" Value="{DynamicResource Brush.TextSecondary}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsFavorited}" Value="True">
-                                                            <Setter Property="Stroke" Value="#FFFFFF" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Path.Style>
-                                        </Path>
-                                    </Grid>
+                                    <Image Width="15" Height="15" Margin="0,-1,6,0" VerticalAlignment="Center" Stretch="Uniform">
+                                        <Image.Style>
+                                            <Style TargetType="Image">
+                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-favorite-default.png" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsFavorited}" Value="True">
+                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-favorite-active.png" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Image.Style>
+                                    </Image>
                                     <TextBlock Text="{Binding FavoriteText}" FontSize="12.5"
                                                Foreground="{DynamicResource Brush.TextSecondary}" VerticalAlignment="Center" />
                                 </StackPanel>
@@ -583,19 +560,18 @@
                                                 CommandParameter="{Binding}" Style="{StaticResource LinkButton}"
                                                 Margin="14,0,0,0" Height="18" Padding="0">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Data="{StaticResource Geometry.Like}" Width="13" Height="13">
-                                                    <Path.Style>
-                                                        <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
-                                                            <Setter Property="Stroke" Value="{DynamicResource Brush.TextTertiary}" />
+                                                <Image Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center">
+                                                    <Image.Style>
+                                                        <Style TargetType="Image">
+                                                            <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-default.png" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsLiked}" Value="True">
-                                                                    <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
-                                                                    <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
+                                                                    <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-active.png" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
-                                                    </Path.Style>
-                                                </Path>
+                                                    </Image.Style>
+                                                </Image>
                                                 <TextBlock Text="{Binding LikeText}" FontSize="10.5"
                                                            Foreground="{DynamicResource Brush.TextTertiary}" Margin="4,0,0,0" />
                                             </StackPanel>
@@ -604,19 +580,18 @@
                                                 CommandParameter="{Binding}" Style="{StaticResource LinkButton}"
                                                 Margin="12,0,0,0" Height="18" Padding="0">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Data="{StaticResource Geometry.Dislike}" Width="13" Height="13">
-                                                    <Path.Style>
-                                                        <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
-                                                            <Setter Property="Stroke" Value="#B9C2CC" />
+                                                <Image Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center">
+                                                    <Image.Style>
+                                                        <Style TargetType="Image">
+                                                            <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-dislike-default.png" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsDisliked}" Value="True">
-                                                                    <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
-                                                                    <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
+                                                                    <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-dislike-active.png" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
-                                                    </Path.Style>
-                                                </Path>
+                                                    </Image.Style>
+                                                </Image>
                                                 <TextBlock Text="{Binding DislikeText}" FontSize="10.5"
                                                            Foreground="{DynamicResource Brush.TextTertiary}" Margin="4,0,0,0" />
                                             </StackPanel>
@@ -713,19 +688,18 @@
                                                                     CommandParameter="{Binding}" Style="{StaticResource LinkButton}"
                                                                     Height="18" Padding="0">
                                                                 <StackPanel Orientation="Horizontal">
-                                                                    <Path Data="{StaticResource Geometry.Like}" Width="12.5" Height="12.5">
-                                                                        <Path.Style>
-                                                                            <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
-                                                                                <Setter Property="Stroke" Value="{DynamicResource Brush.TextTertiary}" />
+                                                                    <Image Width="12.5" Height="12.5" Stretch="Uniform" VerticalAlignment="Center">
+                                                                        <Image.Style>
+                                                                            <Style TargetType="Image">
+                                                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-default.png" />
                                                                                 <Style.Triggers>
                                                                                     <DataTrigger Binding="{Binding IsLiked}" Value="True">
-                                                                                        <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
-                                                                                        <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
+                                                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-active.png" />
                                                                                     </DataTrigger>
                                                                                 </Style.Triggers>
                                                                             </Style>
-                                                                        </Path.Style>
-                                                                    </Path>
+                                                                        </Image.Style>
+                                                                    </Image>
                                                                     <TextBlock Text="{Binding LikeText}" FontSize="10"
                                                                                Foreground="{DynamicResource Brush.TextTertiary}"
                                                                                Margin="3,0,0,0" VerticalAlignment="Center" />
@@ -735,19 +709,18 @@
                                                                     CommandParameter="{Binding}" Style="{StaticResource LinkButton}"
                                                                     Margin="12,0,0,0" Height="18" Padding="0">
                                                                 <StackPanel Orientation="Horizontal">
-                                                                    <Path Data="{StaticResource Geometry.Dislike}" Width="12.5" Height="12.5">
-                                                                        <Path.Style>
-                                                                            <Style TargetType="Path" BasedOn="{StaticResource InteractionIcon}">
-                                                                                <Setter Property="Stroke" Value="#B9C2CC" />
+                                                                    <Image Width="12.5" Height="12.5" Stretch="Uniform" VerticalAlignment="Center">
+                                                                        <Image.Style>
+                                                                            <Style TargetType="Image">
+                                                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-dislike-default.png" />
                                                                                 <Style.Triggers>
                                                                                     <DataTrigger Binding="{Binding IsDisliked}" Value="True">
-                                                                                        <Setter Property="Fill" Value="{StaticResource Interaction.Accent}" />
-                                                                                        <Setter Property="Stroke" Value="{StaticResource Interaction.Accent}" />
+                                                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-dislike-active.png" />
                                                                                     </DataTrigger>
                                                                                 </Style.Triggers>
                                                                             </Style>
-                                                                        </Path.Style>
-                                                                    </Path>
+                                                                        </Image.Style>
+                                                                    </Image>
                                                                     <TextBlock Text="{Binding DislikeText}" FontSize="10"
                                                                                Foreground="{DynamicResource Brush.TextTertiary}"
                                                                                Margin="3,0,0,0" VerticalAlignment="Center" />
