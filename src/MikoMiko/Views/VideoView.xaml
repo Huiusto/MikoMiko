@@ -128,7 +128,7 @@
                                Margin="0,14,0,0" />
                 </StackPanel>
 
-                <!-- 播放时常驻的操作列（米游社原生：点赞 / 收藏 / 分享） -->
+                <!-- 播放时常驻的操作列（点赞 / 评论 / 收藏 / 分享（发布页）） -->
                 <StackPanel x:Name="ActionBar" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,22,72"
                             Visibility="{Binding ShowPageInfo, Converter={StaticResource BoolToVis}}">
                     <StackPanel HorizontalAlignment="Center" Margin="0,0,0,14">
@@ -151,7 +151,7 @@
                     </StackPanel>
                     <StackPanel HorizontalAlignment="Center" Margin="0,0,0,14">
                         <Button Command="{Binding ToggleCommentsCommand}" Style="{StaticResource CircleActionButton}" Width="36" Height="36">
-                            <Image Width="15" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                            <Image Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"
                                    Source="pack://application:,,,/Assets/Icons/Interaction/icon-comment-default.png" />
                         </Button>
                         <TextBlock Text="{Binding CommentCountText}" Foreground="#E6FFFFFF" FontSize="10.5" HorizontalAlignment="Center" Margin="0,4,0,0" />

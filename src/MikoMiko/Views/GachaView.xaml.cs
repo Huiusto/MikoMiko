@@ -106,16 +106,16 @@ public partial class GachaView : UserControl
             new PoolDef { Name = "音擎频段", Types = new[] { "3", "103" }, PoolNames = new[] { "音擎", "武器" }, PityTarget = 80 },
             new PoolDef { Name = "邦布频段", Types = new[] { "5" }, PoolNames = new[] { "邦布" }, PityTarget = 80 },
         },
+        // 0.1.90：崩坏3卡池由 8 个精简为 5 个主要补给池（参考 Starward 只列各游戏主要卡池、不单列附属池的做法：
+        // 保底规则一致的并入主池——进阶补给(6) 并入扩充角色补给(100 抽)，扩充装备补给(8) 并入精准补给(50 抽)；
+        // 活动补给(7) 等其余类型不单列，交给「其他祈愿」兜底，记录不会被丢掉）。
         ["bh3"] = new[]
         {
-            new PoolDef { Name = "家园补给", Types = new[] { "1" }, PoolNames = new[] { "家园" }, PityTarget = 100 },
-            new PoolDef { Name = "扩充角色补给", Types = new[] { "3" }, PoolNames = new[] { "扩充角色", "扩充" }, PityTarget = 100 },
-            new PoolDef { Name = "精准补给", Types = new[] { "2" }, PoolNames = new[] { "精准" }, PityTarget = 50, PityNote = "50 抽 UP 保护 · 200 抽毕业（A/B 独立）" },
-            new PoolDef { Name = "扩充装备补给", Types = new[] { "8" }, PoolNames = new[] { "扩充装备" }, PityTarget = 50, PityNote = "50 抽 UP 保护 · 200 抽毕业（不跨期）" },
-            new PoolDef { Name = "装备补给", Types = new[] { "4" }, PoolNames = new[] { "装备", "神之键" }, PityTarget = 60, PityNote = "60 抽必出 UP 武器" },
+            new PoolDef { Name = "家园补给", Types = new[] { "1" }, PoolNames = new[] { "家园", "标配" }, PityTarget = 100 },
+            new PoolDef { Name = "扩充角色补给", Types = new[] { "3", "6" }, PoolNames = new[] { "扩充角色", "扩充补给", "进阶" }, PityTarget = 100 },
+            new PoolDef { Name = "精准补给", Types = new[] { "2", "8" }, PoolNames = new[] { "精准", "扩充装备" }, PityTarget = 50, PityNote = "50 抽 UP 保护 · 200 抽毕业（A/B 独立）" },
+            new PoolDef { Name = "装备补给", Types = new[] { "4" }, PoolNames = new[] { "装备补给", "神之键" }, PityTarget = 60, PityNote = "60 抽必出 UP 武器" },
             new PoolDef { Name = "人偶补给", Types = new[] { "5" }, PoolNames = new[] { "人偶" }, PityTarget = 100, PityNote = "100 抽必出初始 S 人偶" },
-            new PoolDef { Name = "进阶补给", Types = new[] { "6" }, PoolNames = new[] { "进阶" }, PityTarget = 100, PityNote = "100 抽保底当期 S" },
-            new PoolDef { Name = "活动补给", Types = new[] { "7" }, PoolNames = new[] { "活动", "庆典" }, PityTarget = 100, PityNote = "100 抽必出 S 级" },
         },
         // 0.1.83：星布谷地「星海唤舟」分为服装与家居两条线，各自有高级池与普通池；
         // 高级池 10 连必出当期套装散件，普通池只出兑换碎片，套装一般按 800 抽集齐。
@@ -248,16 +248,7 @@ public partial class GachaView : UserControl
 
     private void Render()
     {
-        var poolDefs = PoolDefs[_game];
-        var gameRecords = _records.Where(r => r.GameKey == _game &&
-                                               (string.IsNullOrEmpty(_uid) || r.Uid == _uid)).ToList();
-        if (_game == "starrail")
-        {
-            // 0.1.68：星铁不再展示新手跃迁，同时把这些记录从统计里剔除，
-            // 避免它们落到「其他祈愿」又变相显示出来。
-            gameRecords = gameRecords.Where(r => r.GachaType != "2" &&
-                                                 !(r.PoolName ?? "").Contains("新手")).ToList();
-        }
+        var gameRecords = GetScopedRecords();
         var label = _game == "genshin_beyond" ? "千星奇域" : Games.First(g => g.Key == _game).Name;
         TxtHeaderTitle.Text = _game switch
         {
@@ -282,19 +273,7 @@ public partial class GachaView : UserControl
                 ? $"{(string.IsNullOrEmpty(_uid) ? "暂无UID" : $"UID {_uid}")} 暂无{label}记录，可点击「更新记录」"
                 : $"UID {_uid} · {label} · 已同步";
 
-        var stats = new List<(PoolDef Def, PoolStat Stat)>();
-        var matched = new HashSet<GachaRecord>();
-        foreach (var def in poolDefs)
-        {
-            var records = gameRecords.Where(r => MatchPool(r, def)).ToList();
-            foreach (var record in records) matched.Add(record);
-            var stat = BuildStat(def.Name, records, def.TopRank, def.PityTarget, def.PityNote);
-            stats.Add((def, stat));
-        }
-
-        var leftovers = gameRecords.Where(r => !matched.Contains(r)).ToList();
-        if (leftovers.Count > 0)
-            stats.Add((new PoolDef { Name = "其他祈愿" }, BuildStat("其他祈愿", leftovers, 5, 90, "")));
+        var stats = BuildAllStats(gameRecords);
 
         var totalPulls = stats.Sum(p => p.Stat.Total);
         var topPulls = stats.Where(p => p.Stat.TopRank == 5).Sum(p => p.Stat.TopCount);
@@ -521,6 +500,45 @@ public partial class GachaView : UserControl
         "zzz" => 80,
         _ => 90,
     };
+
+    /// <summary>当前游戏 + 当前 UID 下的记录；0.1.68 起星铁不展示新手跃迁，同时把这些记录从统计里剔除。</summary>
+    private List<GachaRecord> GetScopedRecords()
+    {
+        var gameRecords = _records.Where(r => r.GameKey == _game &&
+                                               (string.IsNullOrEmpty(_uid) || r.Uid == _uid)).ToList();
+        if (_game == "starrail")
+        {
+            gameRecords = gameRecords.Where(r => r.GachaType != "2" &&
+                                                 !(r.PoolName ?? "").Contains("新手")).ToList();
+        }
+        return gameRecords;
+    }
+
+    /// <summary>
+    /// 按 PoolDefs 逐池统计，每条记录只归属一个池（先匹配到的池优先），
+    /// 没有被任何池匹配到的记录统一落入「其他祈愿」兜底，保证不会丢记录。
+    /// </summary>
+    private List<(PoolDef Def, PoolStat Stat)> BuildAllStats(List<GachaRecord> gameRecords)
+    {
+        var stats = new List<(PoolDef Def, PoolStat Stat)>();
+        var matched = new HashSet<GachaRecord>();
+        foreach (var def in PoolDefs[_game])
+        {
+            var records = gameRecords.Where(r => !matched.Contains(r) && MatchPool(r, def)).ToList();
+            foreach (var record in records) matched.Add(record);
+            stats.Add((def, BuildStat(def.Name, records, def.TopRank, def.PityTarget, def.PityNote)));
+        }
+
+        var leftovers = gameRecords.Where(r => !matched.Contains(r)).ToList();
+        if (leftovers.Count > 0)
+        {
+            // 兜底池的保底口径跟随当前游戏的主保底（崩坏3 100 抽、绝区零 80 抽、其余 90 抽），
+            // 避免被合并进「其他祈愿」的池（如崩坏3 活动补给）按错误的 90 抽显示。
+            var other = new PoolDef { Name = "其他祈愿", PityTarget = PityTarget };
+            stats.Add((other, BuildStat(other.Name, leftovers, 5, other.PityTarget, "")));
+        }
+        return stats;
+    }
 
     private static bool MatchPool(GachaRecord record, PoolDef def)
     {
@@ -1008,7 +1026,7 @@ public partial class GachaView : UserControl
         "genshin" => poolName is "角色活动祈愿" or "武器活动祈愿",
         "starrail" => poolName is "角色活动跃迁" or "光锥活动跃迁" or "联动角色跃迁" or "联动光锥跃迁",
         "zzz" => poolName is "独家频段" or "音擎频段",
-        "bh3" => poolName is "精准补给" or "扩充角色补给" or "扩充装备补给" or "活动补给" or "装备补给" or "进阶补给" or "人偶补给",
+        "bh3" => poolName is "精准补给" or "扩充角色补给" or "装备补给" or "人偶补给",
         _ => false,
     };
 
@@ -1458,13 +1476,12 @@ public partial class GachaView : UserControl
     private void CopySummary()
     {
         var label = _game == "genshin_beyond" ? "千星奇域" : Games.First(g => g.Key == _game).Name;
-        var filtered = _records.Where(r => r.GameKey == _game &&
-                                            (string.IsNullOrEmpty(_uid) || r.Uid == _uid)).ToList();
+        var filtered = GetScopedRecords();
         var sb = new System.Text.StringBuilder();
         sb.AppendLine($"{label} 抽卡记录 · {(_uid == "" ? "全部 UID" : _uid)} · {filtered.Count} 条");
-        foreach (var def in PoolDefs[_game])
+        // 与页面卡片同口径：被合并 / 未单列的池落到「其他祈愿」也要出现在摘要里，不能漏算。
+        foreach (var (def, stat) in BuildAllStats(filtered))
         {
-            var stat = BuildStat(def.Name, filtered.Where(r => MatchPool(r, def)).ToList(), def.TopRank, def.PityTarget, def.PityNote);
             sb.AppendLine($"{def.Name}：{stat.Total} 抽，{def.TopRank}★ {stat.TopCount} 个，平均 {stat.Average:0.0} 抽，当前保底 {stat.Pity}/{stat.PityTarget}");
         }
         try
