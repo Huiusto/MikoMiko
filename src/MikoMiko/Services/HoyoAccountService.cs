@@ -300,6 +300,12 @@ public static class HoyoAccountService
 
     private static bool IsStokenToken(JsonElement token)
     {
+        // 换票接口返回形态：列表项用 name 字段标注 stoken（如 getMultiTokenByLoginTicket 的 list）。
+        if (token.TryGetProperty("name", out var nameEl) &&
+            string.Equals(nameEl.GetString(), "stoken", StringComparison.OrdinalIgnoreCase))
+        {
+            return token.TryGetProperty("token", out var v) && !string.IsNullOrEmpty(v.GetString());
+        }
         if (!token.TryGetProperty("token_type", out var type)) return false;
         var isStoken = type.ValueKind == JsonValueKind.Number && type.TryGetInt32(out var n) && n == 1
                        || type.ValueKind == JsonValueKind.String && type.GetString() == "1";

@@ -15,19 +15,22 @@ public sealed partial class AnimeViewModel : ObservableObject
     private readonly AnimeCatalogService _catalog;
     private readonly AnimeStreamService _streams;
     private readonly AnimeFollowService _follows;
+    private readonly AnimeCustomRuleService _customRules;
     private readonly BilibiliAnimeService _bilibili;
     private readonly AnimeAvailabilityService _availability = new();
     private readonly Action<AnimePlayback> _openPlayer;
     private CancellationTokenSource? _availabilityCts;
     private List<AnimeItem> _homeItems = new();
     private List<AnimeItem> _baseItems = new();
+    private List<AnimeProvider> _customProviders = new();
     private CancellationTokenSource? _loadCts;
     private CancellationTokenSource? _searchDebounceCts;
     private bool _isOpening;
     private bool _suppressSearch;
 
     public AnimeViewModel(AnimeModuleService module, AnimeCatalogService catalog, AnimeStreamService streams,
-        AnimeFollowService follows, Action<AnimePlayback> openPlayer, BilibiliAnimeService? bilibili = null)
+        AnimeFollowService follows, Action<AnimePlayback> openPlayer, BilibiliAnimeService? bilibili = null,
+        AnimeCustomRuleService? customRules = null)
     {
         _module = module;
         _catalog = catalog;
@@ -35,6 +38,9 @@ public sealed partial class AnimeViewModel : ObservableObject
         _follows = follows;
         _openPlayer = openPlayer;
         _bilibili = bilibili ?? new BilibiliAnimeService();
+        _customRules = customRules ?? new AnimeCustomRuleService();
+        _customRules.Changed += RefreshCustomRules;
+        RefreshCustomRules();
         BuildRecommendations();
 
         Categories.Add(new ChoiceOption("home", "首页", "⌂"));
@@ -138,6 +144,8 @@ public sealed partial class AnimeViewModel : ObservableObject
     public ObservableCollection<AnimeItem> Watchlist { get; } = new();
     public ObservableCollection<AnimeItem> Featured { get; } = new();
     public ObservableCollection<AnimeProvider> Providers { get; } = new();
+    /// <summary>用户自定义数据源规则（持久化到 anime-custom-rules.json）。</summary>
+    public ObservableCollection<AnimeCustomRule> CustomRules { get; } = new();
     public ObservableCollection<ChoiceOption> Categories { get; } = new();
     public ObservableCollection<ChoiceOption> TypeFilters { get; } = new();
     public ObservableCollection<ChoiceOption> SortFilters { get; } = new();
@@ -168,6 +176,28 @@ public sealed partial class AnimeViewModel : ObservableObject
     /// <summary>进度太低时把填充条里的白色百分比藏起来，免得被裁成半截字 (｡•̀ᴗ-)✧</summary>
     [ObservableProperty] private bool _showBarPercent;
     [ObservableProperty] private bool _isUninstallConfirmOpen;
+    [ObservableProperty] private bool _isUninstalling;
+    [ObservableProperty] private string _uninstallStatusText = "正在卸载追番/影视模块…";
+
+    // ---- 自定义规则面板：编辑表单与校验提示 ----
+    [ObservableProperty] private bool _isRulePanelOpen;
+    [ObservableProperty] private string _ruleEditingId = string.Empty;
+    [ObservableProperty] private string _ruleName = string.Empty;
+    [ObservableProperty] private string _ruleUrl = string.Empty;
+    [ObservableProperty] private string _ruleCategory = string.Empty;
+    [ObservableProperty] private string _ruleParameter = string.Empty;
+    [ObservableProperty] private string _ruleRegex = string.Empty;
+    [ObservableProperty] private string _ruleMessage = string.Empty;
+    [ObservableProperty] private bool _ruleMessageIsOk;
+    [ObservableProperty] private bool _isProbingRule;
+    [ObservableProperty] private ChoiceOption? _selectedRuleType;
+
+    public ObservableCollection<ChoiceOption> RuleTypes { get; } = new()
+    {
+        new ChoiceOption(AnimeCustomRuleTypes.Maccms, "CMS 采集"),
+        new ChoiceOption(AnimeCustomRuleTypes.Html, "网页解析"),
+        new ChoiceOption(AnimeCustomRuleTypes.Json, "JSON 接口"),
+    };
     [ObservableProperty] private string _heroTitle = "追番 / 影视";
     [ObservableProperty] private string _heroMeta = "24 个 MacCMS 公开采集源 + 樱花动漫、樱花TV、电影先生等站点，片源逐条真实校验，全部在软件内播放";
     [ObservableProperty] private bool _showRecommendations;
@@ -267,6 +297,38 @@ public sealed partial class AnimeViewModel : ObservableObject
             }
             Providers.Add(provider);
         }
+
+        // 启用中的自定义规则并入现有数据源，参与首页聚合、站内搜索与回退解析。
+        _customProviders = _customRules.ToProviders();
+        foreach (var provider in _customProviders) Providers.Add(provider);
+    }
+
+    /// <summary>模块内置数据源 + 启用中的自定义规则，供首页聚合 / 搜索 / 回退链路统一使用。</summary>
+    private List<AnimeProvider> GetAllProviders()
+    {
+        var all = new List<AnimeProvider>(_module.Providers);
+        // 与模块内置源同站点（同 host）的自定义规则不再重复入列，避免来源芯片重复。
+        var moduleHosts = _module.Providers
+            .Where(p => !string.IsNullOrWhiteSpace(p.Home))
+            .Select(p => HostOf(p.Home))
+            .Where(h => !string.IsNullOrWhiteSpace(h))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var provider in _customProviders)
+        {
+            var host = HostOf(provider.Home);
+            if (moduleHosts.Contains(host, StringComparer.OrdinalIgnoreCase)) continue;
+            all.Add(provider);
+        }
+        return all;
+    }
+
+    private static string HostOf(string url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
+
+    private void RefreshCustomRules()
+    {
+        CustomRules.Clear();
+        foreach (var rule in _customRules.Rules) CustomRules.Add(rule);
     }
 
     private static bool SameHost(string a, string b)
@@ -329,7 +391,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         StatusText = "正在连接数据源…";
         try
         {
-            var items = await _catalog.LoadHomeAsync(_module.Providers, cts.Token);
+            var items = await _catalog.LoadHomeAsync(GetAllProviders(), cts.Token);
             if (cts.IsCancellationRequested) return;
             var usedBuiltin = false;
             if (items.Count == 0)
@@ -707,12 +769,23 @@ public sealed partial class AnimeViewModel : ObservableObject
     private void CancelUninstall() => IsUninstallConfirmOpen = false;
 
     [RelayCommand]
-    private void ConfirmUninstall()
+    private async Task ConfirmUninstall()
     {
         IsUninstallConfirmOpen = false;
+        IsUninstalling = true;
+        UninstallStatusText = "正在卸载追番/影视模块…";
         _loadCts?.Cancel();
         _searchDebounceCts?.Cancel();
-        _module.Uninstall();
+        await Task.Run(() => _module.Uninstall());
+        UninstallStatusText = "已卸载";
+        await Task.Delay(600);
+        IsUninstalling = false;
+
+        ResetAfterUninstall();
+    }
+
+    private void ResetAfterUninstall()
+    {
         IsInstalled = false;
         IsMorePage = false;
         IsHomeMode = true;
@@ -732,6 +805,162 @@ public sealed partial class AnimeViewModel : ObservableObject
         DownloadPercentText = string.Empty;
         DownloadStageText = string.Empty;
         ShowBarPercent = false;
+    }
+
+    // ==================== 自定义规则面板 ====================
+
+    [RelayCommand]
+    private void OpenRulePanel()
+    {
+        if (!IsInstalled) return;
+        ResetEditor();
+        IsRulePanelOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseRulePanel() => IsRulePanelOpen = false;
+
+    private void ResetEditor()
+    {
+        RuleEditingId = string.Empty;
+        RuleName = string.Empty;
+        RuleUrl = string.Empty;
+        RuleCategory = string.Empty;
+        RuleParameter = string.Empty;
+        RuleRegex = string.Empty;
+        RuleMessage = string.Empty;
+        RuleMessageIsOk = false;
+        SelectedRuleType = RuleTypes.FirstOrDefault(t => t.Key == AnimeCustomRuleTypes.Maccms);
+    }
+
+    [RelayCommand]
+    private void EditRule(AnimeCustomRule? rule)
+    {
+        if (rule is null) return;
+        RuleEditingId = rule.Id;
+        RuleName = rule.Name;
+        RuleUrl = rule.Url;
+        RuleCategory = rule.Category;
+        RuleParameter = rule.Parameter;
+        RuleRegex = rule.Regex;
+        SelectedRuleType = RuleTypes.FirstOrDefault(t => t.Key == rule.Type);
+        RuleMessage = string.Empty;
+        RuleMessageIsOk = false;
+        IsRulePanelOpen = true;
+    }
+
+    private AnimeCustomRule BuildEditingRule() => new()
+    {
+        Id = RuleEditingId,
+        Name = RuleName,
+        Type = SelectedRuleType?.Key ?? AnimeCustomRuleTypes.Maccms,
+        Url = RuleUrl,
+        Category = RuleCategory,
+        Parameter = RuleParameter,
+        Regex = RuleRegex,
+        Enabled = true,
+    };
+
+    [RelayCommand]
+    private async Task SaveRuleAsync()
+    {
+        var rule = BuildEditingRule();
+        var (ok, message) = _customRules.Save(rule);
+        if (!ok)
+        {
+            RuleMessageIsOk = false;
+            RuleMessage = message;
+            return;
+        }
+
+        RuleEditingId = rule.Id;
+        RefreshCustomRules();
+        LoadProviders();
+
+        IsProbingRule = true;
+        RuleMessageIsOk = true;
+        RuleMessage = "校验通过，正在探测地址…";
+        try
+        {
+            var probe = await _customRules.ProbeAsync(rule);
+            RuleMessageIsOk = probe.StartsWith("探测通过", StringComparison.Ordinal);
+            RuleMessage = probe;
+        }
+        catch
+        {
+            RuleMessageIsOk = true;
+            RuleMessage = "校验通过；地址探测未完成，可稍后再试。";
+        }
+        finally
+        {
+            IsProbingRule = false;
+        }
+    }
+
+    [RelayCommand]
+    private void DeleteRule(AnimeCustomRule? rule)
+    {
+        if (rule is null) return;
+        _customRules.Remove(rule.Id);
+        RefreshCustomRules();
+        LoadProviders();
+        if (RuleEditingId == rule.Id) ResetEditor();
+    }
+
+    [RelayCommand]
+    private void ToggleRuleEnabled(AnimeCustomRule? rule)
+    {
+        if (rule is null) return;
+        _customRules.SetEnabled(rule.Id, !rule.Enabled);
+        RefreshCustomRules();
+        LoadProviders();
+    }
+
+    [RelayCommand]
+    private void RestoreDefaultRules()
+    {
+        _customRules.RestoreDefaults();
+        RefreshCustomRules();
+        LoadProviders();
+        ResetEditor();
+        RuleMessage = "已恢复全部内置默认采集源。";
+        RuleMessageIsOk = true;
+    }
+
+    [RelayCommand]
+    private void FillExampleRule()
+    {
+        RuleName = "示例：魔都资源（MacCMS）";
+        RuleUrl = "https://www.mdzyapi.com/api.php/provide/vod/";
+        RuleCategory = "影视";
+        RuleParameter = string.Empty;
+        RuleRegex = string.Empty;
+        SelectedRuleType = RuleTypes.FirstOrDefault(t => t.Key == AnimeCustomRuleTypes.Maccms);
+        RuleMessage = "已填入示例公开采集源，点「保存规则」即可校验并探测。";
+        RuleMessageIsOk = true;
+    }
+
+    [RelayCommand]
+    private async Task ProbeRuleAsync()
+    {
+        var rule = BuildEditingRule();
+        IsProbingRule = true;
+        RuleMessage = "正在探测地址…";
+        try
+        {
+            var probe = await _customRules.ProbeAsync(rule);
+            RuleMessageIsOk = probe.StartsWith("探测通过", StringComparison.Ordinal);
+            RuleMessage = probe;
+        }
+        catch
+        {
+            RuleMessage = "探测失败，请检查网络后重试。";
+            RuleMessageIsOk = false;
+        }
+        finally
+        {
+            IsProbingRule = false;
+        }
     }
 
     [RelayCommand]
@@ -804,7 +1033,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         CountText = string.Empty;
         try
         {
-            var remote = await _catalog.SearchAsync(_module.Providers, keyword, cts.Token);
+            var remote = await _catalog.SearchAsync(GetAllProviders(), keyword, cts.Token);
             if (cts.IsCancellationRequested) return;
             var merged = remote
                 .GroupBy(i => i.Source + "|" + i.Url, StringComparer.OrdinalIgnoreCase)
@@ -1127,9 +1356,9 @@ public sealed partial class AnimeViewModel : ObservableObject
         var playback = await _streams.ResolveAsync(item);
         if (playback is not null && !string.IsNullOrWhiteSpace(playback.StreamUrl)) return playback;
 
-        var playable = _module.Providers
+        var playable = GetAllProviders()
             .Where(provider => !string.Equals(provider.Name, item.Source, StringComparison.Ordinal))
-            .Where(provider => provider.Parser is "maccms" or "module-poster" or "stui" or "manmankan" or "generic" or "mhys")
+            .Where(provider => provider.Parser is "maccms" or "module-poster" or "stui" or "manmankan" or "generic" or "mhys" or "silidm" or "custom-json")
             .Where(provider => !string.IsNullOrWhiteSpace(provider.Search))
             .ToList();
         if (playable.Count == 0) return null;

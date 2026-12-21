@@ -61,12 +61,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#66000000" CornerRadius="10" Padding="12,5"
-                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,72"
-                            Visibility="{Binding Toast, Converter={StaticResource NotEmptyToVis}}">
-                        <TextBlock Text="{Binding Toast}" Foreground="#E6FFFFFF" FontSize="11.5" />
-                    </Border>
-                </Grid>
+                    </Grid>
 
                 <!-- 播放时常驻的信息层：左下 UP 信息 + 标题 -->
                 <StackPanel x:Name="InfoPanel" VerticalAlignment="Bottom" Margin="24,0,0,70" HorizontalAlignment="Left"
@@ -183,6 +178,18 @@
                                    Foreground="#E6FFFFFF" FontSize="10.5" HorizontalAlignment="Center" Margin="0,4,0,0" />
                     </StackPanel>
                 </StackPanel>
+
+                <!-- 0.1.96：浅蓝白轻提示（未登录点击点赞/评论/收藏/分享等交互时显示，约 2 秒自动消失、不拦截点击）。
+                     放在封面层之外，播放中封面层收起时也始终可见。 -->
+                <Border x:Name="ToastHost" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,104"
+                        Background="#F5FFFFFF" BorderBrush="#99C9E4F5" BorderThickness="1" CornerRadius="16"
+                        Padding="18,9" IsHitTestVisible="False"
+                        Visibility="{Binding Toast, Converter={StaticResource NotEmptyToVis}}">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#1B6FA3" Opacity="0.22" BlurRadius="14" ShadowDepth="2" Direction="270" />
+                    </Border.Effect>
+                    <TextBlock Text="{Binding Toast}" Foreground="#1F78B4" FontSize="13" FontWeight="SemiBold" />
+                </Border>
 
                 <!-- 0.1.4：不再显示「第 1/12 个」序号 -->
 
@@ -487,7 +494,7 @@
                 <Border Background="Transparent" Cursor="Hand"
                         Visibility="{Binding IsCommentsOpen, Converter={StaticResource BoolToVis}}"
                         MouseLeftButtonUp="CommentBackdrop_Click" />
-                <Border Width="390" HorizontalAlignment="Right" Margin="0,0,0,54" Background="#FFFFFFFF"
+                <Border x:Name="CommentsPanel" Width="390" HorizontalAlignment="Right" Margin="0,0,0,54" Background="#FFFFFFFF"
                         BorderBrush="#E5E6EB" BorderThickness="1,0,0,0"
                         Visibility="{Binding IsCommentsOpen, Converter={StaticResource BoolToVis}}">
                     <Grid Margin="16,12,16,14">
@@ -574,7 +581,9 @@
                             </Button>
                         </Grid>
 
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer x:Name="CommentsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0"
+                                      PreviewMouseWheel="CommentsScroll_PreviewMouseWheel">
                             <ItemsControl ItemsSource="{Binding Comments}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -641,10 +650,10 @@
                                                             <Image Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center">
                                                                 <Image.Style>
                                                                     <Style TargetType="Image">
-                                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-default.png" />
+                                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/Light/icon-like-default.png" />
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding IsLiked}" Value="True">
-                                                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-active.png" />
+                                                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/Light/icon-like-active.png" />
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
                                                                     </Style>
@@ -660,10 +669,10 @@
                                                             <Image Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center">
                                                                 <Image.Style>
                                                                     <Style TargetType="Image">
-                                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-dislike-default.png" />
+                                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/Light/icon-dislike-default.png" />
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding IsDisliked}" Value="True">
-                                                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-dislike-active.png" />
+                                                                                <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/Light/icon-dislike-active.png" />
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
                                                                     </Style>
@@ -738,10 +747,10 @@
                                                                         <Image Width="12.5" Height="12.5" Stretch="Uniform" VerticalAlignment="Center">
                                                                             <Image.Style>
                                                                                 <Style TargetType="Image">
-                                                                                    <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-default.png" />
+                                                                                    <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/Light/icon-like-default.png" />
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding IsLiked}" Value="True">
-                                                                                            <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-like-active.png" />
+                                                                                            <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/Light/icon-like-active.png" />
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
                                                                                 </Style>
@@ -757,10 +766,10 @@
                                                                         <Image Width="12.5" Height="12.5" Stretch="Uniform" VerticalAlignment="Center">
                                                                             <Image.Style>
                                                                                 <Style TargetType="Image">
-                                                                                    <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-dislike-default.png" />
+                                                                                    <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/Light/icon-dislike-default.png" />
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding IsDisliked}" Value="True">
-                                                                                            <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/icon-dislike-active.png" />
+                                                                                            <Setter Property="Source" Value="pack://application:,,,/Assets/Icons/Interaction/Light/icon-dislike-active.png" />
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
                                                                                 </Style>

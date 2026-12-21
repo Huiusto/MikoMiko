@@ -142,7 +142,8 @@
 
             <!-- 右侧详情 / 线路 / 选集 -->
             <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E3EFF9" BorderThickness="1,0,0,0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              PreviewMouseWheel="DetailScroll_PreviewMouseWheel">
                     <StackPanel Margin="20,18,18,28">
 
                         <Border Height="150" CornerRadius="14" ClipToBounds="True" Background="#E8F3FB">

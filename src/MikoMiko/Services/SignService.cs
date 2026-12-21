@@ -412,7 +412,7 @@ public static class SignService
     {
         var ck = SubCookie(cookie, "stoken", "stuid", "mid");
         if (string.IsNullOrEmpty(CookieValue(ck, "stoken")))
-            return (null, "账号缺少 stoken，无法发起极验验证");
+            return (null, "发起安全验证需要 stoken 登录态；短信/网页登录态不含 stoken，无法发起极验。请改用扫码登录，或补充含 stoken 的完整 Cookie。");
 
         var query = "is_high=true";
         var headers = BuildHeader(ck, "GET", query, MiHoYoHttp.X4Salt,
@@ -441,7 +441,7 @@ public static class SignService
     {
         var ck = SubCookie(cookie, "stoken", "stuid", "mid");
         if (string.IsNullOrEmpty(CookieValue(ck, "stoken")))
-            return (null, "账号缺少 stoken，无法校验极验结果");
+            return (null, "缺少 stoken，无法校验极验结果；短信/网页登录态不含 stoken，请改用扫码登录或补充含 stoken 的完整 Cookie。");
 
         var body = validateJson?.Trim() ?? "";
         if (body.Length == 0) return (null, "极验结果为空");
@@ -459,15 +459,24 @@ public static class SignService
             : (verified, null);
     }
 
-    /// <summary>米游社社区打卡（apihub/app/api/signIn，X6 类型 2 DS + 移动端 UA）</summary>
+    /// <summary>
+    /// 米游社社区打卡（apihub/app/api/signIn，X6 类型 2 DS + 移动端 UA）。
+    /// 实测该 App 接口只认 stoken（stoken_v2+mid / stoken+stuid），ltoken_v2/ltuid_v2、cookie_token_v2
+    /// 组合均返回 -100 登录失效；短信验证码 / 网页登录态只下发 ltoken、cookie_token，且通行证换票接口
+    /// 只接受 stoken 为源，网页态无法自行换取 stoken。缺 stoken 时不再空带凭证打接口，直接给出可操作引导。
+    /// </summary>
     public static async Task<ActionResult> BbsCheckInAsync(string cookie, int gid = DefaultGid,
         string? challenge = null)
     {
         var log = new List<LogLine>();
         if (!HasStoken(cookie))
         {
-            log.Add(new LogLine("登录态缺少 stoken，无法打卡。请到「账号」页重新扫码 / Cookie 登录", "ERROR"));
-            return new ActionResult(false, "缺少 stoken", -1, log);
+            var webSession = HasCookieToken(cookie) || HasLtoken(cookie);
+            var guidance = webSession
+                ? "社区打卡需要 stoken 登录态；当前是短信/网页登录（仅含 ltoken、cookie_token），网页态无法换取 stoken。请在「账号」页用米游社扫码登录（扫码会下发含 stoken 的完整登录态），或在米游社 App 登录后补充含 stoken 的完整 Cookie。游戏签到与浏览、点赞、分享等其余任务不受影响。"
+                : "登录态缺少 stoken，无法进行社区打卡。请到「账号」页扫码登录，或补充含 stoken 的完整 Cookie。";
+            log.Add(new LogLine(guidance, "WARN"));
+            return new ActionResult(false, guidance, -1, log);
         }
         var ck = SubCookie(cookie, "stoken", "stuid", "mid");
         var body = $"{{\"gids\":{gid}}}";

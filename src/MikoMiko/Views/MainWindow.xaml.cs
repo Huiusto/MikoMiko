@@ -36,6 +36,13 @@ public partial class MainWindow : Window
             {
                 ExitVideoFullscreen();
                 e.Handled = true;
+                return;
+            }
+            // 追番「自定义规则」面板打开时，Esc 关闭（窗口级隧道，不依赖当前焦点落在哪个控件）
+            if (e.Key == Key.Escape && _shell.Anime.IsRulePanelOpen)
+            {
+                _shell.Anime.CloseRulePanelCommand?.Execute(null);
+                e.Handled = true;
             }
         };
         StateChanged += (_, _) =>

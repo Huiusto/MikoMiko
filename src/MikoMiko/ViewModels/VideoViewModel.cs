@@ -74,6 +74,26 @@ public sealed partial class VideoViewModel : ObservableObject
     [ObservableProperty] private bool _isFavorited;
     [ObservableProperty] private bool _isFollowingAuthor;
     [ObservableProperty] private string _toast = string.Empty;
+    private System.Windows.Threading.DispatcherTimer? _toastTimer;
+    private string _toastShown = string.Empty;
+
+    /// <summary>轻提示显示后约 2 秒自动消失，不阻断操作。</summary>
+    partial void OnToastChanged(string value)
+    {
+        _toastTimer?.Stop();
+        _toastShown = value;
+        if (string.IsNullOrEmpty(value)) return;
+        _toastTimer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.2) };
+        _toastTimer.Tick -= OnToastTimerTick;
+        _toastTimer.Tick += OnToastTimerTick;
+        _toastTimer.Start();
+    }
+
+    private void OnToastTimerTick(object? sender, EventArgs e)
+    {
+        _toastTimer?.Stop();
+        if (Toast == _toastShown) Toast = string.Empty;
+    }
     [ObservableProperty] private bool _isCommentsOpen;
     [ObservableProperty] private string _commentInput = string.Empty;
     [ObservableProperty] private string _commentStatus = string.Empty;
@@ -254,7 +274,16 @@ public sealed partial class VideoViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ToggleComments() => IsCommentsOpen = !IsCommentsOpen;
+    private void ToggleComments()
+    {
+        // 未登录时评论 / 互动按钮统一给出轻提示，不静默失败也不跳外部网页。
+        if (!_content.Api.HasCookie)
+        {
+            Toast = "请先登录账号";
+            return;
+        }
+        IsCommentsOpen = !IsCommentsOpen;
+    }
 
     [RelayCommand]
     private async Task SendCommentAsync()
@@ -263,7 +292,8 @@ public sealed partial class VideoViewModel : ObservableObject
         CanComment = _content.Api.HasCookie;
         if (!CanComment)
         {
-            CommentStatus = "请先在「我的」扫码登录后再评论";
+            Toast = "请先登录账号";
+            CommentStatus = "请先登录账号";
             return;
         }
 
@@ -291,6 +321,11 @@ public sealed partial class VideoViewModel : ObservableObject
     private void ReplyTo(CommentItem? comment)
     {
         if (comment is null) return;
+        if (!_content.Api.HasCookie)
+        {
+            Toast = "请先登录账号";
+            return;
+        }
         var target = !string.IsNullOrWhiteSpace(comment.RootReplyId) ? comment.RootReplyId : comment.ReplyId;
         ReplyTargetId = string.IsNullOrWhiteSpace(target) ? "0" : target;
         ReplyTargetName = comment.Author;
@@ -311,6 +346,11 @@ public sealed partial class VideoViewModel : ObservableObject
     private void LikeComment(CommentItem? comment)
     {
         if (comment is null) return;
+        if (!_content.Api.HasCookie)
+        {
+            Toast = "请先登录账号";
+            return;
+        }
         comment.IsLiked = !comment.IsLiked;
         comment.LikeText = BumpCount(comment.LikeText, comment.IsLiked);
         if (comment.IsLiked)
@@ -324,6 +364,11 @@ public sealed partial class VideoViewModel : ObservableObject
     private void DislikeComment(CommentItem? comment)
     {
         if (comment is null) return;
+        if (!_content.Api.HasCookie)
+        {
+            Toast = "请先登录账号";
+            return;
+        }
         comment.IsDisliked = !comment.IsDisliked;
         comment.DislikeText = BumpCount(comment.DislikeText, comment.IsDisliked);
         comment.IsCollapsed = comment.IsDisliked;
@@ -774,7 +819,7 @@ public sealed partial class VideoViewModel : ObservableObject
         if (Selected is null || string.IsNullOrWhiteSpace(Selected.AuthorUid)) return;
         if (!_content.Api.HasCookie)
         {
-            Toast = "请先在「我的」扫码登录后再关注";
+            Toast = "请先登录账号";
             return;
         }
 
@@ -799,7 +844,7 @@ public sealed partial class VideoViewModel : ObservableObject
         if (Selected is null) return;
         if (!_content.Api.HasCookie)
         {
-            Toast = "请登陆账号";
+            Toast = "请先登录账号";
             return;
         }
 
@@ -821,7 +866,7 @@ public sealed partial class VideoViewModel : ObservableObject
         if (Selected is null) return;
         if (!_content.Api.HasCookie)
         {
-            Toast = "请登陆账号";
+            Toast = "请先登录账号";
             return;
         }
 
@@ -842,7 +887,14 @@ public sealed partial class VideoViewModel : ObservableObject
     [RelayCommand]
     private void OpenInBrowser()
     {
-        if (Selected is null || string.IsNullOrWhiteSpace(Selected.WebUrl)) return;
+        if (Selected is null) return;
+        // 分享（发布页）需要登录态：未登录只给轻提示，不再打开外部网页/静默失败。
+        if (!_content.Api.HasCookie)
+        {
+            Toast = "请先登录账号";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(Selected.WebUrl)) return;
         try
         {
             App.Shell.OpenLink(Selected.WebUrl);

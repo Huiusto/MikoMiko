@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -17,6 +18,35 @@ namespace MikoMiko.Views;
 /// </summary>
 public partial class AnimePlayerView : UserControl
 {
+    /// <summary>
+    /// 右侧详情面板（简介 / 线路 / 选集 / 热门评论）的滚轮滚动：
+    /// 指针下若还有能沿同方向继续滚动的内层列表（选集、热门评论），交给它自己滚；
+    /// 其余情况一律直接滚动外层详情面板并吃掉事件，避免被外层容器或内层禁用滚动的列表吞掉导致滚轮没反应。
+    /// </summary>
+    private void DetailScroll_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not ScrollViewer outer) return;
+        e.Handled = true;
+        if (e.Delta == 0) return;
+
+        for (var node = e.OriginalSource as DependencyObject; node is not null && !ReferenceEquals(node, outer);
+             node = node is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
+        {
+            if (node is not ScrollViewer inner || inner.ScrollableHeight <= 0.5) continue;
+            var innerCanMove = e.Delta > 0 ? inner.VerticalOffset > 0.5 : inner.VerticalOffset < inner.ScrollableHeight - 0.5;
+            if (innerCanMove)
+            {
+                var innerStep = Math.Max(40, inner.ViewportHeight * 0.12) * Math.Min(3.0, Math.Abs(e.Delta) / 120.0);
+                inner.ScrollToVerticalOffset(Math.Clamp(inner.VerticalOffset + (e.Delta > 0 ? -innerStep : innerStep), 0, inner.ScrollableHeight));
+                return;
+            }
+        }
+
+        if (outer.ScrollableHeight <= 0.5) return;
+        var step = Math.Max(56, outer.ViewportHeight * 0.12) * Math.Min(3.0, Math.Abs(e.Delta) / 120.0);
+        outer.ScrollToVerticalOffset(Math.Clamp(outer.VerticalOffset + (e.Delta > 0 ? -step : step), 0, outer.ScrollableHeight));
+    }
+
     private readonly AnimeStreamService _streams = new();
     private readonly BilibiliAnimeService _bilibili = new();
     private readonly AnimeCatalogService _catalog = new();

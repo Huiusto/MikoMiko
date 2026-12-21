@@ -793,6 +793,8 @@ public partial class DailyTaskView : UserControl
             var check = await BbsCheckInWithVerifyAsync(row.Account, cookie);
             foreach (var line in check.Log)
                 AppendLog(new SignLogEntry { Text = line.Text, Level = check.Ok ? "OK" : line.Level });
+            // 短信/网页登录态缺 stoken：社区打卡被跳过，不算角色签到失败，其余任务照常执行。
+            var communitySkipped = !check.Ok && check.Retcode == -1;
 
             var actions = await SignService.DoCommunityActionsAsync(cookie);
             foreach (var line in actions)
@@ -824,14 +826,19 @@ public partial class DailyTaskView : UserControl
             row.RoleCount = roles.Count;
             var snapshot = await SignService.GetMissionsAsync(cookie);
             if (snapshot.snapshot is not null) row.Points = snapshot.snapshot.UserPoints;
-            row.Status.Text = attempted == 0 ? "任务完成" : $"完成 {success}/{attempted}";
+            var communityNote = communitySkipped
+                ? "社区打卡需 stoken（短信/网页登录不支持，已跳过）"
+                : "打卡/浏览已执行";
+            row.Status.Text = attempted == 0
+                ? (communitySkipped ? "游戏签到完成；社区打卡待补 stoken" : "任务完成")
+                : $"完成 {success}/{attempted}";
             row.Status.Foreground = attempted > 0 && success < attempted
                 ? (Brush)FindResource("Brush.Danger")
                 : (Brush)FindResource("Brush.Success");
             AppendLog(new SignLogEntry
             {
-                Text = $"{row.Account.Nickname} 完成：打卡/浏览已执行，角色签到 {success}/{attempted}",
-                Level = success == attempted ? "OK" : "WARN",
+                Text = $"{row.Account.Nickname} 完成：{communityNote}，角色签到 {success}/{attempted}",
+                Level = success == attempted && !communitySkipped ? "OK" : "WARN",
             });
 
             if (_account?.Uid == row.Account.Uid)

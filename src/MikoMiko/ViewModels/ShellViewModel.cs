@@ -59,7 +59,7 @@ public sealed partial class ShellViewModel : ObservableObject
         _animeFollows = new AnimeFollowService();
         _animeDanmaku = new AnimeDanmakuService();
         _anime = new AnimeViewModel(new AnimeModuleService(), new AnimeCatalogService(), new AnimeStreamService(),
-            _animeFollows, ShowAnimePlayer, _bilibiliAnime);
+            _animeFollows, ShowAnimePlayer, _bilibiliAnime, new AnimeCustomRuleService());
         _moment = new MomentViewModel(content, OpenMoment, OpenUserProfile);
         _mine = new MineViewModel(content, _settings, OpenItem, OpenCollection);
         _settingsVm = new SettingsViewModel(settingsService, content);
@@ -266,7 +266,7 @@ public sealed partial class ShellViewModel : ObservableObject
         IsAnimePageOpen = true;
         ShowGlobalSearch = false;
         // 进入页签时重新读一次模块状态（持久化在 modules\anime\manifest.json），已装则拉取片库。
-        _ = _anime.InitializeAsync();
+        _ = EnsureAnimeInitializedAsync();
     }
 
     private void CloseAnimePage()
@@ -521,11 +521,7 @@ public sealed partial class ShellViewModel : ObservableObject
                 if (IsAnimePageOpen) { /* Flutter 模块自行加载内置规则 */ }
                 else if (IsWebHubOpen) { /* 网页页签由 WebView2 自行加载 */ }
                 else if (_home.IsPostsTab) await _home.ActivatePostsAsync();
-                else if (_home.Items.Count == 0)
-                {
-                    await _home.LoadAsync(_home.IsLatest);
-                    _home.MarkAutoRefreshed();
-                }
+                else if (_home.Items.Count == 0) await LoadHomeInitialAsync();
                 else
                 {
                     _ = _home.AutoRefreshOnceAsync();
@@ -560,8 +556,65 @@ public sealed partial class ShellViewModel : ObservableObject
                         ? _settings.LastPage
                         : "Home";
         if (Navigation.Concat(FooterNavigation).All(i => i.Key != start)) start = "Home";
+        // Navigate 内部已经触发一次 EnsureLoadedAsync(key)，这里等同一个加载任务并再兜底一次，
+        // 避免首页的推荐流在冷启动时被并发拉两遍。
         Navigate(start, pushHistory: false);
         await EnsureLoadedAsync(start);
+        _ = WarmUpStartupContentAsync();
+    }
+
+    private Task? _animeInitTask;
+    private Task? _homeInitTask;
+
+    /// <summary>首页首批推荐流加载去重：Navigate 与 InitializeAsync 同时触发时共用同一个任务。</summary>
+    private Task LoadHomeInitialAsync()
+    {
+        if (_homeInitTask is { IsCompleted: false }) return _homeInitTask;
+        _homeInitTask = LoadHomeInitialCoreAsync();
+        return _homeInitTask;
+    }
+
+    private async Task LoadHomeInitialCoreAsync()
+    {
+        await _home.LoadAsync(_home.IsLatest);
+        _home.MarkAutoRefreshed();
+    }
+
+    /// <summary>追番/影视初始化去重：启动预热与点击页签共用同一个任务，避免并发重复拉片库。</summary>
+    private Task EnsureAnimeInitializedAsync()
+    {
+        if (_animeInitTask is { IsCompleted: false }) return _animeInitTask;
+        _animeInitTask = _anime.InitializeAsync();
+        return _animeInitTask;
+    }
+
+    /// <summary>
+    /// 0.1.96：软件启动后后台自动加载一次内容，无需用户先点刷新/切换页签——
+    /// 首页帖子流拉取第一批；追番/影视模块已安装时自动拉取「猜你喜欢」（未安装时保持原下载引导）。
+    /// 任一处失败只留下可重试的状态文案/刷新按钮，不阻塞启动也不弹窗。
+    /// </summary>
+    private async Task WarmUpStartupContentAsync()
+    {
+        try
+        {
+            if (!IsAnimePageOpen && !IsWebHubOpen && !_home.IsPostsTab && !_home.IsSearchMode && _home.Items.Count == 0)
+            {
+                await LoadHomeInitialAsync();
+            }
+        }
+        catch
+        {
+            // 首页预热失败：HomeView 会展示「内容加载失败，请稍后重试」与刷新按钮，不打断启动。
+        }
+
+        try
+        {
+            await EnsureAnimeInitializedAsync();
+        }
+        catch
+        {
+            // 追番/影视预热失败：AnimeViewModel 自带兜底片单/重试文案，不打断启动。
+        }
     }
 
     // ---------------------------------------------------------------- 交互

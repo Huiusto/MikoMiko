@@ -460,6 +460,8 @@ public sealed class AnimeCatalogService
                             "stui" => ParseStui(body, provider),
                             "manmankan" => ParseManmankan(body, provider),
                             "mhys" => ParseMhys(body, provider),
+                            "silidm" => ParseSilidm(body, provider),
+                            "custom-json" => ParseCustomJson(body, provider),
                             "generic" => ParseGeneric(body, provider),
                             _ => ParseModulePoster(body, provider),
                         };
@@ -477,7 +479,7 @@ public sealed class AnimeCatalogService
     }
 
     private static bool IsParseable(AnimeProvider provider)
-        => provider.Parser is "maccms" or "module-poster" or "stui" or "manmankan" or "generic" or "mhys";
+        => provider.Parser is "maccms" or "module-poster" or "stui" or "manmankan" or "generic" or "mhys" or "silidm" or "custom-json";
 
     /// <summary>
     /// MacCMS V10 JSON 接口（LibreTV 同款数据源）：list[] 给海报/类型/地区/备注，
@@ -611,6 +613,38 @@ public sealed class AnimeCatalogService
         return items;
     }
 
+    /// <summary>电影先生（silidm）新苹果 CMS 模板：结果项 div.module-search-item，详情链接 h3 a[href="/video/.."]，封面 img[data-src]，播放链接 a[href^="/play/"]。</summary>
+    private static List<AnimeItem> ParseSilidm(string html, AnimeProvider provider)
+    {
+        var items = new List<AnimeItem>();
+        var blockPattern = new Regex(@"<div\b[^>]*class=""[^""]*module-search-item[^""]*""[^>]*>(?<body>.*?)</div>\s*(?=<div\b[^>]*class=""[^""]*module-search-item|$)",
+            RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        foreach (Match block in blockPattern.Matches(html))
+        {
+            var body = block.Groups["body"].Value;
+            var detailMatch = Regex.Match(body, @"<a\b(?<attrs>[^>]*href=""(?<href>/video/[^""]+)""[^>]*)>", RegexOptions.IgnoreCase);
+            if (!detailMatch.Success) continue;
+            var href = detailMatch.Groups["href"].Value;
+            var detailAttrs = detailMatch.Groups["attrs"].Value;
+            var title = Attribute(detailAttrs, "title");
+            if (title.Length == 0) title = Text(Regex.Match(body, @"<h3[^>]*>(?<v>.*?)</h3>", RegexOptions.Singleline).Groups["v"].Value);
+            if (title.Length == 0) continue;
+
+            var poster = Attribute(body, "data-src");
+            if (poster.Length == 0) poster = Attribute(body, "data-original");
+            if (poster.Length == 0) poster = Attribute(body, "src");
+
+            var playMatch = Regex.Match(body, @"<a\b[^>]*href=""(?<href>/play/[^""]+)""", RegexOptions.IgnoreCase);
+            var play = playMatch.Success ? playMatch.Groups["href"].Value : string.Empty;
+
+            var noteMatch = Regex.Match(body, @"<(?:a|div)[^>]*(?:video-serial|module-item-note)[^>]*>(?<v>.*?)</(?:a|div)>", RegexOptions.Singleline);
+            var note = Text(noteMatch.Groups["v"].Value);
+            Add(items, provider, href, poster, title, note, play);
+            if (items.Count >= 48) break;
+        }
+        return items;
+    }
+
     /// <summary>结构不固定的站点：从带图片的详情链接里做保守提取。</summary>
     private static List<AnimeItem> ParseGeneric(string html, AnimeProvider provider)
     {
@@ -663,6 +697,61 @@ public sealed class AnimeCatalogService
             // 返回体不是预期 JSON 时按空结果处理。
         }
         return items;
+    }
+
+    /// <summary>自定义 JSON 接口：兼容 list / hits / data / result 数组，字段名做宽松匹配（title/name、pic/cover/poster、url/link/href）。</summary>
+    private static List<AnimeItem> ParseCustomJson(string json, AnimeProvider provider)
+    {
+        var items = new List<AnimeItem>();
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            JsonElement array;
+            var root = document.RootElement;
+            if (root.ValueKind == JsonValueKind.Array) array = root;
+            else if (!root.TryGetProperty("list", out array) &&
+                     !root.TryGetProperty("hits", out array) &&
+                     !root.TryGetProperty("data", out array) &&
+                     !root.TryGetProperty("result", out array))
+                return items;
+            if (array.ValueKind != JsonValueKind.Array) return items;
+
+            foreach (var node in array.EnumerateArray())
+            {
+                var title = FirstString(node, "title", "name", "vod_name");
+                var poster = FirstString(node, "pic", "cover", "poster", "vod_pic", "img");
+                var href = FirstString(node, "url", "link", "href", "vod_url");
+                var note = FirstString(node, "note", "remarks", "vod_remarks", "desc");
+                var id = FirstString(node, "id", "vod_id");
+                if (string.IsNullOrWhiteSpace(href))
+                {
+                    if (string.IsNullOrWhiteSpace(id)) continue;
+                    href = $"{provider.Home}?ac=videolist&ids={Uri.EscapeDataString(id)}";
+                }
+                Add(items, provider, href, poster, title, note);
+            }
+        }
+        catch
+        {
+            // 返回体不是预期 JSON 时按空结果处理。
+        }
+        return items;
+    }
+
+    private static string FirstString(JsonElement node, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            if (!node.TryGetProperty(name, out var value)) continue;
+            var text = value.ValueKind switch
+            {
+                JsonValueKind.String => value.GetString() ?? string.Empty,
+                JsonValueKind.Number => value.ToString(),
+                _ => string.Empty,
+            };
+            if (!string.IsNullOrWhiteSpace(text)) return text.Trim();
+        }
+        return string.Empty;
     }
 
     private static List<AnimeItem> ParseStui(string html, AnimeProvider provider)    {

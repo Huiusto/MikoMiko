@@ -155,6 +155,8 @@ public partial class VideoView : UserControl
     /// <summary>上下滑动（滚轮 / 触摸板）切换随机视频，像刷短视频一样。</summary>
     private async void PlayerCard_MouseWheel(object sender, MouseWheelEventArgs e)
     {
+        // 鼠标在右侧评论面板（含输入框）上时，滚轮只用于浏览评论，不切换视频。
+        if (CommentsPanel.IsVisible && CommentsPanel.IsMouseOver) return;
         if (DateTime.Now - _lastSwipe < TimeSpan.FromMilliseconds(280)) return;
         if (Math.Abs(e.Delta) < 40) return;
 
@@ -175,6 +177,16 @@ public partial class VideoView : UserControl
             _playRequested = true;
             _vm.IsPlaying = true;
         }
+    }
+
+    /// <summary>右侧评论面板的滚轮滚动：直接滚评论列表，并被面板吞掉，不再冒泡到外层触发切换视频。</summary>
+    private void CommentsScroll_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not ScrollViewer sv) return;
+        e.Handled = true;
+        if (e.Delta == 0 || sv.ScrollableHeight <= 0.5) return;
+        var step = Math.Max(48, sv.ViewportHeight * 0.12) * Math.Min(3.0, Math.Abs(e.Delta) / 120.0);
+        sv.ScrollToVerticalOffset(Math.Clamp(sv.VerticalOffset + (e.Delta > 0 ? -step : step), 0, sv.ScrollableHeight));
     }
 
     /// <summary>点击评论正文即可回复该评论；头像、昵称、图片和操作按钮保持各自行为。</summary>
