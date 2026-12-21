@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 namespace MikoMiko.Services;
 
 /// <summary>追番/影视模块里的一个数据源。</summary>
-public sealed class AnimeProvider
+public sealed class AnimeProvider : System.ComponentModel.INotifyPropertyChanged
 {
     public string Name { get; set; } = string.Empty;
     public string Home { get; set; } = string.Empty;
@@ -15,6 +15,22 @@ public sealed class AnimeProvider
     public string Region { get; set; } = "其他";
     public string Parser { get; set; } = "none";
     public string Search { get; set; } = string.Empty;
+
+    private bool _isUnavailable;
+
+    /// <summary>换站查询时这个网站没找到/取不到流：来源列表里显示红色 ✕。</summary>
+    public bool IsUnavailable
+    {
+        get => _isUnavailable;
+        set
+        {
+            if (_isUnavailable == value) return;
+            _isUnavailable = value;
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsUnavailable)));
+        }
+    }
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 }
 
 /// <summary>分类片库里的一个站点条目，直接对应一条公开列表页。</summary>
@@ -181,12 +197,46 @@ public sealed class AnimeModuleService
         }
     }
 
+    /// <summary>读取安装目录里随包附带的 anime-module.zip 的 manifest 版本；读不到返回 null。</summary>
+    public static string? ReadBundledVersion()
+    {
+        try
+        {
+            var bundled = Path.Combine(AppContext.BaseDirectory, "anime-module.zip");
+            if (!File.Exists(bundled))
+                bundled = Path.Combine(AppContext.BaseDirectory, "Assets", "Anime", "anime-module.zip");
+            if (!File.Exists(bundled)) return null;
+            using var archive = ZipFile.OpenRead(bundled);
+            var entry = archive.GetEntry("manifest.json");
+            if (entry is null) return null;
+            using var reader = new StreamReader(entry.Open());
+            var manifest = JsonSerializer.Deserialize<AnimeModuleManifest>(reader.ReadToEnd(), JsonOptions);
+            return manifest?.Version;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>已安装模块的版本是否低于随包版本（软件升级后自动用新模块包替换旧模块）。</summary>
+    public bool HasBundledUpdate()
+    {
+        var installed = Manifest?.Version;
+        var bundled = ReadBundledVersion();
+        if (string.IsNullOrWhiteSpace(installed) || string.IsNullOrWhiteSpace(bundled)) return false;
+        return Version.TryParse(installed, out var current) &&
+               Version.TryParse(bundled, out var next) &&
+               next > current;
+    }
+
     /// <summary>
     /// 下载并安装模块。优先从当前版本的 GitHub Release 直接下载独立模块包（不走限流的 API），
     /// 失败时回退到安装目录里随包附带的 anime-module.zip，保证离线也能安装。
     /// 进度是真实的：传输阶段按字节、解压阶段按条目数上报 (๑•̀ㅂ•́)و✧
     /// </summary>
-    public async Task<bool> InstallAsync(IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    public async Task<bool> InstallAsync(IProgress<double>? progress = null, CancellationToken cancellationToken = default,
+        bool preferBundled = false)
     {
         Directory.CreateDirectory(SettingsService.DataDirectory);
         var tempZip = Path.Combine(Path.GetTempPath(), "MikoMiko-AnimeModule-" + Guid.NewGuid().ToString("N") + ".zip");
@@ -195,7 +245,7 @@ public sealed class AnimeModuleService
         try
         {
             progress?.Report(0.02);
-            var downloaded = await TryDownloadReleaseAssetAsync(tempZip, progress, cancellationToken)
+            var downloaded = !preferBundled && await TryDownloadReleaseAssetAsync(tempZip, progress, cancellationToken)
                 .ConfigureAwait(false);
 
             if (!downloaded)

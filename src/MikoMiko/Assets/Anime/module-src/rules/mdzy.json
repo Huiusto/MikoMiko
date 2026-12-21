@@ -2,7 +2,7 @@
   "api": "1",
   "type": "anime",
   "name": "魔都资源",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "muliSources": true,
   "useWebview": false,
   "useNativePlayer": true,

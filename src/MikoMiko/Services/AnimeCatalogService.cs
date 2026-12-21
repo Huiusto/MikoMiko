@@ -1,13 +1,15 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace MikoMiko.Services;
 
 /// <summary>追番/影视里的一张海报卡片。</summary>
-public sealed class AnimeItem
+public sealed class AnimeItem : INotifyPropertyChanged
 {
     public string Title { get; init; } = string.Empty;
     public string Poster { get; init; } = string.Empty;
@@ -34,6 +36,47 @@ public sealed class AnimeItem
     public bool IsMaccms => !string.IsNullOrWhiteSpace(ApiBase) && !string.IsNullOrWhiteSpace(VodId);
 
     public string MetaText => string.IsNullOrWhiteSpace(Note) ? Source : $"{Source} · {Note}";
+
+    private bool _isUnavailable;
+    private bool _isChecking;
+
+    /// <summary>查询结果里没有资源 / 实测播不了：卡片上显示红色 ✕。</summary>
+    [JsonIgnore]
+    public bool IsUnavailable
+    {
+        get => _isUnavailable;
+        set
+        {
+            if (_isUnavailable == value) return;
+            _isUnavailable = value;
+            OnPropertyChanged(nameof(IsUnavailable));
+            OnPropertyChanged(nameof(AvailabilityText));
+        }
+    }
+
+    /// <summary>正在后台探测可用性（界面可显示转圈/「检测中」）。</summary>
+    [JsonIgnore]
+    public bool IsChecking
+    {
+        get => _isChecking;
+        set
+        {
+            if (_isChecking == value) return;
+            _isChecking = value;
+            OnPropertyChanged(nameof(IsChecking));
+        }
+    }
+
+    [JsonIgnore] public string AvailabilityText => IsUnavailable ? "暂无可用资源" : IsChecking ? "检测中…" : string.Empty;
+
+    [JsonIgnore] public string CacheKey => $"{Source}|{Url}";
+
+    /// <summary>播放页线路/来源标记用：给线路对象一个统一的可探测标识。</summary>
+    [JsonIgnore] public bool IsRecommended { get; init; }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
     /// <summary>海报请求的 Referer：多数追番站图床只允许本站页面外链；MacCMS 图床不带 Referer 更稳。</summary>
     public string PosterReferer
@@ -461,8 +504,13 @@ public sealed class AnimeCatalogService
                 var typeName = JsonString(node, "type_name");
                 var area = JsonString(node, "vod_area");
                 var detail = $"{apiBase}?ac=videolist&ids={Uri.EscapeDataString(id)}";
+                // 列表接口自带 vod_play_url 时，可以直接判断有没有 m3u8 / mp4 直链；没有直链的条目马上标红 ✕。
+                var listPlayUrl = JsonString(node, "vod_play_url");
+                var listHasPlay = listPlayUrl.Length == 0
+                    || Regex.IsMatch(listPlayUrl, @"\.(?:m3u8|mp4)(?:\?|#|\$|&|$)", RegexOptions.IgnoreCase);
                 items.Add(new AnimeItem
                 {
+                    IsUnavailable = !listHasPlay,
                     Title = title,
                     Poster = poster,
                     Url = detail,

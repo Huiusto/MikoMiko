@@ -59,7 +59,7 @@ public sealed partial class ShellViewModel : ObservableObject
         _animeFollows = new AnimeFollowService();
         _animeDanmaku = new AnimeDanmakuService();
         _anime = new AnimeViewModel(new AnimeModuleService(), new AnimeCatalogService(), new AnimeStreamService(),
-            _animeFollows, ShowAnimePlayer);
+            _animeFollows, ShowAnimePlayer, _bilibiliAnime);
         _moment = new MomentViewModel(content, OpenMoment, OpenUserProfile);
         _mine = new MineViewModel(content, _settings, OpenItem, OpenCollection);
         _settingsVm = new SettingsViewModel(settingsService, content);

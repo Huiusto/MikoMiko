@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -588,21 +589,16 @@ public partial class DailyTaskView : UserControl
         var result = await SignService.SignRoleAsync(account.Cookie, game, role);
         if (result.Retcode != 1034) return result;
 
-        AppendLog(new SignLogEntry { Text = $"{game.Name} 触发验证码，正在软件内直接载入极验", Level = "WARN" });
-        var verify = await VerifyDialog.ShowAsync(Window.GetWindow(this), account, result.Aigis);
-        if (!string.IsNullOrWhiteSpace(verify.Error))
+        AppendLog(new SignLogEntry
         {
-            AppendLog(new SignLogEntry { Text = "安全验证初始化失败：" + verify.Error, Level = "ERROR" });
-            return result;
-        }
-        if (string.IsNullOrWhiteSpace(verify.Validation))
-        {
-            AppendLog(new SignLogEntry { Text = "已取消安全验证，本次签到未完成", Level = "WARN" });
-            return result;
-        }
+            Text = $"{game.Name} 触发验证码（1034），请在弹出的极验窗口中手动完成验证…",
+            Level = "WARN",
+        });
+        var validate = await RequestCaptchaAsync(account, result.Aigis, "签到");
+        if (string.IsNullOrWhiteSpace(validate)) return result;
 
         AppendLog(new SignLogEntry { Text = "验证完成，正在校验验证结果…", Level = "INFO" });
-        var (challenge, verifyError) = await SignService.VerifyCaptchaAsync(account.Cookie, verify.Validation);
+        var (challenge, verifyError) = await SignService.VerifyCaptchaAsync(account.Cookie, validate);
         if (string.IsNullOrWhiteSpace(challenge))
         {
             AppendLog(new SignLogEntry { Text = "安全验证未通过：" + (verifyError ?? "请稍后重试"), Level = "ERROR" });
@@ -618,28 +614,122 @@ public partial class DailyTaskView : UserControl
         var result = await SignService.BbsCheckInAsync(cookie);
         if (result.Retcode != 1034) return result;
 
-        AppendLog(new SignLogEntry { Text = "米游社打卡触发验证码，正在软件内直接载入极验", Level = "WARN" });
-        var validation = await VerifyDialog.ShowAsync(Window.GetWindow(this), account, result.Aigis);
-        if (!string.IsNullOrWhiteSpace(validation.Error))
+        AppendLog(new SignLogEntry
         {
-            AppendLog(new SignLogEntry { Text = "安全验证初始化失败：" + validation.Error, Level = "ERROR" });
-            return result;
-        }
-        if (string.IsNullOrWhiteSpace(validation.Validation))
-        {
-            AppendLog(new SignLogEntry { Text = "已取消安全验证，本次打卡未完成", Level = "WARN" });
-            return result;
-        }
+            Text = "米游社打卡触发验证码（1034），请在弹出的极验窗口中手动完成验证…",
+            Level = "WARN",
+        });
+        var validate = await RequestCaptchaAsync(account, result.Aigis, "打卡");
+        if (string.IsNullOrWhiteSpace(validate)) return result;
 
-        var (challenge, verifyError) = await SignService.VerifyCaptchaAsync(account.Cookie, validation.Validation);
+        AppendLog(new SignLogEntry { Text = "验证完成，正在校验验证结果…", Level = "INFO" });
+        var (challenge, verifyError) = await SignService.VerifyCaptchaAsync(account.Cookie, validate);
         if (string.IsNullOrWhiteSpace(challenge))
         {
             AppendLog(new SignLogEntry { Text = "安全验证未通过：" + (verifyError ?? "请稍后重试"), Level = "ERROR" });
             return result;
         }
 
-        AppendLog(new SignLogEntry { Text = "验证完成，正在重试米游社打卡…", Level = "INFO" });
+        AppendLog(new SignLogEntry { Text = "验证通过，正在重试米游社打卡…", Level = "INFO" });
         return await SignService.BbsCheckInAsync(cookie, challenge: challenge);
+    }
+
+    /// <summary>
+    /// 1034 极验验证弹窗：优先复用官方 aigis 版 WebView2 窗口（极验 v4 图形验证面板，用户手动完成）；
+    /// 仅当 aigis 为空或解析不支持时，才回退旧的 stoken 申请 + popup 流程。
+    /// 返回 getValidate() 原始 JSON（交由 <see cref="SignService.VerifyCaptchaAsync"/> 校验）；
+    /// 用户取消 / 验证失败返回 null，日志已在内部记录清楚。
+    /// </summary>
+    private async Task<string?> RequestCaptchaAsync(HoyoAccount account, string? aigis, string actionLabel)
+    {
+        // 1) 优先走官方 aigis 版窗口：直接用响应头 x-rpc-aigis 里的 gt / challenge 等参数弹出 v4 验证。
+        if (!string.IsNullOrWhiteSpace(aigis))
+        {
+            var (header, aigisError) = await VerifyDialog.ShowAigisAsync(Window.GetWindow(this), aigis);
+            if (!string.IsNullOrWhiteSpace(header))
+            {
+                var validate = DecodeAigisHeader(header);
+                if (!string.IsNullOrWhiteSpace(validate)) return validate;
+                AppendLog(new SignLogEntry
+                {
+                    Text = "极验返回结果解析失败，正在尝试旧版验证流程…",
+                    Level = "WARN",
+                });
+            }
+            else if (aigisError?.Contains("取消") == true)
+            {
+                AppendLog(new SignLogEntry
+                {
+                    Text = $"已取消安全验证，本次{actionLabel}未完成",
+                    Level = "WARN",
+                });
+                return null;
+            }
+            else if (!string.IsNullOrWhiteSpace(aigisError))
+            {
+                AppendLog(new SignLogEntry
+                {
+                    Text = "官方极验窗口不可用：" + aigisError + "，正在尝试旧版验证流程…",
+                    Level = "WARN",
+                });
+            }
+            else
+            {
+                AppendLog(new SignLogEntry
+                {
+                    Text = $"已取消安全验证，本次{actionLabel}未完成",
+                    Level = "WARN",
+                });
+                return null;
+            }
+        }
+        else
+        {
+            AppendLog(new SignLogEntry
+            {
+                Text = "接口未返回 aigis 风控数据，正在使用旧版验证流程…",
+                Level = "WARN",
+            });
+        }
+
+        // 2) 兜底：旧流程，先申请 stoken 版极验再以 popup 形态显示。
+        var legacy = await VerifyDialog.ShowAsync(Window.GetWindow(this), account, aigis);
+        if (!string.IsNullOrWhiteSpace(legacy.Error))
+        {
+            AppendLog(new SignLogEntry { Text = "安全验证初始化失败：" + legacy.Error, Level = "ERROR" });
+            return null;
+        }
+        if (string.IsNullOrWhiteSpace(legacy.Validation))
+        {
+            AppendLog(new SignLogEntry
+            {
+                Text = $"已取消安全验证，本次{actionLabel}未完成",
+                Level = "WARN",
+            });
+            return null;
+        }
+        return legacy.Validation;
+    }
+
+    /// <summary>
+    /// 解析 ShowAigisAsync 返回的请求头值「session_id;base64(JSON.stringify(getValidate()))」，
+    /// 按第一个 ';' 分割并 base64 解码为 UTF-8 的 validate JSON；解析失败返回 null。
+    /// </summary>
+    private static string? DecodeAigisHeader(string header)
+    {
+        try
+        {
+            var idx = header.IndexOf(';');
+            var payload = idx >= 0 ? header[(idx + 1)..] : header;
+            if (string.IsNullOrWhiteSpace(payload)) return null;
+            var bytes = Convert.FromBase64String(payload);
+            var text = Encoding.UTF8.GetString(bytes);
+            return string.IsNullOrWhiteSpace(text) ? null : text;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private async Task SignOneAsync(RoleRow row)

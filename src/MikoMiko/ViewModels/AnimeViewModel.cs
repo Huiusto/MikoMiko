@@ -15,7 +15,10 @@ public sealed partial class AnimeViewModel : ObservableObject
     private readonly AnimeCatalogService _catalog;
     private readonly AnimeStreamService _streams;
     private readonly AnimeFollowService _follows;
+    private readonly BilibiliAnimeService _bilibili;
+    private readonly AnimeAvailabilityService _availability = new();
     private readonly Action<AnimePlayback> _openPlayer;
+    private CancellationTokenSource? _availabilityCts;
     private List<AnimeItem> _homeItems = new();
     private List<AnimeItem> _baseItems = new();
     private CancellationTokenSource? _loadCts;
@@ -24,13 +27,15 @@ public sealed partial class AnimeViewModel : ObservableObject
     private bool _suppressSearch;
 
     public AnimeViewModel(AnimeModuleService module, AnimeCatalogService catalog, AnimeStreamService streams,
-        AnimeFollowService follows, Action<AnimePlayback> openPlayer)
+        AnimeFollowService follows, Action<AnimePlayback> openPlayer, BilibiliAnimeService? bilibili = null)
     {
         _module = module;
         _catalog = catalog;
         _streams = streams;
         _follows = follows;
         _openPlayer = openPlayer;
+        _bilibili = bilibili ?? new BilibiliAnimeService();
+        BuildRecommendations();
 
         Categories.Add(new ChoiceOption("home", "首页", "⌂"));
         Categories.Add(new ChoiceOption("cn", "国产", "◈"));
@@ -164,7 +169,39 @@ public sealed partial class AnimeViewModel : ObservableObject
     [ObservableProperty] private bool _showBarPercent;
     [ObservableProperty] private bool _isUninstallConfirmOpen;
     [ObservableProperty] private string _heroTitle = "追番 / 影视";
-    [ObservableProperty] private string _heroMeta = "无尽、量子、红牛、金鹰等九大采集源，加上樱花动漫、樱花TV、电影先生等站点，片库直连公开列表，全部在软件内播放";
+    [ObservableProperty] private string _heroMeta = "24 个 MacCMS 公开采集源 + 樱花动漫、樱花TV、电影先生等站点，片源逐条真实校验，全部在软件内播放";
+    [ObservableProperty] private bool _showRecommendations;
+
+    /// <summary>首页「推荐」区：7 条固定的 B 站番剧 / 概念 PV，封面为随包资源，点击进入软件内播放。</summary>
+    public ObservableCollection<AnimeItem> Recommendations { get; } = new();
+
+    private void BuildRecommendations()
+    {
+        Recommendations.Clear();
+        void Add(string title, string poster, string url, string note, string kind)
+        {
+            Recommendations.Add(new AnimeItem
+            {
+                Title = title,
+                Poster = poster,
+                Url = url,
+                PlayUrl = url,
+                Source = "哔哩哔哩",
+                Note = note,
+                Kind = kind,
+                Region = "国产",
+                IsRecommended = true,
+            });
+        }
+        // 顺序按需求固定：人偶学园 → 女武神的餐桌 → 第二季 → 黄金庭院 → 旅途危机 → 原神概念PV → 星铁概念PV
+        Add("人偶学园", "/Assets/Anime/doll-academy.png", "https://www.bilibili.com/bangumi/media/md28234658", "B站番剧", "动漫");
+        Add("女武神的餐桌", "/Assets/Anime/valkyrie-table-s1.jpg", "https://www.bilibili.com/bangumi/media/md28221384", "崩坏3", "动漫");
+        Add("女武神的餐桌 第二季", "/Assets/Anime/valkyrie-table-s2.jpg", "https://www.bilibili.com/bangumi/media/md28229117", "崩坏3", "动漫");
+        Add("黄金庭院：冬日里的新年愿望", "/Assets/Anime/golden-courtyard.jpg", "https://www.bilibili.com/bangumi/media/md28351532", "崩坏3", "动漫");
+        Add("旅途危机！圣芙蕾雅号特别事件", "/Assets/Anime/travel-crisis.jpg", "https://www.bilibili.com/bangumi/media/md21176968", "崩坏3", "动漫");
+        Add("《原神》长期项目启动·概念PV", "/Assets/Anime/genshin-concept-pv.jpg", "https://www.bilibili.com/video/BV15B4y1n7dg/", "原神", "动漫");
+        Add("《崩坏：星穹铁道》原创动画•概念PV——「死于午后」", "/Assets/Anime/starrail-concept-pv.jpg", "https://www.bilibili.com/video/BV1YXDfBUETP/", "星穹铁道", "动漫");
+    }
 
     private string _categoryKey = "home";
     private string _typeKey = "all";
@@ -185,6 +222,24 @@ public sealed partial class AnimeViewModel : ObservableObject
             IsUninstallConfirmOpen = false;
             return;
         }
+
+        // 软件升级后随包模块包版本更高（如 1.6.0 → 1.7.0）：直接用随包的新模块替换旧模块，让新数据源与片单生效。
+        if (_module.HasBundledUpdate())
+        {
+            try
+            {
+                if (await _module.InstallAsync(null, default, preferBundled: true))
+                {
+                    IsInstalled = true;
+                    Providers.Clear();
+                }
+            }
+            catch
+            {
+                // 随包模块更新失败时继续用旧模块，不影响浏览。
+            }
+        }
+
         if (Providers.Count == 0) LoadProviders();
         if (refresh || Items.Count == 0) await LoadCatalogAsync();
         else if (!IsMorePage && !IsSearching && !IsWatchlistPage) ApplyFilter();
@@ -347,6 +402,7 @@ public sealed partial class AnimeViewModel : ObservableObject
             IsEmpty = picks.Count == 0;
             CountText = string.Empty;
             BuildFeatured(picks);
+            QueueAvailabilityCheck();
             return;
         }
 
@@ -402,6 +458,77 @@ public sealed partial class AnimeViewModel : ObservableObject
         foreach (var item in list) Items.Add(item);
         IsEmpty = list.Count == 0;
         CountText = $"共 {list.Count} 部";
+        QueueAvailabilityCheck();
+    }
+
+    /// <summary>
+    /// 查询结果出来后，后台逐条真实探测资源可用性：播不了的条目标红 ✕（卡片、搜索、详情、播放源列表统一生效）。
+    /// 先用缓存/列表元数据即时标红，再并发探测剩余条目的首集直链。
+    /// </summary>
+    private void QueueAvailabilityCheck()
+    {
+        _availabilityCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _availabilityCts = cts;
+        var snapshot = Items.Where(i => !i.IsRecommended).ToList();
+        if (snapshot.Count == 0) return;
+
+        var pending = new List<AnimeItem>();
+        foreach (var item in snapshot)
+        {
+            var cached = AnimeAvailabilityService.GetCached(AnimeAvailabilityService.KeyOf(item));
+            if (cached is bool ok) item.IsUnavailable = !ok;
+            else if (item.IsUnavailable) { /* 列表元数据已判定没有 m3u8/mp4 直链，保持标红 */ }
+            else pending.Add(item);
+        }
+        if (pending.Count == 0) return;
+
+        var service = _availability;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var gate = new SemaphoreSlim(4);
+                var tasks = pending.Select(async item =>
+                {
+                    await gate.WaitAsync(cts.Token).ConfigureAwait(false);
+                    try
+                    {
+                        if (cts.IsCancellationRequested) return;
+                        item.IsChecking = true;
+                        var result = await service.CheckAsync(item, TimeSpan.FromSeconds(9), cts.Token).ConfigureAwait(false);
+                        if (result is bool playable && !cts.IsCancellationRequested)
+                            ApplyAvailability(item, !playable);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                    }
+                    catch
+                    {
+                    }
+                    finally
+                    {
+                        item.IsChecking = false;
+                        gate.Release();
+                    }
+                }).ToList();
+                await Task.WhenAll(tasks).ConfigureAwait(false);
+            }
+            catch
+            {
+            }
+        });
+    }
+
+    private static void ApplyAvailability(AnimeItem item, bool unavailable)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess())
+        {
+            item.IsUnavailable = unavailable;
+            return;
+        }
+        dispatcher.BeginInvoke(new Action(() => item.IsUnavailable = unavailable));
     }
 
     private static string GenreKeyword(string key) => key switch
@@ -489,6 +616,7 @@ public sealed partial class AnimeViewModel : ObservableObject
             .ToList();
         if (next.Count == 0) return false;
         foreach (var item in next) Items.Add(item);
+        QueueAvailabilityCheck();
         return true;
     }
 
@@ -953,13 +1081,30 @@ public sealed partial class AnimeViewModel : ObservableObject
         StatusText = $"正在软件内提取《{item.Title}》的视频…";
         try
         {
-            var playback = await ResolveWithFallbackAsync(item);
+            AnimePlayback? playback;
+            if (item.Url.Contains("bilibili.com", StringComparison.OrdinalIgnoreCase) || item.IsRecommended)
+            {
+                // 推荐区的 B 站番剧 / 概念 PV：走官方接口解析直连流，在软件内播放。
+                StatusText = $"正在缓冲《{item.Title}》…";
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(14));
+                playback = await _bilibili.ResolveAsync(item.Url, item.Title, timeout.Token);
+            }
+            else
+            {
+                playback = await ResolveWithFallbackAsync(item);
+            }
             if (playback is null || string.IsNullOrWhiteSpace(playback.StreamUrl))
             {
-                StatusText = "各站点都暂时无法提取视频，请稍后重试。";
+                item.IsUnavailable = true;
+                if (!item.IsRecommended)
+                    AnimeAvailabilityService.Remember(AnimeAvailabilityService.KeyOf(item), false);
+                StatusText = $"《{item.Title}》暂时没有可播放的资源，已标红 ✕，可以换个来源或线路试试。";
                 return;
             }
 
+            item.IsUnavailable = false;
+            if (!item.IsRecommended)
+                AnimeAvailabilityService.Remember(AnimeAvailabilityService.KeyOf(item), true);
             StatusText = string.Empty;
             _openPlayer(playback);
         }

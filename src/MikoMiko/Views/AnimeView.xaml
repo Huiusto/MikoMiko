@@ -39,12 +39,29 @@
                                     HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False">
                                 <TextBlock Text="{Binding Kind}" FontSize="9.5" Foreground="#F2FFFFFF" />
                             </Border>
+                            <!-- 查询结果没有资源 / 实测播不了：醒目的红色 ✕ 标记 -->
+                            <Border Width="36" Height="36" CornerRadius="18" Background="#E53935"
+                                    BorderBrush="White" BorderThickness="2" Margin="8"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                                    Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}"
+                                    IsHitTestVisible="False" Panel.ZIndex="6"
+                                    ToolTip="暂无可用资源">
+                                <TextBlock Text="✕" Foreground="White" FontSize="17" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Background="#40FFFFFF" Margin="0"
+                                    Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}"
+                                    IsHitTestVisible="False" Panel.ZIndex="4" />
                         </Grid>
                     </Border>
                     <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" Margin="1,9,1,0"
                                TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextPrimary}" />
                     <TextBlock Text="{Binding MetaText}" FontSize="10.5" Margin="1,5,1,0"
-                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextTertiary}" />
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextTertiary}"
+                               Visibility="{Binding IsUnavailable, Converter={StaticResource InverseBoolToVis}}" />
+                    <TextBlock Text="✕ 暂无可用资源" FontSize="10.5" FontWeight="SemiBold" Margin="1,5,1,0"
+                               Foreground="#E53935"
+                               Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
             </Button>
         </DataTemplate>
@@ -394,10 +411,82 @@
                 <StackPanel Margin="24,18,24,32">
 
                     <!-- 首页装饰横幅：用户提供的云朵上打盹的银发少女原图，不叠加任何文字 -->
-                    <Border Height="250" CornerRadius="16" ClipToBounds="True" Background="#EAF6FE"
+                    <Border Height="250" CornerRadius="18" ClipToBounds="True" Background="#EAF6FE"
                             Visibility="{Binding IsHomeMode, Converter={StaticResource BoolToVis}}">
                         <Image Source="pack://application:,,,/Assets/Anime/anime-home-hero.png"
                                Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+
+                    <!-- 推荐区：7 条固定的 B 站番剧 / 概念 PV（按需求顺序），点击进入软件内播放 -->
+                    <Border Margin="0,18,0,0" Background="White" BorderBrush="#E3F1FA" BorderThickness="1"
+                            CornerRadius="16" Padding="18,16,12,4"
+                            Visibility="{Binding IsHomeMode, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="4" Height="18" CornerRadius="2" Background="#4EA4DD" Margin="0,0,9,0" />
+                                    <TextBlock Text="推荐" FontSize="18" FontWeight="Bold"
+                                               Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center" />
+                                    <TextBlock Text="米哈游官方番剧与概念 PV · 点击软件内播放" FontSize="11"
+                                               Foreground="{DynamicResource Brush.TextTertiary}" Margin="12,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Border Background="#EAF6FE" CornerRadius="10" Padding="9,2" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="为你精选" FontSize="10" Foreground="#2F86B9" FontWeight="SemiBold" />
+                                </Border>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Recommendations}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="7" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource CardButton}" Margin="0,0,12,14"
+                                                ToolTip="{Binding Title}"
+                                                Command="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel>
+                                                <Border Height="196" CornerRadius="12" ClipToBounds="True" Background="#E8F3FB">
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                                                   Foreground="#5E8298" TextWrapping="Wrap" Margin="14,0"
+                                                                   TextAlignment="Center" VerticalAlignment="Center" MaxHeight="96" />
+                                                        <Image controls:AsyncImage.Url="{Binding Poster}" Stretch="UniformToFill"
+                                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                                        <Border Height="56" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                                                            <Border.Background>
+                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                                    <GradientStop Color="#00000000" Offset="0" />
+                                                                    <GradientStop Color="#CC00101B" Offset="1" />
+                                                                </LinearGradientBrush>
+                                                            </Border.Background>
+                                                        </Border>
+                                                        <Border Background="#D900101B" CornerRadius="9" Padding="7,2" Margin="8"
+                                                                HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                                                IsHitTestVisible="False">
+                                                            <TextBlock Text="{Binding Note}" FontSize="9.5" Foreground="#F2FFFFFF" />
+                                                        </Border>
+                                                        <Border Width="28" Height="28" CornerRadius="14" Background="#E64EA4DD"
+                                                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                                                                IsHitTestVisible="False">
+                                                            <Path Data="M2 0 L10 6 L2 12 Z" Fill="White" Width="8" Height="10"
+                                                                  Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                  Margin="2,0,0,0" />
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold"
+                                                           Margin="1,8,1,0" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
                     </Border>
 
                     <!-- 页面标题 / 查看全部 / 返回首页 -->

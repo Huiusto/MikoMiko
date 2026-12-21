@@ -352,23 +352,40 @@
         </Setter>
     </Style>
 
+    <!-- InputBox：圆角输入框。
+         注意：TextBox 内部的 TextBoxView 会自己按 TextBox.Padding 排版文字（水平与垂直内边距都在内部生效），
+         所以自定义模板里 PART_ContentHost 不能再写 Margin="{TemplateBinding Padding}"，也不能给
+         ScrollViewer 设 VerticalAlignment="Center" —— 否则内边距被叠加两次、内容视口高度被压扁，
+         文字会被裁到只剩贴着边框的一条细边（表现为“输入后看不到已填写的内容”）。
+         正确做法与系统默认模板一致：滚动宿主铺满 Border，内边距与垂直居中交给 TextBox 自身处理。 -->
     <Style x:Key="InputBox" TargetType="{x:Type TextBox}">
         <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.ControlBorder}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
         <Setter Property="CaretBrush" Value="{DynamicResource Brush.TextPrimary}" />
+        <!-- 选中底色不能用 64-alpha 级别的 AccentSoft（接近白底，看不出选中），改用实色浅蓝 + 深色选中文字 -->
+        <Setter Property="SelectionBrush" Value="#FF9CCFF0" />
+        <Setter Property="SelectionTextBrush" Value="#FF10202C" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Padding" Value="10,7" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8"
-                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                            SnapsToDevicePixels="True">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                      HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollBarVisibility="Hidden" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.ControlBg}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

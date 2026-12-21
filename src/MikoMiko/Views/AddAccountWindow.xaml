@@ -16,7 +16,7 @@
                 <RowDefinition Height="70" />
                 <RowDefinition Height="58" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="46" />
+                <RowDefinition Height="16" />
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
@@ -25,11 +25,8 @@
                         <TextBlock Text="＋" FontSize="19" FontWeight="Bold" Foreground="#2C8CC9"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="添加米游社账号" FontSize="20" FontWeight="Bold" Foreground="#172330" />
-                        <TextBlock Text="扫码、手机号验证码、粘贴 Cookie，或直接导入 MikoNest 账号" FontSize="11"
-                                   Foreground="#7B8C9D" Margin="0,3,0,0" />
-                    </StackPanel>
+                    <TextBlock Text="添加米游社账号" FontSize="20" FontWeight="Bold" Foreground="#172330"
+                               Margin="12,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button x:Name="BtnClose" Content="✕" Width="34" Height="34" FontSize="16"
                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0"
@@ -147,21 +144,17 @@
                             </Button.Template>
                         </Button>
                     </StackPanel>
-                    <TextBlock Text="扫码登录只用于读取账号身份与每日任务，Cookie 会使用 Windows DPAPI 加密保存在本机。"
-                               FontSize="10.5" Foreground="#9AABBA" TextWrapping="Wrap" TextAlignment="Center"
-                               Margin="26,14,26,0" />
-                    <controls:MiyousheDownloadHint Margin="0,12,0,0" />
+                    <controls:MiyousheDownloadHint Margin="0,14,0,0" />
                 </StackPanel>
 
                 <!-- 手机号验证码登录 -->
                 <StackPanel x:Name="PanelPhone" Visibility="Collapsed">
                     <TextBlock Text="手机号验证登录" FontSize="13" FontWeight="SemiBold" Foreground="#243544" />
-                    <TextBlock Text="使用米游社绑定的手机号，向米哈游官方接口申请短信验证码后登录；登录成功会保存为当前账号。"
-                               FontSize="10.5" Foreground="#899BAB" TextWrapping="Wrap" Margin="0,5,0,14" />
-                    <TextBlock Text="手机号" FontSize="11.5" Foreground="#5F7486" />
+                    <TextBlock Text="手机号" FontSize="11.5" Foreground="#5F7486" Margin="0,14,0,0" />
                     <Border Background="#F7FAFC" BorderBrush="#DCE8F2" BorderThickness="1" CornerRadius="10" Height="42" Margin="0,6,0,0">
                         <TextBox x:Name="TxtPhone" BorderThickness="0" Background="Transparent" Padding="12,0"
-                                 VerticalContentAlignment="Center" FontSize="14" MaxLength="11" InputScope="Number" />
+                                 VerticalContentAlignment="Center" FontSize="14" MaxLength="11" InputScope="Number"
+                                 Foreground="#1F2D3A" CaretBrush="#1F2D3A" SelectionBrush="#BFE3F7" />
                     </Border>
                     <TextBlock Text="短信验证码" FontSize="11.5" Foreground="#5F7486" Margin="0,14,0,0" />
                     <Grid Margin="0,6,0,0">
@@ -171,7 +164,8 @@
                         </Grid.ColumnDefinitions>
                         <Border Grid.Column="0" Background="#F7FAFC" BorderBrush="#DCE8F2" BorderThickness="1" CornerRadius="10" Height="42">
                             <TextBox x:Name="TxtSmsCode" BorderThickness="0" Background="Transparent" Padding="12,0"
-                                     VerticalContentAlignment="Center" FontSize="14" MaxLength="6" InputScope="Number" />
+                                     VerticalContentAlignment="Center" FontSize="14" MaxLength="6" InputScope="Number"
+                                     Foreground="#1F2D3A" CaretBrush="#1F2D3A" SelectionBrush="#BFE3F7" />
                         </Border>
                         <Button x:Name="BtnSendSms" Grid.Column="1" Content="获取验证码" Width="132" Height="42" Margin="10,0,0,0"
                                 Background="#EAF5FD" Foreground="#2587C8" BorderThickness="0" Cursor="Hand"
@@ -212,12 +206,11 @@
                 <!-- Cookie -->
                 <StackPanel x:Name="PanelCookie" Visibility="Collapsed">
                     <TextBlock Text="粘贴米游社完整 Cookie" FontSize="13" FontWeight="SemiBold" Foreground="#243544" />
-                    <TextBlock Text="必须包含 stoken。可从米游社 App 的登录抓包中复制，或使用上面的扫码登录。"
-                               FontSize="10.5" Foreground="#899BAB" TextWrapping="Wrap" Margin="0,5,0,10" />
-                    <Border Background="#F7FAFC" BorderBrush="#DCE8F2" BorderThickness="1" CornerRadius="10" Height="210">
+                    <Border Background="#F7FAFC" BorderBrush="#DCE8F2" BorderThickness="1" CornerRadius="10" Height="210" Margin="0,12,0,0">
                         <TextBox x:Name="TxtCookie" AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0"
                                  Background="Transparent" Padding="12,10" FontFamily="Consolas" FontSize="11.5"
-                                 VerticalScrollBarVisibility="Auto" />
+                                 VerticalScrollBarVisibility="Auto" Foreground="#1F2D3A" CaretBrush="#1F2D3A"
+                                 SelectionBrush="#BFE3F7" />
                     </Border>
                     <TextBlock x:Name="TxtCookieStatus" Text="" FontSize="11.5" Foreground="#718496"
                                TextWrapping="Wrap" Margin="2,10,2,0" MinHeight="34" />
@@ -247,9 +240,6 @@
                     </Border>
                     <TextBlock Text="导入 MikoNest 中的米游社账号" FontSize="16" FontWeight="Bold"
                                Foreground="#213342" HorizontalAlignment="Center" Margin="0,16,0,0" />
-                    <TextBlock Text="会把 MikoNest 已登录的账号合并到 MikoMiko。相同 UID 不会重复添加，Cookie 会重新加密保存。"
-                               FontSize="11.5" Foreground="#7C8FA0" TextWrapping="Wrap" TextAlignment="Center"
-                               MaxWidth="360" Margin="0,8,0,0" HorizontalAlignment="Center" />
                     <TextBlock x:Name="TxtImportStatus" Text="" FontSize="11.5" Foreground="#718496"
                                TextAlignment="Center" Margin="0,12,0,0" MinHeight="28" />
                     <Button x:Name="BtnImport" Content="开始导入" Width="160" Height="42" Margin="0,10,0,0"
@@ -266,9 +256,6 @@
                     </Button>
                 </StackPanel>
             </Grid>
-
-            <TextBlock Grid.Row="3" Text="账号凭据仅保存在当前 Windows 用户目录，不会上传到网络。"
-                       FontSize="10.5" Foreground="#9AABBA" VerticalAlignment="Center" HorizontalAlignment="Center" />
         </Grid>
     </Border>
 </Window>

@@ -6,6 +6,7 @@
              xmlns:loc="clr-namespace:MikoMiko.Localization"
              FontFamily="{DynamicResource Font.Ui}">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <Style x:Key="PlayerEpisodeItem" TargetType="ListBoxItem">
             <Setter Property="Height" Value="34" />
             <Setter Property="Margin" Value="0,0,8,8" />
@@ -158,6 +159,16 @@
                         <TextBlock x:Name="DetailMeta" FontSize="10.5" Foreground="#6C879B"
                                    TextWrapping="Wrap" Margin="0,7,0,0" />
 
+                        <!-- 详情区红 ✕ 提示：当前资源播不了时显示 -->
+                        <Border x:Name="DetailUnavailableBanner" Visibility="Collapsed" Background="#FFF1F1"
+                                BorderBrush="#F5C6C6" BorderThickness="1" CornerRadius="10" Padding="11,8" Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="✕" Foreground="#E53935" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                                <TextBlock x:Name="DetailUnavailableText" Text="当前资源暂时无法播放，可切换网站 / 线路或选集重试"
+                                           Foreground="#C05050" FontSize="11" Margin="8,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+
                         <Border Background="#F4FAFF" BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="10"
                                 Padding="13,11" Margin="0,12,0,0">
                             <TextBlock x:Name="DescriptionText" FontSize="11.5" LineHeight="19"
@@ -214,7 +225,13 @@
                                 </ListBox.ItemsPanel>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="✕" Foreground="#E53935" FontSize="11" FontWeight="Bold"
+                                                       VerticalAlignment="Center" Margin="0,0,5,0"
+                                                       Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}"
+                                                       ToolTip="该网站没有可用资源" />
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
@@ -232,7 +249,13 @@
                             </ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="✕" Foreground="#E53935" FontSize="11" FontWeight="Bold"
+                                                   VerticalAlignment="Center" Margin="0,0,5,0"
+                                                   Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}"
+                                                   ToolTip="该线路暂时无法播放" />
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>

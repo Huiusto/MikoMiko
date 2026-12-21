@@ -45,11 +45,27 @@ public sealed class AnimeEpisode
 }
 
 /// <summary>一个播放线路及其剧集。</summary>
-public sealed class AnimeSource
+public sealed class AnimeSource : System.ComponentModel.INotifyPropertyChanged
 {
     public string Name { get; init; } = "默认线路";
     public List<AnimeEpisode> Episodes { get; init; } = new();
     public string EpisodeCountText => $"{Episodes.Count} 集";
+
+    private bool _isUnavailable;
+
+    /// <summary>这条线路首集实测拿不到可播流：线路列表里显示红色 ✕。</summary>
+    public bool IsUnavailable
+    {
+        get => _isUnavailable;
+        set
+        {
+            if (_isUnavailable == value) return;
+            _isUnavailable = value;
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsUnavailable)));
+        }
+    }
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
 }
 
 /// <summary>详情页上可直接展示的剧集信息。</summary>

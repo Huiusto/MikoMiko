@@ -22,6 +22,7 @@ public partial class AnimePlayerView : UserControl
     private readonly AnimeCatalogService _catalog = new();
     private readonly AnimeFollowService _follows;
     private readonly AnimeDanmakuService _danmaku;
+    private CancellationTokenSource? _probeCts;
     private readonly IReadOnlyList<AnimeProvider> _providers;
     private readonly Action<string>? _webFallback;
     private AnimePlayback _playback;
@@ -61,12 +62,71 @@ public partial class AnimePlayerView : UserControl
         WebFallbackButton.Visibility = playback.IsBilibili || playback.IsMaccms ? Visibility.Collapsed : Visibility.Visible;
         InitializeProviderList();
         InitializeSources();
+        ProbeSourcesAsync(_playback.Details?.Sources);
         UpdateFollowState();
         Unloaded += (_, _) =>
         {
+            _probeCts?.Cancel();
             if (_windowFullscreen && Window.GetWindow(this) is MainWindow window)
                 window.ExitVideoFullscreen();
         };
+    }
+
+    /// <summary>播放源列表红 ✕：后台探测每条线路首集直链，实测拿不到可播流的线路标红。</summary>
+    private void ProbeSourcesAsync(IReadOnlyList<AnimeSource>? sources)
+    {
+        _probeCts?.Cancel();
+        if (sources is null || sources.Count == 0 || _playback.IsBilibili) return;
+        var targets = sources
+            .Where(s => s.Episodes.Count > 0 && !string.IsNullOrWhiteSpace(s.Episodes[0].StreamUrl))
+            .ToList();
+        if (targets.Count == 0) return;
+
+        var cts = new CancellationTokenSource();
+        _probeCts = cts;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var gate = new SemaphoreSlim(3);
+                var tasks = targets.Select(async source =>
+                {
+                    await gate.WaitAsync(cts.Token).ConfigureAwait(false);
+                    try
+                    {
+                        if (cts.IsCancellationRequested) return;
+                        var ok = await AnimeAvailabilityService.ProbeStreamAsync(source.Episodes[0].StreamUrl, cts.Token).ConfigureAwait(false);
+                        if (cts.IsCancellationRequested) return;
+                        _ = Dispatcher.BeginInvoke(new Action(() =>
+                        {
+                            if (!cts.IsCancellationRequested) source.IsUnavailable = !ok;
+                        }));
+                    }
+                    catch (OperationCanceledException)
+                    {
+                    }
+                    catch
+                    {
+                    }
+                    finally
+                    {
+                        gate.Release();
+                    }
+                }).ToList();
+                await Task.WhenAll(tasks).ConfigureAwait(false);
+            }
+            catch
+            {
+            }
+        });
+    }
+
+    /// <summary>详情区红 ✕ 提示条：当前资源实测播不了时显示，成功出流后隐藏。</summary>
+    private void SetDetailUnavailable(bool unavailable, string? message = null)
+    {
+        DetailUnavailableBanner.Visibility = unavailable ? Visibility.Visible : Visibility.Collapsed;
+        if (unavailable && !string.IsNullOrWhiteSpace(message))
+            DetailUnavailableText.Text = message!;
     }
 
     public Action? CloseRequested { get; set; }
@@ -186,8 +246,9 @@ public partial class AnimePlayerView : UserControl
             var results = await _catalog.SearchAsync(new[] { provider }, _playback.Title, CancellationToken.None);
             if (results.Count == 0)
             {
+                provider.IsUnavailable = true;
                 ProviderList_Select(previousProvider);
-                SwitchStatus.Text = $"{provider.Name} 没有查询到这部作品，可以换一个网站。";
+                SwitchStatus.Text = $"{provider.Name} 没有查询到这部作品（已标红 ✕），可以换一个网站。";
                 return;
             }
 
@@ -201,17 +262,20 @@ public partial class AnimePlayerView : UserControl
             var next = await _streams.ResolveAsync(best);
             if (next is null || string.IsNullOrWhiteSpace(next.StreamUrl))
             {
+                provider.IsUnavailable = true;
                 ProviderList_Select(previousProvider);
-                SwitchStatus.Text = $"{provider.Name} 找到了《{best.Title}》，但暂时取不到视频，可以换一个网站。";
+                SwitchStatus.Text = $"{provider.Name} 找到了《{best.Title}》，但暂时取不到视频（已标红 ✕），可以换一个网站。";
                 return;
             }
 
+            provider.IsUnavailable = false;
             _providerName = provider.Name;
             await ApplyPlaybackAsync(next);
             SwitchStatus.Text = $"已切换到 {provider.Name} · {best.Title}";
         }
         catch
         {
+            provider.IsUnavailable = true;
             ProviderList_Select(previousProvider);
             SwitchStatus.Text = "网站查询失败，请稍后重试。";
         }
@@ -291,23 +355,28 @@ public partial class AnimePlayerView : UserControl
                 : await _streams.ResolveEpisodeAsync(_playback.Details, source, episode, item);
             if (playback is null || string.IsNullOrWhiteSpace(playback.StreamUrl))
             {
-                SwitchStatus.Text = $"{source.Name} · {episode.Name} 无法提取，正在自动切换其他站点…";
+                source.IsUnavailable = true;
+                SwitchStatus.Text = $"{source.Name} · {episode.Name} 无法提取（线路已标红 ✕），正在自动切换其他站点…";
                 LoadingText.Text = "正在自动切换站点…";
                 LoadingPanel.Visibility = Visibility.Visible;
                 if (await TryAutoSwitchAsync(episode.Order, source.Name))
                     return;
                 LoadingPanel.Visibility = Visibility.Collapsed;
+                SetDetailUnavailable(true, $"{source.Name} · {episode.Name} 暂时无法播放，可以换一条未标红 ✕ 的线路。");
                 SwitchStatus.Text = $"{source.Name} · {episode.Name} 暂时无法播放，可以换一条线路。";
                 return;
             }
 
+            source.IsUnavailable = false;
             _playback = playback;
             await ApplyPlaybackAsync(playback);
+            SetDetailUnavailable(false);
             SwitchStatus.Text = string.Empty;
         }
         catch (Exception)
         {
             LoadingPanel.Visibility = Visibility.Collapsed;
+            source.IsUnavailable = true;
             SwitchStatus.Text = "切换失败，请稍后再试或换一条线路。";
         }
         finally
@@ -383,6 +452,8 @@ public partial class AnimePlayerView : UserControl
         UpdateComments();
         WebFallbackButton.Visibility = playback.IsBilibili || playback.IsMaccms ? Visibility.Collapsed : Visibility.Visible;
         InitializeSources();
+        ProbeSourcesAsync(playback.Details?.Sources);
+        SetDetailUnavailable(false);
         UpdateFollowState();
         await LoadPosterAsync(playback);
 
@@ -401,7 +472,17 @@ public partial class AnimePlayerView : UserControl
             using var doc = JsonDocument.Parse(e.WebMessageAsJson);
             var root = doc.RootElement;
             var type = root.TryGetProperty("type", out var typeNode) ? typeNode.GetString() : null;
-            if (type == "playerError") RequestWebFallback();
+            if (type == "playerError")
+            {
+                // 直连流加载失败：详情区显示红 ✕，并把当前线路标红。
+                SetDetailUnavailable(true, "视频流加载失败，可能源站限制或地址已失效，可换一条未标红 ✕ 的线路或网站。");
+                if (!_playback.IsBilibili)
+                {
+                    var currentSource = _playback.SelectedSource;
+                    if (currentSource is not null) currentSource.IsUnavailable = true;
+                }
+                RequestWebFallback();
+            }
             else if (type == "fullscreen") ToggleWindowFullscreen();
             else if (type == "exitFullscreen" && _windowFullscreen) ToggleWindowFullscreen();
         }

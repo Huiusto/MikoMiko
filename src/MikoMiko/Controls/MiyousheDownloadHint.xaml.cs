@@ -4,7 +4,7 @@ using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 
 namespace MikoMiko.Controls;
 
-/// <summary>「手机没有米游社？」提示：iPhone下载 / Android下载 两个按钮，鼠标悬浮时在按钮下方浮出对应二维码。</summary>
+/// <summary>iPhone下载 / Android下载 两个图标按钮（无附加说明文案），鼠标悬浮时在按钮下方浮出对应二维码。</summary>
 public partial class MiyousheDownloadHint : UserControl
 {
     public MiyousheDownloadHint()

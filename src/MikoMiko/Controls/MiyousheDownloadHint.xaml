@@ -3,28 +3,27 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FontFamily="Microsoft YaHei UI">
     <UserControl.Resources>
+        <!-- 图标按钮：直接使用用户提供的 iPhone / Android 下载图标（452×142 透明底圆角徽标），保持原比例不变形 -->
         <Style x:Key="DownloadButton" TargetType="{x:Type Button}">
-            <Setter Property="Height" Value="34" />
-            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="Width" Value="134" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#2587C8" />
-            <Setter Property="Background" Value="#EFF8FF" />
-            <Setter Property="BorderBrush" Value="#CBE5F7" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" CornerRadius="10" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="0" SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#DFF1FD" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#A9D8F5" />
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.86" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -46,25 +45,18 @@
         </Style>
     </UserControl.Resources>
 
-    <StackPanel HorizontalAlignment="Center">
-        <TextBlock Text="手机没有米游社？" FontSize="12" Foreground="#667A8C" HorizontalAlignment="Center" />
-
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
-            <Button x:Name="BtnIphone" Style="{StaticResource DownloadButton}"
-                    MouseEnter="Iphone_MouseEnter" MouseLeave="Iphone_MouseLeave">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="📱" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <TextBlock Text="iPhone下载" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-            <Button x:Name="BtnAndroid" Style="{StaticResource DownloadButton}" Margin="10,0,0,0"
-                    MouseEnter="Android_MouseEnter" MouseLeave="Android_MouseLeave">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="🤖" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
-                    <TextBlock Text="Android下载" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-        </StackPanel>
+    <!-- 只保留两个图标按钮本身：不加标题、副标题、ToolTip 等任何说明文案；悬浮时在按钮下方浮出二维码 -->
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+        <Button x:Name="BtnIphone" Style="{StaticResource DownloadButton}"
+                MouseEnter="Iphone_MouseEnter" MouseLeave="Iphone_MouseLeave">
+            <Image Source="pack://application:,,,/Assets/Login/iphone-download.png"
+                   Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+        </Button>
+        <Button x:Name="BtnAndroid" Style="{StaticResource DownloadButton}" Margin="12,0,0,0"
+                MouseEnter="Android_MouseEnter" MouseLeave="Android_MouseLeave">
+            <Image Source="pack://application:,,,/Assets/Login/android-download.png"
+                   Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+        </Button>
 
         <!-- 悬浮气泡：鼠标移入按钮时在按钮下方浮出二维码，移开即收起 -->
         <Popup x:Name="PopIphone" PlacementTarget="{Binding ElementName=BtnIphone}" Placement="Bottom"
