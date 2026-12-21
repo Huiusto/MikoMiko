@@ -211,7 +211,9 @@ public partial class AddAccountWindow : Window
         SetStatus(TxtPhoneStatus, "正在向米哈游申请短信验证码…", InfoBrush);
         try
         {
-            var result = await HoyoAccountService.SendLoginCaptchaAsync(phone);
+            // 遇米哈游风控（-3101 + x-rpc-aigis）时由 SendLoginCaptchaAsync 回调这里：
+            // 弹出软件内极验 WebView2 窗口让用户手动完成，拿 validate 结果拼 x-rpc-aigis 自动重试。
+            var result = await HoyoAccountService.SendLoginCaptchaAsync(phone, SolveAigisAsync);
             SetStatus(TxtPhoneStatus, result.Message, result.Ok ? OkBrush : ErrorBrush);
             if (result.Ok) StartSmsTimer(result.Countdown > 0 ? result.Countdown : 60);
             else BtnSendSms.IsEnabled = true;
@@ -221,6 +223,21 @@ public partial class AddAccountWindow : Window
             SetStatus(TxtPhoneStatus, $"发送失败：{ex.Message}", ErrorBrush);
             BtnSendSms.IsEnabled = true;
         }
+    }
+
+    /// <summary>风控极验：弹出软件内极验窗口，返回 x-rpc-aigis 请求头值（用户关闭窗口时 Header 为空）。</summary>
+    private async Task<(string? Header, string? Message)> SolveAigisAsync(string aigisJson)
+    {
+        Dispatcher.Invoke(() => SetStatus(TxtPhoneStatus, "触发米哈游安全验证，请在弹出的极验窗口中完成验证…", InfoBrush));
+        var (header, error) = await VerifyDialog.ShowAigisAsync(this, aigisJson);
+        Dispatcher.Invoke(() =>
+        {
+            if (!string.IsNullOrEmpty(header))
+                SetStatus(TxtPhoneStatus, "极验验证通过，正在重新发送短信验证码…", InfoBrush);
+            else
+                SetStatus(TxtPhoneStatus, error ?? "已取消极验验证，验证码没有发出。", ErrorBrush);
+        });
+        return (header, error);
     }
 
     private void StartSmsTimer(int seconds)

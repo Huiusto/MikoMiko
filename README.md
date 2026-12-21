@@ -6,7 +6,7 @@
 
 <p align="center">一个更轻盈的米游社多功能第三方桌面客户端</p>
 
-> 当前版本 **0.1.92** · 主色 **#4EA4DD（米蓝）** · 平台 **Windows 10 1809 及以上（x64）** · 技术栈 **WPF / .NET 8 / WebView2**
+> 当前版本 **0.1.93** · 主色 **#4EA4DD（米蓝）** · 平台 **Windows 10 1809 及以上（x64）** · 技术栈 **WPF / .NET 8 / WebView2**
 
 MikoMiko 把米游社的社区浏览、视频、关注动态、抽卡记录、每日任务和角色资料，与米哈游官方启动器的游戏获取 / 更新 / 预下载能力，收在同一个无边框窗口里。
 
@@ -55,7 +55,7 @@ MikoMiko 把米游社的社区浏览、视频、关注动态、抽卡记录、�
 | 关注 | **只展示已登录账号关注的人**的动态；卡片可点进阅读器评论，右下角提供刷新与返回顶部 |
 | 抽卡记录 | 原神、崩坏：星穹铁道、绝区零、崩坏3、千星奇域；读取游戏日志获取记录（绝区零按真实卡池类型区分），提供卡池概览、UP 标记、已垫抽数、保底进度、出货分析、CSV 导出与账号数据清理 |
 | 每日任务 | 米游社签到 + 米游币任务；需要验证时在软件内弹出验证窗口；支持多账号管理 |
-| 我的 | **内嵌官方通行证二维码登录**，也支持**手机号验证登录**（输入手机号 → 获取官方短信验证码并倒计时 → 验证码登录，自动保存为当前账号）与 Cookie 登录；扫码区带「手机没有米游社？」提示及 iPhone / Android 客户端下载按钮（悬浮浮出对应二维码）；登录后展示个人主页与自定义背景；**角色管理**默认四款游戏一排、可切三款一排，读取官方战绩卡片并点开进对应游戏详情；我的发布 / 评论 / 合集 / 收藏 |
+| 我的 | **内嵌官方通行证二维码登录**，也支持**手机号验证登录**（输入手机号 → 获取官方短信验证码并倒计时 → 验证码登录，自动保存为当前账号；获取验证码遇米哈游风控 `-3101 / x-rpc-aigis` 时自动弹出软件内极验 WebView2 窗口，用户手动完成滑块 / 图形验证后带 `x-rpc-aigis` 结果自动重试发送，成功再开始 60 秒倒计时，失败区分风控验证与网络错误）与 Cookie 登录；扫码区带「手机没有米游社？」提示及 iPhone / Android 客户端下载按钮（悬浮浮出对应二维码）；登录后展示个人主页与自定义背景；**角色管理**默认四款游戏一排、可切三款一排，读取官方战绩卡片并点开进对应游戏详情；我的发布 / 评论 / 合集 / 收藏 |
 | 上传 | 选择板块后发布长文、图片或视频，正文在软件内编辑，支持图片上传 |
 | 追番/影视 | 首页页签进入；默认「未下载」的下载页，点击大按钮后下载独立模块包（优先当前版本 Release 资产 `MikoMiko-AnimeModule.zip`，失败回退随包本地包并可重试），下载中显示真实进度；装好后进入内容页：**15 个数据源**（无尽、魔都、最大、红牛、金鹰、360、虎牙、牛牛、量子 9 个 MacCMS 接口 + 樱花动漫、樱花TV、电影先生、漫漫看、哔哩哔哩等 6 个站点）、**13 个分类**、**128 条内置片单**与搜索、我的追番，右上角「卸载追番/影视」带确认框，卸载即回到下载页；站内播放器为浅蓝白主题，支持多线路切换、选集、Anime4K 超分与弹幕，全程不出软件 |
 | 设置 | 单列分区排版，右侧目录点击同步选中：**常规设置**（配色模式、字体、启动方式、关闭行为）、**缓存管理**（缓存大小、每小时自动清理过期缓存、下载位置）、**应用维护**（检查更新、卸载）、**应用信息**（版本、框架、数据目录、打开 / 更改数据目录）、免责说明、开源说明 |
@@ -82,7 +82,7 @@ MikoMiko 把米游社的社区浏览、视频、关注动态、抽卡记录、�
 
 ## 构建与运行
 
-已提供安装包，见 [Releases](https://github.com/Huiusto/MikoMiko/releases/latest) 的 `MikoMiko-Setup-0.1.92.exe`（单用户安装、无需管理员，可在「设置 → 应用维护 → 卸载」或控制面板卸载）。
+已提供安装包，见 [Releases](https://github.com/Huiusto/MikoMiko/releases/latest) 的 `MikoMiko-Setup-0.1.93.exe`（单用户安装、无需管理员，可在「设置 → 应用维护 → 卸载」或控制面板卸载）。
 
 Visual Studio：
 
@@ -142,7 +142,7 @@ MikoMiko/
 - `bbs-api.miyoushe.com/user/wapi/*`、`getUserFullInfo` —— 用户信息与关注动态
 - `bbs-api.miyoushe.com/collection/wapi/collection/list` —— 合集阅读
 - `passport-api.mihoyo.com/account/ma-cn-passport/*` —— 扫码登录（二维码创建 / 状态轮询 / 换取 token）、手机验证码登录（`loginByMobileCaptcha`）
-- `passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createLoginCaptcha` —— 手机验证码登录的官方短信验证码发送
+- `passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createLoginCaptcha` —— 手机验证码登录的官方短信验证码发送；遇风控 `-3101` 时读取响应头 `x-rpc-aigis`（`session_id` + 极验初始化参数）弹软件内极验窗口，完成后按 `x-rpc-aigis: session_id;base64(JSON.stringify(getValidate()))` 重试发送
 - `api-takumi.mihoyo.com/binding/api/*` —— 账号绑定角色、`genAuthKey`
 - `api-takumi-record.mihoyo.com/game_record/card/wapi/getGameRecordCard` —— 角色管理的战绩卡片
 - `public-operation-*.mihoyo.com/*/getGachaLog` —— 抽卡记录（原神 / 星铁 / 绝区零 / 崩坏3 / 千星奇域，含绝区零真实卡池类型）

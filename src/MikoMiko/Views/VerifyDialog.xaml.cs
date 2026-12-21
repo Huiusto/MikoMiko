@@ -2,22 +2,27 @@ using Microsoft.Web.WebView2.Core;
 using MikoMiko.Models;
 using MikoMiko.Services;
 using System.IO;
+using System.Text;
 using System.Text.Json;
 using System.Windows;
 
 namespace MikoMiko.Views;
 
 /// <summary>
-/// 每日任务 1034 验证弹窗：创建极验验证后只显示官方验证器本体，
-/// 验证成功拿到 challenge 交给签到接口重试。
+/// 极验验证弹窗：每日任务 1034 验证与手机号验证码登录风控（-3101 / x-rpc-aigis）共用。
+/// 只显示官方验证器本体（浅蓝白标题栏 + 可关闭），验证成功拿到 getValidate() 原始 JSON。
 /// </summary>
 public partial class VerifyDialog : Window
 {
     public sealed record VerifyResult(string? Validation, string? Challenge, string? Error);
 
-    private readonly HoyoAccount _account;
+    /// <summary>标题栏高度，窗口高度 = 验证器高度 + 标题栏。</summary>
+    private const double TitleBarHeight = 36;
+
+    private readonly HoyoAccount? _account;
     private readonly string? _aigis;
     private readonly SignService.GeetestChallenge _create;
+    private readonly bool _official;
     private bool _initialized;
     private string? _validation;
     private string? _challenge;
@@ -25,12 +30,13 @@ public partial class VerifyDialog : Window
     private readonly TaskCompletionSource<VerifyResult> _completion =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    private VerifyDialog(HoyoAccount account, string? aigis, SignService.GeetestChallenge create)
+    private VerifyDialog(HoyoAccount? account, string? aigis, SignService.GeetestChallenge create, bool official = false)
     {
         InitializeComponent();
         _account = account;
         _aigis = aigis;
         _create = create;
+        _official = official;
         _challenge = create.Challenge;
         PreviewKeyDown += (_, e) =>
         {
@@ -61,6 +67,85 @@ public partial class VerifyDialog : Window
         // 不使用模态 ShowDialog：WebView2 在模态窗口内关闭时偶发卡住消息循环。
         dialog.Show();
         return await dialog._completion.Task;
+    }
+
+    /// <summary>
+    /// 手机号验证码登录遇米哈游风控（-3101 / 响应头 x-rpc-aigis）时弹出极验窗口。
+    /// 不申请 stoken 版极验（/misc/api/createVerification 需要登录态），直接解析 aigis 里的
+    /// gt / challenge / risk_type / use_v4 / session_id（与官网 login-platform 的 aigis 流程一致）。
+    /// 返回请求头 x-rpc-aigis 的值「session_id;base64(JSON.stringify(getValidate()))」；失败或用户关闭时 Header 为空并带提示。
+    /// </summary>
+    public static async Task<(string? Header, string? Error)> ShowAigisAsync(Window? owner, string aigisJson)
+    {
+        string sessionId = "";
+        SignService.GeetestChallenge? create = null;
+        try
+        {
+            using var outer = JsonDocument.Parse(aigisJson ?? "");
+            var root = outer.RootElement;
+            if (root.TryGetProperty("session_id", out var sid) && sid.ValueKind == JsonValueKind.String)
+                sessionId = sid.GetString() ?? "";
+            else if (root.TryGetProperty("sessionId", out var sid2) && sid2.ValueKind == JsonValueKind.String)
+                sessionId = sid2.GetString() ?? "";
+
+            JsonElement dataEl = default;
+            if (root.TryGetProperty("data", out var data))
+            {
+                if (data.ValueKind == JsonValueKind.String)
+                {
+                    var dataText = data.GetString() ?? "";
+                    if (!string.IsNullOrWhiteSpace(dataText))
+                    {
+                        using var inner = JsonDocument.Parse(dataText);
+                        dataEl = inner.RootElement.Clone();
+                    }
+                }
+                else if (data.ValueKind == JsonValueKind.Object)
+                {
+                    dataEl = data.Clone();
+                }
+            }
+            if (dataEl.ValueKind != JsonValueKind.Object)
+                return (null, "米哈游风控数据格式异常，无法发起极验验证，请稍后重试。");
+
+            var gt = dataEl.GetProp("gt");
+            if (string.IsNullOrEmpty(gt)) gt = dataEl.GetProp("captcha_id");
+            if (string.IsNullOrEmpty(gt))
+                return (null, "米哈游风控数据缺少极验参数，无法发起极验验证，请稍后重试。");
+            var challenge = dataEl.GetProp("challenge");
+            var risk = dataEl.GetProp("risk_type");
+            var useV4 = dataEl.TryGetProperty("use_v4", out var v) &&
+                        (v.ValueKind == JsonValueKind.True || (v.ValueKind == JsonValueKind.Number && v.GetInt32() == 1));
+            create = new SignService.GeetestChallenge(gt,
+                string.IsNullOrEmpty(challenge) ? null : challenge,
+                string.IsNullOrEmpty(risk) ? null : risk,
+                useV4 || string.IsNullOrEmpty(challenge));
+        }
+        catch
+        {
+            return (null, "米哈游风控数据解析失败，无法发起极验验证，请稍后重试。");
+        }
+        if (string.IsNullOrEmpty(sessionId))
+            return (null, "米哈游风控数据缺少 session_id，无法发起极验验证，请稍后重试。");
+
+        owner ??= Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
+                   ?? Application.Current?.MainWindow;
+        var dialog = new VerifyDialog(null, aigisJson, create, official: true)
+        {
+            // v4 点选图形面板（product: bind）约 336×450 DIP，窗口留出合适边距。
+            Width = 380,
+            Height = 524,
+            Opacity = 1,
+        };
+        if (owner is not null && owner.IsVisible) dialog.Owner = owner;
+        dialog.Show();
+        var result = await dialog._completion.Task;
+        if (string.IsNullOrWhiteSpace(result.Validation))
+            return (null, result.Error is { Length: > 0 } err && !err.Contains("取消")
+                ? err
+                : "已取消极验验证，验证码没有发出。");
+        var payload = Convert.ToBase64String(Encoding.UTF8.GetBytes(result.Validation));
+        return ($"{sessionId};{payload}", null);
     }
 
     private void CloseDialog()
@@ -156,7 +241,7 @@ public partial class VerifyDialog : Window
             var h = root.TryGetProperty("height", out var hr) ? hr.GetDouble() : 0;
             if (w < 260 || h < 260 || w > 720 || h > 900) return;
             Width = w + 2;
-            Height = h + 2;
+            Height = h + TitleBarHeight + 2;
             if (Owner is { IsVisible: true } owner)
             {
                 Left = owner.Left + (owner.ActualWidth - Width) / 2;
@@ -216,11 +301,15 @@ public partial class VerifyDialog : Window
             riskType = string.IsNullOrWhiteSpace(create.RiskType) ? "slide" : create.RiskType,
             useV4 = create.UseV4,
             sessionId,
+            // 风控 aigis 走官网同款参数（product: 'bind' + hideSuccess + onReady showCaptcha）；
+            // 每日任务 1034 保持原来的 popup 形态。
+            official = _official,
         });
 
         try
         {
-            var uri = new Uri("pack://application:,,,/Assets/Verify/geetest.html");
+            // 显式指定 MikoMiko 程序集，避免入口程序集不是 MikoMiko 时（如测试宿主）读不到内嵌资源。
+            var uri = new Uri("pack://application:,,,/MikoMiko;component/Assets/Verify/geetest.html");
             var info = Application.GetResourceStream(uri);
             if (info is not null)
             {
@@ -257,4 +346,12 @@ public partial class VerifyDialog : Window
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => CloseDialog();
+
+    private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            try { DragMove(); } catch { }
+        }
+    }
 }

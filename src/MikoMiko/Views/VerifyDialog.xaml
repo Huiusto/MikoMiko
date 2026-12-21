@@ -6,7 +6,47 @@
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         WindowStyle="None" ShowInTaskbar="False"
         Background="#FFFFFF" FontFamily="Microsoft YaHei UI">
-    <Grid Background="#FFFFFF">
-        <wv2:WebView2 x:Name="Web" DefaultBackgroundColor="#FFFFFF" />
-    </Grid>
+    <Border Background="#FFFFFF" BorderBrush="#D6E8F5" BorderThickness="1">
+        <Grid Background="#FFFFFF">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <!-- 浅蓝白标题栏：可拖动 + 右上角关闭按钮（Esc 同样可关闭） -->
+            <Border Grid.Row="0" Background="#F2F9FE" BorderBrush="#DEEDF8" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Border Width="18" Height="18" CornerRadius="9" Background="#4EA4DD">
+                            <TextBlock Text="✓" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="安全验证" FontSize="12.5" FontWeight="SemiBold" Foreground="#2F86B9"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="完成滑块 / 图形验证后自动继续" FontSize="11" Foreground="#8FB8D2"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Content="✕" Width="34" Height="34" HorizontalAlignment="Right"
+                            Background="Transparent" BorderThickness="0" Foreground="#5E93B5"
+                            FontSize="13" Cursor="Hand" Click="Cancel_Click" Focusable="False"
+                            ToolTip="关闭（Esc）">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="0">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="#E1F1FD" />
+                                        <Setter Property="Foreground" Value="#2F86B9" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+            <wv2:WebView2 x:Name="Web" Grid.Row="1" DefaultBackgroundColor="#FFFFFF" />
+        </Grid>
+    </Border>
 </Window>

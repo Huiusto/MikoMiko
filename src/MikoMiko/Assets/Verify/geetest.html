@@ -75,14 +75,19 @@
   // 直接展开验证面板，避免先出现「点击按钮进行验证」的触发器。
   function openCaptcha(captchaObj) {
     try {
-      const radar = document.querySelector('#geetest .geetest_radar_btn');
-      if (radar) {
-        radar.click();
-      } else if (typeof captchaObj.verify === 'function') captchaObj.verify();
-      else if (typeof captchaObj.showCaptcha === 'function') captchaObj.showCaptcha();
-      else if (typeof captchaObj.show === 'function') captchaObj.show();
+      // 风控 aigis（官网 login-platform 同款 product: 'bind'）没有内嵌触发器，直接弹出面板。
+      if (DATA.official && typeof captchaObj.showCaptcha === 'function') {
+        captchaObj.showCaptcha();
+      } else {
+        const radar = document.querySelector('#geetest .geetest_radar_btn');
+        if (radar) {
+          radar.click();
+        } else if (typeof captchaObj.verify === 'function') captchaObj.verify();
+        else if (typeof captchaObj.showCaptcha === 'function') captchaObj.showCaptcha();
+        else if (typeof captchaObj.show === 'function') captchaObj.show();
+      }
     } catch (e) { }
-    [300, 700, 1200].forEach(ms => setTimeout(reportSize, ms));
+    [300, 700, 1200, 1800].forEach(ms => setTimeout(reportSize, ms));
   }
 
   // 把验证面板自身的 CSS 尺寸回报宿主，窗口只保留面板大小。
@@ -142,18 +147,22 @@
     loadScript('https://static.geetest.com/v4/gt4.js',
       () => typeof initGeetest4 === 'function',
       () => {
-        initGeetest4({
+        // 风控 aigis 对齐官网 login-platform：product 'bind' + hideSuccess + onReady showCaptcha；
+        // 每日任务 1034 仍是原来的 popup 形态（内嵌在窗口里点触发器展开）。
+        const cfg = {
           captchaId: DATA.gt,
           riskType: DATA.riskType || 'slide',
-          product: 'popup',
+          product: DATA.official ? 'bind' : 'popup',
           lang: 'zho',
           userInfo: JSON.stringify({ session_id: DATA.sessionId || '' }),
           https: true,
           protocol: 'https'
-        }, function (captchaObj) {
+        };
+        if (DATA.official) cfg.hideSuccess = true;
+        initGeetest4(cfg, function (captchaObj) {
           const host = document.getElementById('geetest');
           host.innerHTML = '';
-          captchaObj.appendTo('#geetest');
+          if (!DATA.official) captchaObj.appendTo('#geetest');
           captchaObj.onReady(() => { showStage(); openCaptcha(captchaObj); });
           setTimeout(() => { showStage(); openCaptcha(captchaObj); }, 450);
           captchaObj.onSuccess(() => finishSoon(captchaObj, done, 300));

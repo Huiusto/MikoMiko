@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MikoMiko.Models;
 using MikoMiko.Services;
+using MikoMiko.Views;
 using QRCoder;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -617,7 +618,8 @@ public sealed partial class MineViewModel : ObservableObject
         PhoneStatus = "正在发送验证码…";
         try
         {
-            var result = await HoyoAccountService.SendLoginCaptchaAsync(phone);
+            // 遇米哈游风控（-3101 + x-rpc-aigis）时自动弹出软件内极验窗口，用户完成后带结果重试发送。
+            var result = await HoyoAccountService.SendLoginCaptchaAsync(phone, SolveAigisAsync);
             PhoneStatus = result.Message;
             if (result.Ok) StartSmsCountdown(result.Countdown > 0 ? result.Countdown : 60);
         }
@@ -629,6 +631,19 @@ public sealed partial class MineViewModel : ObservableObject
         {
             IsSmsBusy = false;
         }
+    }
+
+    /// <summary>风控极验：弹出软件内极验 WebView2 窗口，返回 x-rpc-aigis 请求头值（用户关闭窗口时 Header 为空）。</summary>
+    private async Task<(string? Header, string? Message)> SolveAigisAsync(string aigisJson)
+    {
+        PhoneStatus = "触发米哈游安全验证，请在弹出的极验窗口中完成验证…";
+        var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
+                    ?? Application.Current?.MainWindow;
+        var (header, error) = await VerifyDialog.ShowAigisAsync(owner, aigisJson);
+        PhoneStatus = !string.IsNullOrEmpty(header)
+            ? "极验验证通过，正在重新发送验证码…"
+            : error ?? "已取消极验验证，验证码没有发出。";
+        return (header, error);
     }
 
     [RelayCommand]

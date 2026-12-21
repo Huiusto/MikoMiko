@@ -633,6 +633,12 @@ public static class HoyoAccountService
     /// <summary>手机验证码登录结果。NeedVerify 表示米哈游要求先完成极验图形验证。</summary>
     public sealed record SmsSendResult(bool Ok, string Message, int Countdown, bool NeedVerify);
 
+    /// <summary>
+    /// 极验风控回调：入参为响应头 x-rpc-aigis 的原始 JSON（含 session_id 与极验初始化参数）。
+    /// 返回 (x-rpc-aigis 请求头值, 失败或取消时的提示文案)；Header 为空表示用户取消或验证失败，不再重试。
+    /// </summary>
+    public delegate Task<(string? Header, string? Message)> AigisSolver(string aigisJson);
+
     private static string EncryptLoginField(string value)
     {
         var bytes = Encoding.UTF8.GetBytes(value);
@@ -671,24 +677,35 @@ public static class HoyoAccountService
     private static string DescribeWebLoginError(ApiResponse api, bool sending)
     {
         var verify = !string.IsNullOrEmpty(api.Aigis);
+        if (api.Retcode == -9999)
+            return (sending ? "网络错误，验证码发送失败：" : "网络错误，登录失败：") + api.Message + "。请检查网络连接后重试。";
         switch (api.Retcode)
         {
             case -3101:
+                return verify
+                    ? $"触发米哈游风控验证（{api.Retcode}）：需要先完成极验图形验证，验证码没有发出。"
+                    : $"{api.Message}（{api.Retcode}），请稍后再试。";
             case -3102:
                 return verify
-                    ? $"发送失败（{api.Retcode}）：米哈游风控要求先完成极验图形验证，验证码没有发出。请稍后重试，或改用扫码 / Cookie 登录。"
-                    : $"{api.Message}（{api.Retcode}），请稍后再试。";
+                    ? $"触发米哈游风控验证（{api.Retcode}）：需要先完成极验图形验证，验证码没有发出。"
+                    : $"极验验证未通过或已过期（-3102）：{api.Message}，请重新获取验证码。";
             case -3008:
                 return "手机号格式错误（-3008），请检查后重试。";
             default:
                 if (verify)
-                    return (sending ? "发送失败：" : "登录失败：") + $"触发米哈游安全验证（{api.Message}，{api.Retcode}），请稍后重试或改用扫码 / Cookie 登录。";
+                    return (sending ? "发送失败：" : "登录失败：") + $"触发米哈游风控验证（{api.Message}，{api.Retcode}），请完成极验图形验证后重试。";
                 return string.IsNullOrWhiteSpace(api.Message) ? $"请求失败（{api.Retcode}）" : $"{api.Message}（{api.Retcode}）";
         }
     }
 
-    /// <summary>发送手机登录验证码（官网 createLoginCaptcha 接口）。</summary>
-    public static async Task<SmsSendResult> SendLoginCaptchaAsync(string mobile)
+    /// <summary>
+    /// 发送手机登录验证码（官网 createLoginCaptcha 接口）。
+    /// 若米哈游风控返回 -3101 且响应头带 x-rpc-aigis，会回调 solver 弹出极验窗口；
+    /// 拿到「session_id;base64(JSON.stringify(getValidate()))」后按官网 login-platform 的 aigis 流程
+    /// 把 x-rpc-aigis 放进请求头重试同一请求，直到短信发出（最多重试 3 次）。
+    /// solver 为空时不做极验，直接返回「需要极验」的结果（供命令行探针使用）。
+    /// </summary>
+    public static async Task<SmsSendResult> SendLoginCaptchaAsync(string mobile, AigisSolver? solver = null)
     {
         mobile = (mobile ?? "").Trim();
         if (!IsValidMobile(mobile)) return new SmsSendResult(false, "请输入正确的 11 位手机号。", 0, false);
@@ -697,22 +714,59 @@ public static class HoyoAccountService
             mobile = EncryptLoginField(mobile),
             area_code = EncryptLoginField("+86"),
         });
-        var api = await MiHoYoHttp.SendWithHeadersAsync("POST",
-            "https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createLoginCaptcha", body, BuildWebLoginHeaders());
-        if (api.Retcode != 0)
-            return new SmsSendResult(false, DescribeWebLoginError(api, sending: true), 0, !string.IsNullOrEmpty(api.Aigis));
-
-        var countdown = 60;
-        var sentNew = true;
-        if (api.Data is { } data)
+        var headers = BuildWebLoginHeaders();
+        var cookies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        const int maxAttempts = 3;
+        for (var attempt = 0; attempt < maxAttempts; attempt++)
         {
-            if (int.TryParse(data.GetProp("countdown"), out var seconds) && seconds > 0) countdown = seconds;
-            var sentText = data.GetProp("sent_new");
-            if (string.Equals(sentText, "false", StringComparison.OrdinalIgnoreCase) || sentText == "0") sentNew = false;
+            if (cookies.Count > 0)
+                headers["cookie"] = string.Join("; ", cookies.Select(kv => $"{kv.Key}={kv.Value}"));
+            var api = await MiHoYoHttp.SendWithHeadersAsync("POST",
+                "https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createLoginCaptcha", body, headers);
+            // 同一次登录会话里服务端下发的临时 Cookie 要随重试一起带上（对齐官网 axios withCredentials）。
+            foreach (var setCookie in api.SetCookies)
+            {
+                var pair = setCookie.Split(';')[0];
+                var eq = pair.IndexOf('=');
+                if (eq > 0) cookies[pair[..eq].Trim()] = pair[(eq + 1)..].Trim();
+            }
+            if (api.Retcode == 0)
+            {
+                var countdown = 60;
+                var sentNew = true;
+                if (api.Data is { } data)
+                {
+                    if (int.TryParse(data.GetProp("countdown"), out var seconds) && seconds > 0) countdown = seconds;
+                    var sentText = data.GetProp("sent_new");
+                    if (string.Equals(sentText, "false", StringComparison.OrdinalIgnoreCase) || sentText == "0") sentNew = false;
+                }
+                return new SmsSendResult(true,
+                    sentNew ? "验证码已发送，请查看手机短信。" : "验证码刚刚已经发过，请查看短信；倒计时结束后可以重新获取。",
+                    countdown, false);
+            }
+
+            var needVerify = !string.IsNullOrEmpty(api.Aigis);
+            if (!needVerify)
+                return new SmsSendResult(false, DescribeWebLoginError(api, sending: true), 0, false);
+
+            if (solver is null)
+                return new SmsSendResult(false, DescribeWebLoginError(api, sending: true), 0, true);
+
+            // 风控：交给界面层弹出极验窗口，用户完成后用 validate 结果拼 x-rpc-aigis 头重试。
+            (string? Header, string? Message) solved;
+            try
+            {
+                solved = await solver(api.Aigis!);
+            }
+            catch (Exception ex)
+            {
+                solved = (null, $"极验验证窗口异常：{ex.Message}");
+            }
+            if (string.IsNullOrEmpty(solved.Header))
+                return new SmsSendResult(false, solved.Message ?? "已取消极验验证，验证码没有发出。", 0, true);
+            headers["x-rpc-aigis"] = solved.Header;
         }
-        return new SmsSendResult(true,
-            sentNew ? "验证码已发送，请查看手机短信。" : "验证码刚刚已经发过，请查看短信；倒计时结束后可以重新获取。",
-            countdown, false);
+        return new SmsSendResult(false, "已多次触发米哈游风控验证，验证码仍未发出。请稍后再试，或改用扫码 / Cookie 登录。", 0, true);
     }
 
     /// <summary>用手机号 + 短信验证码登录（官网 loginByMobileCaptcha 接口），成功返回可直接入库的 Cookie。</summary>
