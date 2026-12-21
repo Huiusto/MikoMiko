@@ -2,7 +2,7 @@
   "api": "1",
   "type": "anime",
   "name": "电影先生",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "muliSources": true,
   "useWebview": false,
   "useNativePlayer": true,
@@ -15,14 +15,14 @@
   "searchMode": "xpath",
   "searchList": "//a[.//img]",
   "searchName": "//a/@title",
-  "searchResult": "img/@data-original",
+  "searchResult": "",
   "chapterMode": "xpath",
-  "chapterRoads": "//ul[contains(@class,'playlist')]",
+  "chapterRoads": "//a[contains(@href,\"/vodplay/\")]",
   "chapterResult": "//a/@href",
   "referer": "https://silidm.com/",
   "sourceKey": "silidm",
   "parser": "generic",
   "kind": "电视剧",
   "region": "国产",
-  "note": "结构不固定，走 generic 保守提取：只认带图片、标题长度合理的详情链接。"
+  "note": "MikoMiko 内置解析器 generic + 站内搜索页；海报多为懒加载 data-original。"
 }

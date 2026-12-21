@@ -14,6 +14,9 @@ public sealed class AnimeFollow
     public string Note { get; set; } = string.Empty;
     public string Kind { get; set; } = "动漫";
     public string Region { get; set; } = "其他";
+    public string ApiBase { get; set; } = string.Empty;
+    public string VodId { get; set; } = string.Empty;
+    public string Genre { get; set; } = string.Empty;
     public DateTime AddedAt { get; set; } = DateTime.Now;
 
     public AnimeItem ToItem() => new()
@@ -26,6 +29,9 @@ public sealed class AnimeFollow
         Note = Note,
         Kind = Kind,
         Region = Region,
+        ApiBase = ApiBase,
+        VodId = VodId,
+        Genre = Genre,
     };
 }
 
@@ -75,6 +81,9 @@ public sealed class AnimeFollowService
                 Note = item.Note,
                 Kind = item.Kind,
                 Region = item.Region,
+                ApiBase = item.ApiBase,
+                VodId = item.VodId,
+                Genre = item.Genre,
                 AddedAt = DateTime.Now,
             });
         }

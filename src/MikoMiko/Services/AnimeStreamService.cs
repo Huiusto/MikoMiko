@@ -24,6 +24,9 @@ public sealed class AnimePlayback
 
     /// <summary>哔哩哔哩站内播放：选集在软件内解析，官方弹幕与评论一并载入。</summary>
     public bool IsBilibili { get; set; }
+
+    /// <summary>MacCMS 采集接口直出：线路与选集都来自 JSON，不再回到站点网页兜底。</summary>
+    public bool IsMaccms { get; set; }
     public List<(long TimeMs, string Text)> Danmaku { get; set; } = new();
     public List<BilibiliComment> Comments { get; set; } = new();
 
@@ -36,6 +39,9 @@ public sealed class AnimeEpisode
     public string Name { get; init; } = "正片";
     public string PageUrl { get; init; } = string.Empty;
     public int Order { get; init; }
+
+    /// <summary>MacCMS 接口直接给出的 m3u8 / mp4 地址；非空时不用再抓播放页。</summary>
+    public string StreamUrl { get; init; } = string.Empty;
 }
 
 /// <summary>一个播放线路及其剧集。</summary>
@@ -97,6 +103,20 @@ public sealed class AnimeStreamService
     public async Task<AnimePlayback?> ResolveAsync(AnimeItem item, CancellationToken cancellationToken = default)
     {
         if (item is null) return null;
+
+        // MacCMS 采集接口的条目：详情、多线路、选集都能从 ids 接口一次拿到，直接出直链。
+        var apiBase = item.ApiBase;
+        var vodId = item.VodId;
+        if (string.IsNullOrWhiteSpace(apiBase) || string.IsNullOrWhiteSpace(vodId))
+        {
+            if (AnimeCatalogService.TryParseMaccmsUrl(item.Url, out var parsedApi, out var parsedId))
+            {
+                apiBase = parsedApi;
+                vodId = parsedId;
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(apiBase) && !string.IsNullOrWhiteSpace(vodId))
+            return await ResolveMaccmsAsync(item, apiBase, vodId, cancellationToken).ConfigureAwait(false);
 
         var pageUrl = string.IsNullOrWhiteSpace(item.PlayUrl) ? item.Url : item.PlayUrl;
         if (string.IsNullOrWhiteSpace(pageUrl)) return null;
@@ -173,6 +193,27 @@ public sealed class AnimeStreamService
     public async Task<AnimePlayback?> ResolveEpisodeAsync(AnimeDetails details, AnimeSource source,
         AnimeEpisode episode, AnimeItem item, CancellationToken cancellationToken = default)
     {
+        // MacCMS 线路的每一集都带着直链，切换线路 / 选集秒开，不用再请求。
+        if (!string.IsNullOrWhiteSpace(episode.StreamUrl))
+        {
+            return new AnimePlayback
+            {
+                Title = string.IsNullOrWhiteSpace(details.Title) ? item.Title : details.Title,
+                Episode = episode.Name,
+                StreamUrl = episode.StreamUrl,
+                Referer = string.Empty,
+                Source = source.Name,
+                Poster = !string.IsNullOrWhiteSpace(details.Poster) ? details.Poster : item.Poster,
+                Description = details.Description,
+                Meta = details.Meta,
+                Details = details,
+                SelectedSource = source,
+                SelectedEpisode = episode,
+                CatalogItem = item,
+                IsMaccms = true,
+            };
+        }
+
         if (detailUrlInvalid(episode.PageUrl)) return null;
         try
         {
@@ -186,6 +227,177 @@ public sealed class AnimeStreamService
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// 走 MacCMS V10 的 `ac=videolist&ids=` 详情接口：vod_play_from 用 $$$ 分线路，
+    /// vod_play_url 用 $$$ 对齐线路、用 # 分集、每集是 `名称$直链`。只保留 m3u8 / mp4 直链。
+    /// </summary>
+    private async Task<AnimePlayback?> ResolveMaccmsAsync(AnimeItem item, string apiBase, string vodId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var url = $"{apiBase}?ac=videolist&ids={Uri.EscapeDataString(vodId)}";
+            var json = await FetchAsync(url, string.Empty, cancellationToken).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(json)) return null;
+
+            using var document = JsonDocument.Parse(json);
+            if (!document.RootElement.TryGetProperty("list", out var list) || list.ValueKind != JsonValueKind.Array)
+                return null;
+
+            JsonElement vod = default;
+            foreach (var node in list.EnumerateArray())
+            {
+                vod = node;
+                break;
+            }
+            if (vod.ValueKind != JsonValueKind.Object) return null;
+
+            var title = NodeString(vod, "vod_name");
+            if (title.Length == 0) title = item.Title;
+            var poster = NodeString(vod, "vod_pic");
+            if (poster.Length == 0) poster = item.Poster;
+
+            var sources = ParseMaccmsSources(NodeString(vod, "vod_play_from"), NodeString(vod, "vod_play_url"));
+            if (sources.Count == 0) return null;
+
+            var metaParts = new List<string>();
+            var remarks = NodeString(vod, "vod_remarks");
+            if (remarks.Length > 0) metaParts.Add(remarks);
+            var year = NodeString(vod, "vod_year");
+            if (year.Length > 0 && year != "0") metaParts.Add(year + " 年");
+            var area = NodeString(vod, "vod_area");
+            if (area.Length > 0) metaParts.Add(area);
+            var scoreText = NodeString(vod, "vod_score");
+            if (double.TryParse(scoreText, System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var score) && score > 0)
+                metaParts.Add($"{score:0.0} 分");
+            var typeName = NodeString(vod, "type_name");
+            if (typeName.Length > 0) metaParts.Add(typeName);
+            if (!string.IsNullOrWhiteSpace(item.Source)) metaParts.Add(item.Source);
+
+            var description = Text(NodeString(vod, "vod_content"));
+            if (description.Length == 0) description = Text(NodeString(vod, "vod_blurb"));
+            if (description.Length == 0) description = item.Note;
+            if (description.Length > 420) description = description[..420] + "…";
+
+            var details = new AnimeDetails
+            {
+                Title = title,
+                Poster = poster,
+                Description = description,
+                Meta = string.Join(" · ", metaParts),
+                Sources = sources,
+            };
+
+            // 优先选带 m3u8 高清直链的线路，其次第一条可用线路。
+            var preferred = sources.FirstOrDefault(s =>
+                s.Episodes.Any(e => e.StreamUrl.Contains(".m3u8", StringComparison.OrdinalIgnoreCase))) ?? sources[0];
+            var episode = preferred.Episodes.FirstOrDefault(e =>
+                e.StreamUrl.Contains(".m3u8", StringComparison.OrdinalIgnoreCase)) ?? preferred.Episodes[0];
+
+            return new AnimePlayback
+            {
+                Title = title,
+                Episode = episode.Name,
+                StreamUrl = episode.StreamUrl,
+                Referer = string.Empty,
+                Source = preferred.Name,
+                Poster = poster,
+                Description = description,
+                Meta = details.Meta,
+                Details = details,
+                SelectedSource = preferred,
+                SelectedEpisode = episode,
+                CatalogItem = item,
+                IsMaccms = true,
+            };
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static List<AnimeSource> ParseMaccmsSources(string playFrom, string playUrl)
+    {
+        var sources = new List<AnimeSource>();
+        if (string.IsNullOrWhiteSpace(playUrl)) return sources;
+
+        var lineNames = (playFrom ?? string.Empty).Split("$$$", StringSplitOptions.None);
+        var lineUrls = playUrl.Split("$$$", StringSplitOptions.None);
+        var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var line = 0; line < lineUrls.Length; line++)
+        {
+            var episodes = new List<AnimeEpisode>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var part in lineUrls[line].Split('#'))
+            {
+                var segment = part.Trim();
+                if (segment.Length == 0) continue;
+                var name = string.Empty;
+                var link = segment;
+                var dollar = segment.IndexOf('$');
+                if (dollar > 0 && segment[(dollar + 1)..].TrimStart().StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                {
+                    name = segment[..dollar].Trim();
+                    link = segment[(dollar + 1)..].Trim();
+                }
+                link = link.Replace("\\/", "/", StringComparison.Ordinal);
+                if (!link.StartsWith("http", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!MediaPattern.IsMatch(link)) continue;
+                if (!seen.Add(link)) continue;
+
+                name = CleanLabel(name);
+                if (name.Length == 0) name = $"第 {episodes.Count + 1} 集";
+                if (name.Length > 32) name = name[..32];
+                episodes.Add(new AnimeEpisode
+                {
+                    Name = name,
+                    PageUrl = string.Empty,
+                    Order = episodes.Count + 1,
+                    StreamUrl = link,
+                });
+            }
+            if (episodes.Count == 0) continue;
+
+            var rawName = line < lineNames.Length ? lineNames[line] : string.Empty;
+            var friendly = MaccmsLineName(rawName, line + 1);
+            var unique = friendly;
+            for (var suffix = 2; !usedNames.Add(unique); suffix++) unique = $"{friendly} {suffix}";
+            sources.Add(new AnimeSource { Name = unique, Episodes = episodes });
+        }
+        return sources;
+    }
+
+    /// <summary>把 MacCMS 的线路代号（lzm3u8 / wjm3u8 / modum3u8 …）换成用户看得懂的名字。</summary>
+    private static string MaccmsLineName(string raw, int ordinal)
+    {
+        var key = (raw ?? string.Empty).Trim().ToLowerInvariant();
+        if (key.Length == 0) return $"线路 {ordinal}";
+        if (key.Contains("wjm3u8") || key.Contains("wujin")) return "无尽线路";
+        if (key.Contains("lzm3u8") || key.Contains("liangzi")) return "量子线路";
+        if (key.Contains("modum3u8") || key.Contains("mdzy")) return "魔都线路";
+        if (key.Contains("zuidam3u8") || key.Contains("zdm3u8") || key.Contains("zuida")) return "最大线路";
+        if (key.Contains("hnm3u8") || key.Contains("hongniu")) return "红牛线路";
+        if (key.Contains("jinying") || key.Contains("jym3u8")) return "金鹰线路";
+        if (key.Contains("360")) return "360线路";
+        if (key.Contains("hym3u8") || key.Contains("huya")) return "虎牙线路";
+        if (key.Contains("nnm3u8") || key.Contains("niuniu")) return "牛牛线路";
+        if (key.Contains("m3u8")) return $"高清线路 {ordinal}";
+        return raw!.Trim().Length > 12 ? $"线路 {ordinal}" : raw.Trim();
+    }
+
+    private static string NodeString(JsonElement node, string name)
+    {
+        if (!node.TryGetProperty(name, out var value)) return string.Empty;
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => (value.GetString() ?? string.Empty).Trim(),
+            JsonValueKind.Number => value.ToString().Trim(),
+            _ => string.Empty,
+        };
     }
 
     /// <summary>

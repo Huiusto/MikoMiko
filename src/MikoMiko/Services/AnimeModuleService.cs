@@ -77,6 +77,15 @@ public sealed class AnimeBuiltinItem
     public string Kind { get; set; } = "动漫";
     public string Region { get; set; } = "其他";
     public string Cover { get; set; } = string.Empty;
+
+    /// <summary>MacCMS 采集接口根；配合 vodId 点击时直接走 ids 接口取线路与选集。</summary>
+    public string Api { get; set; } = string.Empty;
+
+    /// <summary>MacCMS 片库里的 vod_id。</summary>
+    public string VodId { get; set; } = string.Empty;
+
+    /// <summary>题材关键词（风格筛选用）。</summary>
+    public string Genre { get; set; } = string.Empty;
 }
 
 /// <summary>随模块包下发的内置片单（内置番剧目录）。</summary>

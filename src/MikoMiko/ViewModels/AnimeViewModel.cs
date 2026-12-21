@@ -42,7 +42,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         Categories.Add(new ChoiceOption("all", "综合", "⊕"));
         Categories.Add(new ChoiceOption("update", "今日更新", "↻"));
         Categories.Add(new ChoiceOption("hot", "热榜", "♨"));
-        Categories.Add(new ChoiceOption("news", "资讯", "▤"));
+        Categories.Add(new ChoiceOption("doc", "纪录片", "▤"));
         Categories[0].IsSelected = true;
         InitFilters();
         _follows.Changed += RefreshWatchlist;
@@ -116,13 +116,14 @@ public sealed partial class AnimeViewModel : ObservableObject
                      new ChoiceOption("short", "短剧"),
                      new ChoiceOption("anime", "动漫"),
                      new ChoiceOption("jp-anime", "日漫"),
-                     new ChoiceOption("jp-kr-comic", "日韩漫画"),
                      new ChoiceOption("cn-anime", "国漫"),
                      new ChoiceOption("west-anime", "欧美动漫"),
                      new ChoiceOption("other-anime", "其他动漫"),
                      new ChoiceOption("anime-movie", "动漫电影"),
                      new ChoiceOption("hk-mo-tw-anime", "中国港澳台动漫"),
+                     new ChoiceOption("comic", "漫剧"),
                      new ChoiceOption("variety", "综艺"),
+                     new ChoiceOption("doc", "纪录片"),
                  })
             FeedFilters.Add(option);
         FeedFilters[0].IsSelected = true;
@@ -163,7 +164,7 @@ public sealed partial class AnimeViewModel : ObservableObject
     [ObservableProperty] private bool _showBarPercent;
     [ObservableProperty] private bool _isUninstallConfirmOpen;
     [ObservableProperty] private string _heroTitle = "追番 / 影视";
-    [ObservableProperty] private string _heroMeta = "樱花动漫、樱花TV、PIDEC、B 站等十一个站点，片库直连公开列表，全部在软件内播放";
+    [ObservableProperty] private string _heroMeta = "无尽、量子、红牛、金鹰等九大采集源，加上樱花动漫、樱花TV、电影先生等站点，片库直连公开列表，全部在软件内播放";
 
     private string _categoryKey = "home";
     private string _typeKey = "all";
@@ -234,6 +235,16 @@ public sealed partial class AnimeViewModel : ObservableObject
                 var coverPath = Path.Combine(_module.Root, entry.Cover.Replace('/', Path.DirectorySeparatorChar));
                 if (File.Exists(coverPath)) poster = new Uri(coverPath).AbsoluteUri;
             }
+            var apiBase = entry.Api;
+            var vodId = entry.VodId;
+            if (string.IsNullOrWhiteSpace(apiBase) || string.IsNullOrWhiteSpace(vodId))
+            {
+                if (AnimeCatalogService.TryParseMaccmsUrl(entry.Url, out var parsedApi, out var parsedId))
+                {
+                    apiBase = parsedApi;
+                    vodId = parsedId;
+                }
+            }
             list.Add(new AnimeItem
             {
                 Title = entry.Title,
@@ -244,6 +255,9 @@ public sealed partial class AnimeViewModel : ObservableObject
                 Note = entry.Note,
                 Kind = string.IsNullOrWhiteSpace(entry.Kind) ? "动漫" : entry.Kind,
                 Region = string.IsNullOrWhiteSpace(entry.Region) ? "其他" : entry.Region,
+                ApiBase = apiBase,
+                VodId = vodId,
+                Genre = entry.Genre,
             });
         }
         return list;
@@ -283,9 +297,9 @@ public sealed partial class AnimeViewModel : ObservableObject
             }
             ApplyFilter();
             StatusText = usedBuiltin
-                ? "站点暂时没有返回内容，先用模块内置片单顶上 (´･ω･`)"
+                ? "站点暂时没有返回内容，已先切换到模块内置片单。"
                 : items.Count == 0
-                    ? "数据源暂时没有返回内容，稍后点右下角刷新试试 (｡•́︿•̀｡)"
+                    ? "数据源暂时没有返回内容，请稍后点击右下角刷新。"
                     : string.Empty;
         }
         catch (OperationCanceledException)
@@ -298,7 +312,7 @@ public sealed partial class AnimeViewModel : ObservableObject
             _baseItems = _homeItems;
             ApplyFilter();
             StatusText = _homeItems.Count > 0
-                ? "数据源暂时连不上，先看看模块内置片单吧 (´･ω･`)"
+                ? "数据源暂时连不上，已先切换到模块内置片单。"
                 : "数据源连接失败，请稍后重试。";
         }
         finally
@@ -338,9 +352,24 @@ public sealed partial class AnimeViewModel : ObservableObject
 
         IEnumerable<AnimeItem> query = _baseItems;
 
+        // 侧栏分类：真正按地区 / 类型 / 更新状态 / 评分筛选，而不是只换标题。
+        query = _categoryKey switch
+        {
+            "cn" => query.Where(i => i.Region is "国产" or "中国大陆"),
+            "jp" => query.Where(i => i.Region is "日本" or "日韩"),
+            "us" => query.Where(i => i.Region is "欧美" or "美国"),
+            "hk" => query.Where(i => i.Region is "港台"),
+            "oversea" => query.Where(i => i.Region is "海外" or "其他"),
+            "anime" => query.Where(i => i.Kind is "动漫" or "动画"),
+            "doc" => query.Where(i => i.Kind == "纪录片"),
+            "update" => query.Where(i => LooksRecentlyUpdated(i.Note)),
+            _ => query,
+        };
+
         if (_typeKey == "anime") query = query.Where(i => i.Kind is "动漫" or "动画");
         else if (_typeKey == "movie") query = query.Where(i => i.Kind is "电影" or "影视");
         else if (_typeKey == "tv") query = query.Where(i => i.Kind is "电视剧" or "剧集");
+        else if (_typeKey == "short") query = query.Where(i => i.Kind == "短剧");
         else if (_typeKey == "doc") query = query.Where(i => i.Kind == "纪录片");
         else if (_typeKey == "variety") query = query.Where(i => i.Kind == "综艺");
 
@@ -353,7 +382,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         {
             var keyword = GenreKeyword(_genreKey);
             if (keyword.Length > 0)
-                query = query.Where(i => (i.Title + " " + i.Note).Contains(keyword, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(i => (i.Title + " " + i.Note + " " + i.Genre).Contains(keyword, StringComparison.OrdinalIgnoreCase));
         }
 
         query = _sortKey switch
@@ -361,11 +390,14 @@ public sealed partial class AnimeViewModel : ObservableObject
             "update" => query.OrderByDescending(i => LooksRecentlyUpdated(i.Note)).ThenByDescending(i => EpisodeNumber(i.Note)),
             "play" => query.OrderByDescending(i => EpisodeNumber(i.Note)),
             "follow" => query.OrderByDescending(i => i.Note.Length).ThenByDescending(i => EpisodeNumber(i.Note)),
-            "rating" => query.OrderByDescending(i => StableScore(i.Title)),
-            _ => query.OrderBy(_ => Random.Shared.Next()),
+            "rating" => query.OrderByDescending(i => i.Score).ThenByDescending(i => StableScore(i.Title)),
+            // 热榜：接口给了评分的按评分排，没评分的按集数热度兜底。
+            _ => _categoryKey == "hot"
+                ? query.OrderByDescending(i => i.Score).ThenByDescending(i => EpisodeNumber(i.Note))
+                : query.OrderBy(_ => Random.Shared.Next()),
         };
 
-        var list = query.Take(180).ToList();
+        var list = query.Take(240).ToList();
         Items.Clear();
         foreach (var item in list) Items.Add(item);
         IsEmpty = list.Count == 0;
@@ -497,7 +529,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         DownloadPercentText = $"{percent:0}%";
         DownloadFillWidth = Math.Round(BarTrackWidth * percent / 100.0, 1);
         ShowBarPercent = percent >= 15;
-        DownloadStageText = percent >= 100 ? "马上就好，正在整理片单 (๑•̀ㅂ•́)و✧"
+        DownloadStageText = percent >= 100 ? "马上就好，正在整理片单…"
             : percent >= 90 ? "正在校验模块资源…"
             : percent >= 68 ? "正在解压模块资源…"
             : percent >= 3 ? $"正在下载模块资源… {percent:0}%"
@@ -526,7 +558,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         }
         catch
         {
-            StatusText = "模块下载没成功，检查一下网络再点一次大按钮试试 (｡•́︿•̀｡)";
+            StatusText = "模块下载没成功，请检查网络后再试一次。";
             DownloadStageText = string.Empty;
         }
         finally
@@ -656,7 +688,7 @@ public sealed partial class AnimeViewModel : ObservableObject
             ResetFeedSelection();
             ApplyFilter();
             StatusText = merged.Count == 0
-                ? "各站点都没有搜到相关作品，换个关键词试试 (´･ω･`)"
+                ? "各站点都没有搜到相关作品，换个关键词试试。"
                 : $"已从站点同步 {merged.Count} 部作品";
         }
         catch (OperationCanceledException)
@@ -744,6 +776,7 @@ public sealed partial class AnimeViewModel : ObservableObject
             "update" => "今日更新",
             "hot" => "热榜",
             "news" => "影视资讯",
+            "doc" => "纪录片精选",
             "cn" => "国产精选",
             "jp" => "日韩精选",
             "us" => "欧美精选",
@@ -792,8 +825,8 @@ public sealed partial class AnimeViewModel : ObservableObject
             _baseItems = BuildBuiltinItems();
             ApplyFilter();
             StatusText = _baseItems.Count == 0
-                ? "模块里还没有内置片单，点右下角刷新试试 (´･ω･`)"
-                : "来自模块随包下发的 catalog/builtin.json，封面也是模块自带的 (๑•̀ㅂ•́)و✧";
+                ? "模块里还没有内置片单，请稍后刷新重试。"
+                : $"内置片单共 {_baseItems.Count} 部，离线也可以浏览。";
             return;
         }
 
@@ -835,7 +868,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         }
         catch
         {
-            if (!cts.IsCancellationRequested) StatusText = "片库同步失败，请检查网络后再刷新试试 (｡•́︿•̀｡)";
+            if (!cts.IsCancellationRequested) StatusText = "片库同步失败，请检查网络后重试。";
         }
         finally
         {
@@ -878,7 +911,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         _genreKey = option.Key;
         MarkSelected(GenreFilters, option);
         ApplyFilter();
-        if (IsMorePage && !IsSearching) await ReloadFilteredPoolAsync();
+        if (IsMorePage && !IsSearching && _feedKey == "all") await ReloadFilteredPoolAsync();
     }
 
     /// <summary>选中类型 / 风格时重新访问一次数据源，而不是只在旧缓存里筛选。</summary>
@@ -951,7 +984,7 @@ public sealed partial class AnimeViewModel : ObservableObject
 
         var playable = _module.Providers
             .Where(provider => !string.Equals(provider.Name, item.Source, StringComparison.Ordinal))
-            .Where(provider => provider.Parser is "module-poster" or "stui" or "manmankan" or "generic" or "mhys")
+            .Where(provider => provider.Parser is "maccms" or "module-poster" or "stui" or "manmankan" or "generic" or "mhys")
             .Where(provider => !string.IsNullOrWhiteSpace(provider.Search))
             .ToList();
         if (playable.Count == 0) return null;

@@ -1,45 +1,20 @@
-MikoMiko 追番/影视模块 1.5.0  (｡･ω･｡)ﾉ♡
-==========================================
+MikoMiko 追番/影视模块 1.6.0
+更新日期：2026-12-21
 
-本模块是 MikoMiko 的可选独立模块：首页「追番/影视」页签默认处于「未下载」状态，
-点一下下载页的大按钮即可获取本模块包（优先从当前版本 Release 资产
-MikoMiko-AnimeModule.zip 下载，取不到时回退到安装目录随包附带的 anime-module.zip），
-安装到应用数据目录 modules\anime；在追番/影视内容页右上角「卸载追番/影视」并确认后，
-只删除该模块目录，回到下载页，不影响软件本体和其他功能。
+一、模块里有什么
+1. manifest.json：数据源与分类片库配置（LibreTV 式聚合配置）。
+   数据源共 15 个：6 个站点首页 + 9 个 MacCMS 公开采集接口（无尽资源、魔都资源、最大资源、红牛资源、金鹰资源、360资源、虎牙资源、牛牛资源、量子资源），其中 9 个支持关键词搜索。
+   分类片库共 13 个：电影(78)、电视剧(74)、短剧(55)、动漫(62)、日漫(11)、国漫(12)、欧美动漫(11)、其他动漫(11)、动漫电影(11)、中国港澳台动漫(10)、漫剧(9)、综艺(37)、纪录片(9)。
+2. rules/：Kazumi Plugin 风格的站点规则源，每个数据源一份，写明 baseURL / searchURL / 章节规则与解析器类型。
+   parser=maccms 的规则走 MacCMS V10 JSON 接口（ac=videolist）：列表取 list[]，点开取 vod_play_from / vod_play_url 得到多线路与每集直链。
+3. catalog/builtin.json：内置片单 128 部，按 10 个分类分布（cn-anime、jp-anime、west-anime、anime-movie、movie、tv、doc、variety、short、comic），每个条目记录了采集接口地址与 vod_id，点击时实时取线路与选集。
+4. covers/：内置片单的自绘封面（模块原创，不含任何第三方海报图）。
+5. sources/subscription.json：同一批数据源按 LibreTV SourceList 格式导出的可移植清单，方便对照与二次整理。
 
-模块包结构（参考 LibreSpark/LibreTV 的聚合配置与 Predidit/Kazumi 的规则源/资源包思路）
---------------------------------------------------------------------------
-manifest.json             模块清单：数据源 providers[] 与分类片库 categories[]
-                          （相当于 LibreTV 的源聚合配置，MikoMiko 运行时以它为准）
-sources/subscription.json LibreTV-SourceList 兼容格式的数据源订阅导出
-                          （name + sources[{key,name,url,detail,...}]），便于对照/二次整理
-rules/*.json              Kazumi Plugin 风格的站点规则源（api/type/name/version/
-                          baseURL/searchURL/searchMode/searchList/searchName/
-                          searchResult/chapterRoads/chapterResult/referer/userAgent …）
-                          运行时由 AnimeModuleService.LoadRules() 读取，用规则里的
-                          baseURL / searchURL 覆盖对应站点的首页与搜索模板
-catalog/builtin.json      内置番剧目录：14 条指向站点公开详情页的番剧条目，
-                          内容页在站点失联/离线时用这份片单兜底，也可在
-                          「查看全部 → 片库 → 编辑精选」里单独浏览
-covers/*.png              内置片单的自绘封面（原创渐变卡片，不含第三方海报）
-README.txt                本说明
+二、怎么用
+- 追番/影视页右上角可卸载模块，卸载只删除模块自己的目录（数据源配置、规则源、内置片单和封面），软件本体不受影响。
+- 打开任意作品进入播放页后可以追剧、换线路、选集；追剧列表保存在软件数据目录的 anime-follows.json。
 
-数据源站点（与 manifest.json 一致）
-----------------------------------
-- 樱花动漫1：https://www.zhuidm.net/
-- 樱花动漫2：https://yinghdm.org.cn/
-- 樱花TV：https://www.yhdmtv.cc/
-- PIDEC：https://superpix.com.cn/
-- 南瓜电影：https://v.vcinema.cn/
-- 七猫视频：https://milace.cn/
-- 电影先生：https://silidm.com/
-- 漫漫看：https://www.manmankan.com/
-- 麻花影视：https://mh-ys.cc/
-- 哔哩哔哩：https://www.bilibili.com/
-- 腾讯视频：https://v.qq.com/
-
-版权说明
---------
-本模块只包含配置、规则与自绘封面，不内置任何视频流、也不盗用受版权保护的影视资源；
-所有播放都实时解析对应站点的公开页面，并在 MikoMiko 软件内播放。
-第三方站点内容版权归原站点与权利人所有，本模块仅提供聚合与播放入口。
+三、说明
+- 模块只读取公开页面与公开接口，不提交任何账号信息，也不在软件内展示站点网页广告。
+- 第三方站点地址可能变化或临时不可用，可在 rules/ 里改 baseURL / searchURL 后重新打包，或等下一次模块更新。

@@ -21,6 +21,8 @@ public sealed partial class MineViewModel : ObservableObject
     private readonly Action<FeedItem>? _openPost;
     private readonly Action<UserCollectionItem>? _openCollection;
     private DispatcherTimer? _pollTimer;
+    private DispatcherTimer? _smsTimer;
+    private int _smsCountdown;
     private string _ticket = string.Empty;
 
     public MineViewModel(ContentService content, AppSettings settings, Action<FeedItem>? openPost = null,
@@ -100,6 +102,13 @@ public sealed partial class MineViewModel : ObservableObject
     [ObservableProperty] private bool _isQrOpen;
     [ObservableProperty] private ImageSource? _qrImage;
     [ObservableProperty] private string _loginStatus = string.Empty;
+        [ObservableProperty] private bool _isPhoneLoginOpen;
+        [ObservableProperty] private string _phoneInput = string.Empty;
+        [ObservableProperty] private string _smsCodeInput = string.Empty;
+        [ObservableProperty] private string _phoneStatus = string.Empty;
+        [ObservableProperty] private string _smsButtonText = "获取验证码";
+        [ObservableProperty] private bool _isSmsBusy;
+        [ObservableProperty] private bool _isPhoneLoginBusy;
     [ObservableProperty] private ImageSource? _backgroundImage;
     [ObservableProperty] private GameAccount? _selectedGame;
     [ObservableProperty] private bool _isGameDetailOpen;
@@ -573,10 +582,162 @@ public sealed partial class MineViewModel : ObservableObject
         }
     }
 
+    // ---------------------------------------------------------------- 手机号验证码登录
+
+    public bool CanSendSms => _smsCountdown <= 0 && !IsSmsBusy;
+
+    partial void OnIsSmsBusyChanged(bool value) => SendPhoneSmsCommand.NotifyCanExecuteChanged();
+
+    private static bool IsMobileNumber(string phone)
+    {
+        if (phone.Length != 11 || phone[0] != '1' || phone[1] < '3' || phone[1] > '9') return false;
+        foreach (var ch in phone)
+            if (ch < '0' || ch > '9') return false;
+        return true;
+    }
+
+    [RelayCommand]
+    private void TogglePhoneLogin()
+    {
+        IsPhoneLoginOpen = !IsPhoneLoginOpen;
+        PhoneStatus = string.Empty;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSendSms))]
+    private async Task SendPhoneSmsAsync()
+    {
+        var phone = PhoneInput.Trim();
+        if (!IsMobileNumber(phone))
+        {
+            PhoneStatus = "请输入正确的 11 位手机号";
+            return;
+        }
+
+        IsSmsBusy = true;
+        PhoneStatus = "正在发送验证码…";
+        try
+        {
+            var result = await HoyoAccountService.SendLoginCaptchaAsync(phone);
+            PhoneStatus = result.Message;
+            if (result.Ok) StartSmsCountdown(result.Countdown > 0 ? result.Countdown : 60);
+        }
+        catch (Exception ex)
+        {
+            PhoneStatus = $"发送失败：{ex.Message}";
+        }
+        finally
+        {
+            IsSmsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task PhoneLoginAsync()
+    {
+        if (IsPhoneLoginBusy) return;
+        var phone = PhoneInput.Trim();
+        var code = SmsCodeInput.Trim();
+        if (!IsMobileNumber(phone))
+        {
+            PhoneStatus = "请输入正确的 11 位手机号";
+            return;
+        }
+        if (code.Length < 4)
+        {
+            PhoneStatus = "请输入短信验证码";
+            return;
+        }
+
+        IsPhoneLoginBusy = true;
+        PhoneStatus = "正在登录…";
+        try
+        {
+            var (ok, message, cookie) = await HoyoAccountService.LoginByMobileCaptchaAsync(phone, code);
+            if (!ok || string.IsNullOrWhiteSpace(cookie))
+            {
+                PhoneStatus = message;
+                return;
+            }
+
+            PhoneStatus = "登录成功，正在校验登录态…";
+            var check = await _login.ValidateCookieAsync(cookie);
+            if (!check.Ok)
+            {
+                PhoneStatus = $"登录校验失败：{check.Message}";
+                return;
+            }
+
+            var add = await HoyoAccountService.AddByLoginCookieAsync(cookie);
+            if (!add.ok)
+            {
+                PhoneStatus = add.message;
+                return;
+            }
+
+            HoyoAccountService.SetActive(add.uid);
+            _settings.Cookie = cookie;
+            if (!string.IsNullOrWhiteSpace(add.nickname)) _settings.Nickname = add.nickname;
+            if (!string.IsNullOrWhiteSpace(add.avatar)) _settings.Avatar = add.avatar;
+            _content.RebuildApi();
+            StopPolling();
+            StopSmsCountdown();
+            IsQrOpen = false;
+            IsPhoneLoginOpen = false;
+            SmsCodeInput = string.Empty;
+            PhoneStatus = string.Empty;
+            IsLoggedIn = true;
+            BindStatus = "登录成功，已同步米游社账号";
+            await SyncUserAsync();
+            RememberActiveAccount();
+        }
+        catch (Exception ex)
+        {
+            PhoneStatus = $"登录失败：{ex.Message}";
+        }
+        finally
+        {
+            IsPhoneLoginBusy = false;
+        }
+    }
+
+    private void StartSmsCountdown(int seconds)
+    {
+        StopSmsCountdown();
+        _smsCountdown = seconds;
+        SmsButtonText = $"{_smsCountdown}s 后重发";
+        _smsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _smsTimer.Tick += (_, _) =>
+        {
+            _smsCountdown--;
+            if (_smsCountdown <= 0)
+            {
+                StopSmsCountdown();
+                SmsButtonText = "获取验证码";
+                return;
+            }
+            SmsButtonText = $"{_smsCountdown}s 后重发";
+        };
+        _smsTimer.Start();
+        SendPhoneSmsCommand.NotifyCanExecuteChanged();
+    }
+
+    private void StopSmsCountdown()
+    {
+        _smsTimer?.Stop();
+        _smsTimer = null;
+        _smsCountdown = 0;
+        SendPhoneSmsCommand.NotifyCanExecuteChanged();
+    }
+
     [RelayCommand]
     private void Unbind()
     {
         StopPolling();
+        StopSmsCountdown();
+        SmsButtonText = "获取验证码";
+        IsPhoneLoginOpen = false;
+        PhoneStatus = string.Empty;
+        SmsCodeInput = string.Empty;
         _settings.Cookie = string.Empty;
         _content.RebuildApi();
         ResetGuest();

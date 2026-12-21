@@ -612,6 +612,165 @@ public static class HoyoAccountService
         return "";
     }
 
+    // ---------- 手机验证码登录（对齐官网 user.mihoyo.com/login-platform 的短信登录流程） ----------
+    // 1) 发送验证码：POST passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createLoginCaptcha
+    //    body { mobile: RSA(mobile), area_code: RSA("+86") }，data 返回 countdown / sent_new。
+    // 2) 验证码登录：POST passport-api.mihoyo.com/account/ma-cn-passport/web/loginByMobileCaptcha
+    //    请求头带 x-rpc-source: v2.webLogin，body { mobile: RSA(mobile), area_code: RSA("+86"), captcha }；
+    //    成功后把 data.user_info / data.token 与 Set-Cookie 交给与扫码相同的 Cookie 组装逻辑。
+    // 3) 风控：响应头 x-rpc-aigis 非空表示要先在官网完成极验图形验证（retcode -3101），这时短信不会发出。
+    private const string WebSdkVersion = "2.60.2";
+    private const string WebLoginUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    private const string LoginPlatformRsaKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDDvekdPMHN3AYhm/vktJT+YJr7cI5DcsNKqdsx5DZX0gDuWFuIjzdwButrIYPNmRJ1G8ybDIF7oDW2eEpm5sMbL9zs9ExXCdvqrn51qELbqj0XxtMTIpaCHFSI50PfPpTFV9Xt/hmyVwokoOXFlAEgCn+QCgGs52bFoYMtyi+xEQIDAQAB";
+    private static readonly Lazy<RSA> LoginPlatformRsa = new(() =>
+    {
+        var rsa = RSA.Create();
+        rsa.ImportSubjectPublicKeyInfo(Convert.FromBase64String(LoginPlatformRsaKey), out _);
+        return rsa;
+    });
+    private static readonly string WebDeviceFp = Convert.ToHexString(RandomNumberGenerator.GetBytes(7)).ToLowerInvariant();
+
+    /// <summary>手机验证码登录结果。NeedVerify 表示米哈游要求先完成极验图形验证。</summary>
+    public sealed record SmsSendResult(bool Ok, string Message, int Countdown, bool NeedVerify);
+
+    private static string EncryptLoginField(string value)
+    {
+        var bytes = Encoding.UTF8.GetBytes(value);
+        lock (LoginPlatformRsa)
+            return Convert.ToBase64String(LoginPlatformRsa.Value.Encrypt(bytes, RSAEncryptionPadding.Pkcs1));
+    }
+
+    private static bool IsValidMobile(string mobile)
+    {
+        if (mobile.Length != 11 || mobile[0] != '1' || mobile[1] < '3' || mobile[1] > '9') return false;
+        foreach (var ch in mobile)
+            if (ch < '0' || ch > '9') return false;
+        return true;
+    }
+
+    private static Dictionary<string, string> BuildWebLoginHeaders() => new()
+    {
+        ["user-agent"] = WebLoginUa,
+        ["accept"] = "application/json, text/plain, */*",
+        ["accept-language"] = "zh-CN,zh;q=0.9",
+        ["referer"] = "https://user.mihoyo.com/",
+        ["origin"] = "https://user.mihoyo.com",
+        ["x-rpc-app_id"] = AppId,
+        ["x-rpc-client_type"] = "4",
+        ["x-rpc-game_biz"] = "bbs_cn",
+        ["x-rpc-sdk_version"] = WebSdkVersion,
+        ["x-rpc-device_id"] = DeviceId,
+        ["x-rpc-device_fp"] = WebDeviceFp,
+        ["x-rpc-device_model"] = Uri.EscapeDataString("Chrome 124"),
+        ["x-rpc-device_name"] = Uri.EscapeDataString("Chrome"),
+        ["x-rpc-device_os"] = Uri.EscapeDataString("Windows 10"),
+        ["x-rpc-lifecycle_id"] = LifecycleId,
+        ["x-rpc-mi_referrer"] = "https://user.mihoyo.com/",
+    };
+
+    private static string DescribeWebLoginError(ApiResponse api, bool sending)
+    {
+        var verify = !string.IsNullOrEmpty(api.Aigis);
+        switch (api.Retcode)
+        {
+            case -3101:
+            case -3102:
+                return verify
+                    ? $"发送失败（{api.Retcode}）：米哈游风控要求先完成极验图形验证，验证码没有发出。请稍后重试，或改用扫码 / Cookie 登录。"
+                    : $"{api.Message}（{api.Retcode}），请稍后再试。";
+            case -3008:
+                return "手机号格式错误（-3008），请检查后重试。";
+            default:
+                if (verify)
+                    return (sending ? "发送失败：" : "登录失败：") + $"触发米哈游安全验证（{api.Message}，{api.Retcode}），请稍后重试或改用扫码 / Cookie 登录。";
+                return string.IsNullOrWhiteSpace(api.Message) ? $"请求失败（{api.Retcode}）" : $"{api.Message}（{api.Retcode}）";
+        }
+    }
+
+    /// <summary>发送手机登录验证码（官网 createLoginCaptcha 接口）。</summary>
+    public static async Task<SmsSendResult> SendLoginCaptchaAsync(string mobile)
+    {
+        mobile = (mobile ?? "").Trim();
+        if (!IsValidMobile(mobile)) return new SmsSendResult(false, "请输入正确的 11 位手机号。", 0, false);
+        var body = JsonSerializer.Serialize(new
+        {
+            mobile = EncryptLoginField(mobile),
+            area_code = EncryptLoginField("+86"),
+        });
+        var api = await MiHoYoHttp.SendWithHeadersAsync("POST",
+            "https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createLoginCaptcha", body, BuildWebLoginHeaders());
+        if (api.Retcode != 0)
+            return new SmsSendResult(false, DescribeWebLoginError(api, sending: true), 0, !string.IsNullOrEmpty(api.Aigis));
+
+        var countdown = 60;
+        var sentNew = true;
+        if (api.Data is { } data)
+        {
+            if (int.TryParse(data.GetProp("countdown"), out var seconds) && seconds > 0) countdown = seconds;
+            var sentText = data.GetProp("sent_new");
+            if (string.Equals(sentText, "false", StringComparison.OrdinalIgnoreCase) || sentText == "0") sentNew = false;
+        }
+        return new SmsSendResult(true,
+            sentNew ? "验证码已发送，请查看手机短信。" : "验证码刚刚已经发过，请查看短信；倒计时结束后可以重新获取。",
+            countdown, false);
+    }
+
+    /// <summary>用手机号 + 短信验证码登录（官网 loginByMobileCaptcha 接口），成功返回可直接入库的 Cookie。</summary>
+    public static async Task<(bool ok, string message, string? cookie)> LoginByMobileCaptchaAsync(string mobile, string captcha)
+    {
+        mobile = (mobile ?? "").Trim();
+        captcha = (captcha ?? "").Trim();
+        if (!IsValidMobile(mobile)) return (false, "请输入正确的 11 位手机号。", null);
+        if (captcha.Length is < 4 or > 8) return (false, "请输入短信里的验证码。", null);
+
+        var body = JsonSerializer.Serialize(new
+        {
+            mobile = EncryptLoginField(mobile),
+            area_code = EncryptLoginField("+86"),
+            captcha,
+        });
+        var headers = BuildWebLoginHeaders();
+        headers["x-rpc-source"] = "v2.webLogin";
+        var api = await MiHoYoHttp.SendWithHeadersAsync("POST",
+            "https://passport-api.mihoyo.com/account/ma-cn-passport/web/loginByMobileCaptcha", body, headers);
+        if (api.Retcode != 0)
+            return (false, DescribeWebLoginError(api, sending: false), null);
+
+        // 与扫码一致：优先走 data.user_info + data.token(s) 的换票逻辑拿完整 Cookie。
+        if (api.Data is { } data)
+        {
+            var built = await BuildCookieFromLoginDataAsync(data, api.SetCookies);
+            if (built.ok && !string.IsNullOrEmpty(built.cookie)) return built;
+        }
+
+        // 兜底：网页版直接在 Set-Cookie 下发 cookie_token_v2 / ltoken_v2 时，用它们拼登录 Cookie。
+        var cookies = ParseSetCookies(api.SetCookies);
+        var aid = MapGet(cookies, "account_id_v2", "ltuid_v2", "account_id", "ltuid", "stuid");
+        var mid = MapGet(cookies, "account_mid_v2", "ltmid_v2", "mid");
+        var cookieToken = MapGet(cookies, "cookie_token_v2", "cookie_token");
+        var ltoken = MapGet(cookies, "ltoken_v2", "ltoken");
+        if (!string.IsNullOrEmpty(aid) && IsValidToken(cookieToken) && IsValidToken(ltoken))
+        {
+            var accountName = MapGet(cookies, "account_name");
+            var cookie = AssembleCookie(aid, mid, "", ltoken, cookieToken, accountName, MapGet(cookies, "stoken_v2"));
+            return (true, "登录成功", cookie);
+        }
+        return (false, "登录响应里没有找到登录凭证，请重试。", null);
+    }
+
+    /// <summary>把手机验证码登录拿到的 Cookie 校验并保存为当前账号（与切换账号 / 每日任务共用）。</summary>
+    public static async Task<(bool ok, string message, string nickname, string uid, string avatar)> AddByLoginCookieAsync(string rawCookie)
+    {
+        var cookie = NormalizeCookie(rawCookie);
+        if (string.IsNullOrEmpty(cookie)) return (false, "登录凭证为空，请重试。", "", "", "");
+        var check = await new MiHoYoLoginService().ValidateCookieAsync(cookie);
+        if (!check.Ok) return (false, $"登录态校验失败：{check.Message}", "", "", "");
+        var identity = await ResolveIdentityAsync(cookie);
+        if (string.IsNullOrEmpty(identity.uid))
+            return (false, "登录态校验失败，请重试。", "", "", "");
+        AddOrUpdate(cookie, identity.nickname, identity.uid, identity.avatar);
+        return (true, "账号已添加", identity.nickname, identity.uid, identity.avatar);
+    }
     // ---------- Cookie 登录 ----------
     public static string NormalizeCookie(string raw)
     {
@@ -642,8 +801,10 @@ public static class HoyoAccountService
     private static async Task<(string nickname, string uid, string avatar)> ResolveIdentityAsync(string cookie)
     {
         var aid = CookieValue(cookie, "account_id");
-        if (string.IsNullOrEmpty(aid)) aid = CookieValue(cookie, "stuid");
+        if (string.IsNullOrEmpty(aid)) aid = CookieValue(cookie, "account_id_v2");
         if (string.IsNullOrEmpty(aid)) aid = CookieValue(cookie, "ltuid");
+        if (string.IsNullOrEmpty(aid)) aid = CookieValue(cookie, "ltuid_v2");
+        if (string.IsNullOrEmpty(aid)) aid = CookieValue(cookie, "stuid");
         try
         {
             var headers = new Dictionary<string, string>

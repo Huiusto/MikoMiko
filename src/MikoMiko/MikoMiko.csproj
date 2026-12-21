@@ -10,7 +10,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
-    <Version>0.1.91</Version>
+    <Version>0.1.92</Version>
     <Product>MikoMiko</Product>
     <AssemblyTitle>MikoMiko</AssemblyTitle>
     <Company>Huiusto</Company>
@@ -53,6 +53,7 @@
     <Resource Include="Assets\Verify\*.html" />
     <Resource Include="Assets\Novel\*.png" />
     <Resource Include="Assets\Icons\Interaction\*.png" />
+    <Resource Include="Assets\Login\*.png" />
   </ItemGroup>
 
   <ItemGroup>

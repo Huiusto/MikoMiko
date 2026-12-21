@@ -13,15 +13,21 @@ namespace MikoMiko.Views;
 public partial class AddAccountWindow : Window
 {
     private DispatcherTimer? _qrTimer;
+    private DispatcherTimer? _smsTimer;
+    private int _smsCountdown;
     private string? _qrTicket;
     private int _qr502Count;
     private string _tab = "qr";
+
+    private static readonly SolidColorBrush ErrorBrush = new(Color.FromRgb(0xC2, 0x41, 0x0C));
+    private static readonly SolidColorBrush OkBrush = new(Color.FromRgb(0x1F, 0x8C, 0x57));
+    private static readonly SolidColorBrush InfoBrush = new(Color.FromRgb(0x71, 0x84, 0x96));
 
     public AddAccountWindow()
     {
         InitializeComponent();
         Loaded += (_, _) => BeginQr();
-        Closed += (_, _) => StopQrTimer();
+        Closed += (_, _) => { StopQrTimer(); StopSmsTimer(); };
     }
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -34,6 +40,7 @@ public partial class AddAccountWindow : Window
     private void BtnTabQr_Click(object sender, RoutedEventArgs e) => SetTab("qr");
     private void BtnTabCookie_Click(object sender, RoutedEventArgs e) => SetTab("cookie");
     private void BtnTabImport_Click(object sender, RoutedEventArgs e) => SetTab("import");
+    private void BtnTabPhone_Click(object sender, RoutedEventArgs e) => SetTab("phone");
 
     private void SetTab(string tab)
     {
@@ -41,10 +48,11 @@ public partial class AddAccountWindow : Window
         PanelQr.Visibility = tab == "qr" ? Visibility.Visible : Visibility.Collapsed;
         PanelCookie.Visibility = tab == "cookie" ? Visibility.Visible : Visibility.Collapsed;
         PanelImport.Visibility = tab == "import" ? Visibility.Visible : Visibility.Collapsed;
+        PanelPhone.Visibility = tab == "phone" ? Visibility.Visible : Visibility.Collapsed;
 
         foreach (var (button, key) in new[]
                  {
-                     (BtnTabQr, "qr"), (BtnTabCookie, "cookie"), (BtnTabImport, "import"),
+                     (BtnTabQr, "qr"), (BtnTabCookie, "cookie"), (BtnTabImport, "import"), (BtnTabPhone, "phone"),
                  })
         {
             var selected = key == tab;
@@ -173,6 +181,124 @@ public partial class AddAccountWindow : Window
         image.EndInit();
         image.Freeze();
         return image;
+    }
+
+    // ---------- 手机号验证码 ----------
+    private static bool IsMobileNumber(string phone)
+    {
+        if (phone.Length != 11 || phone[0] != '1' || phone[1] < '3' || phone[1] > '9') return false;
+        foreach (var ch in phone)
+            if (ch < '0' || ch > '9') return false;
+        return true;
+    }
+
+    private static void SetStatus(System.Windows.Controls.TextBlock target, string text, Brush brush)
+    {
+        target.Foreground = brush;
+        target.Text = text;
+    }
+
+    private async void BtnSendSms_Click(object sender, RoutedEventArgs e)
+    {
+        var phone = TxtPhone.Text.Trim();
+        if (!IsMobileNumber(phone))
+        {
+            SetStatus(TxtPhoneStatus, "请输入正确的 11 位手机号。", ErrorBrush);
+            return;
+        }
+
+        BtnSendSms.IsEnabled = false;
+        SetStatus(TxtPhoneStatus, "正在向米哈游申请短信验证码…", InfoBrush);
+        try
+        {
+            var result = await HoyoAccountService.SendLoginCaptchaAsync(phone);
+            SetStatus(TxtPhoneStatus, result.Message, result.Ok ? OkBrush : ErrorBrush);
+            if (result.Ok) StartSmsTimer(result.Countdown > 0 ? result.Countdown : 60);
+            else BtnSendSms.IsEnabled = true;
+        }
+        catch (Exception ex)
+        {
+            SetStatus(TxtPhoneStatus, $"发送失败：{ex.Message}", ErrorBrush);
+            BtnSendSms.IsEnabled = true;
+        }
+    }
+
+    private void StartSmsTimer(int seconds)
+    {
+        StopSmsTimer();
+        _smsCountdown = seconds;
+        BtnSendSms.IsEnabled = false;
+        BtnSendSms.Content = $"{_smsCountdown}s 后重发";
+        _smsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _smsTimer.Tick += (_, _) =>
+        {
+            _smsCountdown--;
+            if (_smsCountdown <= 0)
+            {
+                StopSmsTimer();
+                BtnSendSms.Content = "获取验证码";
+                return;
+            }
+            BtnSendSms.Content = $"{_smsCountdown}s 后重发";
+        };
+        _smsTimer.Start();
+    }
+
+    private void StopSmsTimer()
+    {
+        _smsTimer?.Stop();
+        _smsTimer = null;
+        _smsCountdown = 0;
+        BtnSendSms.IsEnabled = true;
+    }
+
+    private async void BtnPhoneLogin_Click(object sender, RoutedEventArgs e)
+    {
+        var phone = TxtPhone.Text.Trim();
+        var code = TxtSmsCode.Text.Trim();
+        if (!IsMobileNumber(phone))
+        {
+            SetStatus(TxtPhoneStatus, "请输入正确的 11 位手机号。", ErrorBrush);
+            return;
+        }
+        if (code.Length < 4)
+        {
+            SetStatus(TxtPhoneStatus, "请输入短信验证码。", ErrorBrush);
+            return;
+        }
+
+        BtnPhoneLogin.IsEnabled = false;
+        SetStatus(TxtPhoneStatus, "正在登录…", InfoBrush);
+        try
+        {
+            var (ok, message, cookie) = await HoyoAccountService.LoginByMobileCaptchaAsync(phone, code);
+            if (!ok || string.IsNullOrWhiteSpace(cookie))
+            {
+                SetStatus(TxtPhoneStatus, message, ErrorBrush);
+                return;
+            }
+
+            SetStatus(TxtPhoneStatus, "登录成功，正在读取账号信息…", InfoBrush);
+            var (added, addMessage, nickname, uid, _) = await HoyoAccountService.AddByLoginCookieAsync(cookie);
+            if (!added)
+            {
+                SetStatus(TxtPhoneStatus, addMessage, ErrorBrush);
+                return;
+            }
+
+            HoyoAccountService.SetActive(uid);
+            SetStatus(TxtPhoneStatus, $"已添加 {nickname}（{uid}）", OkBrush);
+            await Task.Delay(600);
+            DialogResult = true;
+        }
+        catch (Exception ex)
+        {
+            SetStatus(TxtPhoneStatus, $"登录失败：{ex.Message}", ErrorBrush);
+        }
+        finally
+        {
+            BtnPhoneLogin.IsEnabled = true;
+        }
     }
 
     // ---------- Cookie ----------

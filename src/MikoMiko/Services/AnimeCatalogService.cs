@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
@@ -17,13 +18,29 @@ public sealed class AnimeItem
     public string Kind { get; init; } = "动漫";
     public string Region { get; init; } = "其他";
 
+    /// <summary>MacCMS 采集接口根地址（如 https://lzizy.net/api.php/provide/vod/），非 MacCMS 条目为空。</summary>
+    public string ApiBase { get; init; } = string.Empty;
+
+    /// <summary>MacCMS 片库里的 vod_id。</summary>
+    public string VodId { get; init; } = string.Empty;
+
+    /// <summary>题材关键词（vod_class，逗号分隔），用于风格筛选。</summary>
+    public string Genre { get; init; } = string.Empty;
+
+    /// <summary>评分（0–10，0 表示接口没给）。</summary>
+    public double Score { get; init; }
+
+    /// <summary>来自 MacCMS JSON 接口的条目：详情、线路、选集都走接口，不再抓 HTML。</summary>
+    public bool IsMaccms => !string.IsNullOrWhiteSpace(ApiBase) && !string.IsNullOrWhiteSpace(VodId);
+
     public string MetaText => string.IsNullOrWhiteSpace(Note) ? Source : $"{Source} · {Note}";
 
-    /// <summary>海报请求的 Referer：多数追番站图床只允许本站页面外链。</summary>
+    /// <summary>海报请求的 Referer：多数追番站图床只允许本站页面外链；MacCMS 图床不带 Referer 更稳。</summary>
     public string PosterReferer
     {
         get
         {
+            if (IsMaccms) return string.Empty;
             try
             {
                 var uri = new Uri(Url);
@@ -62,11 +79,100 @@ public sealed class AnimeCatalogService
         var parseable = providers.Where(p => IsParseable(p) && !string.IsNullOrWhiteSpace(p.Home)).ToList();
         if (parseable.Count == 0) return new List<AnimeItem>();
 
-        var tasks = parseable.Select(provider => FetchProviderAsync(provider.Home, provider, cancellationToken)).ToList();
+        var tasks = parseable.Select(provider => FetchProviderHomeAsync(provider, cancellationToken)).ToList();
         var all = Task.WhenAll(tasks);
         await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(9), cancellationToken)).ConfigureAwait(false);
         var lists = tasks.Select(task => task.IsCompletedSuccessfully ? task.Result : new List<AnimeItem>()).ToList();
         return Merge(parseable, lists);
+    }
+
+    /// <summary>MacCMS 源首页一次拉最新两页（40 条左右），HTML 源照旧只抓首页。</summary>
+    private static async Task<List<AnimeItem>> FetchProviderHomeAsync(AnimeProvider provider,
+        CancellationToken cancellationToken)
+    {
+        if (!IsMaccms(provider)) return await FetchProviderAsync(provider.Home, provider, cancellationToken).ConfigureAwait(false);
+
+        var first = FetchProviderAsync(MaccmsUrl(provider.Home, "ac=videolist&pg=1"), provider, cancellationToken, 40);
+        var second = FetchProviderAsync(MaccmsUrl(provider.Home, "ac=videolist&pg=2"), provider, cancellationToken, 40);
+        var lists = await Task.WhenAll(first, second).ConfigureAwait(false);
+        var items = new List<AnimeItem>(lists[0]);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in items) seen.Add(item.Url);
+        foreach (var item in lists[1])
+        {
+            if (seen.Add(item.Url)) items.Add(item);
+        }
+        return items;
+    }
+
+    private static bool IsMaccms(AnimeProvider provider)
+        => string.Equals(provider.Parser, "maccms", StringComparison.OrdinalIgnoreCase)
+           && !string.IsNullOrWhiteSpace(provider.Home);
+
+    /// <summary>拼 MacCMS 接口地址：Home 是接口根（…/api.php/provide/vod/），query 是 ac=videolist&…。</summary>
+    private static string MaccmsUrl(string apiBase, string query)
+    {
+        apiBase = (apiBase ?? string.Empty).Trim();
+        if (apiBase.Contains('?', StringComparison.Ordinal))
+            return apiBase.TrimEnd('&') + "&" + query.TrimStart('&');
+        return apiBase.TrimEnd('/') + "/?" + query.TrimStart('?', '&');
+    }
+
+    private static string MaccmsApiBase(string url)
+    {
+        var index = url.IndexOf('?', StringComparison.Ordinal);
+        return index > 0 ? url[..index] : url;
+    }
+
+    /// <summary>从 `{api}?ac=videolist&ids=123` 这样的详情地址里还原接口根与 vod_id（老关注记录、内置片单兜底用）。</summary>
+    public static bool TryParseMaccmsUrl(string? url, out string apiBase, out string vodId)
+    {
+        apiBase = string.Empty;
+        vodId = string.Empty;
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        var match = Regex.Match(url, @"^(?<api>https?://[^?#]+)\?(?<q>[^#]*)$", RegexOptions.IgnoreCase);
+        if (!match.Success) return false;
+        var query = match.Groups["q"].Value;
+        if (!Regex.IsMatch(query, @"(?:^|&)ac=videolist(?:&|$)", RegexOptions.IgnoreCase)) return false;
+        var idMatch = Regex.Match(query, @"(?:^|&)ids=(?<id>\d+)", RegexOptions.IgnoreCase);
+        if (!idMatch.Success) return false;
+        apiBase = match.Groups["api"].Value;
+        vodId = idMatch.Groups["id"].Value;
+        return true;
+    }
+
+    /// <summary>MacCMS 的 type_name 归一成软件内的内容类型。</summary>
+    public static string NormalizeMaccmsKind(string typeName)
+    {
+        typeName ??= string.Empty;
+        if (Regex.IsMatch(typeName, "纪录|记录")) return "纪录片";
+        if (Regex.IsMatch(typeName, "综艺")) return "综艺";
+        if (Regex.IsMatch(typeName, "短剧|爽剧")) return "短剧";
+        if (Regex.IsMatch(typeName, "动漫|动画|漫剧|番")) return "动漫";
+        if (Regex.IsMatch(typeName, "剧")) return "电视剧";
+        if (Regex.IsMatch(typeName, "片|电影")) return "电影";
+        return "影视";
+    }
+
+    /// <summary>MacCMS 的 vod_area 归一成软件内的地区（类型里带地区的做兜底）。</summary>
+    public static string NormalizeMaccmsRegion(string area, string typeName)
+    {
+        area ??= string.Empty;
+        typeName ??= string.Empty;
+        if (Regex.IsMatch(area, "大陆|内地|中国|国产")) return "国产";
+        if (Regex.IsMatch(area, "香港|台湾|澳门|港|台")) return "港台";
+        if (Regex.IsMatch(area, "日本")) return "日本";
+        if (Regex.IsMatch(area, "韩国")) return "日韩";
+        if (Regex.IsMatch(area, "美国|欧美|英国|法国|德国|加拿大|澳大利亚|西班牙|意大利|俄罗斯|爱尔兰|新西兰|巴西|墨西哥")) return "欧美";
+        if (Regex.IsMatch(area, "泰国|印度|新加坡|越南|菲律宾|马来西亚")) return "其他";
+        if (Regex.IsMatch(typeName, "国产|大陆|内地|中国")) return "国产";
+        if (Regex.IsMatch(typeName, "日剧|日本剧|日本动漫")) return "日本";
+        if (Regex.IsMatch(typeName, "韩国|韩剧|日韩")) return "日韩";
+        if (Regex.IsMatch(typeName, "欧美|美国")) return "欧美";
+        if (Regex.IsMatch(typeName, "香港|台湾|港台|港澳")) return "港台";
+        if (Regex.IsMatch(typeName, "海外")) return "海外";
+        if (Regex.IsMatch(typeName, "动漫|动画")) return "国产";
+        return "其他";
     }
 
     public async Task<List<AnimeItem>> SearchAsync(IReadOnlyList<AnimeProvider> providers, string keyword,
@@ -106,10 +212,29 @@ public sealed class AnimeCatalogService
         var tasks = sources.Select(source => FetchCatalogSourceAsync(source, cancellationToken)).ToList();
         var all = Task.WhenAll(tasks);
         await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(14), cancellationToken)).ConfigureAwait(false);
-        var results = tasks.SelectMany(task => task.IsCompletedSuccessfully ? task.Result : new List<AnimeItem>()).ToList();
+        var lists = tasks.Select(task => task.IsCompletedSuccessfully ? task.Result : new List<AnimeItem>()).ToList();
+
+        // 多站点结果轮流交错，避免前几个站把后面的全挤掉。
+        var results = new List<AnimeItem>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        return results.Where(item => seen.Add(item.Source + "|" + item.Url)).Take(160).ToList();
+        var max = lists.Count == 0 ? 0 : lists.Max(list => list.Count);
+        for (var index = 0; index < max && results.Count < CategoryLimit; index++)
+        {
+            foreach (var list in lists)
+            {
+                if (index >= list.Count) continue;
+                var item = list[index];
+                if (string.IsNullOrWhiteSpace(item.Title) || string.IsNullOrWhiteSpace(item.Poster)) continue;
+                if (!seen.Add(item.Source + "|" + item.Url)) continue;
+                results.Add(item);
+                if (results.Count >= CategoryLimit) break;
+            }
+        }
+        return results;
     }
+
+    /// <summary>分类片库一次最多展示多少条。</summary>
+    private const int CategoryLimit = 200;
 
     private static async Task<List<AnimeItem>> FetchCatalogSourceAsync(AnimeCatalogSource source,
         CancellationToken cancellationToken)
@@ -270,29 +395,32 @@ public sealed class AnimeCatalogService
     }
 
     private static async Task<List<AnimeItem>> FetchProviderAsync(string url, AnimeProvider provider,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, int take = 48)
     {
+        var maccms = string.Equals(provider.Parser, "maccms", StringComparison.OrdinalIgnoreCase);
         for (var attempt = 0; attempt < 2; attempt++)
         {
             try
             {
                 using var request = new HttpRequestMessage(HttpMethod.Get, url);
-                request.Headers.Accept.ParseAdd("text/html,application/xhtml+xml");
+                request.Headers.Accept.ParseAdd(maccms ? "application/json, text/plain, */*" : "text/html,application/xhtml+xml");
                 using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken)
                     .ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode) continue;
-                var html = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                var items = url.Contains("/om-search/api", StringComparison.OrdinalIgnoreCase)
-                    ? ParseJsonSearch(html, provider)
-                    : provider.Parser switch
-                    {
-                        "stui" => ParseStui(html, provider),
-                        "manmankan" => ParseManmankan(html, provider),
-                        "mhys" => ParseMhys(html, provider),
-                        "generic" => ParseGeneric(html, provider),
-                        _ => ParseModulePoster(html, provider),
-                    };
-                if (items.Count > 0 || attempt == 1) return items.Take(48).ToList();
+                var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                var items = maccms
+                    ? ParseMaccms(body, provider, MaccmsApiBase(url))
+                    : url.Contains("/om-search/api", StringComparison.OrdinalIgnoreCase)
+                        ? ParseJsonSearch(body, provider)
+                        : provider.Parser switch
+                        {
+                            "stui" => ParseStui(body, provider),
+                            "manmankan" => ParseManmankan(body, provider),
+                            "mhys" => ParseMhys(body, provider),
+                            "generic" => ParseGeneric(body, provider),
+                            _ => ParseModulePoster(body, provider),
+                        };
+                if (items.Count > 0 || attempt == 1) return items.Take(take).ToList();
             }
             catch
             {
@@ -306,7 +434,58 @@ public sealed class AnimeCatalogService
     }
 
     private static bool IsParseable(AnimeProvider provider)
-        => provider.Parser is "module-poster" or "stui" or "manmankan" or "generic" or "mhys";
+        => provider.Parser is "maccms" or "module-poster" or "stui" or "manmankan" or "generic" or "mhys";
+
+    /// <summary>
+    /// MacCMS V10 JSON 接口（LibreTV 同款数据源）：list[] 给海报/类型/地区/备注，
+    /// 点开后再用 ids 拉 vod_play_from / vod_play_url 拿多线路与选集直链。
+    /// </summary>
+    private static List<AnimeItem> ParseMaccms(string json, AnimeProvider provider, string apiBase)
+    {
+        var items = new List<AnimeItem>();
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (!document.RootElement.TryGetProperty("list", out var list) || list.ValueKind != JsonValueKind.Array)
+                return items;
+
+            foreach (var node in list.EnumerateArray())
+            {
+                var id = JsonString(node, "vod_id");
+                var title = Text(JsonString(node, "vod_name"));
+                var poster = JsonString(node, "vod_pic").Trim();
+                if (id.Length == 0 || title.Length == 0 || poster.Length == 0) continue;
+                if (poster.StartsWith("//", StringComparison.Ordinal)) poster = "https:" + poster;
+                if (!poster.StartsWith("http", StringComparison.OrdinalIgnoreCase)) continue;
+
+                var typeName = JsonString(node, "type_name");
+                var area = JsonString(node, "vod_area");
+                var detail = $"{apiBase}?ac=videolist&ids={Uri.EscapeDataString(id)}";
+                items.Add(new AnimeItem
+                {
+                    Title = title,
+                    Poster = poster,
+                    Url = detail,
+                    PlayUrl = detail,
+                    Source = provider.Name,
+                    Note = JsonString(node, "vod_remarks").Trim(),
+                    Kind = NormalizeMaccmsKind(typeName),
+                    Region = NormalizeMaccmsRegion(area, typeName),
+                    ApiBase = apiBase,
+                    VodId = id,
+                    Genre = JsonString(node, "vod_class").Trim(),
+                    Score = double.TryParse(JsonString(node, "vod_score"), NumberStyles.Float, CultureInfo.InvariantCulture, out var score)
+                        ? score
+                        : 0,
+                });
+            }
+        }
+        catch
+        {
+            // 返回体不是 JSON（被劫持 / 维护页）时按空结果处理。
+        }
+        return items;
+    }
 
     private static List<AnimeItem> ParseModulePoster(string html, AnimeProvider provider)
     {

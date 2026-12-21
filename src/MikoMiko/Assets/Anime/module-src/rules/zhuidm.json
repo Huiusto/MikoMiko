@@ -2,7 +2,7 @@
   "api": "1",
   "type": "anime",
   "name": "樱花动漫1",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "muliSources": true,
   "useWebview": false,
   "useNativePlayer": true,

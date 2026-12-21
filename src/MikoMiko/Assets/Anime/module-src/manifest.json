@@ -1,12 +1,84 @@
 {
   "name": "追番/影视",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "updatedAt": "2026-12-21",
   "schema": 2,
-  "description": "聚合追番与影视站点的独立模块：manifest 声明数据源与片库（LibreTV 式聚合配置），rules/ 是 Kazumi Plugin 风格的站点规则源，catalog/builtin.json 是随包下发的内置片单，covers/ 为模块内置封面。内容在软件内浏览与播放。",
+  "description": "聚合追番与影视站点的独立模块：manifest 声明数据源与片库（LibreTV 式 MacCMS JSON 采集接口 + 站点首页），rules/ 是 Kazumi Plugin 风格的站点规则源，catalog/builtin.json 是随包下发的内置片单，covers/ 为模块自绘封面。内容在软件内浏览与播放。",
   "rules": "rules",
   "catalog": "catalog/builtin.json",
   "providers": [
+    {
+      "name": "无尽资源",
+      "home": "https://api.wujinapi.me/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": ""
+    },
+    {
+      "name": "魔都资源",
+      "home": "https://www.mdzyapi.com/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&wd={q}"
+    },
+    {
+      "name": "最大资源",
+      "home": "https://api.zuidapi.com/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": ""
+    },
+    {
+      "name": "红牛资源",
+      "home": "https://www.hongniuzy2.com/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&wd={q}"
+    },
+    {
+      "name": "金鹰资源",
+      "home": "https://jyzyapi.com/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&wd={q}"
+    },
+    {
+      "name": "360资源",
+      "home": "https://360zy.com/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": "https://360zy.com/api.php/provide/vod/?ac=videolist&wd={q}"
+    },
+    {
+      "name": "虎牙资源",
+      "home": "https://www.huyaapi.com/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&wd={q}"
+    },
+    {
+      "name": "牛牛资源",
+      "home": "https://api.niuniuzy.me/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": ""
+    },
+    {
+      "name": "量子资源",
+      "home": "https://lzizy.net/api.php/provide/vod/",
+      "kind": "影视",
+      "region": "其他",
+      "parser": "maccms",
+      "search": "https://lzizy.net/api.php/provide/vod/?ac=videolist&wd={q}"
+    },
     {
       "name": "樱花动漫1",
       "home": "https://www.zhuidm.net/",
@@ -32,30 +104,6 @@
       "search": "https://www.yhdmtv.cc/om-search/api?q={q}&page=1"
     },
     {
-      "name": "PIDEC",
-      "home": "https://superpix.com.cn/",
-      "kind": "动漫",
-      "region": "日本",
-      "parser": "stui",
-      "search": "https://superpix.com.cn/index.php/vod/search.html?wd={q}"
-    },
-    {
-      "name": "南瓜电影",
-      "home": "https://v.vcinema.cn/filtrate",
-      "kind": "电影",
-      "region": "国产",
-      "parser": "none",
-      "search": ""
-    },
-    {
-      "name": "七猫视频",
-      "home": "https://milace.cn/",
-      "kind": "电影",
-      "region": "国产",
-      "parser": "none",
-      "search": ""
-    },
-    {
       "name": "电影先生",
       "home": "https://silidm.com/",
       "kind": "电视剧",
@@ -72,27 +120,11 @@
       "search": ""
     },
     {
-      "name": "麻花影视",
-      "home": "https://mh-ys.cc/",
-      "kind": "电影",
-      "region": "国产",
-      "parser": "mhys",
-      "search": ""
-    },
-    {
       "name": "哔哩哔哩",
       "home": "https://www.bilibili.com/",
       "kind": "动漫",
       "region": "其他",
       "parser": "bilibili",
-      "search": ""
-    },
-    {
-      "name": "腾讯视频",
-      "home": "https://v.qq.com/",
-      "kind": "电影",
-      "region": "国产",
-      "parser": "none",
       "search": ""
     }
   ],
@@ -101,105 +133,3198 @@
       "key": "movie",
       "label": "电影",
       "sources": [
-        { "name": "PIDEC", "url": "https://superpix.com.cn/list/1.html", "parser": "stui", "kind": "电影", "region": "其他" },
-        { "name": "南瓜电影", "url": "https://v.vcinema.cn/movie", "parser": "none", "kind": "电影", "region": "其他" },
-        { "name": "南瓜电影", "url": "https://v.vcinema.cn/filtrate", "parser": "none", "kind": "电影", "region": "其他" },
-        { "name": "漫漫看", "url": "https://www.manmankan.com/dy2013/dianying/", "parser": "manmankan", "kind": "电影", "region": "其他" },
-        { "name": "麻花影视", "url": "https://mh-ys.cc/mhys/dianying/", "parser": "mhys", "kind": "电影", "region": "其他" },
-        { "name": "哔哩哔哩", "url": "https://www.bilibili.com/movie/", "parser": "bilibili", "kind": "电影", "region": "其他" },
-        { "name": "腾讯视频", "url": "https://v.qq.com/channel/movie", "parser": "none", "kind": "电影", "region": "国产" }
+        {
+          "url": "https://www.manmankan.com/dy2013/dianying/",
+          "name": "漫漫看",
+          "parser": "manmankan",
+          "region": "其他",
+          "kind": "电影",
+          "home": "https://www.manmankan.com/"
+        },
+        {
+          "url": "https://www.bilibili.com/movie/",
+          "name": "哔哩哔哩",
+          "parser": "bilibili",
+          "region": "其他",
+          "kind": "电影",
+          "home": "https://www.bilibili.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=6&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=7&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=8&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=9&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=60&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=17&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=21&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=22&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=6&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=7&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=8&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=9&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=62&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=70&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=71&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=5&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=6&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=7&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=8&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=9&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=9&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=6&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=7&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=8&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=9&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=45&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=9&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=6&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=7&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=8&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=9&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=62&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=70&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=71&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=6&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=7&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=8&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=9&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=10&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=11&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电影",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "tv",
       "label": "电视剧",
       "sources": [
-        { "name": "PIDEC", "url": "https://superpix.com.cn/list/2.html", "parser": "stui", "kind": "电视剧", "region": "其他" },
-        { "name": "漫漫看", "url": "https://www.manmankan.com/dy2013/dianshiju/", "parser": "manmankan", "kind": "电视剧", "region": "其他" },
-        { "name": "麻花影视", "url": "https://mh-ys.cc/mhys/dianshiju/", "parser": "mhys", "kind": "电视剧", "region": "其他" },
-        { "name": "哔哩哔哩", "url": "https://www.bilibili.com/tv/", "parser": "bilibili", "kind": "电视剧", "region": "其他" },
-        { "name": "腾讯视频", "url": "https://v.qq.com/channel/tv", "parser": "none", "kind": "电视剧", "region": "国产" }
+        {
+          "url": "https://www.manmankan.com/dy2013/dianshiju/",
+          "name": "漫漫看",
+          "parser": "manmankan",
+          "region": "其他",
+          "kind": "电视剧",
+          "home": "https://www.manmankan.com/"
+        },
+        {
+          "url": "https://www.bilibili.com/tv/",
+          "name": "哔哩哔哩",
+          "parser": "bilibili",
+          "region": "其他",
+          "kind": "电视剧",
+          "home": "https://www.bilibili.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=22&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=24&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=37&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=61&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=27&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=28&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=32&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=33&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=17&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=18&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=19&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=72&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=12&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=17&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=18&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=20&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=3&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=4&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=5&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=6&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=7&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=28&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=32&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=33&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=20&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=3&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=4&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=5&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=6&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=7&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=28&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=17&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=18&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=19&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=72&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=13&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=14&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=15&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=21&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=22&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=24&pg=1",
+          "parser": "maccms",
+          "kind": "电视剧",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "short",
       "label": "短剧",
       "sources": [
-        { "name": "PIDEC", "url": "https://superpix.com.cn/list/25.html", "parser": "stui", "kind": "短剧", "region": "国产" },
-        { "name": "麻花影视", "url": "https://mh-ys.cc/mhys/duanju/", "parser": "mhys", "kind": "短剧", "region": "国产" },
-        { "name": "腾讯视频", "url": "https://v.qq.com/channel/mini_series", "parser": "none", "kind": "短剧", "region": "国产" }
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=41&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=54&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=55&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=56&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=58&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=59&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=38&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=54&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=64&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=65&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=66&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=67&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=68&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=69&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=73&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=43&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=44&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=45&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=46&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=47&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=48&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=49&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=50&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=40&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=41&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=42&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=43&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=44&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=45&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=46&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=47&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=46&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=47&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=48&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=49&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=50&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=52&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=53&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=42&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=43&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=44&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=45&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=46&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=47&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=48&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=49&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=54&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=64&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=65&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=66&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=67&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=68&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=69&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=73&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=46&pg=1",
+          "parser": "maccms",
+          "kind": "短剧",
+          "region": "国产",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "anime",
       "label": "动漫",
       "sources": [
-        { "name": "PIDEC", "url": "https://superpix.com.cn/list/4.html", "parser": "stui", "kind": "动漫", "region": "其他" }
+        {
+          "url": "https://www.zhuidm.net/s/1.html",
+          "name": "樱花动漫1",
+          "parser": "module-poster",
+          "region": "日本",
+          "kind": "动漫",
+          "home": "https://www.zhuidm.net/"
+        },
+        {
+          "url": "https://www.bilibili.com/anime/",
+          "name": "哔哩哔哩",
+          "parser": "bilibili",
+          "region": "日本",
+          "kind": "动漫",
+          "home": "https://www.bilibili.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=2&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=37&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=40&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "url": "https://www.zhuidm.net/s/2.html",
+          "name": "樱花动漫1",
+          "parser": "module-poster",
+          "region": "国产",
+          "kind": "动漫",
+          "home": "https://www.zhuidm.net/"
+        },
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/1/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "国产",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "url": "https://www.bilibili.com/guochuang/",
+          "name": "哔哩哔哩",
+          "parser": "bilibili",
+          "region": "国产",
+          "kind": "动漫",
+          "home": "https://www.bilibili.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=1&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=36&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=24&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=38&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=24&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "url": "https://www.zhuidm.net/s/3.html",
+          "name": "樱花动漫1",
+          "parser": "module-poster",
+          "region": "欧美",
+          "kind": "动漫",
+          "home": "https://www.zhuidm.net/"
+        },
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/154/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "欧美",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=3&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=38&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "url": "https://www.zhuidm.net/s/4.html",
+          "name": "樱花动漫1",
+          "parser": "module-poster",
+          "region": "其他",
+          "kind": "动漫",
+          "home": "https://www.zhuidm.net/"
+        },
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/157/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "其他",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=43&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=45&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=45&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=33&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/156/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "港台",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=42&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=4&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=44&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=44&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=32&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/155/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "其他",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "url": "https://www.bilibili.com/movie/",
+          "name": "哔哩哔哩",
+          "parser": "bilibili",
+          "region": "其他",
+          "kind": "动漫",
+          "home": "https://www.bilibili.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=33&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=5&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=20&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=49&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "jp-anime",
       "label": "日漫",
       "sources": [
-        { "name": "樱花动漫1", "url": "https://www.zhuidm.net/s/1.html", "parser": "module-poster", "kind": "动漫", "region": "日本" },
-        { "name": "哔哩哔哩", "url": "https://www.bilibili.com/anime/", "parser": "bilibili", "kind": "动漫", "region": "日本" }
-      ]
-    },
-    {
-      "key": "jp-kr-comic",
-      "label": "日韩漫画",
-      "sources": [
-        { "name": "樱花TV", "url": "https://www.yhdmtv.cc/vod/1/153/0/0/0/0/0/0", "parser": "module-poster", "kind": "动漫", "region": "日本" }
+        {
+          "url": "https://www.zhuidm.net/s/1.html",
+          "name": "樱花动漫1",
+          "parser": "module-poster",
+          "region": "日本",
+          "kind": "动漫",
+          "home": "https://www.zhuidm.net/"
+        },
+        {
+          "url": "https://www.bilibili.com/anime/",
+          "name": "哔哩哔哩",
+          "parser": "bilibili",
+          "region": "日本",
+          "kind": "动漫",
+          "home": "https://www.bilibili.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=2&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=37&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=40&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=30&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "日本",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "cn-anime",
       "label": "国漫",
       "sources": [
-        { "name": "樱花动漫1", "url": "https://www.zhuidm.net/s/2.html", "parser": "module-poster", "kind": "动漫", "region": "国产" },
-        { "name": "樱花TV", "url": "https://www.yhdmtv.cc/vod/1/1/0/0/0/0/0/0", "parser": "module-poster", "kind": "动漫", "region": "国产" },
-        { "name": "哔哩哔哩", "url": "https://www.bilibili.com/guochuang/", "parser": "bilibili", "kind": "动漫", "region": "国产" }
+        {
+          "url": "https://www.zhuidm.net/s/2.html",
+          "name": "樱花动漫1",
+          "parser": "module-poster",
+          "region": "国产",
+          "kind": "动漫",
+          "home": "https://www.zhuidm.net/"
+        },
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/1/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "国产",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "url": "https://www.bilibili.com/guochuang/",
+          "name": "哔哩哔哩",
+          "parser": "bilibili",
+          "region": "国产",
+          "kind": "动漫",
+          "home": "https://www.bilibili.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=1&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=36&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=24&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=38&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=24&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "west-anime",
       "label": "欧美动漫",
       "sources": [
-        { "name": "樱花动漫1", "url": "https://www.zhuidm.net/s/3.html", "parser": "module-poster", "kind": "动漫", "region": "欧美" },
-        { "name": "樱花TV", "url": "https://www.yhdmtv.cc/vod/1/154/0/0/0/0/0/0", "parser": "module-poster", "kind": "动漫", "region": "欧美" }
+        {
+          "url": "https://www.zhuidm.net/s/3.html",
+          "name": "樱花动漫1",
+          "parser": "module-poster",
+          "region": "欧美",
+          "kind": "动漫",
+          "home": "https://www.zhuidm.net/"
+        },
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/154/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "欧美",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=3&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=38&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=31&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "欧美",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "other-anime",
       "label": "其他动漫",
       "sources": [
-        { "name": "樱花动漫1", "url": "https://www.zhuidm.net/s/4.html", "parser": "module-poster", "kind": "动漫", "region": "其他" },
-        { "name": "樱花TV", "url": "https://www.yhdmtv.cc/vod/1/157/0/0/0/0/0/0", "parser": "module-poster", "kind": "动漫", "region": "其他" }
+        {
+          "url": "https://www.zhuidm.net/s/4.html",
+          "name": "樱花动漫1",
+          "parser": "module-poster",
+          "region": "其他",
+          "kind": "动漫",
+          "home": "https://www.zhuidm.net/"
+        },
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/157/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "其他",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=43&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=45&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=45&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=33&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "anime-movie",
       "label": "动漫电影",
       "sources": [
-        { "name": "樱花TV", "url": "https://www.yhdmtv.cc/vod/1/155/0/0/0/0/0/0", "parser": "module-poster", "kind": "动漫", "region": "其他" }
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/155/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "其他",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "url": "https://www.bilibili.com/movie/",
+          "name": "哔哩哔哩",
+          "parser": "bilibili",
+          "region": "其他",
+          "kind": "动漫",
+          "home": "https://www.bilibili.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=33&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=5&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=20&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=29&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=23&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=49&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "hk-mo-tw-anime",
       "label": "中国港澳台动漫",
       "sources": [
-        { "name": "樱花TV", "url": "https://www.yhdmtv.cc/vod/1/156/0/0/0/0/0/0", "parser": "module-poster", "kind": "动漫", "region": "港台" }
+        {
+          "url": "https://www.yhdmtv.cc/vod/1/156/0/0/0/0/0/0",
+          "name": "樱花TV",
+          "parser": "module-poster",
+          "region": "港台",
+          "kind": "动漫",
+          "home": "https://www.yhdmtv.cc/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=42&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=4&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=44&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=44&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=32&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "港台",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
+      ]
+    },
+    {
+      "key": "comic",
+      "label": "漫剧",
+      "sources": [
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=63&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=42&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=75&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=51&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=48&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=50&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=75&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=52&pg=1",
+          "parser": "maccms",
+          "kind": "动漫",
+          "region": "国产",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     },
     {
       "key": "variety",
       "label": "综艺",
       "sources": [
-        { "name": "PIDEC", "url": "https://superpix.com.cn/list/3.html", "parser": "stui", "kind": "综艺", "region": "其他" },
-        { "name": "漫漫看", "url": "https://www.manmankan.com/dy2013/zongyi/", "parser": "manmankan", "kind": "综艺", "region": "其他" },
-        { "name": "麻花影视", "url": "https://mh-ys.cc/mhys/zongyi/", "parser": "mhys", "kind": "综艺", "region": "其他" },
-        { "name": "麻花影视", "url": "https://mh-ys.cc/mhys/dongman/", "parser": "mhys", "kind": "综艺", "region": "其他" },
-        { "name": "腾讯视频", "url": "https://v.qq.com/channel/variety", "parser": "none", "kind": "综艺", "region": "国产" }
+        {
+          "url": "https://www.manmankan.com/dy2013/zongyi/",
+          "name": "漫漫看",
+          "parser": "manmankan",
+          "region": "其他",
+          "kind": "综艺",
+          "home": "https://www.manmankan.com/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=27&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=28&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=34&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=35&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=36&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=37&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=27&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=28&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=40&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=41&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=42&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=36&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=37&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=38&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=34&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=35&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=36&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=37&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=38&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=39&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=40&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=41&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=27&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=28&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=25&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=26&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=27&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=28&pg=1",
+          "parser": "maccms",
+          "kind": "综艺",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
+      ]
+    },
+    {
+      "key": "doc",
+      "label": "纪录片",
+      "sources": [
+        {
+          "name": "无尽资源",
+          "url": "https://api.wujinapi.me/api.php/provide/vod/?ac=videolist&t=21&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://api.wujinapi.me/api.php/provide/vod/"
+        },
+        {
+          "name": "魔都资源",
+          "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&t=24&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://www.mdzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "最大资源",
+          "url": "https://api.zuidapi.com/api.php/provide/vod/?ac=videolist&t=20&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://api.zuidapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "红牛资源",
+          "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&t=19&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://www.hongniuzy2.com/api.php/provide/vod/"
+        },
+        {
+          "name": "金鹰资源",
+          "url": "https://jyzyapi.com/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://jyzyapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "360资源",
+          "url": "https://360zy.com/api.php/provide/vod/?ac=videolist&t=27&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://360zy.com/api.php/provide/vod/"
+        },
+        {
+          "name": "虎牙资源",
+          "url": "https://www.huyaapi.com/api.php/provide/vod/?ac=videolist&t=16&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://www.huyaapi.com/api.php/provide/vod/"
+        },
+        {
+          "name": "牛牛资源",
+          "url": "https://api.niuniuzy.me/api.php/provide/vod/?ac=videolist&t=20&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://api.niuniuzy.me/api.php/provide/vod/"
+        },
+        {
+          "name": "量子资源",
+          "url": "https://lzizy.net/api.php/provide/vod/?ac=videolist&t=20&pg=1",
+          "parser": "maccms",
+          "kind": "纪录片",
+          "region": "其他",
+          "home": "https://lzizy.net/api.php/provide/vod/"
+        }
       ]
     }
   ]

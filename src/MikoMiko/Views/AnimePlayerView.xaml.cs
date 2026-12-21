@@ -58,7 +58,7 @@ public partial class AnimePlayerView : UserControl
         UpdateHeader();
         UpdateDetails();
         UpdateComments();
-        WebFallbackButton.Visibility = playback.IsBilibili ? Visibility.Collapsed : Visibility.Visible;
+        WebFallbackButton.Visibility = playback.IsBilibili || playback.IsMaccms ? Visibility.Collapsed : Visibility.Visible;
         InitializeProviderList();
         InitializeSources();
         UpdateFollowState();
@@ -230,6 +230,15 @@ public partial class AnimePlayerView : UserControl
         _syncProvider = false;
     }
 
+    /// <summary>切换选集时的去重键：MacCMS 直链集没有详情页地址，回退到直链或集名。</summary>
+    private static string EpisodeKey(AnimeEpisode? episode)
+    {
+        if (episode is null) return string.Empty;
+        if (!string.IsNullOrWhiteSpace(episode.PageUrl)) return episode.PageUrl;
+        if (!string.IsNullOrWhiteSpace(episode.StreamUrl)) return episode.StreamUrl;
+        return episode.Name;
+    }
+
     private static string NormalizeTitle(string title)
         => Regex.Replace(title ?? string.Empty, @"[\s:：·\.\-—!！?？,，。()（）\[\]【】《》]", string.Empty);
 
@@ -266,7 +275,7 @@ public partial class AnimePlayerView : UserControl
         }
 
         // 同一线路的同一集不重复请求。
-        if (string.Equals(_playback.SelectedEpisode?.PageUrl, episode.PageUrl, StringComparison.OrdinalIgnoreCase) &&
+        if (string.Equals(EpisodeKey(_playback.SelectedEpisode), EpisodeKey(episode), StringComparison.OrdinalIgnoreCase) &&
             string.Equals(_playback.SelectedSource?.Name, source.Name, StringComparison.Ordinal))
             return;
 
@@ -316,7 +325,7 @@ public partial class AnimePlayerView : UserControl
 
         var playable = _providers
             .Where(provider => !string.Equals(provider.Name, failedProvider, StringComparison.Ordinal))
-            .Where(provider => provider.Parser is "module-poster" or "stui" or "manmankan" or "generic" or "mhys")
+            .Where(provider => provider.Parser is "module-poster" or "stui" or "manmankan" or "generic" or "mhys" or "maccms")
             .Where(provider => !string.IsNullOrWhiteSpace(provider.Search))
             .ToList();
         if (playable.Count == 0) return false;
@@ -372,7 +381,7 @@ public partial class AnimePlayerView : UserControl
         UpdateHeader();
         UpdateDetails();
         UpdateComments();
-        WebFallbackButton.Visibility = playback.IsBilibili ? Visibility.Collapsed : Visibility.Visible;
+        WebFallbackButton.Visibility = playback.IsBilibili || playback.IsMaccms ? Visibility.Collapsed : Visibility.Visible;
         InitializeSources();
         UpdateFollowState();
         await LoadPosterAsync(playback);
@@ -516,6 +525,8 @@ public partial class AnimePlayerView : UserControl
             PlayerDetailColumn.Width = new GridLength(0);
             PlayerTopRow.Height = new GridLength(0);
             window.EnterVideoFullscreen();
+            // 追番播放页是浅蓝白主题，全屏时窗口底色也保持浅色而不是默认的黑。
+            window.Background = new SolidColorBrush(Color.FromRgb(0xEA, 0xF4, 0xFC));
             _ = Web.CoreWebView2?.ExecuteScriptAsync("window.mikoSetFullscreen && window.mikoSetFullscreen(true)");
         }
         else
@@ -561,7 +572,7 @@ public partial class AnimePlayerView : UserControl
     /// <summary>直连流反复失败时，关闭本站播放器，改用站点的网页播放页。</summary>
     private void RequestWebFallback()
     {
-        if (_fallbackRequested || _playback.IsBilibili) return;
+        if (_fallbackRequested || _playback.IsBilibili || _playback.IsMaccms) return;
         var url = _playback.SelectedEpisode?.PageUrl;
         if (string.IsNullOrWhiteSpace(url)) url = _playback.CatalogItem?.PlayUrl;
         if (string.IsNullOrWhiteSpace(url)) url = _playback.CatalogItem?.Url;
@@ -603,35 +614,36 @@ public partial class AnimePlayerView : UserControl
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <style>
-  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#000; }
-  #stage { position:relative; width:100vw; height:100vh; background:#000; }
-  video { width:100%; height:100%; object-fit:contain; background:#000; outline:none; }
-  #glCanvas { position:absolute; inset:0; width:100%; height:100%; background:#000;
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#EAF4FC; }
+  #stage { position:relative; width:100vw; height:100vh; background:#EAF4FC; }
+  video { width:100%; height:100%; object-fit:contain; background:transparent; outline:none; }
+  #glCanvas { position:absolute; inset:0; width:100%; height:100%; background:#EAF4FC;
               display:none; pointer-events:none; }
   #playerBar { position:absolute; left:0; right:0; bottom:0; height:46px; z-index:12;
                display:none; align-items:center; gap:12px; padding:0 16px; box-sizing:border-box;
-               background:linear-gradient(180deg, rgba(4,10,16,.10), rgba(4,10,16,.88) 60%);
-               color:#DDEBF6; font:12px "Microsoft YaHei UI", sans-serif; }
-  #playerBar button { border:0; border-radius:7px; height:26px; padding:0 10px; cursor:pointer;
-                      color:#EAF6FF; background:rgba(78,164,221,.18); font:11.5px "Microsoft YaHei UI", sans-serif; }
-  #playerBar button:hover { background:rgba(78,164,221,.36); }
+               background:linear-gradient(180deg, rgba(255,255,255,.90), rgba(238,247,255,.98) 60%);
+               border-top:1px solid #D6E9F8;
+               color:#1B2B3A; font:12px "Microsoft YaHei UI", sans-serif; }
+  #playerBar button { border:1px solid #BFE2F8; border-radius:7px; height:26px; padding:0 10px; cursor:pointer;
+                      color:#1F6E9D; background:#DFF2FE; font:11.5px "Microsoft YaHei UI", sans-serif; }
+  #playerBar button:hover { background:#CBE9FC; }
   #seekBar { flex:1; min-width:90px; accent-color:#4EA4DD; cursor:pointer; }
-  #timeText { min-width:94px; text-align:center; color:#B9CEDD; font-variant-numeric:tabular-nums; }
-  #a4kBadge { color:#8FD3F4; border:1px solid rgba(143,211,244,.35); border-radius:5px;
+  #timeText { min-width:94px; text-align:center; color:#44637A; font-variant-numeric:tabular-nums; }
+  #a4kBadge { color:#2F86B9; border:1px solid #BFE2F8; background:#F4FAFF; border-radius:5px;
               padding:2px 6px; font-size:10px; }
   #status { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); min-width:210px;
-            padding:16px 22px; border-radius:14px; background:rgba(12,20,31,.86); color:#c7d8e7;
+            padding:16px 22px; border-radius:14px; background:rgba(255,255,255,.94); color:#33546B;
             font:13px/1.7 "Microsoft YaHei UI", "Segoe UI", sans-serif; text-align:center;
-            border:1px solid rgba(126,196,242,.25); pointer-events:none; }
-  #caption { position:absolute; left:18px; top:16px; color:rgba(232,245,255,.66);
-             font:12px "Microsoft YaHei UI", sans-serif; text-shadow:0 1px 4px #000; pointer-events:none; }
+            border:1px solid #CDE5F7; pointer-events:none; }
+  #caption { position:absolute; left:18px; top:16px; color:#2E4A5E;
+             font:12px "Microsoft YaHei UI", sans-serif; text-shadow:0 1px 2px rgba(255,255,255,.85); pointer-events:none; }
   #fsFloat { position:absolute; right:18px; bottom:18px; z-index:25; width:46px; height:46px;
-             border:1px solid rgba(170,216,244,.42); border-radius:15px; cursor:pointer;
-             background:linear-gradient(160deg, rgba(26,46,64,.86), rgba(8,16,25,.9));
-             color:#E8F5FF; display:flex; align-items:center; justify-content:center;
-             box-shadow:0 6px 20px rgba(0,0,0,.35); transition:background .18s, transform .18s; }
-  #fsFloat:hover { background:rgba(78,164,221,.55); transform:translateY(-1px); }
-  #fsFloat svg { width:24px; height:24px; stroke:#E8F5FF; stroke-width:2; fill:none; }
+             border:1px solid #BFE2F8; border-radius:15px; cursor:pointer;
+             background:linear-gradient(160deg, rgba(255,255,255,.94), rgba(223,242,254,.96));
+             color:#2F86B9; display:flex; align-items:center; justify-content:center;
+             box-shadow:0 6px 18px rgba(78,164,221,.22); transition:background .18s, transform .18s; }
+  #fsFloat:hover { background:#CBE9FC; transform:translateY(-1px); }
+  #fsFloat svg { width:24px; height:24px; stroke:#2F86B9; stroke-width:2; fill:none; }
 </style>
 </head>
 <body>

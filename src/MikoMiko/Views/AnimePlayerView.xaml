@@ -10,19 +10,19 @@
             <Setter Property="Height" Value="34" />
             <Setter Property="Margin" Value="0,0,8,8" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Foreground" Value="#A9BFD0" />
+            <Setter Property="Foreground" Value="#44637A" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="#1A2B3A" CornerRadius="8" Padding="4,0">
+                        <Border x:Name="Bd" Background="#EEF6FC" CornerRadius="8" Padding="4,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#263E52" />
+                                <Setter TargetName="Bd" Property="Background" Value="#E1F1FD" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="#4EA4DD" />
@@ -40,21 +40,21 @@
             <Setter Property="Margin" Value="0,0,8,8" />
             <Setter Property="Padding" Value="11,0" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Foreground" Value="#C0D3E2" />
+            <Setter Property="Foreground" Value="#44637A" />
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="#1A2B3A" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="#EEF6FC" CornerRadius="8" Padding="{TemplateBinding Padding}">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#263E52" />
+                                <Setter TargetName="Bd" Property="Background" Value="#E1F1FD" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#DFF2FE" />
-                                <Setter Property="Foreground" Value="#1F6E9D" />
+                                <Setter TargetName="Bd" Property="Background" Value="#4EA4DD" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -67,8 +67,8 @@
     <Grid>
         <Grid.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#0D1622" Offset="0" />
-                <GradientStop Color="#080D14" Offset="1" />
+                <GradientStop Color="#F4FAFF" Offset="0" />
+                <GradientStop Color="#E8F4FD" Offset="1" />
             </LinearGradientBrush>
         </Grid.Background>
         <Grid.RowDefinitions>
@@ -76,7 +76,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#111B27" BorderBrush="#23364A" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E3EFF9" BorderThickness="0,0,0,1">
             <Grid Margin="14,0,10,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -84,32 +84,32 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <Button Style="{StaticResource CaptionButton}" Width="30" Height="30" Click="Close_Click" ToolTip="返回追番页">
-                    <Path Data="M9 0 L1 8 L9 16" Stroke="#D7E6F2" StrokeThickness="1.5"
+                    <Path Data="M9 0 L1 8 L9 16" Stroke="#2F86B9" StrokeThickness="1.5"
                           Width="9" Height="16" Stretch="Uniform" />
                 </Button>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="TitleText" FontSize="13.5" FontWeight="SemiBold" Foreground="#F2F7FB"
+                    <TextBlock x:Name="TitleText" FontSize="13.5" FontWeight="SemiBold" Foreground="#1B2B3A"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock x:Name="MetaText" FontSize="10.5" Foreground="#7F99AD" Margin="0,2,0,0"
+                    <TextBlock x:Name="MetaText" FontSize="10.5" Foreground="#6C879B" Margin="0,2,0,0"
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="WebFallbackButton" Content="网页播放" Height="26" Padding="10,0"
                             Margin="0,0,8,0" FontSize="10" Cursor="Hand"
-                            Background="#172637" Foreground="#B9CADA" BorderBrush="#29485E"
+                            Background="#EFF8FF" Foreground="#2F86B9" BorderBrush="#CBE5F7"
                             BorderThickness="1" Click="WebFallback_Click"
                             ToolTip="直连流播放异常时，打开站点原播放页" />
                     <ToggleButton x:Name="Anime4KToggle" Content="Anime4K 超分" Height="26" Padding="10,0"
                                   Margin="0,0,8,0" FontSize="10" Cursor="Hand"
-                                  Background="#172637" Foreground="#8FD3F4" BorderBrush="#29485E"
+                                  Background="#EFF8FF" Foreground="#2F86B9" BorderBrush="#CBE5F7"
                                   BorderThickness="1" Checked="Anime4K_Toggled" Unchecked="Anime4K_Toggled"
                                   ToolTip="开启实时 Anime4K 自适应边缘超分" />
-                    <Border Background="#172637" CornerRadius="9" Padding="9,4" Margin="0,0,8,0">
-                        <TextBlock x:Name="ModeText" FontSize="10" Foreground="#8FD3F4" />
+                    <Border Background="#EAF6FE" CornerRadius="9" Padding="9,4" Margin="0,0,8,0">
+                        <TextBlock x:Name="ModeText" FontSize="10" Foreground="#2F86B9" />
                     </Border>
                     <Button Style="{StaticResource CaptionButton}" Width="30" Height="30"
                             Click="Close_Click" ToolTip="{Binding [Common.Close], Source={x:Static loc:Loc.Instance}}">
-                        <Path Data="M0 0 L10 10 M10 0 L0 10" Stroke="#F2F7FB"
+                        <Path Data="M0 0 L10 10 M10 0 L0 10" Stroke="#5C7A90"
                               StrokeThickness="1.3" Width="10" Height="10" Stretch="Uniform" />
                     </Button>
                 </StackPanel>
@@ -123,9 +123,9 @@
             </Grid.ColumnDefinitions>
 
             <!-- 左侧视频 -->
-            <Grid Background="#000000" ClipToBounds="True">
+            <Grid Background="#EAF4FC" ClipToBounds="True">
                 <wv2:WebView2 x:Name="Web" Loaded="Web_Loaded" />
-                <Border x:Name="LoadingPanel" Background="#071019" Opacity="0.95">
+                <Border x:Name="LoadingPanel" Background="#F2F8FD" Opacity="0.95">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Background="#F4FFFFFF" CornerRadius="16" Padding="20,12,20,8"
                                 HorizontalAlignment="Center">
@@ -140,28 +140,28 @@
             </Grid>
 
             <!-- 右侧详情 / 线路 / 选集 -->
-            <Border Grid.Column="1" Background="#111B27" BorderBrush="#23364A" BorderThickness="1,0,0,0">
+            <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E3EFF9" BorderThickness="1,0,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="20,18,18,28">
 
-                        <Border Height="150" CornerRadius="14" ClipToBounds="True" Background="#1A2938">
+                        <Border Height="150" CornerRadius="14" ClipToBounds="True" Background="#E8F3FB">
                             <Grid>
-                                <TextBlock Text="MikoMiko" FontSize="15" Foreground="#4C6B84"
+                                <TextBlock Text="MikoMiko" FontSize="15" Foreground="#7FA3BA"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <Image x:Name="PosterImage" Stretch="UniformToFill"
                                        RenderOptions.BitmapScalingMode="HighQuality" />
                             </Grid>
                         </Border>
 
-                        <TextBlock x:Name="DetailTitle" FontSize="21" FontWeight="Bold" Foreground="#F4FAFF"
+                        <TextBlock x:Name="DetailTitle" FontSize="21" FontWeight="Bold" Foreground="#1B2B3A"
                                    TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="28" />
-                        <TextBlock x:Name="DetailMeta" FontSize="10.5" Foreground="#7F99AD"
+                        <TextBlock x:Name="DetailMeta" FontSize="10.5" Foreground="#6C879B"
                                    TextWrapping="Wrap" Margin="0,7,0,0" />
 
-                        <Border Background="#172532" BorderBrush="#263B4E" BorderThickness="1" CornerRadius="10"
+                        <Border Background="#F4FAFF" BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="10"
                                 Padding="13,11" Margin="0,12,0,0">
                             <TextBlock x:Name="DescriptionText" FontSize="11.5" LineHeight="19"
-                                       Foreground="#AFC3D3" TextWrapping="Wrap" MaxHeight="104"
+                                       Foreground="#4E6A7E" TextWrapping="Wrap" MaxHeight="104"
                                        TextTrimming="CharacterEllipsis" />
                         </Border>
 
@@ -191,17 +191,17 @@
                                     <TextBlock x:Name="FollowText" Text="追番" FontSize="12" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Button>
-                            <Border Grid.Column="1" Background="#1A2B3A" CornerRadius="18" Padding="14,0"
+                            <Border Grid.Column="1" Background="#EAF6FE" CornerRadius="18" Padding="14,0"
                                     VerticalAlignment="Center" Height="36">
                                 <TextBlock x:Name="EpisodeInfoText" Text="选集" FontSize="10.5"
-                                           Foreground="#7F99AD" VerticalAlignment="Center" />
+                                           Foreground="#6C879B" VerticalAlignment="Center" />
                             </Border>
                         </Grid>
 
                         <StackPanel x:Name="ProviderSection" Margin="0,18,0,0">
                             <Grid>
-                                <TextBlock Text="查询网站" FontSize="11" FontWeight="SemiBold" Foreground="#7F99AD" />
-                                <TextBlock Text="可换站重新查询" FontSize="9.5" Foreground="#4E6A81"
+                                <TextBlock Text="查询网站" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
+                                <TextBlock Text="可换站重新查询" FontSize="9.5" Foreground="#8AA6B8"
                                            HorizontalAlignment="Right" VerticalAlignment="Center" />
                             </Grid>
                             <ListBox x:Name="ProviderList" Margin="0,9,0,0" Background="Transparent"
@@ -220,7 +220,7 @@
                             </ListBox>
                         </StackPanel>
 
-                        <TextBlock Text="播放线路" FontSize="11" FontWeight="SemiBold" Foreground="#7F99AD"
+                        <TextBlock Text="播放线路" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B"
                                    Margin="0,12,0,9" />
                         <ListBox x:Name="SourceList" Background="Transparent" BorderThickness="0"
                                  ItemContainerStyle="{StaticResource PlayerSourceItem}"
@@ -238,8 +238,8 @@
                         </ListBox>
 
                         <Grid Margin="0,6,0,9">
-                            <TextBlock Text="选集" FontSize="11" FontWeight="SemiBold" Foreground="#7F99AD" />
-                            <TextBlock x:Name="EpisodeCountText" FontSize="10" Foreground="#5E7A90"
+                            <TextBlock Text="选集" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
+                            <TextBlock x:Name="EpisodeCountText" FontSize="10" Foreground="#7E99AC"
                                        HorizontalAlignment="Right" />
                         </Grid>
                         <ListBox x:Name="EpisodeList" MaxHeight="300" Background="Transparent" BorderThickness="0"
@@ -258,8 +258,8 @@
                         </ListBox>
 
                         <Grid Margin="0,10,0,9">
-                            <TextBlock Text="热门评论" FontSize="11" FontWeight="SemiBold" Foreground="#7F99AD" />
-                            <TextBlock x:Name="CommentCountText" FontSize="10" Foreground="#5E7A90"
+                            <TextBlock Text="热门评论" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
+                            <TextBlock x:Name="CommentCountText" FontSize="10" Foreground="#7E99AC"
                                        HorizontalAlignment="Right" />
                         </Grid>
                         <ItemsControl x:Name="CommentList" MaxHeight="260">
@@ -278,30 +278,30 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <Grid Width="24" Height="24" VerticalAlignment="Top">
-                                            <Ellipse Fill="#1B3042"/>
-                                            <TextBlock Text="{Binding Initial}" FontSize="10" Foreground="#8FD3F4"
+                                            <Ellipse Fill="#DCEFFC"/>
+                                            <TextBlock Text="{Binding Initial}" FontSize="10" Foreground="#2F86B9"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
                                         <StackPanel Grid.Column="1" Margin="8,0,0,0">
                                             <Grid>
-                                                <TextBlock Text="{Binding Nickname}" FontSize="10.5" Foreground="#8FD3F4"
+                                                <TextBlock Text="{Binding Nickname}" FontSize="10.5" Foreground="#2F86B9"
                                                            TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding TimeText}" FontSize="9" Foreground="#5E7A90"
+                                                <TextBlock Text="{Binding TimeText}" FontSize="9" Foreground="#7E99AC"
                                                            HorizontalAlignment="Right"/>
                                             </Grid>
                                             <TextBlock Text="{Binding Message}" FontSize="11" LineHeight="17" Margin="0,3,0,0"
                                                        TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis"
-                                                       Foreground="#C3D5E3"/>
-                                            <TextBlock Text="{Binding LikeText}" FontSize="9" Foreground="#5E7A90" Margin="0,3,0,0"/>
+                                                       Foreground="#33495C"/>
+                                            <TextBlock Text="{Binding LikeText}" FontSize="9" Foreground="#7E99AC" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock x:Name="CommentEmpty" Text="暂无评论" FontSize="10.5" Foreground="#5E7A90"
+                        <TextBlock x:Name="CommentEmpty" Text="暂无评论" FontSize="10.5" Foreground="#7E99AC"
                                    Margin="0,2,0,0" Visibility="Collapsed"/>
 
-                        <TextBlock x:Name="SwitchStatus" FontSize="10.5" Foreground="#E0A46A"
+                        <TextBlock x:Name="SwitchStatus" FontSize="10.5" Foreground="#2F86B9"
                                    TextWrapping="Wrap" Margin="0,6,0,0" />
                     </StackPanel>
                 </ScrollViewer>

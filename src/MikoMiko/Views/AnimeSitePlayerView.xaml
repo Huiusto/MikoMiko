@@ -3,13 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
              FontFamily="{DynamicResource Font.Ui}">
-    <Grid Background="#0B131C">
+    <Grid Background="#F3F9FE">
         <Grid.RowDefinitions>
             <RowDefinition Height="46" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#111B26" BorderBrush="#1F2C3A" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E3EFF9" BorderThickness="0,0,0,1">
             <Grid Margin="12,0,12,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -20,32 +20,32 @@
 
                 <Button x:Name="BackButton" Grid.Column="0" Width="30" Height="30" Click="Back_Click"
                         ToolTip="返回追番页" Background="Transparent" BorderThickness="0" Cursor="Hand">
-                    <Path Data="M9 0 L1 8 L9 16" Stroke="#D7E6F2" StrokeThickness="1.5"
+                    <Path Data="M9 0 L1 8 L9 16" Stroke="#2F86B9" StrokeThickness="1.5"
                           Width="9" Height="16" Stretch="Uniform" />
                 </Button>
 
                 <StackPanel Grid.Column="1" Margin="10,0,12,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="TitleText" FontSize="13" FontWeight="SemiBold" Foreground="#F2F7FB"
+                    <TextBlock x:Name="TitleText" FontSize="13" FontWeight="SemiBold" Foreground="#1B2B3A"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock x:Name="MetaText" FontSize="10" Foreground="#8093A6" Margin="0,2,0,0"
+                    <TextBlock x:Name="MetaText" FontSize="10" Foreground="#6C879B" Margin="0,2,0,0"
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
 
                 <Button Grid.Column="2" Height="27" Padding="12,0" Margin="0,0,8,0" Click="Reload_Click"
-                        Content="重新加载" Foreground="#B9CADA" Background="#1A2634"
-                        BorderBrush="#2A3B4C" BorderThickness="1" Cursor="Hand" FontSize="10.5" />
+                        Content="重新加载" Foreground="#2F86B9" Background="#EFF8FF"
+                        BorderBrush="#CBE5F7" BorderThickness="1" Cursor="Hand" FontSize="10.5" />
 
             </Grid>
         </Border>
 
         <wv2:WebView2 x:Name="Web" Grid.Row="1" Visibility="Hidden" />
 
-        <Border x:Name="StatusPanel" Grid.Row="1" Background="#0B131C">
+        <Border x:Name="StatusPanel" Grid.Row="1" Background="#F3F9FE">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520">
-                <TextBlock x:Name="StatusTitle" Text="正在打开站点播放页…" Foreground="#DCEAF5"
+                <TextBlock x:Name="StatusTitle" Text="正在打开站点播放页…" Foreground="#1B2B3A"
                            FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
                 <TextBlock x:Name="StatusDetail" Text="站点播放页会加载自己的播放器，可能需要几秒。"
-                           Foreground="#7F96AA" FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
+                           Foreground="#647F93" FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
                            Margin="0,8,0,0" LineHeight="19" />
             </StackPanel>
         </Border>
