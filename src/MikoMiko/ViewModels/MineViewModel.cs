@@ -699,6 +699,7 @@ public sealed partial class MineViewModel : ObservableObject
             IsQrOpen = false;
             IsPhoneLoginOpen = false;
             SmsCodeInput = string.Empty;
+            PhoneInput = string.Empty; // 登录成功后清空手机号输入框，不保留完整号码
             PhoneStatus = string.Empty;
             IsLoggedIn = true;
             BindStatus = "登录成功，已同步米游社账号";

@@ -654,6 +654,14 @@ public static class HoyoAccountService
         return true;
     }
 
+    /// <summary>手机号掩码：界面只展示 151****0278 这类掩码，任何位置都不输出完整号码。</summary>
+    public static string MaskMobile(string? mobile)
+    {
+        var text = (mobile ?? "").Trim();
+        if (text.Length != 11) return "***********";
+        return text[..3] + "****" + text[7..];
+    }
+
     private static Dictionary<string, string> BuildWebLoginHeaders() => new()
     {
         ["user-agent"] = WebLoginUa,
@@ -740,8 +748,9 @@ public static class HoyoAccountService
                     var sentText = data.GetProp("sent_new");
                     if (string.Equals(sentText, "false", StringComparison.OrdinalIgnoreCase) || sentText == "0") sentNew = false;
                 }
+                var masked = MaskMobile(mobile);
                 return new SmsSendResult(true,
-                    sentNew ? "验证码已发送，请查看手机短信。" : "验证码刚刚已经发过，请查看短信；倒计时结束后可以重新获取。",
+                    sentNew ? $"验证码已发送至 {masked}，请查看手机短信。" : $"验证码刚刚已发送至 {masked}，请查看短信；倒计时结束后可以重新获取。",
                     countdown, false);
             }
 

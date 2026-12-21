@@ -305,6 +305,8 @@ public partial class AddAccountWindow : Window
 
             HoyoAccountService.SetActive(uid);
             SetStatus(TxtPhoneStatus, $"已添加 {nickname}（{uid}）", OkBrush);
+            TxtPhone.Text = string.Empty;
+            TxtSmsCode.Text = string.Empty;
             await Task.Delay(600);
             DialogResult = true;
         }
