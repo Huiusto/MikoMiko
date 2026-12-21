@@ -35,7 +35,8 @@ public static class AsyncImage
     {
         if (d is not Image image) return;
         var url = GetUrl(image);
-        if (string.IsNullOrWhiteSpace(url) || url.StartsWith("pack:", StringComparison.OrdinalIgnoreCase)) return;
+        if (string.IsNullOrWhiteSpace(url) || url.StartsWith("pack:", StringComparison.OrdinalIgnoreCase) ||
+            url.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) return;
         // Referer 通常晚于 Url 绑定到达，拿到后按正确来源重新请求一次。
         OnUrlChanged(image, new DependencyPropertyChangedEventArgs(UrlProperty, null, url));
     }
@@ -59,6 +60,11 @@ public static class AsyncImage
         {
             bitmap = LoadPacked(url);
         }
+        else if (url.StartsWith("file:", StringComparison.OrdinalIgnoreCase) || System.IO.Path.IsPathRooted(url))
+        {
+            // 追番/影视模块内置片单的封面是随包下发的本地 PNG（file:///…），不用走网络 (｡･ω･｡)ﾉ♡
+            bitmap = LoadLocal(url);
+        }
         else
         {
             bitmap = await ImageLoader.LoadAsync(url, GetReferer(image));
@@ -80,6 +86,30 @@ public static class AsyncImage
 
         var bitmap = LoadPacked(fallback!);
         if (bitmap is not null) image.Source = bitmap;
+    }
+
+    private static BitmapImage? LoadLocal(string url)
+    {
+        try
+        {
+            var path = url.StartsWith("file:", StringComparison.OrdinalIgnoreCase)
+                ? new Uri(url, UriKind.Absolute).LocalPath
+                : url;
+            if (!System.IO.File.Exists(path)) return null;
+
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.UriSource = new Uri(path, UriKind.Absolute);
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.DecodePixelWidth = 720;
+            bmp.EndInit();
+            bmp.Freeze();
+            return bmp;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private static BitmapImage? LoadPacked(string url)

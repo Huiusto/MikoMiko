@@ -1,0 +1,162 @@
+{
+  "name": "MikoMiko 追番/影视 · 内置片单",
+  "version": "1.5.0",
+  "updatedAt": "2026-12-21",
+  "note": "随模块包下发的内置番剧目录：条目指向各站点公开详情页（点击后仍走模块的站内解析播放），封面为模块自绘原图，不内置任何受版权保护的视频流。站点失联或离线时，内容页会先用这份片单兜底。",
+  "items": [
+    {
+      "id": "zh-4848",
+      "title": "仙逆",
+      "url": "https://www.zhuidm.net/v/4848.html",
+      "playUrl": "https://www.zhuidm.net/v/4848.html",
+      "source": "樱花动漫1",
+      "note": "更新至172集",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/zh-4848.png"
+    },
+    {
+      "id": "zh-4868",
+      "title": "武神主宰",
+      "url": "https://www.zhuidm.net/v/4868.html",
+      "playUrl": "https://www.zhuidm.net/v/4868.html",
+      "source": "樱花动漫1",
+      "note": "更新至719集",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/zh-4868.png"
+    },
+    {
+      "id": "zh-140812",
+      "title": "碧蓝之海第三季",
+      "url": "https://www.zhuidm.net/v/140812.html",
+      "playUrl": "https://www.zhuidm.net/v/140812.html",
+      "source": "樱花动漫1",
+      "note": "完结",
+      "kind": "动漫",
+      "region": "日本",
+      "cover": "covers/zh-140812.png"
+    },
+    {
+      "id": "zh-140763",
+      "title": "骸骨骑士大人异世界冒险中 第二季",
+      "url": "https://www.zhuidm.net/v/140763.html",
+      "playUrl": "https://www.zhuidm.net/v/140763.html",
+      "source": "樱花动漫1",
+      "note": "已完结",
+      "kind": "动漫",
+      "region": "日本",
+      "cover": "covers/zh-140763.png"
+    },
+    {
+      "id": "zh-4",
+      "title": "仙武传",
+      "url": "https://www.zhuidm.net/v/4.html",
+      "playUrl": "https://www.zhuidm.net/v/4.html",
+      "source": "樱花动漫1",
+      "note": "已完结",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/zh-4.png"
+    },
+    {
+      "id": "zh-10055",
+      "title": "吞噬星空",
+      "url": "https://www.zhuidm.net/v/10055.html",
+      "playUrl": "https://www.zhuidm.net/v/10055.html",
+      "source": "樱花动漫1",
+      "note": "更新至第254集",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/zh-10055.png"
+    },
+    {
+      "id": "zh-140837",
+      "title": "天是红河岸",
+      "url": "https://www.zhuidm.net/v/140837.html",
+      "playUrl": "https://www.zhuidm.net/v/140837.html",
+      "source": "樱花动漫1",
+      "note": "已完结",
+      "kind": "动漫",
+      "region": "日本",
+      "cover": "covers/zh-140837.png"
+    },
+    {
+      "id": "zh-140806",
+      "title": "奇招百出的维多利亚",
+      "url": "https://www.zhuidm.net/v/140806.html",
+      "playUrl": "https://www.zhuidm.net/v/140806.html",
+      "source": "樱花动漫1",
+      "note": "全9集",
+      "kind": "动漫",
+      "region": "日本",
+      "cover": "covers/zh-140806.png"
+    },
+    {
+      "id": "tv-1110253",
+      "title": "武动乾坤第七季",
+      "url": "https://www.yhdmtv.cc/p/1110253/1/0",
+      "playUrl": "https://www.yhdmtv.cc/p/1110253/1/0",
+      "source": "樱花TV",
+      "note": "更新至第6集",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/tv-1110253.png"
+    },
+    {
+      "id": "tv-847553",
+      "title": "诡秘之主",
+      "url": "https://www.yhdmtv.cc/p/847553/1/0",
+      "playUrl": "https://www.yhdmtv.cc/p/847553/1/0",
+      "source": "樱花TV",
+      "note": "全13集",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/tv-847553.png"
+    },
+    {
+      "id": "tv-681825",
+      "title": "斗破苍穹第四季",
+      "url": "https://www.yhdmtv.cc/p/681825/1/0",
+      "playUrl": "https://www.yhdmtv.cc/p/681825/1/0",
+      "source": "樱花TV",
+      "note": "24集全",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/tv-681825.png"
+    },
+    {
+      "id": "tv-674071",
+      "title": "牧神记",
+      "url": "https://www.yhdmtv.cc/p/674071/1/0",
+      "playUrl": "https://www.yhdmtv.cc/p/674071/1/0",
+      "source": "樱花TV",
+      "note": "更新至第114集",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/tv-674071.png"
+    },
+    {
+      "id": "tv-80074",
+      "title": "一人之下第二季",
+      "url": "https://www.yhdmtv.cc/p/80074/1/0",
+      "playUrl": "https://www.yhdmtv.cc/p/80074/1/0",
+      "source": "樱花TV",
+      "note": "24集全",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/tv-80074.png"
+    },
+    {
+      "id": "tv-1987",
+      "title": "凡人修仙传",
+      "url": "https://www.yhdmtv.cc/p/1987/1/0",
+      "playUrl": "https://www.yhdmtv.cc/p/1987/1/0",
+      "source": "樱花TV",
+      "note": "更新至第205集",
+      "kind": "动漫",
+      "region": "国产",
+      "cover": "covers/tv-1987.png"
+    }
+  ]
+}

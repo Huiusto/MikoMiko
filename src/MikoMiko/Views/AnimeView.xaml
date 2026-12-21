@@ -111,52 +111,195 @@
                 </Setter.Value>
             </Setter>
         </Style>
+    <Style x:Key="AccentButton" TargetType="Button">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="#4EA4DD" CornerRadius="17" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3C97D4" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2F86B9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource Brush.WindowBg}">
 
-        <!-- ==================== 未下载：用户原图居中完整展示，不裁切、不重绘 ==================== -->
+        <!-- ==================== 未下载 / 下载中：按两张参考图还原（可点击下载页 + 正在下载页） ==================== -->
         <Grid Visibility="{Binding IsInstalled, Converter={StaticResource InverseBoolToVis}}"
               Background="#F8FBFE" ClipToBounds="True">
             <Border Margin="26" Background="White" CornerRadius="20" ClipToBounds="True"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
                     <Canvas Width="1672" Height="941">
+                        <!-- 图 1：可点击下载态（白发少女趴在蓝色大按钮上，按钮文字「下载 追番/影视 ⬇」） -->
                         <Image Source="pack://application:,,,/Assets/Anime/anime-download.png"
                                Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
-                               Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" />
+                               Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"
+                               Visibility="{Binding IsDownloading, Converter={StaticResource InverseBoolToVis}}" />
 
-                        <!-- 原图中的大胶囊按钮位置覆盖透明点击区 -->
-                        <Button Canvas.Left="150" Canvas.Top="500" Width="1410" Height="220"
-                                Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                Command="{Binding DownloadModuleCommand}"
-                                Visibility="{Binding IsDownloading, Converter={StaticResource InverseBoolToVis}}">
+                        <!-- 透明点击区：正好盖住原图的大蓝胶囊按钮（x 135..1539，y 557..792） -->
+                        <Button Canvas.Left="146" Canvas.Top="562" Width="1380" Height="226"
+                                Cursor="Hand" Command="{Binding DownloadModuleCommand}"
+                                Visibility="{Binding IsDownloading, Converter={StaticResource InverseBoolToVis}}"
+                                ToolTip="下载 追番/影视 模块 (๑•̀ㅂ•́)و✧">
                             <Button.Template>
                                 <ControlTemplate TargetType="{x:Type Button}">
-                                    <Border Background="Transparent" />
+                                    <Border x:Name="HitArea" Background="Transparent" CornerRadius="113"
+                                            BorderThickness="5" BorderBrush="Transparent" />
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="HitArea" Property="BorderBrush" Value="#4DFFFFFF" />
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="HitArea" Property="BorderBrush" Value="#66DCEEFF" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
 
-                        <!-- 下载进度覆盖在同一胶囊位置 -->
-                        <Border Canvas.Left="185" Canvas.Top="540" Width="1300" Height="150"
-                                CornerRadius="75" Background="#F2FFFFFF"
+                        <!-- 图 2：正在下载态（同一角色闭眼趴睡 + 进度条 + 三个圆点） -->
+                        <Image Source="pack://application:,,,/Assets/Anime/anime-downloading.png"
+                               Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
+                               Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"
+                               Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}" />
+
+                        <!-- 真实进度：盖住原图进度条内槽（x 219..1467，y 557..619），按百分比铺蓝色填充 -->
+                        <Border Canvas.Left="219" Canvas.Top="557" Width="1248" Height="63" CornerRadius="31.5"
+                                Background="#FFFFFF" ClipToBounds="True"
                                 Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
-                            <StackPanel VerticalAlignment="Center" Margin="42,0">
-                                <Grid>
-                                    <TextBlock Text="正在下载追番/影视板块…" FontSize="17" Foreground="#2F86B9" />
-                                    <TextBlock Text="{Binding DownloadPercentText}" FontSize="17" FontWeight="SemiBold"
-                                               Foreground="#2F86B9" HorizontalAlignment="Right" />
-                                </Grid>
-                                <ProgressBar Height="11" Margin="0,14,0,0" Minimum="0" Maximum="100"
-                                             Value="{Binding DownloadProgress}" Foreground="#4EA4DD"
-                                             Background="#E2F3FD" BorderThickness="0" />
-                            </StackPanel>
+                            <Border HorizontalAlignment="Left" Height="63" CornerRadius="31.5" ClipToBounds="True"
+                                    Width="{Binding DownloadFillWidth}">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#4BA2FD" Offset="0" />
+                                        <GradientStop Color="#6FBBFE" Offset="0.55" />
+                                        <GradientStop Color="#86CCFE" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <!-- 填充条里的白色百分比：进度太小时自动藏起来，免得被裁成半截字 -->
+                                <TextBlock Text="{Binding DownloadPercentText}" Foreground="White" FontSize="30"
+                                           FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           Margin="0,0,26,0"
+                                           Visibility="{Binding ShowBarPercent, Converter={StaticResource BoolToVis}}" />
+                            </Border>
                         </Border>
 
-                        <TextBlock Canvas.Left="0" Canvas.Top="874" Width="1672" Text="{Binding StatusText}"
-                                   FontSize="13" Foreground="#C05050" TextAlignment="Center" TextWrapping="Wrap"
-                                   Visibility="{Binding StatusText, Converter={StaticResource NotEmptyToVis}}" />
+                        <!-- 三个跳动的圆点（盖在原图圆点上：x 760/820/880，y 836，直径 32） -->
+                        <Ellipse Canvas.Left="760" Canvas.Top="836" Width="32" Height="32" Fill="#4EA4DD"
+                                 Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Opacity" Value="1" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDownloading}" Value="True">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="DotBob1">
+                                                    <Storyboard RepeatBehavior="Forever">
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.22"
+                                                                         Duration="0:0:0.45" AutoReverse="True" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <StopStoryboard BeginStoryboardName="DotBob1" />
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <Ellipse Canvas.Left="820" Canvas.Top="836" Width="32" Height="32" Fill="#A9D3F8"
+                                 Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Opacity" Value="1" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDownloading}" Value="True">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="DotBob2">
+                                                    <Storyboard RepeatBehavior="Forever">
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.22"
+                                                                         Duration="0:0:0.45" AutoReverse="True" BeginTime="0:0:0.18" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <StopStoryboard BeginStoryboardName="DotBob2" />
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <Ellipse Canvas.Left="880" Canvas.Top="836" Width="32" Height="32" Fill="#C6E2FC"
+                                 Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Opacity" Value="1" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDownloading}" Value="True">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="DotBob3">
+                                                    <Storyboard RepeatBehavior="Forever">
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.22"
+                                                                         Duration="0:0:0.45" AutoReverse="True" BeginTime="0:0:0.36" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <StopStoryboard BeginStoryboardName="DotBob3" />
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+
+                        <!-- 下载阶段说明（含真实百分比）放在三个圆点下方 -->
+                        <TextBlock Canvas.Left="0" Canvas.Top="876" Width="1672" Text="{Binding DownloadStageText}"
+                                   FontSize="15" Foreground="#5F9FD8" TextAlignment="Center"
+                                   Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}" />
+
+                        <!-- 未下载态底部：默认小提示（带颜文字彩蛋）；出错时换成红色重试提示 -->
+                        <Grid Canvas.Left="0" Canvas.Top="872" Width="1672"
+                              Visibility="{Binding IsDownloading, Converter={StaticResource InverseBoolToVis}}">
+                            <TextBlock FontSize="13.5" Foreground="#86B4D8" TextAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="点一下蓝色大按钮，把「追番/影视」装进 MikoMiko～下载后可随时卸载 (｡･ω･｡)ﾉ♡" />
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StatusText}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Border Background="#FFF4F4" BorderBrush="#F6D5D5" BorderThickness="1" CornerRadius="15"
+                                    Padding="18,6" HorizontalAlignment="Center"
+                                    Visibility="{Binding StatusText, Converter={StaticResource NotEmptyToVis}}">
+                                <TextBlock Text="{Binding StatusText}" FontSize="13.5" Foreground="#C05050"
+                                           TextAlignment="Center" TextWrapping="Wrap" />
+                            </Border>
+                        </Grid>
                     </Canvas>
                 </Viewbox>
             </Border>
@@ -231,8 +374,14 @@
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Button Style="{StaticResource LinkButton}" Height="30" Padding="10,0"
-                                Command="{Binding UninstallModuleCommand}" ToolTip="卸载追番/影视模块">
-                            <TextBlock Text="卸载模块" FontSize="10.5" Foreground="#8CA0AF" />
+                                Command="{Binding RequestUninstallCommand}" ToolTip="卸载追番/影视模块（只会删模块本身，不影响软件本体）">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M2 4 H12 M5 4 V2.5 H9 V4 M3.5 4 L4.2 13 H9.8 L10.5 4"
+                                      Stroke="#93A6B5" StrokeThickness="1.2" Width="12" Height="12" Stretch="Uniform"
+                                      VerticalAlignment="Center" />
+                                <TextBlock Text="卸载追番/影视" FontSize="10.5" Foreground="#8CA0AF" Margin="5,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -408,7 +557,7 @@
                                       StrokeThickness="1.4" Width="30" Height="26" Stretch="Uniform" />
                                 <TextBlock Text="暂时没有匹配的作品" FontSize="14" FontWeight="SemiBold" Margin="0,12,0,0"
                                            HorizontalAlignment="Center" />
-                                <TextBlock Text="可以换个分类、风格或关键词试试。" FontSize="11.5"
+                                <TextBlock Text="可以换个分类、风格或关键词试试 (´･ω･`)。" FontSize="11.5"
                                            Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,6,0,0"
                                            HorizontalAlignment="Center" />
                             </StackPanel>
@@ -434,7 +583,7 @@
                                       StrokeThickness="1.4" Width="24" Height="28" Stretch="Uniform" />
                                 <TextBlock Text="还没有追番作品" FontSize="14" FontWeight="SemiBold" Margin="0,12,0,0"
                                            HorizontalAlignment="Center" />
-                                <TextBlock Text="打开任意作品，在播放页点击「追番」就会同步到这里。" FontSize="11.5"
+                                <TextBlock Text="打开任意作品，在播放页点击「追番」就会同步到这里 (｡･ω･｡)ﾉ♡" FontSize="11.5"
                                            Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,6,0,0"
                                            HorizontalAlignment="Center" />
                                 <Button Content="去挑一部" Style="{StaticResource GhostButton}" Height="32" Padding="16,0"
@@ -467,6 +616,34 @@
                 </Button>
             </StackPanel>
             </Grid>
+        </Grid>
+
+        <!-- 轻提示（播放器消息等），由 ShowToast 控制显隐 -->
+        <Border x:Name="ToastPanel" Visibility="Collapsed" Background="#E6112233" CornerRadius="12"
+                Padding="18,10" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,36"
+                Panel.ZIndex="40" IsHitTestVisible="False">
+            <TextBlock x:Name="ToastText" Foreground="White" FontSize="12.5" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- 卸载确认框：点「卸载追番/影视」后先确认，再真的删模块目录 -->
+        <Grid Panel.ZIndex="50" Visibility="{Binding IsUninstallConfirmOpen, Converter={StaticResource BoolToVis}}"
+              Background="#660B1E2E">
+            <Border Background="White" CornerRadius="18" Width="440" Padding="26,24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="卸载追番/影视模块？" FontSize="17" FontWeight="Bold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
+                    <TextBlock Margin="0,10,0,0" FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}"
+                               TextWrapping="Wrap" LineHeight="21"
+                               Text="卸载只会删掉模块自己的数据（数据源配置、规则源、内置片单和封面），然后回到下载页；软件本体和其他功能不受影响，已追的番单也会保留 (｡•̀ᴗ-)✧" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Content="再想想" Style="{StaticResource GhostButton}" Height="34" Padding="18,0"
+                                Command="{Binding CancelUninstallCommand}" />
+                        <Button Content="确认卸载" Style="{StaticResource AccentButton}" Margin="10,0,0,0"
+                                Command="{Binding ConfirmUninstallCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

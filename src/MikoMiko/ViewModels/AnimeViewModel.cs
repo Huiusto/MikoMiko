@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using MikoMiko.Models;
 using MikoMiko.Services;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Text.RegularExpressions;
 
 namespace MikoMiko.ViewModels;
@@ -109,6 +110,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         foreach (var option in new[]
                  {
                      new ChoiceOption("all", "全部片库"),
+                     new ChoiceOption("builtin", "编辑精选"),
                      new ChoiceOption("movie", "电影"),
                      new ChoiceOption("tv", "电视剧"),
                      new ChoiceOption("short", "短剧"),
@@ -154,6 +156,12 @@ public sealed partial class AnimeViewModel : ObservableObject
     [ObservableProperty] private string _watchlistCountText = string.Empty;
     [ObservableProperty] private double _downloadProgress;
     [ObservableProperty] private string _downloadPercentText = string.Empty;
+    [ObservableProperty] private string _downloadStageText = string.Empty;
+    /// <summary>进度条里蓝色填充的宽度（按 1672×941 画布里的内槽 1248px 等比换算）。</summary>
+    [ObservableProperty] private double _downloadFillWidth;
+    /// <summary>进度太低时把填充条里的白色百分比藏起来，免得被裁成半截字 (｡•̀ᴗ-)✧</summary>
+    [ObservableProperty] private bool _showBarPercent;
+    [ObservableProperty] private bool _isUninstallConfirmOpen;
     [ObservableProperty] private string _heroTitle = "追番 / 影视";
     [ObservableProperty] private string _heroMeta = "樱花动漫、樱花TV、PIDEC、B 站等十一个站点，片库直连公开列表，全部在软件内播放";
 
@@ -171,19 +179,74 @@ public sealed partial class AnimeViewModel : ObservableObject
     {
         RefreshWatchlist();
         IsInstalled = _module.TryLoad();
-        if (!IsInstalled) return;
+        if (!IsInstalled)
+        {
+            IsUninstallConfirmOpen = false;
+            return;
+        }
         if (Providers.Count == 0) LoadProviders();
         if (refresh || Items.Count == 0) await LoadCatalogAsync();
         else if (!IsMorePage && !IsSearching && !IsWatchlistPage) ApplyFilter();
     }
 
+    /// <summary>
+    /// 装载数据源，并把模块 rules/*.json（Kazumi 式规则源）里的 baseURL / searchURL
+    /// 覆盖到同名或同域名的数据源上：改规则文件就能调整首页与搜索模板，不必重新发版。
+    /// </summary>
     private void LoadProviders()
     {
         Providers.Clear();
+        var rules = _module.Rules;
         foreach (var provider in _module.Providers)
         {
-            if (!string.IsNullOrWhiteSpace(provider.Name)) Providers.Add(provider);
+            if (string.IsNullOrWhiteSpace(provider.Name)) continue;
+            var rule = rules.FirstOrDefault(r => !string.IsNullOrWhiteSpace(r.Name) &&
+                           string.Equals(r.Name.Trim(), provider.Name.Trim(), StringComparison.OrdinalIgnoreCase))
+                       ?? rules.FirstOrDefault(r => !string.IsNullOrWhiteSpace(r.BaseUrl) &&
+                           SameHost(r.BaseUrl, provider.Home));
+            if (rule is not null)
+            {
+                if (!string.IsNullOrWhiteSpace(rule.SearchUrl)) provider.Search = rule.SearchUrl.Trim();
+                if (!string.IsNullOrWhiteSpace(rule.BaseUrl)) provider.Home = rule.BaseUrl.Trim();
+            }
+            Providers.Add(provider);
         }
+    }
+
+    private static bool SameHost(string a, string b)
+    {
+        return Uri.TryCreate(a, UriKind.Absolute, out var ua) && Uri.TryCreate(b, UriKind.Absolute, out var ub)
+               && string.Equals(ua.Host, ub.Host, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// 模块 catalog/builtin.json 里的内置片单：封面用随包下发的 covers/*.png（本地文件），
+    /// 条目本身指向站点公开详情页，点开依旧走站内解析播放 (๑•̀ㅂ•́)و✧
+    /// </summary>
+    private List<AnimeItem> BuildBuiltinItems()
+    {
+        var list = new List<AnimeItem>();
+        foreach (var entry in _module.Builtin)
+        {
+            var poster = string.Empty;
+            if (!string.IsNullOrWhiteSpace(entry.Cover))
+            {
+                var coverPath = Path.Combine(_module.Root, entry.Cover.Replace('/', Path.DirectorySeparatorChar));
+                if (File.Exists(coverPath)) poster = new Uri(coverPath).AbsoluteUri;
+            }
+            list.Add(new AnimeItem
+            {
+                Title = entry.Title,
+                Poster = poster,
+                Url = entry.Url,
+                PlayUrl = string.IsNullOrWhiteSpace(entry.PlayUrl) ? entry.Url : entry.PlayUrl,
+                Source = entry.Source,
+                Note = entry.Note,
+                Kind = string.IsNullOrWhiteSpace(entry.Kind) ? "动漫" : entry.Kind,
+                Region = string.IsNullOrWhiteSpace(entry.Region) ? "其他" : entry.Region,
+            });
+        }
+        return list;
     }
 
     public async Task LoadCatalogAsync(bool resetView = true)
@@ -199,6 +262,13 @@ public sealed partial class AnimeViewModel : ObservableObject
         {
             var items = await _catalog.LoadHomeAsync(_module.Providers, cts.Token);
             if (cts.IsCancellationRequested) return;
+            var usedBuiltin = false;
+            if (items.Count == 0)
+            {
+                // 站点都没回内容（断网/站点抽风）时，用模块包里随赠的内置片单兜底。
+                items = BuildBuiltinItems();
+                usedBuiltin = items.Count > 0;
+            }
             _homeItems = items;
             _baseItems = items;
             if (resetView)
@@ -212,9 +282,11 @@ public sealed partial class AnimeViewModel : ObservableObject
                 SectionTitle = "猜你喜欢";
             }
             ApplyFilter();
-            StatusText = items.Count == 0
-                ? "数据源暂时没有返回内容，请稍后刷新。"
-                : string.Empty;
+            StatusText = usedBuiltin
+                ? "站点暂时没有返回内容，先用模块内置片单顶上 (´･ω･`)"
+                : items.Count == 0
+                    ? "数据源暂时没有返回内容，稍后点右下角刷新试试 (｡•́︿•̀｡)"
+                    : string.Empty;
         }
         catch (OperationCanceledException)
         {
@@ -222,10 +294,12 @@ public sealed partial class AnimeViewModel : ObservableObject
         catch
         {
             if (cts.IsCancellationRequested) return;
-            if (resetView) _homeItems = new List<AnimeItem>();
+            if (resetView) _homeItems = BuildBuiltinItems();
             _baseItems = _homeItems;
             ApplyFilter();
-            StatusText = "数据源连接失败，请稍后重试。";
+            StatusText = _homeItems.Count > 0
+                ? "数据源暂时连不上，先看看模块内置片单吧 (´･ω･`)"
+                : "数据源连接失败，请稍后重试。";
         }
         finally
         {
@@ -413,31 +487,47 @@ public sealed partial class AnimeViewModel : ObservableObject
         WatchlistCountText = $"共 {Watchlist.Count} 部";
     }
 
+    // 1672×941 参考图里进度条内槽的像素宽度，蓝条按百分比等比换算。
+    private const double BarTrackWidth = 1248;
+
+    private void ApplyDownloadProgress(double value)
+    {
+        var percent = Math.Clamp(value * 100, 0, 100);
+        DownloadProgress = percent;
+        DownloadPercentText = $"{percent:0}%";
+        DownloadFillWidth = Math.Round(BarTrackWidth * percent / 100.0, 1);
+        ShowBarPercent = percent >= 15;
+        DownloadStageText = percent >= 100 ? "马上就好，正在整理片单 (๑•̀ㅂ•́)و✧"
+            : percent >= 90 ? "正在校验模块资源…"
+            : percent >= 68 ? "正在解压模块资源…"
+            : percent >= 3 ? $"正在下载模块资源… {percent:0}%"
+            : "正在连接模块仓库…";
+    }
+
     [RelayCommand]
     private async Task DownloadModuleAsync()
     {
-        if (IsDownloading) return;
+        if (IsDownloading || IsInstalled) return;
         IsDownloading = true;
-        DownloadProgress = 0;
-        DownloadPercentText = "0%";
+        ApplyDownloadProgress(0);
         StatusText = string.Empty;
         try
         {
-            var progress = new Progress<double>(value =>
-            {
-                DownloadProgress = Math.Clamp(value * 100, 0, 100);
-                DownloadPercentText = $"{DownloadProgress:0}%";
-            });
+            var progress = new Progress<double>(ApplyDownloadProgress);
             var ok = await _module.InstallAsync(progress);
             if (!ok) throw new InvalidOperationException("模块安装未完成。");
+            // 先把进度条走满停一下，再切到内容页，不然 100% 还没画出来页面就跳走了 (￣▽￣)"
+            ApplyDownloadProgress(1.0);
+            await Task.Delay(200);
             IsInstalled = true;
-            DownloadPercentText = "100%";
+            IsUninstallConfirmOpen = false;
             LoadProviders();
             await LoadCatalogAsync();
         }
         catch
         {
-            StatusText = "模块下载失败，请检查网络后重试。";
+            StatusText = "模块下载没成功，检查一下网络再点一次大按钮试试 (｡•́︿•̀｡)";
+            DownloadStageText = string.Empty;
         }
         finally
         {
@@ -445,9 +535,21 @@ public sealed partial class AnimeViewModel : ObservableObject
         }
     }
 
+    /// <summary>点「卸载追番/影视」先弹确认框，确认后才真的删模块目录。</summary>
     [RelayCommand]
-    private void UninstallModule()
+    private void RequestUninstall()
     {
+        if (!IsInstalled || IsDownloading) return;
+        IsUninstallConfirmOpen = true;
+    }
+
+    [RelayCommand]
+    private void CancelUninstall() => IsUninstallConfirmOpen = false;
+
+    [RelayCommand]
+    private void ConfirmUninstall()
+    {
+        IsUninstallConfirmOpen = false;
         _loadCts?.Cancel();
         _searchDebounceCts?.Cancel();
         _module.Uninstall();
@@ -465,6 +567,11 @@ public sealed partial class AnimeViewModel : ObservableObject
         Hero = null;
         SetSearchTextSilently(string.Empty);
         StatusText = string.Empty;
+        DownloadProgress = 0;
+        DownloadFillWidth = 0;
+        DownloadPercentText = string.Empty;
+        DownloadStageText = string.Empty;
+        ShowBarPercent = false;
     }
 
     [RelayCommand]
@@ -549,7 +656,7 @@ public sealed partial class AnimeViewModel : ObservableObject
             ResetFeedSelection();
             ApplyFilter();
             StatusText = merged.Count == 0
-                ? "各站点都没有搜到相关作品，换个关键词试试。"
+                ? "各站点都没有搜到相关作品，换个关键词试试 (´･ω･`)"
                 : $"已从站点同步 {merged.Count} 部作品";
         }
         catch (OperationCanceledException)
@@ -670,6 +777,26 @@ public sealed partial class AnimeViewModel : ObservableObject
             return;
         }
 
+        if (option.Key == "builtin")
+        {
+            // 模块包里随赠的内置片单（catalog/builtin.json + covers/*.png），离线也能翻 (｡･ω･｡)ﾉ♡
+            _searchDebounceCts?.Cancel();
+            _loadCts?.Cancel();
+            IsLoading = false;
+            IsSearching = false;
+            IsMorePage = true;
+            IsHomeMode = false;
+            IsWatchlistPage = false;
+            SectionTitle = "编辑精选 · 内置片单";
+            if (resetFilters) ResetFilters();
+            _baseItems = BuildBuiltinItems();
+            ApplyFilter();
+            StatusText = _baseItems.Count == 0
+                ? "模块里还没有内置片单，点右下角刷新试试 (´･ω･`)"
+                : "来自模块随包下发的 catalog/builtin.json，封面也是模块自带的 (๑•̀ㅂ•́)و✧";
+            return;
+        }
+
         _searchDebounceCts?.Cancel();
         _loadCts?.Cancel();
         var cts = new CancellationTokenSource();
@@ -708,7 +835,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         }
         catch
         {
-            if (!cts.IsCancellationRequested) StatusText = "片库同步失败，请检查网络后刷新。";
+            if (!cts.IsCancellationRequested) StatusText = "片库同步失败，请检查网络后再刷新试试 (｡•́︿•̀｡)";
         }
         finally
         {

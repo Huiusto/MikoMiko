@@ -1,0 +1,131 @@
+{
+  "name": "MikoMiko 追番/影视数据源订阅",
+  "version": "1.5.0",
+  "updatedAt": "2026-12-21",
+  "format": "LibreTV-SourceList",
+  "note": "参考 LibreTV 的 SourceList 订阅格式（name + sources[]，每项含 key/name/url/detail）；MikoMiko 运行时以 manifest.json 为准，本文件是同一批数据源的可移植导出，方便对照与二次整理。",
+  "sources": [
+    {
+      "key": "zhuidm",
+      "name": "樱花动漫1",
+      "url": "https://www.zhuidm.net/",
+      "detail": "https://www.zhuidm.net/",
+      "kind": "动漫",
+      "region": "日本",
+      "parser": "module-poster",
+      "search": "https://www.zhuidm.net/vodsearch/{q}-------------.html",
+      "isAdult": false
+    },
+    {
+      "key": "yinghdm",
+      "name": "樱花动漫2",
+      "url": "https://yinghdm.org.cn/",
+      "detail": "https://yinghdm.org.cn/",
+      "kind": "动漫",
+      "region": "日本",
+      "parser": "generic",
+      "search": "",
+      "isAdult": false
+    },
+    {
+      "key": "yhdmtv",
+      "name": "樱花TV",
+      "url": "https://www.yhdmtv.cc/",
+      "detail": "https://www.yhdmtv.cc/",
+      "kind": "动漫",
+      "region": "日本",
+      "parser": "module-poster",
+      "search": "https://www.yhdmtv.cc/om-search/api?q={q}&page=1",
+      "isAdult": false
+    },
+    {
+      "key": "superpix",
+      "name": "PIDEC",
+      "url": "https://superpix.com.cn/",
+      "detail": "https://superpix.com.cn/",
+      "kind": "动漫",
+      "region": "日本",
+      "parser": "stui",
+      "search": "https://superpix.com.cn/index.php/vod/search.html?wd={q}",
+      "isAdult": false
+    },
+    {
+      "key": "vcinema",
+      "name": "南瓜电影",
+      "url": "https://v.vcinema.cn/filtrate",
+      "detail": "https://v.vcinema.cn/",
+      "kind": "电影",
+      "region": "国产",
+      "parser": "none",
+      "search": "",
+      "isAdult": false
+    },
+    {
+      "key": "milace",
+      "name": "七猫视频",
+      "url": "https://milace.cn/",
+      "detail": "https://milace.cn/",
+      "kind": "电影",
+      "region": "国产",
+      "parser": "none",
+      "search": "",
+      "isAdult": false
+    },
+    {
+      "key": "silidm",
+      "name": "电影先生",
+      "url": "https://silidm.com/",
+      "detail": "https://silidm.com/",
+      "kind": "电视剧",
+      "region": "国产",
+      "parser": "generic",
+      "search": "https://silidm.com/index.php/vod/search.html?wd={q}",
+      "isAdult": false
+    },
+    {
+      "key": "manmankan",
+      "name": "漫漫看",
+      "url": "https://www.manmankan.com/dy2013/dianshiju/dalu/",
+      "detail": "https://www.manmankan.com/",
+      "kind": "电视剧",
+      "region": "国产",
+      "parser": "manmankan",
+      "search": "",
+      "isAdult": false
+    },
+    {
+      "key": "mhys",
+      "name": "麻花影视",
+      "url": "https://mh-ys.cc/",
+      "detail": "https://mh-ys.cc/",
+      "kind": "电影",
+      "region": "国产",
+      "parser": "mhys",
+      "search": "",
+      "isAdult": false
+    },
+    {
+      "key": "bilibili",
+      "name": "哔哩哔哩",
+      "url": "https://www.bilibili.com/",
+      "detail": "https://www.bilibili.com/",
+      "kind": "动漫",
+      "region": "其他",
+      "parser": "bilibili",
+      "search": "",
+      "isAdult": false
+    },
+    {
+      "key": "tencent",
+      "name": "腾讯视频",
+      "url": "https://v.qq.com/",
+      "detail": "https://v.qq.com/",
+      "kind": "电影",
+      "region": "国产",
+      "parser": "none",
+      "search": "",
+      "isAdult": false
+    }
+  ],
+  "liveSources": []
+}

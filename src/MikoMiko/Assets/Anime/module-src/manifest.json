@@ -1,7 +1,11 @@
 {
   "name": "追番/影视",
-  "version": "1.4.0",
-  "description": "聚合追番与影视站点的独立模块，片库列表直连站点公开页面，内容在软件内浏览与播放。",
+  "version": "1.5.0",
+  "updatedAt": "2026-12-21",
+  "schema": 2,
+  "description": "聚合追番与影视站点的独立模块：manifest 声明数据源与片库（LibreTV 式聚合配置），rules/ 是 Kazumi Plugin 风格的站点规则源，catalog/builtin.json 是随包下发的内置片单，covers/ 为模块内置封面。内容在软件内浏览与播放。",
+  "rules": "rules",
+  "catalog": "catalog/builtin.json",
   "providers": [
     {
       "name": "樱花动漫1",

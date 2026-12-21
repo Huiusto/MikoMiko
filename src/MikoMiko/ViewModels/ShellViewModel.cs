@@ -102,7 +102,7 @@ public sealed partial class ShellViewModel : ObservableObject
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private bool _showGlobalSearch = true;
 
-    [ObservableProperty] private Views.AnimeHubView? _animePage;
+    [ObservableProperty] private Views.AnimeView? _animePage;
     [ObservableProperty] private bool _isAnimePageOpen;
 
     /// <summary>软件内阅读器（帖子 / 视频帖都在这里打开，不跳页、不弹独立窗口）。</summary>
@@ -260,9 +260,13 @@ public sealed partial class ShellViewModel : ObservableObject
         // 追剧页是覆盖层。先摘掉底下的页面，避免启动页 / 网页页的 WebView2
         // 这类原生子窗口盖在 WPF 覆盖层上面，造成页面被透明化。
         CurrentView = null;
-        AnimePage ??= new Views.AnimeHubView(OpenAnimeCatalogInApp, _animeFollows);
+        // 0.1.91：首页「追番/影视」改为可选下载/卸载的独立模块页。
+        // 未下载 → 显示下载页；已下载 → 显示模块内容页（AnimeViewModel 统一驱动）。
+        AnimePage ??= new Views.AnimeView(_anime);
         IsAnimePageOpen = true;
         ShowGlobalSearch = false;
+        // 进入页签时重新读一次模块状态（持久化在 modules\anime\manifest.json），已装则拉取片库。
+        _ = _anime.InitializeAsync();
     }
 
     private void CloseAnimePage()

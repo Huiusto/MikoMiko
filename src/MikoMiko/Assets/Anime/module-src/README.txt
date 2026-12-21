@@ -1,22 +1,32 @@
-MikoMiko 追番/影视模块 1.4.0
-================================
+MikoMiko 追番/影视模块 1.5.0  (｡･ω･｡)ﾉ♡
+==========================================
 
-本模块为 MikoMiko 的可选独立模块，安装后开启原生影视首页、站点优先搜索、
-分类片库与站内播放。搜索先向各站点公开检索接口取结果，再同步到站内展示；
-当前站点无法提取视频流时会自动尝试其它可解析站点。
+本模块是 MikoMiko 的可选独立模块：首页「追番/影视」页签默认处于「未下载」状态，
+点一下下载页的大按钮即可获取本模块包（优先从当前版本 Release 资产
+MikoMiko-AnimeModule.zip 下载，取不到时回退到安装目录随包附带的 anime-module.zip），
+安装到应用数据目录 modules\anime；在追番/影视内容页右上角「卸载追番/影视」并确认后，
+只删除该模块目录，回到下载页，不影响软件本体和其他功能。
 
-站点与片库：
-- 电影：PIDEC 电影、南瓜电影、漫漫看电影、麻花影视电影、哔哩哔哩电影、腾讯视频电影
-- 电视剧：PIDEC 电视剧、漫漫看电视剧、麻花影视电视剧、哔哩哔哩电视剧、腾讯视频电视剧
-- 短剧：PIDEC 短剧、麻花影视短剧、腾讯视频短剧
-- 动漫 / 国漫：PIDEC 动漫、追番动漫国漫、樱花TV 国漫、哔哩哔哩国创
-- 日漫：追番动漫日漫、哔哩哔哩番剧
-- 日韩漫画：樱花TV 日韩漫画
-- 欧美动漫 / 其他动漫 / 动漫电影 / 中国港澳台动漫：樱花TV 对应频道
-- 综艺：PIDEC 综艺、漫漫看综艺、麻花影视综艺、麻花影视动漫、腾讯视频综艺
+模块包结构（参考 LibreSpark/LibreTV 的聚合配置与 Predidit/Kazumi 的规则源/资源包思路）
+--------------------------------------------------------------------------
+manifest.json             模块清单：数据源 providers[] 与分类片库 categories[]
+                          （相当于 LibreTV 的源聚合配置，MikoMiko 运行时以它为准）
+sources/subscription.json LibreTV-SourceList 兼容格式的数据源订阅导出
+                          （name + sources[{key,name,url,detail,...}]），便于对照/二次整理
+rules/*.json              Kazumi Plugin 风格的站点规则源（api/type/name/version/
+                          baseURL/searchURL/searchMode/searchList/searchName/
+                          searchResult/chapterRoads/chapterResult/referer/userAgent …）
+                          运行时由 AnimeModuleService.LoadRules() 读取，用规则里的
+                          baseURL / searchURL 覆盖对应站点的首页与搜索模板
+catalog/builtin.json      内置番剧目录：14 条指向站点公开详情页的番剧条目，
+                          内容页在站点失联/离线时用这份片单兜底，也可在
+                          「查看全部 → 片库 → 编辑精选」里单独浏览
+covers/*.png              内置片单的自绘封面（原创渐变卡片，不含第三方海报）
+README.txt                本说明
 
-数据源站点：
-- 樱花动漫（追番）：https://www.zhuidm.net/
+数据源站点（与 manifest.json 一致）
+----------------------------------
+- 樱花动漫1：https://www.zhuidm.net/
 - 樱花动漫2：https://yinghdm.org.cn/
 - 樱花TV：https://www.yhdmtv.cc/
 - PIDEC：https://superpix.com.cn/
@@ -28,5 +38,8 @@ MikoMiko 追番/影视模块 1.4.0
 - 哔哩哔哩：https://www.bilibili.com/
 - 腾讯视频：https://v.qq.com/
 
-所有页面与视频均在 MikoMiko 软件内打开，不跳转系统浏览器。
+版权说明
+--------
+本模块只包含配置、规则与自绘封面，不内置任何视频流、也不盗用受版权保护的影视资源；
+所有播放都实时解析对应站点的公开页面，并在 MikoMiko 软件内播放。
 第三方站点内容版权归原站点与权利人所有，本模块仅提供聚合与播放入口。
