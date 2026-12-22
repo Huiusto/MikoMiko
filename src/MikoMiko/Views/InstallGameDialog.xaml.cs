@@ -13,6 +13,8 @@ public partial class InstallGameDialog : Window
     private readonly string _gameKey;
     private readonly string _gameName;
     private string _baseDir;
+    private string? _resumeTarget;
+    private string? _resumeText;
 
     public string? TargetDirectory { get; private set; }
     public string InstallLanguage { get; private set; } = "zh-cn";
@@ -25,12 +27,67 @@ public partial class InstallGameDialog : Window
         TxtTitle.Text = $"安装游戏 · {gameName}";
         TxtGameInfo.Text = $"{gameName} · 由 MikoMiko 直接安装";
         _baseDir = DefaultBaseDir();
+
+        // 上次未完成的下载（退出启动器 / 被杀进程 / 取消后）：默认沿用上次的安装目录并提示已下载大小，
+        // 点「继续安装」走同一目录的校验续传；否则默认目录一旦和上次不同就会从头下载，旧文件还白占空间。
+        var pendingTask = GameDownloadState.GetUnfinishedTask(gameKey);
+        if (pendingTask is not null &&
+            (pendingTask.Mode == "install" || pendingTask.Mode == "update") &&
+            !string.IsNullOrWhiteSpace(pendingTask.TargetDir) && Directory.Exists(pendingTask.TargetDir))
+        {
+            var target = Path.GetFullPath(pendingTask.TargetDir)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var parent = Path.GetDirectoryName(target);
+            if (!string.IsNullOrEmpty(parent) &&
+                string.Equals(Path.GetFileName(target), Sanitize(gameName), StringComparison.OrdinalIgnoreCase))
+            {
+                _baseDir = parent;
+            }
+            else
+            {
+                _baseDir = target;
+                ChkSubFolder.IsChecked = false;
+            }
+            _resumeTarget = target;
+            var rt = pendingTask.TotalBytes > 0 ? pendingTask.TotalBytes : pendingTask.TotalInstallBytes;
+            var rd = pendingTask.TotalBytes > 0 ? pendingTask.DoneBytes : pendingTask.InstallDoneBytes;
+            if (rt > 0)
+                _resumeText = $"检测到上次未完成的下载：已下载 {FormatSize(rd)} / {FormatSize(rt)}。" +
+                              "点「继续安装」会先校验本地文件，已完整的跳过不重下，未完成或损坏的从断点续传。";
+        }
+
         TxtPath.Text = CurrentTarget();
+        UpdateResumeUi();
         Loaded += async (_, __) =>
         {
             await LoadPackageInfoAsync();
             ChkSubFolder_Changed(null, null);
         };
+    }
+
+    /// <summary>当前选择的目录是否就是上次未完成下载的目录：是则显示续传提示并把按钮改成「继续安装」。</summary>
+    private void UpdateResumeUi()
+    {
+        var same = false;
+        if (_resumeTarget != null && !string.IsNullOrEmpty(_baseDir))
+        {
+            try
+            {
+                var current = Path.GetFullPath(CurrentTarget())
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                same = string.Equals(current, _resumeTarget, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                same = false;
+            }
+        }
+        if (TxtResume != null)
+        {
+            TxtResume.Visibility = same && !string.IsNullOrEmpty(_resumeText) ? Visibility.Visible : Visibility.Collapsed;
+            TxtResume.Text = same ? _resumeText ?? string.Empty : string.Empty;
+        }
+        if (BtnInstall != null) BtnInstall.Content = same ? "继续安装" : "开始安装";
     }
 
     private static string DefaultBaseDir()
@@ -105,6 +162,7 @@ public partial class InstallGameDialog : Window
         // InitializeComponent 期间 XAML 设置 IsChecked 会触发本事件，此时字段和控件还没初始化。
         if (TxtPath == null || string.IsNullOrEmpty(_gameName) || string.IsNullOrEmpty(_baseDir)) return;
         TxtPath.Text = CurrentTarget();
+        UpdateResumeUi();
     }
 
     private void BtnBrowse_Click(object sender, RoutedEventArgs e)
@@ -119,6 +177,7 @@ public partial class InstallGameDialog : Window
         {
             _baseDir = dlg.SelectedPath;
             TxtPath.Text = CurrentTarget();
+            UpdateResumeUi();
             _ = LoadPackageInfoAsync();
         }
     }

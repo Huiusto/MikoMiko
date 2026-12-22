@@ -311,7 +311,7 @@
                     <StackPanel>
                         <TextBlock Text="应用信息"
                                    Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="关于 MikoMiko、运行环境与数据目录。"
+                        <TextBlock Text="版本、运行环境与数据目录一览。"
                                    FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}"
                                    Margin="0,0,0,16" />
 
@@ -326,9 +326,9 @@
 
                         <TextBlock Text="{Binding [About.Desc], Source={x:Static loc:Loc.Instance}}"
                                    FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}"
-                                   TextWrapping="Wrap" Margin="0,14,0,0" HorizontalAlignment="Stretch" />
+                                   TextWrapping="Wrap" LineHeight="20" Margin="0,14,0,0" HorizontalAlignment="Stretch" />
 
-                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,20,0,18" />
+                        <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,18,0,16" />
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -343,13 +343,13 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Text="名称" Style="{StaticResource RowHint}" Margin="0,0,0,11" />
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="MikoMiko（米游社 PC 多功能桌面客户端）"
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="MikoMiko 桌面客户端"
                                        FontSize="12.5" Margin="0,0,0,11" />
 
                             <TextBlock Grid.Row="1" Text="版本" Style="{StaticResource RowHint}" Margin="0,0,0,11" />
                             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding VersionText}" FontSize="12.5" Margin="0,0,0,11" />
 
-                            <TextBlock Grid.Row="2" Text="框架" Style="{StaticResource RowHint}" Margin="0,0,0,11" />
+                            <TextBlock Grid.Row="2" Text="运行环境" Style="{StaticResource RowHint}" Margin="0,0,0,11" />
                             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RuntimeText}" FontSize="12.5" Margin="0,0,0,11" />
 
                             <TextBlock Grid.Row="3" Text="数据目录" Style="{StaticResource RowHint}" />
@@ -357,11 +357,11 @@
                                        TextWrapping="Wrap" />
                         </Grid>
 
-                        <TextBlock Text="应用的所有数据（设置、账号登录态、视频缓存、图片缓存等）都保存在此文件夹。更改数据目录后需重启 MikoMiko 生效，原有数据不会自动迁移。"
+                        <TextBlock Text="设置、账号登录态、视频与图片缓存等数据均保存在此文件夹；更改数据目录后需重启 MikoMiko 生效，原有数据不会自动迁移。"
                                    FontSize="11.8" Foreground="{DynamicResource Brush.TextSecondary}"
-                                   TextWrapping="Wrap" HorizontalAlignment="Stretch" Margin="0,14,0,0" />
+                                   TextWrapping="Wrap" LineHeight="19" HorizontalAlignment="Stretch" Margin="0,12,0,0" />
 
-                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                             <Button Content="打开数据目录" Style="{StaticResource GhostButton}" Height="34" Padding="16,0"
                                     Command="{Binding OpenDataDirectoryCommand}" />
                             <Button Content="更改数据目录" Style="{StaticResource GhostButton}" Height="34" Padding="16,0"
@@ -379,7 +379,7 @@
                                    Style="{StaticResource SectionTitle}" />
                         <TextBlock Text="{Binding [Disclaimer.Desc], Source={x:Static loc:Loc.Instance}}"
                                    FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}"
-                                   TextWrapping="Wrap" LineHeight="20" HorizontalAlignment="Stretch" />
+                                   TextWrapping="Wrap" LineHeight="22" HorizontalAlignment="Stretch" />
                     </StackPanel>
                 </Border>
 
@@ -395,23 +395,26 @@
                                            Foreground="{DynamicResource Brush.Accent}" />
                             </Border>
                         </Grid>
-                        <TextBlock TextWrapping="Wrap" LineHeight="20" FontSize="12.5"
+                        <TextBlock TextWrapping="Wrap" LineHeight="22" FontSize="12.5"
                                    HorizontalAlignment="Stretch" Foreground="{DynamicResource Brush.TextSecondary}"
-                                   Text="MikoMiko 是一个完全开源的米游社第三方桌面客户端，基于 .NET 8 与 WPF 构建。所有源码均公开在 GitHub，欢迎阅读、学习、提交问题与参与改进。" />
+                                   Text="MikoMiko 全部源码以 MIT 协议公开在 GitHub，欢迎阅读、学习、提交 Issue 与参与改进。" />
 
-                        <Border Background="{DynamicResource Brush.ControlBg}" CornerRadius="9" Padding="14,12"
+                        <Border Background="{DynamicResource Brush.ControlBg}" CornerRadius="9" Padding="14,10"
                                 Margin="0,12,0,0">
                             <StackPanel>
-                                <TextBlock FontSize="12" LineHeight="21" Foreground="{DynamicResource Brush.TextSecondary}"
+                                <TextBlock FontSize="12" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}"
                                            TextWrapping="Wrap"
-                                           Text="• 许可证：MIT License，可自由使用、修改与分发，保留版权与许可声明即可。" />
-                                <TextBlock FontSize="12" LineHeight="21" Foreground="{DynamicResource Brush.TextSecondary}"
+                                           Text="• 许可证：MIT License，可自由使用、修改与再分发，但需保留版权声明与许可声明。" />
+                                <TextBlock FontSize="12" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}"
                                            TextWrapping="Wrap"
-                                           Text="• 技术栈：.NET 8 / WPF / WebView2，界面与业务逻辑全部开放，欢迎二次开发。" />
-                                <TextBlock FontSize="12" LineHeight="21" Foreground="{DynamicResource Brush.TextSecondary}"
+                                           Text="• 技术栈：.NET 8、WPF 与 WebView2，界面与业务逻辑全部开放。" />
+                                <TextBlock FontSize="12" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}"
                                            TextWrapping="Wrap"
-                                           Text="• 复用说明：转载或基于本项目发布衍生版本时，请注明原仓库地址，并保留原有版权声明。" />
-                                <TextBlock FontSize="12" LineHeight="21" Foreground="{DynamicResource Brush.TextSecondary}"
+                                           Text="• 复用说明：转载或基于本项目发布衍生版本时，请注明原仓库地址并保留原有版权声明。" />
+                                <TextBlock FontSize="12" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Text="• 致谢：项目在架构与交互上参考了部分优秀开源项目，在此向原作者致谢。" />
+                                <TextBlock FontSize="12" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}"
                                            TextWrapping="Wrap"
                                            Text="• 非官方声明：本项目由个人开发者维护，与米哈游及米游社官方无任何关联。" />
                             </StackPanel>

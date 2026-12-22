@@ -28,6 +28,16 @@ public static class GameInstallService
     /// <summary>探针/测试专用：跳过收尾的游戏主程序查找（本地镜像没有真实游戏 exe）。</summary>
     internal static bool ProbeSkipFinalCheck;
 
+    /// <summary>探针/测试专用：替换官方 chunk 清单获取，返回本地镜像构造的构建信息；正式运行保持 null。</summary>
+    internal static Func<string, string, Task<GameInstallApi.ChunkBuildInfo?>>? ProbeBuildProvider;
+
+    private static async Task<GameInstallApi.ChunkBuildInfo?> FetchChunkBuildAsync(string gameKey, string language)
+    {
+        if (ProbeBuildProvider is not null)
+            return await ProbeBuildProvider(gameKey, language).ConfigureAwait(false);
+        return await GameInstallApi.GetChunkBuildAsync(gameKey, language).ConfigureAwait(false);
+    }
+
     private static readonly HttpClient Http = CreateClient();
 
     // 更新清单 + 增量计划缓存：启动页刷新状态时后台预取，点击「更新游戏」直接复用，
@@ -41,8 +51,16 @@ public static class GameInstallService
         public List<ChunkEntry> Entries = new();
         public List<string> Folders = new();
         public List<ChunkEntry> Pending = new();
-        public long TotalInstall;
-        public long TotalDownload;
+        /// <summary>预检已一致（本地完整、无需下载）的压缩块总量。</summary>
+        public long RestoredDownload;
+        /// <summary>预检已一致（本地完整、无需下载）的文件总大小。</summary>
+        public long RestoredInstall;
+        /// <summary>待下载文件的压缩块总量。</summary>
+        public long PendingDownload;
+        /// <summary>待下载文件的解压后总大小。</summary>
+        public long PendingInstallSize;
+        /// <summary>还需写入磁盘的字节数（已有 .part 的按剩余未写入部分算）。</summary>
+        public long PendingInstallBytes;
         public string? SnapshotDir;
     }
 
@@ -63,7 +81,7 @@ public static class GameInstallService
     {
         try
         {
-            var build = await GameInstallApi.GetChunkBuildAsync(gameKey, language).ConfigureAwait(false);
+            var build = await FetchChunkBuildAsync(gameKey, language).ConfigureAwait(false);
             if (build is null || build.Manifests.Count == 0) return;
             PreparedPlan? plan = null;
             if (!string.IsNullOrWhiteSpace(destDir) && Directory.Exists(destDir))
@@ -98,7 +116,7 @@ public static class GameInstallService
             BuildCache.Remove(gameKey);
         }
 
-        var build = await GameInstallApi.GetChunkBuildAsync(gameKey, language).ConfigureAwait(false);
+        var build = await FetchChunkBuildAsync(gameKey, language).ConfigureAwait(false);
         if (build is null || build.Manifests.Count == 0) return null;
         var entry = new BuildCacheEntry
         {
@@ -154,7 +172,7 @@ public static class GameInstallService
 
     public static async Task<string> InstallAsync(
         string gameKey, string destDir, string language, IProgress<Progress>? progress, CancellationToken token,
-        PauseController? pause = null)
+        PauseController? pause = null, bool isUpdate = false)
     {
         var existedBefore = Directory.Exists(destDir);
         Directory.CreateDirectory(destDir);
@@ -164,14 +182,14 @@ public static class GameInstallService
         // 缓存过期、目录/版本不一致或未命中时再实时拉取、预检。
         var cached = await GetCachedBuildAsync(gameKey, language, token).ConfigureAwait(false);
         if (cached is not null)
-            return await InstallFromChunksAsync(gameKey, cached, destDir, existedBefore, progress, token, pause).ConfigureAwait(false);
+            return await InstallFromChunksAsync(gameKey, cached, destDir, existedBefore, language, isUpdate, progress, token, pause).ConfigureAwait(false);
 
         // 老接口兜底。注意 getGamePackages 的版本可能落后于当前正式版本。
         var pkg = await GameInstallApi.GetInstallPackageAsync(gameKey, language)
                   ?? throw new InvalidOperationException("官方安装清单获取失败，请检查网络后重试。");
 
         if (!string.IsNullOrEmpty(pkg.ResListUrl))
-            return await InstallFromResListAsync(gameKey, pkg, destDir, language, existedBefore, progress, token).ConfigureAwait(false);
+            return await InstallFromResListAsync(gameKey, pkg, destDir, language, existedBefore, progress, token, isUpdate).ConfigureAwait(false);
 
         return await InstallFromArchivesAsync(gameKey, pkg, destDir, existedBefore, progress, token).ConfigureAwait(false);
     }
@@ -193,13 +211,15 @@ public static class GameInstallService
         public long CompressedTotal => Chunks.Sum(c => c.CompressedSize);
     }
 
-    /// <summary>
+/// <summary>
     /// 和官方启动器一致：清单里的每个文件按 chunk 顺序下载、解压、写到目标文件对应偏移。
-    /// 先写 *.miNest.part，校验完整文件 MD5 后再替换正式文件；更新已有文件时先备份旧文件，停止时回滚。
+    /// 先写 *.miNest.part，校验完整文件 MD5 后再替换正式文件；停止时保留已校验的正式文件与 .part 供下次断点续传。
+    /// 进度按整份清单累计：已校验通过的正式文件、上次写入并通过分块 MD5 校验的 .part 前缀都计入已下载，
+    /// 退出进程重新进入后进度条从累计进度继续，而不是从 0 重新开始。
     /// </summary>
     private static async Task<string> InstallFromChunksAsync(
-        string gameKey, BuildCacheEntry cachedEntry, string destDir,
-        bool existedBefore, IProgress<Progress>? progress, CancellationToken token, PauseController? pause)
+        string gameKey, BuildCacheEntry cachedEntry, string destDir, bool existedBefore, string language,
+        bool isUpdate, IProgress<Progress>? progress, CancellationToken token, PauseController? pause)
     {
         var build = cachedEntry.Build;
 
@@ -216,36 +236,46 @@ public static class GameInstallService
             cachedPlan = cachedEntry.Plan;
         }
 
-        List<ChunkEntry> entries;
-        List<string> folders;
-        List<ChunkEntry> pending;
-        long totalInstall;
-        long totalDownload;
-
+        PreparedPlan plan;
         if (cachedPlan is not null)
         {
-            entries = cachedPlan.Entries;
-            folders = cachedPlan.Folders;
-            pending = cachedPlan.Pending;
-            totalInstall = cachedPlan.TotalInstall;
-            totalDownload = cachedPlan.TotalDownload;
-            progress?.Report(new Progress("正在准备更新…", 0, totalDownload, 0, 0, totalInstall));
+            plan = cachedPlan;
         }
         else
         {
             progress?.Report(new Progress("正在校验本地文件…", 0, 0, 0));
-            var fresh = await PreparePlanAsync(build, destDir, existedBefore, token).ConfigureAwait(false);
-            entries = fresh.Entries;
-            folders = fresh.Folders;
-            pending = fresh.Pending;
-            totalInstall = fresh.TotalInstall;
-            totalDownload = fresh.TotalDownload;
-            progress?.Report(new Progress("已就绪，开始写入…", 0, totalDownload, 0, 0, totalInstall));
+            long verifiedReport = 0;
+            plan = await PreparePlanAsync(build, destDir, existedBefore, token, (verified, total) =>
+            {
+                if (verified < total && verified - Interlocked.Read(ref verifiedReport) < 8) return;
+                Interlocked.Exchange(ref verifiedReport, verified);
+                progress?.Report(new Progress($"正在校验本地文件… {verified}/{total}", 0, 0, 0));
+            }).ConfigureAwait(false);
         }
+
+        var folders = plan.Folders;
+        var pending = plan.Pending;
+
+        // 全新安装：进度按整份清单累计（含此前已校验通过的文件与分块）；
+        // 更新：进度只按本次待更新的增量算，避免把已经装好的 100+ G 算成“已下载”。
+        var cumulative = !isUpdate;
+        var totalDownload = cumulative ? plan.RestoredDownload + plan.PendingDownload : plan.PendingDownload;
+        var totalInstall = cumulative ? plan.RestoredInstall + plan.PendingInstallSize : plan.PendingInstallSize;
+        var done = cumulative ? plan.RestoredDownload : 0L;
+        var installed = cumulative ? plan.RestoredInstall : 0L;
+
+        // 把任务（目标目录 / 清单版本 / 累计进度）写入 download-state，退出进程后据此恢复 UI 进度与目录。
+        GameDownloadState.BeginTask(gameKey, build.Version, destDir, language, isUpdate ? "update" : "install");
+        GameDownloadState.PersistProgress(gameKey, done, installed, totalDownload, totalInstall);
+        if (totalDownload > 0)
+            progress?.Report(new Progress(isUpdate ? "正在准备更新…" : "正在准备安装…",
+                Math.Min(done, totalDownload), totalDownload, 0,
+                Math.Min(installed, totalInstall), totalInstall));
 
         // 预检后本地与清单完全一致：没有需要下载/写入的增量，直接收尾，不要进入空的安装循环。
         if (pending.Count == 0)
         {
+            GameDownloadState.CompleteTask(gameKey);
             progress?.Report(new Progress("已是最新版本", 0, 0, 0, 0, 0));
             WriteConfig(destDir, build.Version, build.GameBiz);
             return FinishInstall(gameKey, destDir);
@@ -253,14 +283,13 @@ public static class GameInstallService
 
         foreach (var rel in folders)
             Directory.CreateDirectory(SafeFullPath(destDir, rel)!);
-        EnsureSpace(destDir, totalInstall, "安装目录");
+        // 需要写入的空间只算剩余部分：已校验的正式文件、.part 里已写好的前缀不重复计入。
+        EnsureSpace(destDir, Math.Max(0, plan.PendingInstallBytes), "安装目录");
 
         var journal = Path.Combine(destDir, JournalName);
-        // 上次异常退出留下的半成品：回滚旧文件、删除新文件，再重新开始。
+        // 上次异常退出留下的日记：正式文件缺失的从 .bak 还原；已写入且通过校验的新文件保留，旧备份清掉。
         RecoverChunkJournal(destDir, journal);
 
-        long done = 0;
-        long installed = 0;
         var sw = Stopwatch.StartNew();
         var sync = new object();
         var journalLock = new object();
@@ -277,12 +306,16 @@ public static class GameInstallService
             }
             Interlocked.Add(ref installed, Math.Max(0, installDelta));
             installValue = Interlocked.Read(ref installed);
+            var clampedDownload = Math.Min(value, totalDownload);
+            var clampedInstall = Math.Min(installValue, totalInstall);
+            // 进度状态每个分块都更新（内部 400ms 节流落盘），不跟 UI 上报的 4MB 节流绑定：
+            // 这样随时被结束进程，download-state 里也留着接近实时的累计进度。
+            GameDownloadState.RecordProgress(gameKey, clampedDownload, clampedInstall, totalDownload, totalInstall);
             if (value - Interlocked.Read(ref lastReport) < 4 * 1024 * 1024 && value < totalDownload)
                 return;
             Interlocked.Exchange(ref lastReport, value);
             var speed = sw.Elapsed.TotalSeconds > 1 ? value / sw.Elapsed.TotalSeconds : 0;
-            progress?.Report(new Progress(stage, value, totalDownload, speed,
-                Math.Min(installValue, totalInstall), totalInstall));
+            progress?.Report(new Progress(stage, clampedDownload, totalDownload, speed, clampedInstall, totalInstall));
         }
 
         void Journal(string line)
@@ -345,6 +378,8 @@ public static class GameInstallService
             WriteConfig(destDir, build.Version, build.GameBiz);
             CommitChunkJournal(destDir, journal);
             var finalDir = FinishInstall(gameKey, destDir);
+            GameDownloadState.CompleteTask(gameKey);
+            GameDownloadState.Flush(gameKey);
             progress?.Report(new Progress("安装完成", totalDownload, totalDownload, 0, totalInstall, totalInstall));
             return finalDir;
         }
@@ -352,20 +387,23 @@ public static class GameInstallService
         {
             try { await Task.WhenAll(tasks).ConfigureAwait(false); } catch { }
             CleanupChunkJournal(destDir, journal, existedBefore);
+            GameDownloadState.Flush(gameKey);
             throw;
         }
         catch
         {
             try { await Task.WhenAll(tasks).ConfigureAwait(false); } catch { }
             CleanupChunkJournal(destDir, journal, existedBefore);
+            GameDownloadState.Flush(gameKey);
             throw;
         }
     }
 
-    /// <summary>解析清单、并行预检本地已一致文件，并算出待下载/待安装总量。
+    /// <summary>解析清单、并行预检本地已一致文件，并算出已恢复 / 待下载 / 待写入总量。
     /// 可在启动页后台预取阶段先跑完，点击更新时直接复用结果。</summary>
     private static async Task<PreparedPlan> PreparePlanAsync(
-        GameInstallApi.ChunkBuildInfo build, string destDir, bool existedBefore, CancellationToken token)
+        GameInstallApi.ChunkBuildInfo build, string destDir, bool existedBefore, CancellationToken token,
+        Action<int, int>? onVerify = null)
     {
         var entries = new List<ChunkEntry>();
         var folders = new List<string>();
@@ -400,21 +438,31 @@ public static class GameInstallService
             throw new InvalidOperationException("官方文件清单为空，请稍后重试。");
 
         // 更新（目录已存在）场景：先并行预检，标记本地已存在且大小 + MD5 一致的
-        // 文件。统计待下载/待安装容量时排除这些已匹配项，避免把整份清单都计入，
-        // 导致更新时显示成整包（150+ G）。全新安装（目录原本不存在）仍按整份清单统计。
+        // 文件。统计时把它们计入“已恢复”，其余计入待下载，重启后进度条直接反映累计进度。
+        // 全新安装（目录原本不存在）仍按整份清单统计。
+        long restoredDownload = 0;
+        long restoredInstall = 0;
         if (existedBefore)
         {
             var preGate = new SemaphoreSlim(ParallelDownloads);
+            var verified = 0;
             await Task.WhenAll(entries.Select(async entry =>
             {
                 await preGate.WaitAsync(token).ConfigureAwait(false);
                 try
                 {
+                    token.ThrowIfCancellationRequested();
                     var full = SafeFullPath(destDir, entry.Rel);
                     if (full != null && await LocalFileMatchesAsync(full, entry.Size, entry.Md5, token).ConfigureAwait(false))
                     {
                         entry.AlreadyMatched = true;
+                        Interlocked.Add(ref restoredDownload, Math.Max(0, entry.CompressedTotal));
+                        Interlocked.Add(ref restoredInstall, Math.Max(0, entry.Size));
                     }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
                 }
                 catch
                 {
@@ -423,20 +471,42 @@ public static class GameInstallService
                 finally
                 {
                     preGate.Release();
+                    var doneCount = Interlocked.Increment(ref verified);
+                    try { onVerify?.Invoke(doneCount, entries.Count); } catch { }
                 }
             })).ConfigureAwait(false);
         }
 
         var pending = entries.Where(x => !x.AlreadyMatched).ToList();
-        var totalInstall = pending.Sum(x => Math.Max(0, x.Size));
-        var totalDownload = pending.Sum(x => x.CompressedTotal);
+        long pendingDownload = 0, pendingInstallSize = 0, pendingInstallBytes = 0;
+        foreach (var entry in pending)
+        {
+            pendingDownload += Math.Max(0, entry.CompressedTotal);
+            var size = Math.Max(0, entry.Size);
+            pendingInstallSize += size;
+            long partLen = 0;
+            try
+            {
+                var full = SafeFullPath(destDir, entry.Rel);
+                var part = full + ".miNest.part";
+                if (part != null && File.Exists(part)) partLen = Math.Min(new FileInfo(part).Length, size);
+            }
+            catch
+            {
+                // 读不到 .part 长度时按完整大小预留空间
+            }
+            pendingInstallBytes += Math.Max(0, size - partLen);
+        }
         return new PreparedPlan
         {
             Entries = entries,
             Folders = folders,
             Pending = pending,
-            TotalInstall = totalInstall,
-            TotalDownload = totalDownload,
+            RestoredDownload = restoredDownload,
+            RestoredInstall = restoredInstall,
+            PendingDownload = pendingDownload,
+            PendingInstallSize = pendingInstallSize,
+            PendingInstallBytes = pendingInstallBytes,
             SnapshotDir = destDir,
         };
     }
@@ -456,6 +526,62 @@ public static class GameInstallService
                 throw new InvalidOperationException($"文件清单校验失败：{info.MatchingField}");
         }
         return data;
+    }
+
+    private sealed record PartPrefix(long Bytes, int Chunks, long Compressed);
+
+    /// <summary>
+    /// 逐块校验 .part 已经写入的连续前缀：分块大小完整、且分块 MD5 与清单一致才计入；
+    /// 遇到第一块不完整 / 损坏即停止（其后全部视为未完成，截断后重下）。
+    /// 清单不带分块 MD5 时退回按已写长度信任（原行为）。
+    /// </summary>
+    private static async Task<PartPrefix> VerifyPartPrefixAsync(string part, ChunkEntry entry, CancellationToken token)
+    {
+        if (!File.Exists(part)) return new PartPrefix(0, 0, 0);
+        long len;
+        try { len = new FileInfo(part).Length; } catch { return new PartPrefix(0, 0, 0); }
+        if (len <= 0) return new PartPrefix(0, 0, 0);
+        if (entry.Size >= 0 && len > entry.Size) len = 0;   // 超长残留不可信，整块重下
+
+        await using var fs = new FileStream(part, FileMode.Open, FileAccess.Read, FileShare.Read,
+            1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        var buffer = new byte[1024 * 1024];
+        using var md5 = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
+        long bytes = 0, compressed = 0;
+        int chunks = 0;
+        foreach (var chunk in entry.Chunks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (chunk.Offset < 0 || chunk.UncompressedSize < 0) break;
+            if (chunk.Offset != bytes) break;   // 只接受从文件头开始首尾相接的分块
+            var end = chunk.Offset + chunk.UncompressedSize;
+            if (end > len) break;
+            var ok = true;
+            if (!string.IsNullOrEmpty(chunk.UncompressedMd5) && chunk.UncompressedSize > 0)
+            {
+                fs.Position = chunk.Offset;
+                md5.GetHashAndReset();
+                long remain = chunk.UncompressedSize;
+                while (remain > 0)
+                {
+                    var read = await fs.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, remain)), token)
+                        .ConfigureAwait(false);
+                    if (read <= 0) { ok = false; break; }
+                    md5.AppendData(buffer, 0, read);
+                    remain -= read;
+                }
+                if (ok)
+                {
+                    var actual = Convert.ToHexString(md5.GetHashAndReset()).ToLowerInvariant();
+                    ok = actual.Equals(chunk.UncompressedMd5, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            if (!ok) break;
+            bytes = end;
+            compressed += Math.Max(0, chunk.CompressedSize);
+            chunks++;
+        }
+        return new PartPrefix(bytes, chunks, compressed);
     }
 
     private static async Task<bool> InstallOneChunkFileAsync(
@@ -488,45 +614,61 @@ public static class GameInstallService
         if (File.Exists(part) && entry.Size >= 0 && new FileInfo(part).Length > entry.Size)
             try { File.Delete(part); } catch { }
 
-        await using (var fs = new FileStream(part, FileMode.OpenOrCreate, FileAccess.ReadWrite,
-                         FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan))
+        // 断点续传 + 分块校验：对已写入的 .part 只保留“逐块 MD5 与清单一致”的连续前缀，
+        // 不完整 / 损坏的分块截断后重新下载；文件写完后整体 MD5 不符时也只补损坏块，
+        // 不再把整个文件删掉从头下。
+        for (var attempt = 0; ; attempt++)
         {
-            if (fs.Length > entry.Size) fs.SetLength(0);
+            var prefix = await VerifyPartPrefixAsync(part, entry, token).ConfigureAwait(false);
+            // 首次进入：把校验通过、无需重下的分块计入累计进度（重试轮不重复计数）。
+            if (attempt == 0 && prefix.Compressed > 0) onDelta(prefix.Compressed, prefix.Bytes);
 
-            foreach (var chunk in entry.Chunks)
+            await using (var fs = new FileStream(part, FileMode.OpenOrCreate, FileAccess.ReadWrite,
+                             FileShare.Read, 81920, FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
-                token.ThrowIfCancellationRequested();
-                if (pause != null) await pause.WaitAsync(token).ConfigureAwait(false);
-                var end = chunk.Offset + chunk.UncompressedSize;
-                if (fs.Length >= end)
+                if (fs.Length > entry.Size) fs.SetLength(0);
+                if (fs.Length != prefix.Bytes) fs.SetLength(prefix.Bytes);   // 截掉未通过校验的尾巴
+                fs.Position = prefix.Bytes;
+
+                long chunksDone = prefix.Chunks;
+                foreach (var chunk in entry.Chunks)
                 {
-                    onDelta(chunk.CompressedSize, chunk.UncompressedSize);
-                    continue;
-                }
-                if (fs.Length > chunk.Offset)
-                {
-                    fs.SetLength(chunk.Offset);
-                }
-                else if (fs.Length < chunk.Offset)
-                {
-                    fs.SetLength(chunk.Offset);
+                    token.ThrowIfCancellationRequested();
+                    if (pause != null) await pause.WaitAsync(token).ConfigureAwait(false);
+                    var end = chunk.Offset + chunk.UncompressedSize;
+                    if (end <= prefix.Bytes)
+                    {
+                        continue;   // 已在前面按分块 MD5 校验通过并计入进度
+                    }
+                    if (fs.Length > chunk.Offset) fs.SetLength(chunk.Offset);
+                    else if (fs.Length < chunk.Offset) fs.SetLength(chunk.Offset);
+
+                    var url = JoinUrl(entry.UrlPrefix, entry.UrlSuffix, chunk.Id);
+                    var payload = await DownloadChunkBytesAsync(url, entry.Compressed, chunk, token).ConfigureAwait(false);
+                    fs.Position = chunk.Offset;
+                    await fs.WriteAsync(payload.AsMemory(), token).ConfigureAwait(false);
+                    // 每个分块写完立即 flush 到系统缓存：进程被强制结束后已写分块仍完整，
+                    // 下次进入逐块 MD5 校验命中后直接跳过，不重复下载。
+                    await fs.FlushAsync(token).ConfigureAwait(false);
+                    chunksDone++;
+                    onDelta(chunk.CompressedSize, payload.Length);
+                    GameDownloadState.MarkChunkPart(gameKey, entry.Rel, entry.Size, entry.Md5 ?? "",
+                        fs.Position, (int)Math.Min(chunksDone, int.MaxValue));
                 }
 
-                var url = JoinUrl(entry.UrlPrefix, entry.UrlSuffix, chunk.Id);
-                var payload = await DownloadChunkBytesAsync(url, entry.Compressed, chunk, token).ConfigureAwait(false);
-                fs.Position = chunk.Offset;
-                await fs.WriteAsync(payload.AsMemory(), token).ConfigureAwait(false);
-                onDelta(chunk.CompressedSize, payload.Length);
+                if (fs.Length != entry.Size)
+                    throw new IOException($"文件大小不一致：{entry.Rel}");
             }
 
-            if (fs.Length != entry.Size)
-                throw new IOException($"文件大小不一致：{entry.Rel}");
-        }
+            if (await FileMd5EqualsAsync(part, entry.Md5, token).ConfigureAwait(false))
+                break;
 
-        if (!await FileMd5EqualsAsync(part, entry.Md5, token).ConfigureAwait(false))
-        {
-            try { File.Delete(part); } catch { }
-            throw new IOException($"文件校验失败：{entry.Rel}");
+            if (attempt >= 1)
+            {
+                try { File.Delete(part); } catch { }
+                throw new IOException($"文件校验失败：{entry.Rel}");
+            }
+            // 整体 MD5 不符：下一轮逐块校验定位损坏分块，只重下那一块（其余前缀继续复用）。
         }
 
         ReplaceFileWithBackup(full, part, bak, entry.Rel, journalWrite);
@@ -673,34 +815,24 @@ public static class GameInstallService
                 }
             }
 
-            // 先恢复被替换的旧文件
+            // 断点续传：已写完的正式文件（F 记录）都经过整文件 MD5 校验，一律保留，
+            // 下次进入由 PreparePlanAsync / InstallOneChunkFileAsync 重新校验后直接跳过。
+            // 被替换过的旧文件（B 记录）：只有新文件确实缺失（替换被打断）才从 .bak 还原；
+            // 新文件已在就保留新文件并删掉旧备份，不再把已完成的更新进度回滚掉。
             foreach (var rel in backups)
             {
                 var full = SafeFullPath(destDir, rel);
                 if (full == null) continue;
                 var bak = full + ".miNest.bak";
-                if (File.Exists(bak))
+                if (!File.Exists(bak)) continue;
+                try
                 {
-                    try { File.Move(bak, full, true); } catch { }
+                    if (File.Exists(full)) File.Delete(bak);
+                    else File.Move(bak, full, true);
                 }
+                catch { }
             }
-
-            // 断点续传：不再删除本次已写完的正式文件（F 记录）——它们已经过 MD5 校验，
-            // 下次进入由 PreparePlanAsync / InstallOneChunkFileAsync 重新校验 MD5 一致后直接跳过；
-            // 更新场景里被替换过的旧文件已在上一步从 .bak 还原，保持原状。
-            // 未完成的 *.miNest.part 与 .bak 里的旧文件保留：part 供下次按已写长度继续跳过已完成的 chunk，
-            // 残留备份只清理已被还原的 .bak。
-            try
-            {
-                foreach (var rel in backups)
-                {
-                    var full = SafeFullPath(destDir, rel);
-                    if (full == null) continue;
-                    var bak = full + ".miNest.bak";
-                    try { if (File.Exists(full) && File.Exists(bak)) File.Delete(bak); } catch { }
-                }
-            }
-            catch { }
+            // 未完成的 *.miNest.part 保留：下一次进入逐块校验通过的前缀直接跳过，只补损坏 / 未完成的分块。
             try { File.Delete(journal); } catch { }
         }
         catch
@@ -754,7 +886,7 @@ public static class GameInstallService
 
     private static async Task<string> InstallFromResListAsync(
         string gameKey, GameInstallApi.InstallPackage pkg, string destDir, string language,
-        bool existedBefore, IProgress<Progress>? progress, CancellationToken token)
+        bool existedBefore, IProgress<Progress>? progress, CancellationToken token, bool isUpdate = false)
     {
         var baseUrl = pkg.ResListUrl.TrimEnd('/');
         progress?.Report(new Progress("正在读取官方安装清单…", 0, 0, 0));
@@ -787,6 +919,8 @@ public static class GameInstallService
         var total = all.Sum(f => f.Size);
         EnsureSpace(destDir, total, "安装目录");
         progress?.Report(new Progress("正在校验已下载文件…", 0, total, 0));
+        GameDownloadState.BeginTask(gameKey, pkg.Version, destDir, language, isUpdate ? "update" : "install");
+        GameDownloadState.PersistProgress(gameKey, 0, 0, total, total);
 
         var journal = Path.Combine(destDir, JournalName);
         if (!File.Exists(journal)) File.WriteAllText(journal, "# MikoNest 安装记录\n", new UTF8Encoding(false));
@@ -804,11 +938,14 @@ public static class GameInstallService
                 done += delta;
                 value = done;
             }
+            // 进度状态每个文件都更新（内部 400ms 节流落盘），不跟 UI 上报的 2MB 节流绑定。
+            var clampedNow = Math.Min(value, total);
+            GameDownloadState.RecordProgress(gameKey, clampedNow, clampedNow, total, total);
             if (value - Interlocked.Read(ref lastReport) < 2 * 1024 * 1024 && value < total)
                 return;
             Interlocked.Exchange(ref lastReport, value);
             var speed = sw.Elapsed.TotalSeconds > 1 ? value / sw.Elapsed.TotalSeconds : 0;
-            progress?.Report(new Progress(stage, value, total, speed));
+            progress?.Report(new Progress(stage, clampedNow, total, speed));
         }
 
         try
@@ -856,12 +993,20 @@ public static class GameInstallService
 
             progress?.Report(new Progress("正在校验安装结果…", total, total, 0));
             var finalDir = FinishInstall(gameKey, destDir);
+            GameDownloadState.CompleteTask(gameKey);
+            GameDownloadState.Flush(gameKey);
             progress?.Report(new Progress("安装完成", total, total, 0));
             return finalDir;
         }
         catch (OperationCanceledException)
         {
             CleanupPartial(destDir, journal, existedBefore);
+            GameDownloadState.Flush(gameKey);
+            throw;
+        }
+        catch
+        {
+            GameDownloadState.Flush(gameKey);
             throw;
         }
     }

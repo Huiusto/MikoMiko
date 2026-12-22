@@ -15,7 +15,7 @@ public static class GamePreDownloadService
 {
     private const string LauncherId = "jGHBHlcOq1";
     private const string PackageApi = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGamePackages";
-    private const string UserAgent = "MikoMiko/0.1.97";
+    private const string UserAgent = "MikoMiko/0.1.98";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
@@ -420,6 +420,15 @@ public static class GamePreDownloadService
                                     job.LastBytes = job.Done;
                                     job.LastTick = now;
                                 }
+                                // 每秒把缓冲刷到磁盘并记录已下载长度：退出 / 被杀进程后重新进入按此长度续传。
+                                try
+                                {
+                                    await output.FlushAsync(job.Cts.Token).ConfigureAwait(false);
+                                    GameDownloadState.MarkPart(job.GameKey, file.Name, file.Size, file.Md5,
+                                        new FileInfo(partPath).Length);
+                                }
+                                catch (OperationCanceledException) { throw; }
+                                catch { }
                                 lastSave = now;
                             }
                             if (sinceTick >= 4 * 1024 * 1024) sinceTick = 0;
@@ -463,6 +472,7 @@ public static class GamePreDownloadService
             job.Phase = "done";
             job.Done = job.Total;
             job.Speed = 0;
+            GameDownloadState.CompleteTask(job.GameKey);
         }
         catch (OperationCanceledException)
         {

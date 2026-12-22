@@ -100,6 +100,11 @@ public partial class App : Application
         SettingsService = new SettingsService();
         var settings = SettingsService.Current;
         CacheJanitor.Start();
+        // 退出进程时把下载断点进度立即落盘（正常退出路径；被强杀时由下载循环的节流落盘 + 本地文件逐块校验兜底）。
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            try { GameDownloadState.FlushAll(); } catch { }
+        };
 
         ThemeService.Apply(settings.Theme);
         ThemeService.ApplyAccent(settings.AccentPreset);

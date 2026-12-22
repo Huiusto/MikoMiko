@@ -47,6 +47,13 @@
                 <Border Background="{DynamicResource Brush.Card}" CornerRadius="16" Padding="24,22"
                         Margin="0,26,0,0" BorderBrush="#DCECF7" BorderThickness="1"
                         Visibility="{Binding IsGuest, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <!-- 登录方式提醒：浅蓝白浅底横幅，简洁醒目 -->
+                        <Border Background="#EAF6FE" BorderBrush="#BEDFF5" BorderThickness="1" CornerRadius="10"
+                                Padding="14,10" Margin="0,0,0,16">
+                            <TextBlock Text="优先推荐使用扫码登录" FontSize="13.5" FontWeight="SemiBold"
+                                       Foreground="#2F86C4" HorizontalAlignment="Center" />
+                        </Border>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -155,6 +162,7 @@
                             </StackPanel>
                         </Border>
                     </Grid>
+                    </StackPanel>
                 </Border>
 
                 <!-- ============ 已登录：个人主页 ============ -->

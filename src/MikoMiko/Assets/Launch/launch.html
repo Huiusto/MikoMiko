@@ -1231,6 +1231,13 @@
       label.textContent = g.hasUpdate ? '更新游戏' : '开始游戏';
       btn.disabled = false;
       btn.title = g.hasUpdate ? `更新到 ${g.updateVersion || '最新版本'}` : '';
+    } else if (state.resume && state.resume.active) {
+      // 上次未完成的下载（退出 / 被杀进程后重新进入）：显示累计进度，点击后沿用上次目录校验续传。
+      const rpct = Math.max(0, Math.min(100, Number(state.resume.percent) || 0));
+      fill.style.width = rpct.toFixed(2) + '%';
+      label.textContent = `继续安装 ${rpct.toFixed(1)}%`;
+      btn.disabled = false;
+      btn.title = `已下载 ${state.resume.done || '0 B'} / ${state.resume.total || '0 B'}，点击后校验本地文件并从断点续传`;
     } else {
       label.textContent = '获取游戏';
       btn.disabled = false;

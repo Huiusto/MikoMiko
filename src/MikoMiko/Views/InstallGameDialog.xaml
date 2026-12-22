@@ -143,6 +143,8 @@
                     <StackPanel>
                         <TextBlock x:Name="TxtSpace" Text="正在获取官方安装信息…" FontSize="11.5"
                                    Foreground="#556477" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="TxtResume" Visibility="Collapsed" FontSize="11.5"
+                                   Foreground="#3D93CC" TextWrapping="Wrap" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
                 </StackPanel>

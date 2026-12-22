@@ -13,7 +13,7 @@ public enum ResumeKind
 {
     /// <summary>没有任何残留，从头下载。</summary>
     Missing,
-    /// <summary>临时分块文件不完整，按 Range 断点续传。</summary>
+    /// <summary>临时分块文件不完整，按 Range 续传。</summary>
     Partial,
     /// <summary>临时文件已完整且校验通过，直接转正。</summary>
     PartValid,
@@ -32,6 +32,8 @@ public sealed class DownloadStateEntry
     public string Md5 { get; set; } = "";
     public bool Done { get; set; }
     public long PartSize { get; set; }
+    /// <summary>已写入并按清单 MD5 校验通过的分块数量（从文件头开始的连续前缀）。</summary>
+    public int DoneChunks { get; set; }
     public List<string> ChunksDone { get; set; } = new();
 }
 
@@ -40,20 +42,52 @@ public sealed class DownloadStateFile
 {
     public string GameKey { get; set; } = "";
     public string Version { get; set; } = "";
+    /// <summary>本次下载任务的安装目录；重新进入时据此自动定位上次未完成的目录。</summary>
+    public string TargetDir { get; set; } = "";
+    public string Language { get; set; } = "";
+    /// <summary>install / update / predownload。</summary>
+    public string Mode { get; set; } = "";
+    public long TotalBytes { get; set; }
+    public long TotalInstallBytes { get; set; }
+    public long DoneBytes { get; set; }
+    public long InstallDoneBytes { get; set; }
+    public bool Completed { get; set; }
     public DateTime UpdatedUtc { get; set; }
     public Dictionary<string, DownloadStateEntry> Files { get; set; } = new();
 }
 
+/// <summary>未完成下载任务的摘要，供启动页 / 安装弹窗判断“继续安装”。</summary>
+public sealed class PendingTaskInfo
+{
+    public string GameKey { get; init; } = "";
+    public string Version { get; init; } = "";
+    public string TargetDir { get; init; } = "";
+    public string Language { get; init; } = "";
+    public string Mode { get; init; } = "";
+    public long TotalBytes { get; init; }
+    public long TotalInstallBytes { get; init; }
+    public long DoneBytes { get; init; }
+    public long InstallDoneBytes { get; init; }
+    public int FilesDone { get; init; }
+    public int FilesTotal { get; init; }
+    public DateTime UpdatedUtc { get; init; }
+}
+
 /// <summary>
-/// 下载断点状态持久化 + 本地文件校验，供安装（散文件）、预下载等所有下载入口共用。
+/// 下载断点状态持久化 + 本地文件校验，供安装（分块 / 散文件）、预下载等所有下载入口共用。
 /// 状态文件写到数据目录下的 download-state/&lt;gameKey&gt;.json，原子替换、及时落盘；
 /// 校验以服务端清单给出的大小 / MD5 为准，损坏或不完整的残留会被剔除后重下。
+/// 状态文件只是“进度展示与快速定位”的辅助，真正的恢复依据永远是本地文件 + 服务端清单校验。
 /// </summary>
 public static class GameDownloadState
 {
     private static readonly object Gate = new();
     private static readonly Dictionary<string, DownloadStateFile> Cache = new();
+    private static readonly Dictionary<string, long> LastSaveTicks = new();
+    private static readonly Dictionary<string, bool> Dirty = new();
     private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = false };
+    /// <summary>下载过程中进度落盘的最小间隔：及时 flush，又不至于每个分块都重写整份状态。</summary>
+    private const long ProgressSaveIntervalMs = 400;
 
     public static string StateDir => Path.Combine(SettingsService.DataDirectory, "download-state");
 
@@ -73,7 +107,12 @@ public static class GameDownloadState
                 {
                     var json = File.ReadAllText(path);
                     var loaded = JsonSerializer.Deserialize<DownloadStateFile>(json, JsonOpts);
-                    if (loaded is not null) file = loaded;
+                    if (loaded is not null)
+                    {
+                        loaded.GameKey = string.IsNullOrEmpty(loaded.GameKey) ? gameKey : loaded.GameKey;
+                        loaded.Files ??= new Dictionary<string, DownloadStateEntry>();
+                        file = loaded;
+                    }
                 }
             }
             catch
@@ -98,6 +137,8 @@ public static class GameDownloadState
     private static void SaveLocked(string gameKey, DownloadStateFile file)
     {
         file.UpdatedUtc = DateTime.UtcNow;
+        Dirty[gameKey] = false;
+        LastSaveTicks[gameKey] = Environment.TickCount64;
         try
         {
             Directory.CreateDirectory(StateDir);
@@ -110,6 +151,179 @@ public static class GameDownloadState
         {
             // 落盘失败不阻断下载流程。
         }
+    }
+
+    /// <summary>节流落盘：距上次写盘不足 300ms 时只记脏标记，等下一次或 Flush 时补写。</summary>
+    private static void SaveThrottledLocked(string gameKey, DownloadStateFile file)
+    {
+        var now = Environment.TickCount64;
+        Dirty[gameKey] = true;
+        if (LastSaveTicks.TryGetValue(gameKey, out var last) && now - last < ProgressSaveIntervalMs) return;
+        SaveLocked(gameKey, file);
+    }
+
+    /// <summary>把当前 gameKey 的脏进度立即落盘（取消 / 异常 / 退出时调用）。</summary>
+    public static void Flush(string gameKey)
+    {
+        lock (Gate)
+        {
+            if (Dirty.TryGetValue(gameKey, out var dirty) && dirty && Cache.TryGetValue(gameKey, out var file))
+                SaveLocked(gameKey, file);
+        }
+    }
+
+    /// <summary>进程退出前把所有游戏的脏进度立即落盘。</summary>
+    public static void FlushAll()
+    {
+        lock (Gate)
+        {
+            foreach (var (key, file) in Cache)
+            {
+                if (Dirty.TryGetValue(key, out var dirty) && dirty)
+                    SaveLocked(key, file);
+            }
+        }
+    }
+
+    // ---------------- 下载任务（断点续传） ----------------
+
+    /// <summary>
+    /// 开始 / 继续一次安装任务：把目标目录、清单版本、语言、模式写入状态文件。
+    /// 目录或清单版本变化时视为新任务，清空旧的完成文件清单；同一目录同一版本则保留断点记录。
+    /// </summary>
+    public static DownloadStateFile BeginTask(
+        string gameKey, string version, string targetDir, string language, string mode)
+    {
+        lock (Gate)
+        {
+            var file = Load(gameKey);
+            var sameTask =
+                string.Equals(file.TargetDir, targetDir, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(file.Version, version, StringComparison.Ordinal);
+            if (!sameTask)
+            {
+                file.Files.Clear();
+                file.DoneBytes = 0;
+                file.InstallDoneBytes = 0;
+            }
+            file.Version = version;
+            file.TargetDir = targetDir;
+            file.Language = language;
+            file.Mode = mode;
+            file.Completed = false;
+            SaveLocked(gameKey, file);
+            return file;
+        }
+    }
+
+    /// <summary>累计进度落盘（下载页进度条 / 已下载大小 / 退出再进时的“继续安装 x%”）。</summary>
+    public static void RecordProgress(
+        string gameKey, long doneBytes, long installDoneBytes, long totalBytes, long totalInstallBytes)
+    {
+        lock (Gate)
+        {
+            var file = Load(gameKey);
+            file.DoneBytes = Math.Max(0, doneBytes);
+            file.InstallDoneBytes = Math.Max(0, installDoneBytes);
+            if (totalBytes > 0) file.TotalBytes = totalBytes;
+            if (totalInstallBytes > 0) file.TotalInstallBytes = totalInstallBytes;
+            file.Completed = false;
+            // 内存里的进度立即更新，落盘按 400ms 节流；Flush / 下一次 RecordProgress 会补写。
+            SaveThrottledLocked(gameKey, file);
+        }
+    }
+
+    /// <summary>立即把当前进度写入磁盘（开始任务时调用，避免 400ms 节流窗口内被杀导致状态文件还是空的）。</summary>
+    public static void PersistProgress(
+        string gameKey, long doneBytes, long installDoneBytes, long totalBytes, long totalInstallBytes)
+    {
+        lock (Gate)
+        {
+            var file = Load(gameKey);
+            file.DoneBytes = Math.Max(0, doneBytes);
+            file.InstallDoneBytes = Math.Max(0, installDoneBytes);
+            if (totalBytes > 0) file.TotalBytes = totalBytes;
+            if (totalInstallBytes > 0) file.TotalInstallBytes = totalInstallBytes;
+            file.Completed = false;
+            SaveLocked(gameKey, file);
+        }
+    }
+
+    /// <summary>记录某个未完成文件已写入（并已按分块 MD5 校验）的字节数与分块数。</summary>
+    public static void MarkChunkPart(
+        string gameKey, string rel, long size, string md5, long partSize, int doneChunks)
+    {
+        lock (Gate)
+        {
+            var file = Load(gameKey);
+            if (!file.Files.TryGetValue(rel, out var entry))
+            {
+                entry = new DownloadStateEntry();
+                file.Files[rel] = entry;
+            }
+            else if (entry.Done)
+            {
+                return;
+            }
+            entry.Size = size;
+            entry.Md5 = md5 ?? "";
+            entry.Done = false;
+            entry.PartSize = partSize;
+            entry.DoneChunks = doneChunks;
+            // 每个分块写完立即落盘：进程被强制结束（任务管理器 / 断电 / 崩溃）时状态文件里也保留了已写进度，
+            // 重启后 GetUnfinishedTask 才能识别出未完成任务并显示「继续安装 x%」。
+            SaveLocked(gameKey, file);
+        }
+    }
+
+    /// <summary>整个安装任务完成：状态标为已完成（不再作为“继续安装”提示）。</summary>
+    public static void CompleteTask(string gameKey)
+    {
+        lock (Gate)
+        {
+            var file = Load(gameKey);
+            file.Completed = true;
+            if (file.TotalBytes > 0) file.DoneBytes = file.TotalBytes;
+            if (file.TotalInstallBytes > 0) file.InstallDoneBytes = file.TotalInstallBytes;
+            SaveLocked(gameKey, file);
+        }
+    }
+
+    /// <summary>
+    /// 读取某款游戏尚未完成的安装任务（目标目录仍在、且确实有已下载内容）。
+    /// 没有未完成任务时返回 null。
+    /// </summary>
+    public static PendingTaskInfo? GetUnfinishedTask(string gameKey)
+    {
+        DownloadStateFile file;
+        lock (Gate) file = Load(gameKey);
+        if (file.Completed) return null;
+        if (string.IsNullOrWhiteSpace(file.TargetDir) || !Directory.Exists(file.TargetDir)) return null;
+        if (file.DoneBytes <= 0 && file.InstallDoneBytes <= 0 && file.Files.Count == 0) return null;
+        int done = 0, total = 0;
+        lock (Gate)
+        {
+            foreach (var kv in file.Files)
+            {
+                total++;
+                if (kv.Value.Done) done++;
+            }
+        }
+        return new PendingTaskInfo
+        {
+            GameKey = gameKey,
+            Version = file.Version,
+            TargetDir = file.TargetDir,
+            Language = file.Language,
+            Mode = file.Mode,
+            TotalBytes = file.TotalBytes,
+            TotalInstallBytes = file.TotalInstallBytes,
+            DoneBytes = file.DoneBytes,
+            InstallDoneBytes = file.InstallDoneBytes,
+            FilesDone = done,
+            FilesTotal = total,
+            UpdatedUtc = file.UpdatedUtc,
+        };
     }
 
     // 注意：散文件 / 分块文件是 8 路并行下载的，状态字典的读写必须在同一把锁里完成，
@@ -150,12 +364,14 @@ public static class GameDownloadState
         }
     }
 
-    /// <summary>手动清除（用户点「清除」）：删除状态文件与内存缓存。</summary>
+    /// <summary>删除状态文件与内存缓存（用户点「清除」、或切换安装目录时使用）。</summary>
     public static void Clear(string gameKey)
     {
         lock (Gate)
         {
             Cache.Remove(gameKey);
+            Dirty.Remove(gameKey);
+            LastSaveTicks.Remove(gameKey);
             try { File.Delete(StatePath(gameKey)); } catch { }
         }
     }

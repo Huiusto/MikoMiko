@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 namespace MikoMiko.Services;
 
 /// <summary>
-/// 追番/影视资源可用性探测：对查询结果里的条目真实发起 HTTP 请求，播不了的条目标红 ✕。
+/// 追番/影视资源可用性探测：对查询结果里的条目真实发起 HTTP 请求，播不了的条目标记为不可用（内部缓存与自动换站依据，卡片上不再标红）。
 /// 规则：MacCMS 条目走 ids 接口拿各线路直链后探测线路首集；HTML 条目走现有解析器取流后探测；
 /// B 站条目走 BilibiliAnimeService 解析；m3u8 必须返回 #EXTM3U，mp4 必须 200/206 且有字节。
 /// 结果带内存 + 本地缓存（可用 12 小时，不可用 30 分钟），避免反复请求。
@@ -118,7 +118,7 @@ public sealed class AnimeAvailabilityService
         SaveThrottled();
     }
 
-    /// <summary>探测单个条目；超时或网络异常返回 null（表示「未知」，不标红 ✕）。</summary>
+    /// <summary>探测单个条目；超时或网络异常返回 null（表示「未知」，不标记不可用）。</summary>
     public async Task<bool?> CheckAsync(AnimeItem item, TimeSpan timeout, CancellationToken cancellationToken = default)
     {
         var key = KeyOf(item);
@@ -153,7 +153,7 @@ public sealed class AnimeAvailabilityService
         }
         catch (OperationCanceledException)
         {
-            // 超时：结果未知，不写入缓存也不标红。
+            // 超时：结果未知，不写入缓存也不标记不可用。
             if (cancellationToken.IsCancellationRequested) throw;
             return null;
         }

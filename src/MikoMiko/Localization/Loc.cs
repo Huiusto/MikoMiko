@@ -82,7 +82,7 @@ public sealed class Loc : INotifyPropertyChanged
         ("S.CheckUpdateStart", "启动时自动检查更新"),
         ("S.CheckUpdate", "检查更新"), ("S.Uninstall", "卸载应用"),
         ("S.Version", "当前版本"), ("S.Runtime", "运行环境"), ("S.InstallPath", "安装目录"), ("S.OpenFolder", "打开安装目录"),
-        ("S.AppDesc", "MikoMiko 是一个基于 .NET 8 / WPF 的米游社第三方桌面客户端，支持资讯、帖子、视频、动态与账号管理。"),
+        ("S.AppDesc", "使用中遇到问题或有改进建议，欢迎前往 GitHub 仓库提交 Issue。"),
         ("S.UpToDate", "当前已是最新版本"), ("S.Checking", "正在检查更新…"), ("S.UpdateFound", "发现新版本："),
         ("S.UpdateFailed", "检查更新失败，请检查网络或稍后重试"),
         ("S.ClearDone", "缓存已清理"), ("S.UninstallTip", "卸载前请先关闭应用。安装版可在系统设置中卸载；便携版直接删除程序目录即可。"),
@@ -95,9 +95,9 @@ public sealed class Loc : INotifyPropertyChanged
 
         ("About.Title", "MikoMiko"),
         ("About.Slogan", "一个更轻盈的米游社桌面客户端"),
-        ("About.Desc", "MikoMiko 以「米游社」社区内容为核心，提供资讯浏览、帖子阅读、视频播放、关注动态与账号资料管理。项目完全开源，遵循 MIT 许可证。"),
+        ("About.Desc", "MikoMiko 是基于 .NET 8 与 WPF 构建的米游社第三方桌面客户端，覆盖资讯、帖子、视频、关注动态、抽卡记录、每日任务、追番/影视与游戏启动等功能，源码以 MIT 协议开源。"),
         ("OpenSource.Desc", "本项目在架构与交互上参考了下列优秀的开源项目，在此向作者致谢："),
-        ("Disclaimer.Desc", "MikoMiko 为非官方第三方客户端，与米哈游（miHoYo）无任何隶属关系。所有内容版权归原作者及米哈游所有，本程序仅作学习与技术交流使用，请勿用于商业用途。")
+        ("Disclaimer.Desc", "1. MikoMiko 是由个人开发者维护的非官方第三方客户端，与米哈游（miHoYo）及其关联公司无任何隶属或合作关系。\n2. 软件内展示的资讯、帖子、视频、图片与游戏资源等内容，版权均归原作者及米哈游所有，本程序仅作学习与技术交流使用，请勿用于任何商业用途。\n3. 使用本软件产生的一切后果由使用者自行承担；如认为内容侵犯了您的权益，请通过 GitHub 仓库联系我们，我们会及时处理。\n4. 使用本软件即表示您已阅读并同意上述说明。")
     );
 
     private static readonly Dictionary<string, string> ZhHant = Build(
@@ -152,7 +152,7 @@ public sealed class Loc : INotifyPropertyChanged
         ("S.CheckUpdateStart", "啟動時自動檢查更新"),
         ("S.CheckUpdate", "檢查更新"), ("S.Uninstall", "解除安裝"),
         ("S.Version", "目前版本"), ("S.Runtime", "執行環境"), ("S.InstallPath", "安裝目錄"), ("S.OpenFolder", "開啟安裝目錄"),
-        ("S.AppDesc", "MikoMiko 是一個以 .NET 8 / WPF 打造的米遊社第三方桌面客戶端，支援資訊、貼文、影片、動態與帳號管理。"),
+        ("S.AppDesc", "使用中遇到問題或有改進建議，歡迎前往 GitHub 儲存庫提交 Issue。"),
         ("S.UpToDate", "目前已是最新版本"), ("S.Checking", "正在檢查更新…"), ("S.UpdateFound", "發現新版本："),
         ("S.UpdateFailed", "檢查更新失敗，請檢查網路或稍後重試"),
         ("S.ClearDone", "快取已清理"), ("S.UninstallTip", "解除安裝前請先關閉應用程式。安裝版可在系統設定中解除安裝；可攜版直接刪除程式目錄即可。"),
@@ -164,9 +164,9 @@ public sealed class Loc : INotifyPropertyChanged
 
         ("About.Title", "MikoMiko"),
         ("About.Slogan", "一個更輕盈的米遊社桌面客戶端"),
-        ("About.Desc", "MikoMiko 以「米遊社」社群內容為核心，提供資訊瀏覽、貼文閱讀、影片播放、關注動態與帳號資料管理。專案完全開源，遵循 MIT 授權。"),
+        ("About.Desc", "MikoMiko 是以 .NET 8 與 WPF 建置的米遊社第三方桌面客戶端，涵蓋資訊、貼文、影片、追蹤動態、抽卡紀錄、每日任務、追番/影視與遊戲啟動等功能，原始碼以 MIT 授權開源。"),
         ("OpenSource.Desc", "本專案在架構與互動上參考了下列優秀的開源專案，在此向作者致謝："),
-        ("Disclaimer.Desc", "MikoMiko 為非官方第三方客戶端，與米哈遊（miHoYo）無任何隸屬關係。所有內容版權歸原作者及米哈遊所有，本程式僅供學習與技術交流，請勿用於商業用途。")
+        ("Disclaimer.Desc", "1. MikoMiko 是由個人開發者維護的非官方第三方客戶端，與米哈遊（miHoYo）及其關聯公司無任何隸屬或合作關係。\n2. 軟體內展示的資訊、貼文、影片、圖片與遊戲資源等內容，版權均歸原作者及米哈遊所有，本程式僅作學習與技術交流使用，請勿用於任何商業用途。\n3. 使用本軟體產生的一切後果由使用者自行承擔；如認為內容侵犯了您的權益，請透過 GitHub 儲存庫聯絡我們，我們會及時處理。\n4. 使用本軟體即表示您已閱讀並同意上述說明。")
     );
 
     private static readonly Dictionary<string, string> En = Build(
@@ -221,7 +221,7 @@ public sealed class Loc : INotifyPropertyChanged
         ("S.CheckUpdateStart", "Check for updates on startup"),
         ("S.CheckUpdate", "Check for updates"), ("S.Uninstall", "Uninstall"),
         ("S.Version", "Version"), ("S.Runtime", "Runtime"), ("S.InstallPath", "Install path"), ("S.OpenFolder", "Open folder"),
-        ("S.AppDesc", "MikoMiko is an unofficial Miyoushe desktop client built with .NET 8 and WPF, with news, posts, videos, feed and account support."),
+        ("S.AppDesc", "Found a bug or have a suggestion? Feel free to open an issue on the GitHub repository."),
         ("S.UpToDate", "You are on the latest version"), ("S.Checking", "Checking for updates…"), ("S.UpdateFound", "New version: "),
         ("S.UpdateFailed", "Update check failed. Check your network and try again."),
         ("S.ClearDone", "Cache cleared"), ("S.UninstallTip", "Close the app before uninstalling. Installed builds can be removed in Windows settings; portable builds can simply be deleted."),
@@ -233,9 +233,9 @@ public sealed class Loc : INotifyPropertyChanged
 
         ("About.Title", "MikoMiko"),
         ("About.Slogan", "A lighter Miyoushe desktop client"),
-        ("About.Desc", "MikoMiko focuses on Miyoushe community content: news, posts, videos, followed feeds and account info. The project is fully open source under the MIT license."),
+        ("About.Desc", "MikoMiko is an unofficial Miyoushe desktop client built with .NET 8 and WPF, covering news, posts, videos, followed feeds, gacha records, daily tasks, anime/movies and game launching. The source is open under the MIT license."),
         ("OpenSource.Desc", "The architecture and interactions of this project were inspired by these excellent open-source projects. Thanks to their authors:"),
-        ("Disclaimer.Desc", "MikoMiko is an unofficial third-party client and is not affiliated with miHoYo. All content belongs to its original authors and miHoYo. This app is for learning and technical exchange only, not for commercial use.")
+        ("Disclaimer.Desc", "1. MikoMiko is an unofficial third-party client maintained by an individual developer, not affiliated with or endorsed by miHoYo.\n2. All news, posts, videos, images and game resources shown in the app belong to their original authors and miHoYo. This app is for learning and technical exchange only, not for commercial use.\n3. You use this software at your own risk. If you believe any content infringes your rights, please contact us via the GitHub repository and we will handle it promptly.\n4. By using this software you agree to the statements above.")
     );
 
     private static readonly Dictionary<string, string> Ja = Build(

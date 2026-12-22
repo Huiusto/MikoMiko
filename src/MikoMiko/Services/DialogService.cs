@@ -41,8 +41,8 @@ public static class DialogService
     /// </summary>
     public static bool Confirm(string title, string message,
         string primaryText = "确定", string secondaryText = "取消",
-        MikoIcon icon = MikoIcon.Warning, Window? owner = null)
-        => ShowModal(icon, title, message, primaryText, secondaryText, owner) == MikoChoice.Primary;
+        MikoIcon icon = MikoIcon.Warning, Window? owner = null, bool allowDrag = true)
+        => ShowModal(icon, title, message, primaryText, secondaryText, owner, allowDrag) == MikoChoice.Primary;
 
     /// <summary>
     /// 三选一弹窗：主按钮 / 次按钮 / 关闭（✕、Esc、点遮罩 = <see cref="MikoChoice.Cancel"/>）。
@@ -80,21 +80,21 @@ public static class DialogService
     }
 
     private static MikoChoice ShowModal(MikoIcon icon, string title, string message,
-        string primaryText, string? secondaryText, Window? owner)
+        string primaryText, string? secondaryText, Window? owner, bool allowDrag = true)
     {
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher is null || dispatcher.CheckAccess())
         {
-            return ShowModalCore(icon, title, message, primaryText, secondaryText, owner);
+            return ShowModalCore(icon, title, message, primaryText, secondaryText, owner, allowDrag);
         }
-        return dispatcher.Invoke(() => ShowModalCore(icon, title, message, primaryText, secondaryText, owner));
+        return dispatcher.Invoke(() => ShowModalCore(icon, title, message, primaryText, secondaryText, owner, allowDrag));
     }
 
     private static MikoChoice ShowModalCore(MikoIcon icon, string title, string message,
-        string primaryText, string? secondaryText, Window? owner)
+        string primaryText, string? secondaryText, Window? owner, bool allowDrag = true)
     {
         owner ??= ResolveOwner();
-        var dialog = MikoMessageDialog.Create(icon, title, message, primaryText, secondaryText, owner);
+        var dialog = MikoMessageDialog.Create(icon, title, message, primaryText, secondaryText, owner, allowDrag);
         dialog.ShowDialog();
         return dialog.Result;
     }

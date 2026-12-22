@@ -624,6 +624,7 @@ public partial class LaunchView : UserControl
             customBackground = false,
             gameInfo,
             install = InstallStateFor(_selectedKey),
+            resume = ResumeStateFor(_selectedKey),
             pre = PreStateFor(_selectedKey),
             lang = Loc.Instance.Language,
             texts = Services.LaunchWebTexts.BuildMap(),
@@ -749,6 +750,35 @@ public partial class LaunchView : UserControl
         });
     }
 
+    /// <summary>
+    /// 上次未完成的下载任务（退出 / 被杀进程 / 取消后保留）：返回累计进度与上次的安装目录，
+    /// 启动页主按钮据此显示「继续安装 x%」，点击后沿用上次目录校验续传，不再从头下载、旧文件也不再白占空间。
+    /// </summary>
+    private object? ResumeStateFor(string key)
+    {
+        if (_installJobs.ContainsKey(key)) return null;
+        if (MikoNestBridge.FindGameExe(key) != null) return null;
+        var pending = GameDownloadState.GetUnfinishedTask(key);
+        if (pending is null) return null;
+        if (pending.Mode != "install" && pending.Mode != "update") return null;
+        var total = pending.TotalBytes > 0 ? pending.TotalBytes : pending.TotalInstallBytes;
+        var done = pending.TotalBytes > 0 ? pending.DoneBytes : pending.InstallDoneBytes;
+        if (total <= 0) return null;
+        var percent = Math.Clamp(done * 100.0 / total, 0, 100);
+        return new
+        {
+            active = true,
+            isUpdate = string.Equals(pending.Mode, "update", StringComparison.OrdinalIgnoreCase),
+            targetDir = pending.TargetDir,
+            version = pending.Version,
+            percent = Math.Round(percent, 1),
+            done = FormatSize(done),
+            total = FormatSize(total),
+            doneBytes = done,
+            totalBytes = total,
+        };
+    }
+
     private async Task RunInstallAsync(string key, string name, string target, string language, bool isUpdate = false)
     {
         if (_installJobs.ContainsKey(key)) return;
@@ -810,7 +840,7 @@ public partial class LaunchView : UserControl
         try
         {
             var installed = await GameInstallService.InstallAsync(
-                key, target, language, progress, job.Cts.Token, job.Pause);
+                key, target, language, progress, job.Cts.Token, job.Pause, isUpdate);
             MikoNestBridge.SetLocalGamePath(key, installed);
             SaveInstalledByApp(key, installed);
             _updateStates.Remove(key);
@@ -964,6 +994,15 @@ public partial class LaunchView : UserControl
             return job.Cancelling ? "正在取消，已下载进度会保留…" : string.Empty;
         }
         if (_runningGames.Contains(_selectedKey)) return "游戏运行中，退出游戏后按钮会自动恢复。";
+        if (MikoNestBridge.GetGameDir(_selectedKey) == null &&
+            GameDownloadState.GetUnfinishedTask(_selectedKey) is { } pending2 &&
+            (pending2.Mode == "install" || pending2.Mode == "update"))
+        {
+            var t = pending2.TotalBytes > 0 ? pending2.TotalBytes : pending2.TotalInstallBytes;
+            var d = pending2.TotalBytes > 0 ? pending2.DoneBytes : pending2.InstallDoneBytes;
+            if (t > 0)
+                return $"{FormatSize(d)} / {FormatSize(t)}";
+        }
         var dir = MikoNestBridge.GetGameDir(_selectedKey);
         if (dir == null) return "未找到本地游戏，点「获取游戏」即可立即安装。";
         if (MikoNestBridge.FindGameExe(_selectedKey) == null)
@@ -1624,7 +1663,9 @@ public partial class LaunchView : UserControl
             {
                 if (state.Value.HasUpdate)
                 {
-                    var dir = MikoNestBridge.GetGameDir(state.Key);
+                    // 上次未完成的更新任务：用状态文件里记录的上次目标目录预检，点击更新时直接续传。
+                    var dir = MikoNestBridge.GetGameDir(state.Key)
+                              ?? GameDownloadState.GetUnfinishedTask(state.Key)?.TargetDir;
                     _ = GameInstallService.PrefetchChunkBuildAsync(state.Key, "zh-cn", dir);
                 }
             }

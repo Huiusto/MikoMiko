@@ -79,7 +79,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         foreach (var option in new[]
                  {
                      new ChoiceOption("default", "综合排序"),
-                     new ChoiceOption("follow", "最多追番"),
+                     new ChoiceOption("follow", "最多收藏"),
                      new ChoiceOption("play", "最多播放"),
                      new ChoiceOption("update", "最近更新"),
                      new ChoiceOption("rating", "最高评分"),
@@ -163,6 +163,8 @@ public sealed partial class AnimeViewModel : ObservableObject
     [ObservableProperty] private bool _isEmpty;
     [ObservableProperty] private bool _isWatchlistEmpty;
     [ObservableProperty] private bool _isSearching;
+    [ObservableProperty] private bool _isLoadingMore;
+    [ObservableProperty] private bool _hasMore = true;
     [ObservableProperty] private AnimeItem? _hero;
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private string _sectionTitle = "猜你喜欢";
@@ -180,11 +182,9 @@ public sealed partial class AnimeViewModel : ObservableObject
     [ObservableProperty] private bool _isUninstalling;
     [ObservableProperty] private string _uninstallStatusText = "正在卸载追番/影视模块…";
 
-    // ---- 点开视频时的加载提示 / 暂无可用资源提示（浅蓝白风格，非系统 MessageBox）----
+    // ---- 点开视频时的加载提示（浅蓝白风格，非系统 MessageBox）----
     [ObservableProperty] private bool _isOpeningVideo;
     [ObservableProperty] private string? _openingVideoText;
-    [ObservableProperty] private bool _noResourceShown;
-    [ObservableProperty] private string? _noResourceText;
 
     // ---- 自定义规则面板：编辑表单与校验提示 ----
     [ObservableProperty] private bool _isRulePanelOpen;
@@ -246,6 +246,10 @@ public sealed partial class AnimeViewModel : ObservableObject
     private string _regionKey = "all";
     private string _genreKey = "all";
     private string _feedKey = "all";
+
+    /// <summary>当前视图待分页的候选池（已去重），首页「猜你喜欢」与「全部内容」共用同一套追加加载逻辑。</summary>
+    private List<AnimeItem> _visiblePool = new();
+    private const int PageSize = 14;
 
     public string ModuleVersion => _module.Manifest?.Version ?? "1.0.0";
     public int ProviderCount => Providers.Count;
@@ -464,15 +468,14 @@ public sealed partial class AnimeViewModel : ObservableObject
         if (!IsMorePage && !IsSearching)
         {
             // 首页“猜你喜欢”每次进入都从聚合池里换一批，保持内容新鲜感；同一部作品只留一条。
-            var picks = Dedupe(_homeItems)
+            _visiblePool = Dedupe(_homeItems)
                 .OrderBy(_ => Random.Shared.Next())
-                .Take(14)
                 .ToList();
             Items.Clear();
-            foreach (var item in picks) Items.Add(item);
-            IsEmpty = picks.Count == 0;
+            AppendNextBatch();
+            IsEmpty = _visiblePool.Count == 0;
             CountText = string.Empty;
-            BuildFeatured(picks);
+            BuildFeatured(Items);
             QueueAvailabilityCheck();
             return;
         }
@@ -525,11 +528,21 @@ public sealed partial class AnimeViewModel : ObservableObject
         };
 
         var list = Dedupe(query).Take(240).ToList();
+        _visiblePool = list;
         Items.Clear();
-        foreach (var item in list) Items.Add(item);
+        AppendNextBatch();
         IsEmpty = list.Count == 0;
         CountText = $"共 {list.Count} 部";
         QueueAvailabilityCheck();
+    }
+
+    /// <summary>从候选池追加下一批（分页加载）；重复触发由 <see cref="IsLoadingMore"/> / <see cref="HasMore"/> 守卫。</summary>
+    private void AppendNextBatch()
+    {
+        var existing = Items.Select(i => i.Source + "|" + i.Url).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var next = _visiblePool.Where(i => !existing.Contains(i.Source + "|" + i.Url)).Take(PageSize).ToList();
+        foreach (var item in next) Items.Add(item);
+        HasMore = Items.Count < _visiblePool.Count;
     }
 
     /// <summary>
@@ -675,20 +688,22 @@ public sealed partial class AnimeViewModel : ObservableObject
         if (IsMorePage) SectionTitle = "全部内容";
     }
 
-    /// <summary>首页滚动到底部时继续追加新海报，不必整页重载。</summary>
-    public bool LoadMoreHome()
+    /// <summary>首页「猜你喜欢」与「全部内容」列表滚到底部时追加下一批；加载中、到底后不再触发。</summary>
+    public bool LoadMore()
     {
-        if (!IsInstalled || IsLoading || IsMorePage || IsSearching || IsWatchlistPage) return false;
-        var existing = Items.Select(i => i.Source + "|" + i.Url).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var next = _homeItems
-            .Where(i => !existing.Contains(i.Source + "|" + i.Url))
-            .OrderBy(_ => Random.Shared.Next())
-            .Take(14)
-            .ToList();
-        if (next.Count == 0) return false;
-        foreach (var item in next) Items.Add(item);
-        QueueAvailabilityCheck();
-        return true;
+        if (!IsInstalled || IsLoading || IsLoadingMore || IsWatchlistPage) return false;
+        if (!HasMore || Items.Count >= _visiblePool.Count) { HasMore = false; return false; }
+        IsLoadingMore = true;
+        try
+        {
+            AppendNextBatch();
+            QueueAvailabilityCheck();
+            return Items.Count < _visiblePool.Count;
+        }
+        finally
+        {
+            IsLoadingMore = false;
+        }
     }
 
     [RelayCommand]
@@ -703,7 +718,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         IsMorePage = false;
         IsHomeMode = false;
         IsWatchlistPage = true;
-        SectionTitle = "我的追番";
+        SectionTitle = "我的收藏";
         StatusText = string.Empty;
         RefreshWatchlist();
         WatchlistCountText = $"共 {Watchlist.Count} 部";
@@ -1316,7 +1331,6 @@ public sealed partial class AnimeViewModel : ObservableObject
         if (item is null || _isOpening) return;
         _isOpening = true;
         IsOpeningVideo = true;
-        NoResourceShown = false;
         OpeningVideoText = $"正在加载《{item.Title}》…";
         StatusText = string.Empty;
         try
@@ -1339,9 +1353,7 @@ public sealed partial class AnimeViewModel : ObservableObject
                 if (!item.IsRecommended)
                     AnimeAvailabilityService.Remember(AnimeAvailabilityService.KeyOf(item), false);
                 IsOpeningVideo = false;
-                NoResourceShown = true;
-                NoResourceText = $"暂无可用资源：所有资源网站都未找到《{item.Title}》可播放的资源，可以换个标题或稍后再试。";
-                StatusText = $"《{item.Title}》暂时没有可播放的资源，已标红 ✕。";
+                StatusText = string.Empty;
                 return;
             }
 
@@ -1349,16 +1361,13 @@ public sealed partial class AnimeViewModel : ObservableObject
             if (!item.IsRecommended)
                 AnimeAvailabilityService.Remember(AnimeAvailabilityService.KeyOf(item), true);
             IsOpeningVideo = false;
-            NoResourceShown = false;
             StatusText = string.Empty;
             _openPlayer(playback);
         }
         catch
         {
             IsOpeningVideo = false;
-            NoResourceShown = true;
-            NoResourceText = "视频提取失败，请检查网络后重试。";
-            StatusText = "视频提取失败，请检查网络后重试。";
+            StatusText = string.Empty;
         }
         finally
         {

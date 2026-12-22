@@ -53,7 +53,7 @@ public sealed class AnimeSource : System.ComponentModel.INotifyPropertyChanged
 
     private bool _isUnavailable;
 
-    /// <summary>这条线路首集实测拿不到可播流：线路列表里显示红色 ✕。</summary>
+    /// <summary>这条线路首集实测拿不到可播流：标记为不可用（内部缓存与自动换站依据，列表上不再展示红 ✕）。</summary>
     public bool IsUnavailable
     {
         get => _isUnavailable;

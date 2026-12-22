@@ -30,16 +30,18 @@ public enum MikoIcon
 public partial class MikoMessageDialog : Window
 {
     private readonly string? _secondaryText;
+    private readonly bool _allowDrag;
     private bool _closed;
 
     /// <summary>用户最终选择；关闭时默认按取消处理（纯提示弹窗除外）。</summary>
     public MikoChoice Result { get; private set; } = MikoChoice.Cancel;
 
     private MikoMessageDialog(MikoIcon icon, string title, string message,
-        string primaryText, string? secondaryText)
+        string primaryText, string? secondaryText, bool allowDrag)
     {
         InitializeComponent();
         _secondaryText = secondaryText;
+        _allowDrag = allowDrag;
 
         TitleText.Text = string.IsNullOrWhiteSpace(title) ? "提示" : title;
         MessageText.Text = message ?? string.Empty;
@@ -56,9 +58,9 @@ public partial class MikoMessageDialog : Window
     }
 
     internal static MikoMessageDialog Create(MikoIcon icon, string title, string message,
-        string primaryText, string? secondaryText, Window? owner)
+        string primaryText, string? secondaryText, Window? owner, bool allowDrag = true)
     {
-        var dialog = new MikoMessageDialog(icon, title, message, primaryText, secondaryText);
+        var dialog = new MikoMessageDialog(icon, title, message, primaryText, secondaryText, allowDrag);
         if (owner is not null && owner.IsVisible)
         {
             dialog.Owner = owner;
@@ -147,6 +149,8 @@ public partial class MikoMessageDialog : Window
 
     private void OnTitleBarDrag(object sender, MouseButtonEventArgs e)
     {
+        // 部分弹窗（如「卸载应用」确认）明确要求不可拖动：直接忽略标题栏按下事件。
+        if (!_allowDrag) return;
         if (e.ButtonState == MouseButtonState.Pressed)
         {
             try { DragMove(); } catch { }

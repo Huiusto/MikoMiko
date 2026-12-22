@@ -40,7 +40,7 @@ public sealed class AnimeItem : INotifyPropertyChanged
     private bool _isUnavailable;
     private bool _isChecking;
 
-    /// <summary>查询结果里没有资源 / 实测播不了：卡片上显示红色 ✕。</summary>
+    /// <summary>查询结果里没有资源 / 实测播不了（仅作为内部缓存与自动换站依据，卡片上不再标红）。</summary>
     [JsonIgnore]
     public bool IsUnavailable
     {
@@ -50,7 +50,6 @@ public sealed class AnimeItem : INotifyPropertyChanged
             if (_isUnavailable == value) return;
             _isUnavailable = value;
             OnPropertyChanged(nameof(IsUnavailable));
-            OnPropertyChanged(nameof(AvailabilityText));
         }
     }
 
@@ -66,8 +65,6 @@ public sealed class AnimeItem : INotifyPropertyChanged
             OnPropertyChanged(nameof(IsChecking));
         }
     }
-
-    [JsonIgnore] public string AvailabilityText => IsUnavailable ? "暂无可用资源" : IsChecking ? "检测中…" : string.Empty;
 
     [JsonIgnore] public string CacheKey => $"{Source}|{Url}";
 
@@ -506,7 +503,7 @@ public sealed class AnimeCatalogService
                 var typeName = JsonString(node, "type_name");
                 var area = JsonString(node, "vod_area");
                 var detail = $"{apiBase}?ac=videolist&ids={Uri.EscapeDataString(id)}";
-                // 列表接口自带 vod_play_url 时，可以直接判断有没有 m3u8 / mp4 直链；没有直链的条目马上标红 ✕。
+                // 列表接口自带 vod_play_url 时，可以直接判断有没有 m3u8 / mp4 直链；没有直链的条目标记为不可用。
                 var listPlayUrl = JsonString(node, "vod_play_url");
                 var listHasPlay = listPlayUrl.Length == 0
                     || Regex.IsMatch(listPlayUrl, @"\.(?:m3u8|mp4)(?:\?|#|\$|&|$)", RegexOptions.IgnoreCase);

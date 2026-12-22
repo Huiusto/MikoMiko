@@ -7,6 +7,7 @@
              FontFamily="{DynamicResource Font.Ui}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:NotEmptyToVisibilityConverter x:Key="ErrorToVis" xmlns:conv="clr-namespace:MikoMiko.Converters" />
         <Style x:Key="PlayerEpisodeItem" TargetType="ListBoxItem">
             <Setter Property="Height" Value="34" />
             <Setter Property="Margin" Value="0,0,8,8" />
@@ -161,16 +162,6 @@
                         <TextBlock x:Name="DetailMeta" FontSize="10.5" Foreground="#6C879B"
                                    TextWrapping="Wrap" Margin="0,7,0,0" />
 
-                        <!-- 详情区红 ✕ 提示：当前资源播不了时显示 -->
-                        <Border x:Name="DetailUnavailableBanner" Visibility="Collapsed" Background="#FFF1F1"
-                                BorderBrush="#F5C6C6" BorderThickness="1" CornerRadius="10" Padding="11,8" Margin="0,10,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="✕" Foreground="#E53935" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
-                                <TextBlock x:Name="DetailUnavailableText" Text="当前资源暂时无法播放，可切换网站 / 线路或选集重试"
-                                           Foreground="#C05050" FontSize="11" Margin="8,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-
                         <Border Background="#F4FAFF" BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="10"
                                 Padding="13,11" Margin="0,12,0,0">
                             <TextBlock x:Name="DescriptionText" FontSize="11.5" LineHeight="19"
@@ -183,27 +174,47 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Button x:Name="FollowButton" Height="36" Background="#4EA4DD" Foreground="White"
-                                    BorderThickness="0" Cursor="Hand" Click="Follow_Click">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="18">
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="Opacity" Value="0.86" />
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Button.Template>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <Path x:Name="FollowIcon" Data="M3 1 H10 V14 L6.5 11 L3 14 Z"
-                                          Stroke="White" StrokeThickness="1.2" Width="10" Height="13"
-                                          Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="FollowText" Text="追番" FontSize="12" FontWeight="SemiBold" />
-                                </StackPanel>
-                            </Button>
+                            <StackPanel Orientation="Horizontal" Grid.Column="0">
+                                <Button x:Name="FollowButton" Height="36" Background="#4EA4DD" Foreground="White"
+                                        BorderThickness="0" Cursor="Hand" Click="Follow_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="18">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Opacity" Value="0.86" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Path x:Name="FollowIcon" Data="M3 1 H10 V14 L6.5 11 L3 14 Z"
+                                              Stroke="White" StrokeThickness="1.2" Width="10" Height="13"
+                                              Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="FollowText" Text="收藏" FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="DownloadButton" Content="下载" Height="36" Margin="10,0,0,0"
+                                        Padding="16,0" Cursor="Hand" Background="#EFF8FF" Foreground="#2F86B9"
+                                        BorderBrush="#CBE5F7" BorderThickness="1" Click="DownloadButton_Click"
+                                        ToolTip="选择集数下载到本地">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="18"
+                                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#E1F1FD" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
                             <Border Grid.Column="1" Background="#EAF6FE" CornerRadius="18" Padding="14,0"
                                     VerticalAlignment="Center" Height="36">
                                 <TextBlock x:Name="EpisodeInfoText" Text="选集" FontSize="10.5"
@@ -223,28 +234,26 @@
                                             FontSize="10" ToolTip="展开查看全部网站" />
                                 </StackPanel>
                             </Grid>
-                            <!-- 默认只显示两排，超出部分可滚动；点「显示全部」展开完整列表 -->
+                            <!-- 默认两排，横向滑块 / 滚动条查看后面的站点；点「显示全部」展开完整列表 -->
                             <ScrollViewer x:Name="ProviderScroll" Margin="0,9,0,0" MaxHeight="76"
-                                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                          PanningMode="HorizontalOnly">
                                 <ListBox x:Name="ProviderList" Background="Transparent"
                                          BorderThickness="0" ItemContainerStyle="{StaticResource PlayerSourceItem}"
-                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                         ScrollViewer.CanContentScroll="False"
                                          SelectionChanged="Providers_SelectionChanged">
                                     <ListBox.ItemsPanel>
-                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                        <ItemsPanelTemplate><UniformGrid Rows="2" /></ItemsPanelTemplate>
                                     </ListBox.ItemsPanel>
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal">
+                                            <StackPanel Orientation="Horizontal" MinWidth="120">
                                                 <TextBlock Text="✓" Foreground="#4EA4DD" FontSize="11" FontWeight="Bold"
                                                            VerticalAlignment="Center" Margin="0,0,5,0"
                                                            Visibility="{Binding HasResource, Converter={StaticResource BoolToVis}}"
                                                            ToolTip="有资源" />
-                                                <TextBlock Text="✕" Foreground="#E53935" FontSize="11" FontWeight="Bold"
-                                                           VerticalAlignment="Center" Margin="0,0,5,0"
-                                                           Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}"
-                                                           ToolTip="该网站没有可用资源" />
                                                 <TextBlock Text="…" Foreground="#8AA6B8" FontSize="11" FontWeight="Bold"
                                                            VerticalAlignment="Center" Margin="0,0,5,0"
                                                            Visibility="{Binding IsChecking, Converter={StaticResource BoolToVis}}"
@@ -270,10 +279,6 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="✕" Foreground="#E53935" FontSize="11" FontWeight="Bold"
-                                                   VerticalAlignment="Center" Margin="0,0,5,0"
-                                                   Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}"
-                                                   ToolTip="该线路暂时无法播放" />
                                         <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </DataTemplate>
@@ -301,6 +306,38 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
+
+                        <!-- 下载进度面板：任务列表 + 进度条 / 状态 / 失败原因，可取消 -->
+                        <Border x:Name="DownloadPanel" Visibility="Collapsed" Background="#F4FAFF"
+                                BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="10" Margin="0,4,0,9">
+                            <StackPanel Margin="12,10,12,10">
+                                <Grid>
+                                    <TextBlock Text="下载" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
+                                    <TextBlock x:Name="DownloadSummaryText" FontSize="10" Foreground="#7E99AC"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <ItemsControl x:Name="DownloadTaskList" Margin="0,8,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,0,10">
+                                                <Grid>
+                                                    <TextBlock Text="{Binding EpisodeLabel}" FontSize="11" Foreground="#33495C" />
+                                                    <Button Content="取消" HorizontalAlignment="Right" Height="22" Padding="8,0"
+                                                            Background="Transparent" BorderThickness="0" Foreground="#7E99AC"
+                                                            FontSize="10" Cursor="Hand" Click="CancelDownload_Click" Tag="{Binding}" />
+                                                </Grid>
+                                                <ProgressBar Height="5" Minimum="0" Maximum="100" Value="{Binding Progress}"
+                                                             Foreground="#4EA4DD" Background="#E3EFF9" Margin="0,5,0,3" />
+                                                <TextBlock Text="{Binding StatusText}" FontSize="10" Foreground="#7E99AC" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Error}" FontSize="9.5" Foreground="#E53935"
+                                                           TextWrapping="Wrap"
+                                                           Visibility="{Binding Error, Converter={StaticResource ErrorToVis}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
 
                         <Grid Margin="0,10,0,9">
                             <TextBlock Text="热门评论" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />

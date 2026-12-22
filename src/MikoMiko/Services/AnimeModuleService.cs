@@ -20,7 +20,7 @@ public sealed class AnimeProvider : System.ComponentModel.INotifyPropertyChanged
     private bool _isChecking;
     private bool _hasResource;
 
-    /// <summary>换站查询时这个网站没找到/取不到流：来源列表里显示红色 ✕。</summary>
+    /// <summary>换站查询时这个网站没找到/取不到流：标记为不可用（内部缓存与自动换站依据，列表上不再展示红 ✕）。</summary>
     public bool IsUnavailable
     {
         get => _isUnavailable;
