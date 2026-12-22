@@ -189,11 +189,13 @@ public static class UpdateService
                 return new CheckResult(CheckStatus.UpToDate, null);
             }
 
-            var assetName = $"MikoMiko-Setup-{bestVersion}.exe";
+            // 资产名沿用 tag 里的版本写法（如 v1.0.00 → MikoMiko-Setup-1.0.00.exe），不能用 Version.ToString() 会丢尾零变成 1.0.0。
+            var tagVersion = bestTag.TrimStart('v', 'V');
+            var assetName = $"MikoMiko-Setup-{tagVersion}.exe";
             var pageUrl = $"{AppInfo.RepositoryUrl}/releases/tag/{bestTag}";
             var assetUrl = $"{AppInfo.RepositoryUrl}/releases/download/{bestTag}/{assetName}";
             return new CheckResult(CheckStatus.Available,
-                new UpdateInfo(bestVersion, bestTag, $"MikoMiko {bestVersion}", string.Empty, pageUrl, assetName, assetUrl));
+                new UpdateInfo(bestVersion, bestTag, $"MikoMiko {tagVersion}", string.Empty, pageUrl, assetName, assetUrl));
         }
         catch
         {
