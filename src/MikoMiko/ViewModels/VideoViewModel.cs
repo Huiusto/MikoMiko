@@ -238,6 +238,8 @@ public sealed partial class VideoViewModel : ObservableObject
         CommentStatus = string.Empty;
         Comments.Clear();
         _ = LoadCommentsAsync(item);
+        // 已登录时以服务端为准刷新本条的点赞 / 收藏 / 关注态与计数（防串台：回调里再校验 postId）。
+        if (CanComment) _ = RefreshStatusAsync(item);
         if (string.IsNullOrWhiteSpace(item.AuthorFansText))
         {
             _ = LoadAuthorFansAsync(item);
@@ -253,6 +255,32 @@ public sealed partial class VideoViewModel : ObservableObject
         if (string.IsNullOrEmpty(fans) || Selected?.PostId != item.PostId) return;
         item.AuthorFansText = fans;
         if (Selected?.PostId == item.PostId) OnPropertyChanged(nameof(Selected));
+    }
+
+    /// <summary>按官方 getPostFull 返回的 self_operation / stat 校正当前项的点赞、收藏、关注态与计数。</summary>
+    private async Task RefreshStatusAsync(FeedItem item)
+    {
+        if (item is null || string.IsNullOrWhiteSpace(item.PostId) || !_content.Api.HasCookie) return;
+        var postId = item.PostId;
+        try
+        {
+            var status = await _content.Api.GetPostStatusAsync(postId);
+            if (status is null || Selected?.PostId != postId) return;
+
+            IsLiked = status.IsLiked;
+            IsFavorited = status.IsFavorited;
+            IsFollowingAuthor = status.IsFollowingAuthor;
+            item.IsFollowing = status.IsFollowingAuthor;
+
+            var likeText = status.LikeCount > 0 ? MiyousheApi.FormatCount(status.LikeCount) : string.Empty;
+            item.LikeText = likeText;
+            VideoLikeText = string.IsNullOrWhiteSpace(likeText) ? "0" : likeText;
+            OnPropertyChanged(nameof(CommentCountText));
+        }
+        catch
+        {
+            // 状态刷新失败保持本地态，不影响播放
+        }
     }
 
     /// <summary>右侧评论：同步米游社该视频帖的一级热评。</summary>
@@ -309,7 +337,7 @@ public sealed partial class VideoViewModel : ObservableObject
         }
 
         CommentInput = string.Empty;
-        CommentStatus = "评论成功";
+        CommentStatus = string.Empty;
         ReplyTargetId = "0";
         ReplyTargetName = string.Empty;
         HasReplyTarget = false;
@@ -330,7 +358,7 @@ public sealed partial class VideoViewModel : ObservableObject
         ReplyTargetId = string.IsNullOrWhiteSpace(target) ? "0" : target;
         ReplyTargetName = comment.Author;
         HasReplyTarget = true;
-        CommentStatus = $"正在回复 {comment.Author}";
+        CommentStatus = string.Empty;
     }
 
     [RelayCommand]
@@ -829,15 +857,18 @@ public sealed partial class VideoViewModel : ObservableObject
         {
             IsFollowingAuthor = next;
             Selected.IsFollowing = next;
-            Toast = next ? "已关注作者" : "已取消关注";
+            // 成功后以服务端状态为准再校正一次图标态。
+            _ = RefreshStatusAsync(Selected);
         }
         else
         {
+            IsFollowingAuthor = !next;
+            Selected.IsFollowing = !next;
             Toast = "关注失败，请稍后重试";
         }
     }
 
-    /// <summary>点赞：本地立即反馈，绑定 Cookie 时同步到米游社账号。</summary>
+    /// <summary>点赞：本地先给反馈，成功后以服务端状态为准校正；失败恢复图标态并给出简短失败提示。</summary>
     [RelayCommand]
     private async Task Like()
     {
@@ -848,18 +879,28 @@ public sealed partial class VideoViewModel : ObservableObject
             return;
         }
 
+        var item = Selected;
         var next = !IsLiked;
         IsLiked = next;
-        Selected.LikeText = BumpCount(Selected.LikeText, next);
-        VideoLikeText = Selected.LikeText;
-        // 不触发 Selected 变更通知：点赞只更新计数，不能让播放器重新加载视频。
-        var ok = await _content.Api.LikePostAsync(Selected.PostId, cancel: !next);
-        Toast = ok
-            ? (next ? Localization.Loc.Instance["Video.Sync"] : "已取消点赞")
-            : Localization.Loc.Instance["Video.SyncFail"];
+        item.LikeText = BumpCount(item.LikeText, next);
+        VideoLikeText = item.LikeText;
+
+        var ok = await _content.Api.LikePostAsync(item.PostId, cancel: !next);
+        if (ok)
+        {
+            // 成功不弹文本提示；重新拉取服务端状态校正图标与计数。
+            _ = RefreshStatusAsync(item);
+        }
+        else
+        {
+            IsLiked = !next;
+            item.LikeText = BumpCount(item.LikeText, !next);
+            VideoLikeText = item.LikeText;
+            Toast = "点赞失败，请稍后重试";
+        }
     }
 
-    /// <summary>收藏：同上。</summary>
+    /// <summary>收藏 / 取消收藏：成功不弹文本提示，以服务端状态为准校正；失败恢复图标态。</summary>
     [RelayCommand]
     private async Task Favorite()
     {
@@ -870,18 +911,20 @@ public sealed partial class VideoViewModel : ObservableObject
             return;
         }
 
+        var item = Selected;
         var next = !IsFavorited;
         IsFavorited = next;
-        if (!next)
-        {
-            Toast = "已取消收藏";
-            return;
-        }
 
-        var ok = await _content.Api.FavoritePostAsync(Selected.PostId);
-        Toast = ok
-            ? Localization.Loc.Instance["Video.Sync"]
-            : Localization.Loc.Instance["Video.SyncFail"];
+        var ok = await _content.Api.FavoritePostAsync(item.PostId, cancel: !next);
+        if (ok)
+        {
+            _ = RefreshStatusAsync(item);
+        }
+        else
+        {
+            IsFavorited = !next;
+            Toast = "收藏失败，请稍后重试";
+        }
     }
 
     [RelayCommand]

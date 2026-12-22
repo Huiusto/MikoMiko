@@ -25,6 +25,9 @@ public static class GameInstallService
     private const int ParallelDownloads = 8;
     private const string JournalName = ".MikoNest-install-journal";
 
+    /// <summary>探针/测试专用：跳过收尾的游戏主程序查找（本地镜像没有真实游戏 exe）。</summary>
+    internal static bool ProbeSkipFinalCheck;
+
     private static readonly HttpClient Http = CreateClient();
 
     // 更新清单 + 增量计划缓存：启动页刷新状态时后台预取，点击「更新游戏」直接复用，
@@ -324,7 +327,7 @@ public static class GameInstallService
                     try
                     {
                         var stage = $"正在写入 {Path.GetFileName(entry.Rel)}";
-                        var written = await InstallOneChunkFileAsync(
+                        var written = await InstallOneChunkFileAsync(gameKey,
                             destDir, entry, journal, Journal, token,
                             (delta, installDelta) => Report(stage, delta, installDelta), pause).ConfigureAwait(false);
                         if (written) Journal("F " + entry.Rel);
@@ -456,7 +459,7 @@ public static class GameInstallService
     }
 
     private static async Task<bool> InstallOneChunkFileAsync(
-        string destRoot, ChunkEntry entry, string journal, Action<string> journalWrite,
+        string gameKey, string destRoot, ChunkEntry entry, string journal, Action<string> journalWrite,
         CancellationToken token, Action<long, long> onDelta, PauseController? pause)
     {
         var full = SafeFullPath(destRoot, entry.Rel)
@@ -468,6 +471,7 @@ public static class GameInstallService
         // 已安装且大小、MD5 均一致，跳过整个文件；缺哈希时不据此跳过，交给下载后校验兜底。
         if (await LocalFileMatchesAsync(full, entry.Size, entry.Md5, token).ConfigureAwait(false))
         {
+            GameDownloadState.MarkDone(gameKey, entry.Rel, entry.Size, entry.Md5 ?? "");
             onDelta(entry.CompressedTotal, entry.Size);
             return false;
         }
@@ -477,6 +481,7 @@ public static class GameInstallService
             && await FileMd5EqualsAsync(part, entry.Md5, token).ConfigureAwait(false))
         {
             ReplaceFileWithBackup(full, part, bak, entry.Rel, journalWrite);
+            GameDownloadState.MarkDone(gameKey, entry.Rel, entry.Size, entry.Md5 ?? "");
             onDelta(entry.CompressedTotal, entry.Size);
             return true;
         }
@@ -525,6 +530,7 @@ public static class GameInstallService
         }
 
         ReplaceFileWithBackup(full, part, bak, entry.Rel, journalWrite);
+        GameDownloadState.MarkDone(gameKey, entry.Rel, entry.Size, entry.Md5 ?? "");
         return true;
     }
 
@@ -679,20 +685,22 @@ public static class GameInstallService
                 }
             }
 
-            // 再删除本次新写入的文件（有备份的已经恢复，不能删）
-            foreach (var rel in created)
+            // 断点续传：不再删除本次已写完的正式文件（F 记录）——它们已经过 MD5 校验，
+            // 下次进入由 PreparePlanAsync / InstallOneChunkFileAsync 重新校验 MD5 一致后直接跳过；
+            // 更新场景里被替换过的旧文件已在上一步从 .bak 还原，保持原状。
+            // 未完成的 *.miNest.part 与 .bak 里的旧文件保留：part 供下次按已写长度继续跳过已完成的 chunk，
+            // 残留备份只清理已被还原的 .bak。
+            try
             {
-                if (backups.Contains(rel)) continue;
-                var full = SafeFullPath(destDir, rel);
-                if (full == null) continue;
-                try { if (File.Exists(full)) File.Delete(full); } catch { }
+                foreach (var rel in backups)
+                {
+                    var full = SafeFullPath(destDir, rel);
+                    if (full == null) continue;
+                    var bak = full + ".miNest.bak";
+                    try { if (File.Exists(full) && File.Exists(bak)) File.Delete(bak); } catch { }
+                }
             }
-
-            // 删除所有 part 和残留备份
-            foreach (var f in Directory.EnumerateFiles(destDir, "*.miNest.part", SearchOption.AllDirectories))
-                try { File.Delete(f); } catch { }
-            foreach (var f in Directory.EnumerateFiles(destDir, "*.miNest.bak", SearchOption.AllDirectories))
-                try { File.Delete(f); } catch { }
+            catch { }
             try { File.Delete(journal); } catch { }
         }
         catch
@@ -778,6 +786,7 @@ public static class GameInstallService
         var all = files.Concat(audioFiles).ToList();
         var total = all.Sum(f => f.Size);
         EnsureSpace(destDir, total, "安装目录");
+        progress?.Report(new Progress("正在校验已下载文件…", 0, total, 0));
 
         var journal = Path.Combine(destDir, JournalName);
         if (!File.Exists(journal)) File.WriteAllText(journal, "# MikoNest 安装记录\n", new UTF8Encoding(false));
@@ -816,7 +825,7 @@ public static class GameInstallService
                     {
                         token.ThrowIfCancellationRequested();
                         var stage = $"正在写入 {Path.GetFileName(f.RemoteName)}";
-                        var written = await DownloadOneAsync(baseUrl, f, destDir, token,
+                        var written = await DownloadOneAsync(gameKey, baseUrl, f, destDir, token,
                             delta => Report(stage, delta));
                         if (written)
                             lock (sync)
@@ -857,6 +866,21 @@ public static class GameInstallService
         }
     }
 
+    /// <summary>测试 / 本地镜像专用入口：给定散文件清单基地址，走与正式安装相同的断点续传 + 校验逻辑。</summary>
+    internal static Task<string> InstallFromManifestAsync(
+        string gameKey, string baseUrl, string destDir, string language,
+        IProgress<Progress>? progress, CancellationToken token)
+    {
+        ProbeSkipFinalCheck = true;
+        var pkg = new GameInstallApi.InstallPackage
+        {
+            Version = "probe",
+            GameBiz = gameKey,
+            ResListUrl = baseUrl,
+        };
+        return InstallFromResListAsync(gameKey, pkg, destDir, language, false, progress, token);
+    }
+
     private static async Task<List<PkgFile>> ReadManifestAsync(string url, CancellationToken token)
     {
         using var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
@@ -894,8 +918,8 @@ public static class GameInstallService
         return list;
     }
 
-    /// <summary>下载一个散文件；返回 true 表示本次确实写入了文件（用于记录清理日志）。</summary>
-    private static async Task<bool> DownloadOneAsync(string baseUrl, PkgFile file, string destRoot,
+    /// <summary>下载一个散文件；以本地校验结果决定跳过 / 转正 / 断点续传 / 重下，完成后持久化断点状态。</summary>
+    private static async Task<bool> DownloadOneAsync(string gameKey, string baseUrl, PkgFile file, string destRoot,
         CancellationToken token, Action<long> onDelta)
     {
         var rootFull = Path.GetFullPath(destRoot).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
@@ -905,29 +929,25 @@ public static class GameInstallService
         var part = full + ".miNest.part";
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
 
-        long existingFull = File.Exists(full) ? new FileInfo(full).Length : -1;
-        if (file.Size > 0 && existingFull == file.Size)
+        var check = await GameDownloadState.CheckLooseFileAsync(full, part, file.Size, "", token).ConfigureAwait(false);
+        switch (check.Kind)
         {
-            onDelta(file.Size);
-            return false;
-        }
-        if (existingFull >= 0 && file.Size > 0 && existingFull != file.Size)
-        {
-            try { File.Delete(full); } catch { }
+            case ResumeKind.FinalValid:
+                onDelta(file.Size);
+                GameDownloadState.MarkDone(gameKey, file.RemoteName, file.Size, "");
+                return false;
+            case ResumeKind.PartValid:
+                File.Move(part, full, true);
+                onDelta(file.Size);
+                GameDownloadState.MarkDone(gameKey, file.RemoteName, file.Size, "");
+                return true;
+            case ResumeKind.Partial:
+                break;
+            default:
+                break;
         }
 
-        long existing = File.Exists(part) ? new FileInfo(part).Length : 0;
-        if (file.Size > 0 && existing > file.Size)
-        {
-            try { File.Delete(part); } catch { }
-            existing = 0;
-        }
-        if (file.Size > 0 && existing == file.Size)
-        {
-            File.Move(part, full, true);
-            onDelta(file.Size);
-            return true;
-        }
+        long existing = check.Kind == ResumeKind.Partial ? check.ExistingBytes : 0;
 
         var url = BuildFileUrl(baseUrl, file.RemoteName);
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
@@ -945,28 +965,52 @@ public static class GameInstallService
         var buffer = new byte[81920];
         long totalRead = existing;
         long lastDelta = existing;
-        while (true)
+        try
         {
-            token.ThrowIfCancellationRequested();
-            var read = await src.ReadAsync(buffer, token);
-            if (read <= 0) break;
-            await dst.WriteAsync(buffer.AsMemory(0, read), token);
-            totalRead += read;
-            if (totalRead - lastDelta >= 4 * 1024 * 1024)
+            while (true)
             {
-                onDelta(totalRead - lastDelta);
-                lastDelta = totalRead;
+                token.ThrowIfCancellationRequested();
+                var read = await src.ReadAsync(buffer, token);
+                if (read <= 0) break;
+                await dst.WriteAsync(buffer.AsMemory(0, read), token);
+                totalRead += read;
+                if (totalRead - lastDelta >= 4 * 1024 * 1024)
+                {
+                    onDelta(totalRead - lastDelta);
+                    lastDelta = totalRead;
+                }
             }
+            onDelta(totalRead - lastDelta);
+            await dst.FlushAsync(token);
+            dst.Dispose();
+
+            if (file.Size > 0 && totalRead != file.Size)
+                throw new IOException($"文件大小不一致：{file.RemoteName}");
+
+            File.Move(part, full, true);
+            GameDownloadState.MarkDone(gameKey, file.RemoteName, file.Size, "");
+            return true;
         }
-        onDelta(totalRead - lastDelta);
-        await dst.FlushAsync(token);
-        dst.Dispose();
+        catch (OperationCanceledException)
+        {
+            KeepPartForResume(gameKey, file.RemoteName, file.Size, part);
+            throw;
+        }
+        catch
+        {
+            KeepPartForResume(gameKey, file.RemoteName, file.Size, part);
+            throw;
+        }
+    }
 
-        if (file.Size > 0 && totalRead != file.Size)
-            throw new IOException($"文件大小不一致：{file.RelativeName()}");
-
-        File.Move(part, full, true);
-        return true;
+    private static void KeepPartForResume(string gameKey, string rel, long size, string part)
+    {
+        try
+        {
+            var len = File.Exists(part) ? new FileInfo(part).Length : 0;
+            GameDownloadState.MarkPart(gameKey, rel, size, "", len);
+        }
+        catch { }
     }
 
     private static string BuildFileUrl(string baseUrl, string remoteName)
@@ -1061,6 +1105,7 @@ public static class GameInstallService
 
     private static string FinishInstall(string gameKey, string destDir)
     {
+        if (ProbeSkipFinalCheck) return destDir;
         MikoNestBridge.SetLocalGamePath(gameKey, destDir);
         var exe = MikoNestBridge.FindGameExe(gameKey);
         if (exe == null)
@@ -1129,40 +1174,18 @@ public static class GameInstallService
 
     private static void CleanupPartial(string destDir, string journal, bool removeCreatedRoot)
     {
-        var tracked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            if (File.Exists(journal))
-                foreach (var line in File.ReadLines(journal))
-                {
-                    var rel = line.Trim().Replace('/', Path.DirectorySeparatorChar);
-                    if (rel.Length == 0 || rel.StartsWith("#", StringComparison.Ordinal)) continue;
-                    var full = Path.GetFullPath(Path.Combine(destDir, rel));
-                    if (full.StartsWith(Path.GetFullPath(destDir), StringComparison.OrdinalIgnoreCase))
-                        tracked.Add(full);
-                }
-        }
-        catch { }
-
-        foreach (var file in tracked)
-        {
-            try { if (File.Exists(file)) File.Delete(file); } catch { }
-        }
-
-        try
-        {
-            foreach (var part in Directory.EnumerateFiles(destDir, "*.miNest.part", SearchOption.AllDirectories))
-            {
-                try { File.Delete(part); } catch { }
-            }
-        }
-        catch { }
-
+        // 断点续传：取消/异常后保留已校验通过的正式文件与未完成的 .part，下次进入按状态文件校验恢复，
+        // 不再删除本次已写入的文件；只清理日志与空目录。
         try { if (File.Exists(journal)) File.Delete(journal); } catch { }
 
         if (removeCreatedRoot)
         {
-            try { Directory.Delete(destDir, true); } catch { }
+            try
+            {
+                if (Directory.Exists(destDir) && !Directory.EnumerateFileSystemEntries(destDir).Any())
+                    Directory.Delete(destDir, true);
+            }
+            catch { }
         }
         else
         {

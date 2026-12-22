@@ -1,6 +1,6 @@
 {
   "name": "追番/影视",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "updatedAt": "2026-12-21",
   "schema": 2,
   "description": "聚合追番与影视站点的独立模块：manifest 声明数据源与片库（LibreTV 式 MacCMS JSON 采集接口 + 站点首页），rules/ 是 Kazumi Plugin 风格的站点规则源，catalog/builtin.json 是随包下发的内置片单（逐条真实探测可播后才收录），covers/ 为模块自绘封面。内容在软件内浏览与播放。",
@@ -150,14 +150,6 @@
       "region": "其他",
       "parser": "maccms",
       "search": "https://api.ukuapi.com/api.php/provide/vod/?ac=videolist&wd={q}"
-    },
-    {
-      "name": "优质资源",
-      "home": "https://api.yzzy-api.com/inc/apijson.php",
-      "kind": "影视",
-      "region": "其他",
-      "parser": "maccms",
-      "search": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&wd={q}"
     },
     {
       "name": "如意资源",
@@ -1492,62 +1484,6 @@
           "kind": "电影",
           "region": "其他",
           "home": "https://api.ukuapi.com/api.php/provide/vod/"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=5&pg=1",
-          "parser": "maccms",
-          "kind": "电影",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=6&pg=1",
-          "parser": "maccms",
-          "kind": "电影",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=7&pg=1",
-          "parser": "maccms",
-          "kind": "电影",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=8&pg=1",
-          "parser": "maccms",
-          "kind": "电影",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=9&pg=1",
-          "parser": "maccms",
-          "kind": "电影",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=10&pg=1",
-          "parser": "maccms",
-          "kind": "电影",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=11&pg=1",
-          "parser": "maccms",
-          "kind": "电影",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
         },
         {
           "name": "如意资源",
@@ -3036,70 +2972,6 @@
           "home": "https://api.ukuapi.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=12&pg=1",
-          "parser": "maccms",
-          "kind": "电视剧",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=13&pg=1",
-          "parser": "maccms",
-          "kind": "电视剧",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=14&pg=1",
-          "parser": "maccms",
-          "kind": "电视剧",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=15&pg=1",
-          "parser": "maccms",
-          "kind": "电视剧",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=16&pg=1",
-          "parser": "maccms",
-          "kind": "电视剧",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=17&pg=1",
-          "parser": "maccms",
-          "kind": "电视剧",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=18&pg=1",
-          "parser": "maccms",
-          "kind": "电视剧",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=54&pg=1",
-          "parser": "maccms",
-          "kind": "电视剧",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=13&pg=1",
           "parser": "maccms",
@@ -3642,14 +3514,6 @@
           "home": "https://api.ukuapi.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=83&pg=1",
-          "parser": "maccms",
-          "kind": "短剧",
-          "region": "国产",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=46&pg=1",
           "parser": "maccms",
@@ -3880,14 +3744,6 @@
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=67&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "日本",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=30&pg=1",
           "parser": "maccms",
@@ -4088,14 +3944,6 @@
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=66&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "国产",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=29&pg=1",
           "parser": "maccms",
@@ -4288,14 +4136,6 @@
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=68&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "欧美",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=31&pg=1",
           "parser": "maccms",
@@ -4432,14 +4272,6 @@
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=70&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=33&pg=1",
           "parser": "maccms",
@@ -4542,14 +4374,6 @@
           "kind": "动漫",
           "region": "港台",
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=69&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "港台",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
         },
         {
           "name": "如意资源",
@@ -4718,14 +4542,6 @@
           "kind": "动漫",
           "region": "其他",
           "home": "https://api.ukuapi.com/api.php/provide/vod/"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=41&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
         },
         {
           "name": "如意资源",
@@ -4924,14 +4740,6 @@
           "kind": "动漫",
           "region": "日本",
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=67&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "日本",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
         },
         {
           "name": "如意资源",
@@ -5140,14 +4948,6 @@
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=66&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "国产",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=29&pg=1",
           "parser": "maccms",
@@ -5346,14 +5146,6 @@
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=68&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "欧美",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=31&pg=1",
           "parser": "maccms",
@@ -5494,14 +5286,6 @@
           "kind": "动漫",
           "region": "其他",
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=70&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
         },
         {
           "name": "如意资源",
@@ -5678,14 +5462,6 @@
           "home": "https://api.ukuapi.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=41&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=47&pg=1",
           "parser": "maccms",
@@ -5820,14 +5596,6 @@
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=69&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "港台",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=32&pg=1",
           "parser": "maccms",
@@ -5952,22 +5720,6 @@
           "kind": "动漫",
           "region": "国产",
           "home": "https://caiji.maotaizy.cc/api.php/provide/vod/"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=95&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "国产",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=117&pg=1",
-          "parser": "maccms",
-          "kind": "动漫",
-          "region": "国产",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
         },
         {
           "name": "豪华资源",
@@ -6560,38 +6312,6 @@
           "home": "https://api.apibdzy.com/api.php/provide/vod/"
         },
         {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=62&pg=1",
-          "parser": "maccms",
-          "kind": "综艺",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=63&pg=1",
-          "parser": "maccms",
-          "kind": "综艺",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=64&pg=1",
-          "parser": "maccms",
-          "kind": "综艺",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=65&pg=1",
-          "parser": "maccms",
-          "kind": "综艺",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
-        },
-        {
           "name": "如意资源",
           "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&t=25&pg=1",
           "parser": "maccms",
@@ -6908,14 +6628,6 @@
           "kind": "纪录片",
           "region": "其他",
           "home": "https://api.ukuapi.com/api.php/provide/vod/"
-        },
-        {
-          "name": "优质资源",
-          "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&t=20&pg=1",
-          "parser": "maccms",
-          "kind": "纪录片",
-          "region": "其他",
-          "home": "https://api.yzzy-api.com/inc/apijson.php"
         },
         {
           "name": "如意资源",

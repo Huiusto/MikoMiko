@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -10,7 +10,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
-    <Version>0.1.96</Version>
+    <Version>0.1.97</Version>
     <Product>MikoMiko</Product>
     <AssemblyTitle>MikoMiko</AssemblyTitle>
     <Company>Huiusto</Company>
@@ -54,6 +54,7 @@
     <Resource Include="Assets\Novel\*.png" />
     <Resource Include="Assets\Icons\Interaction\*.png" />
     <Resource Include="Assets\Icons\Interaction\Light\*.png" />
+    <Resource Include="Assets\Icons\Float\*.png" />
     <Resource Include="Assets\Login\*.png" />
   </ItemGroup>
 
@@ -75,6 +76,12 @@
   <ItemGroup>
     <None Include="..\..\README.md" Link="README.md" />
     <None Include="..\..\LICENSE" Link="LICENSE" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>MikoMiko.Probe</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 
 </Project>

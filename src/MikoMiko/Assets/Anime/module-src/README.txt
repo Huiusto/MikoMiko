@@ -1,13 +1,13 @@
-MikoMiko 追番/影视模块 1.7.0
+MikoMiko 追番/影视模块 1.8.0
 更新日期：2026-12-21
 
 一、模块里有什么
 1. manifest.json：数据源与分类片库配置（LibreTV 式聚合配置）。
-   数据源共 30 个：6 个站点首页 + 24 个 MacCMS 公开采集接口（无尽资源、魔都资源、最大资源、红牛资源、金鹰资源、360资源、虎牙资源、牛牛资源、量子资源、非凡资源、暴风资源、索尼资源、新浪资源、极速资源、茅台资源、电影天堂、百度资源、优酷资源、优质资源、如意资源、豪华资源、闪电资源、速播资源、光速资源），其中 24 个支持关键词搜索。
+   数据源共 29 个：6 个站点首页 + 24 个 MacCMS 公开采集接口（无尽资源、魔都资源、最大资源、红牛资源、金鹰资源、360资源、虎牙资源、牛牛资源、量子资源、非凡资源、暴风资源、索尼资源、新浪资源、极速资源、茅台资源、电影天堂、百度资源、优酷资源、如意资源、豪华资源、闪电资源、速播资源、光速资源），其中 24 个支持关键词搜索。
    分类片库共 13 个：电影(203)、电视剧(190)、短剧(39)、动漫(130)、日漫(25)、国漫(26)、欧美动漫(25)、其他动漫(15)、动漫电影(25)、中国港澳台动漫(14)、漫剧(19)、综艺(93)、纪录片(25)。
 2. rules/：Kazumi Plugin 风格的站点规则源，每个数据源一份，写明 baseURL / searchURL / 章节规则与解析器类型。
    parser=maccms 的规则走 MacCMS V10 JSON 接口（ac=videolist）：列表取 list[]，点开取 vod_play_from / vod_play_url 得到多线路与每集直链。
-3. catalog/builtin.json：内置片单 380 部，按 12 个分类分布（cn-anime、jp-anime、west-anime、hk-mo-tw-anime、other-anime、anime-movie、movie、tv、doc、variety、short、comic），每一条都经过真实请求视频流校验可播才收录，每个条目记录了采集接口地址与 vod_id，点击时实时取线路与选集。
+3. catalog/builtin.json：内置片单 352 部，按 12 个分类分布（cn-anime、jp-anime、west-anime、hk-mo-tw-anime、other-anime、anime-movie、movie、tv、doc、variety、short、comic），每一条都经过真实请求视频流校验可播才收录，每个条目记录了采集接口地址与 vod_id，点击时实时取线路与选集。
 4. covers/：内置片单的自绘封面（模块原创，不含任何第三方海报图）。
 5. sources/subscription.json：同一批数据源按 LibreTV SourceList 格式导出的可移植清单，方便对照与二次整理。
 

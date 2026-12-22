@@ -10,6 +10,9 @@ public sealed class MomentItem
     public string Avatar { get; set; } = string.Empty;
     public string TimeText { get; set; } = string.Empty;
     public long CreatedAt { get; set; }
+    /// <summary>0.1.97：帖子标题（subject）。有关注流里的帖子只有正文没有标题时为空。</summary>
+    public string Title { get; set; } = string.Empty;
+    /// <summary>帖子正文 / 摘要（已去掉与标题重复的内容）。</summary>
     public string Text { get; set; } = string.Empty;
     public string Topic { get; set; } = string.Empty;
     public string LikeText { get; set; } = string.Empty;
@@ -23,6 +26,8 @@ public sealed class MomentItem
     public string DurationText { get; set; } = string.Empty;
     public List<string> Images { get; set; } = new();
 
+    public bool HasTitle => !string.IsNullOrWhiteSpace(Title);
+    public bool HasText => !string.IsNullOrWhiteSpace(Text);
     public bool HasImages => Images.Count > 0;
     public bool HasTopic => !string.IsNullOrEmpty(Topic);
     public bool HasVideo => IsVideo && !string.IsNullOrEmpty(VideoCover);

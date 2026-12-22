@@ -1,3 +1,4 @@
+using MikoMiko.Controls;
 using MikoMiko.Localization;
 using MikoMiko.Models;
 using MikoMiko.Services;
@@ -347,17 +348,17 @@ public partial class MainWindow : Window
                 HideToTray();
                 return;
             case "Ask":
-                var result = MessageBox.Show(
-                    "要最小化到系统托盘吗？\n选择「否」将退出 MikoMiko。",
+                var choice = DialogService.Ask(
                     "MikoMiko",
-                    MessageBoxButton.YesNoCancel,
-                    MessageBoxImage.Question);
-                if (result == MessageBoxResult.Cancel)
+                    "要最小化到系统托盘吗？\n选择「退出」将关闭 MikoMiko。",
+                    "最小化到托盘", "退出", "取消",
+                    MikoIcon.Question, this);
+                if (choice == MikoChoice.Cancel)
                 {
                     e.Cancel = true;
                     return;
                 }
-                if (result == MessageBoxResult.Yes)
+                if (choice == MikoChoice.Primary)
                 {
                     e.Cancel = true;
                     HideToTray();

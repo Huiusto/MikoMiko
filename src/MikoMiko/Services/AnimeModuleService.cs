@@ -17,6 +17,8 @@ public sealed class AnimeProvider : System.ComponentModel.INotifyPropertyChanged
     public string Search { get; set; } = string.Empty;
 
     private bool _isUnavailable;
+    private bool _isChecking;
+    private bool _hasResource;
 
     /// <summary>换站查询时这个网站没找到/取不到流：来源列表里显示红色 ✕。</summary>
     public bool IsUnavailable
@@ -27,6 +29,32 @@ public sealed class AnimeProvider : System.ComponentModel.INotifyPropertyChanged
             if (_isUnavailable == value) return;
             _isUnavailable = value;
             PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsUnavailable)));
+        }
+    }
+
+    /// <summary>正在按作品名检索该站点：条目显示「查询中…」。</summary>
+    [JsonIgnore]
+    public bool IsChecking
+    {
+        get => _isChecking;
+        set
+        {
+            if (_isChecking == value) return;
+            _isChecking = value;
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsChecking)));
+        }
+    }
+
+    /// <summary>检索到同名资源（有资源）：来源列表里显示蓝色 ✓。</summary>
+    [JsonIgnore]
+    public bool HasResource
+    {
+        get => _hasResource;
+        set
+        {
+            if (_hasResource == value) return;
+            _hasResource = value;
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(HasResource)));
         }
     }
 

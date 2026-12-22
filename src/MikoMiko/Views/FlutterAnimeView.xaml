@@ -18,10 +18,9 @@
             </StackPanel>
         </Border>
 
-        <Border x:Name="ToastPanel" Background="#EE102B3D" CornerRadius="10" Padding="15,9"
-                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28"
-                Visibility="Collapsed" IsHitTestVisible="False">
-            <TextBlock x:Name="ToastText" Foreground="White" FontSize="11.5" TextWrapping="Wrap" MaxWidth="560" />
+        <Border x:Name="ToastPanel" Style="{StaticResource MikoToastBubble}"
+                VerticalAlignment="Bottom" Margin="0,0,0,28" Visibility="Collapsed">
+            <TextBlock x:Name="ToastText" Style="{StaticResource MikoToastText}" MaxWidth="560" />
         </Border>
     </Grid>
 </UserControl>

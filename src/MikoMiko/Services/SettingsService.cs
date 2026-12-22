@@ -35,6 +35,9 @@ public sealed class SettingsService
     /// <summary>读取用户自定义的数据目录（记录在默认目录的 datadir.txt 里）。</summary>
     private static string ResolveDataDirectory()
     {
+        // 测试隔离钩子：设置 MIKOMIKO_DATA_DIR 后使用独立数据目录，正常启动不设置该变量。
+        var envDir = Environment.GetEnvironmentVariable("MIKOMIKO_DATA_DIR");
+        if (!string.IsNullOrWhiteSpace(envDir)) return envDir.Trim();
         try
         {
             if (File.Exists(BootstrapFile))

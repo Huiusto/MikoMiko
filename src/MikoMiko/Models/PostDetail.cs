@@ -41,6 +41,10 @@ public sealed class PostDetail
     public string FavoriteText => Counts.Format(FavoriteCount);
 }
 
+/// <summary>轻量帖子状态：仅取官方 self_operation / stat / user 字段，用于视频页图标态与计数同步。</summary>
+public sealed record PostStatus(bool IsLiked, bool IsFavorited, bool IsFollowingAuthor,
+    long LikeCount, long FavoriteCount, long ReplyCount);
+
 /// <summary>帖子正文块（保持官方 structured_content 的顺序）。</summary>
 public sealed class PostBlock
 {

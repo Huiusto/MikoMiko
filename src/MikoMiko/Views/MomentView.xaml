@@ -192,8 +192,25 @@
                                                        Foreground="{DynamicResource Brush.TextTertiary}" Margin="10,0,0,0" VerticalAlignment="Center" />
                                         </StackPanel>
 
+                                        <!-- 0.1.97：标题（加粗、在正文上方）+ 正文，层次清晰 -->
+                                        <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="SemiBold" LineHeight="22"
+                                                   TextWrapping="Wrap" Margin="0,8,0,0" MaxHeight="46"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding HasTitle, Converter={StaticResource BoolToVis}}" />
                                         <TextBlock Text="{Binding Text}" FontSize="13.5" LineHeight="21" TextWrapping="Wrap"
-                                                   Margin="0,8,0,0" MaxHeight="90" TextTrimming="CharacterEllipsis" />
+                                                   MaxHeight="90" TextTrimming="CharacterEllipsis"
+                                                   Visibility="{Binding HasText, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Margin" Value="0,8,0,0" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasTitle}" Value="True">
+                                                            <Setter Property="Margin" Value="0,5,0,0" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
 
                                         <TextBlock Text="{Binding Topic}" FontSize="12.5" Foreground="{DynamicResource Brush.TagBlue}"
                                                    Margin="0,8,0,0" Visibility="{Binding HasTopic, Converter={StaticResource BoolToVis}}" />
@@ -276,9 +293,10 @@
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Border x:Name="Bd" CornerRadius="21" Background="#F2FFFFFF"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-                            <Path Data="M8 1.5 A6.5 6.5 0 1 0 14.6 6.5 M14.6 6.5 V2.6 M14.6 6.5 H10.7"
-                                  Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.8"
-                                  Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image Source="pack://application:,,,/Assets/Icons/Float/float-refresh.png"
+                                   Width="24" Height="24" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -293,9 +311,10 @@
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Border x:Name="Bd" CornerRadius="21" Background="#F2FFFFFF"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-                            <Path Data="M12 3 L12 21 M5 10 L12 3 L19 10" Stroke="{DynamicResource Brush.Accent}"
-                                  StrokeThickness="2" StrokeLineJoin="Round" Width="18" Height="18"
-                                  Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image Source="pack://application:,,,/Assets/Icons/Float/float-top.png"
+                                   Width="24" Height="24" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">

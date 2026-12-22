@@ -153,28 +153,27 @@ public sealed class AnimeCustomRuleService
         Builtin("wujin", "无尽资源", "https://api.wujinapi.me/api.php/provide/vod/", "maccms", string.Empty, false, "可用：MacCMS 采集接口，片库已接入（搜索被 Cloudflare 拦截）"),
         Builtin("zuid", "最大资源", "https://api.zuidapi.com/api.php/provide/vod/", "maccms", string.Empty, false, "可用：MacCMS 采集接口，片库已接入（搜索被 Cloudflare 拦截）"),
 
-        // —— 网页 / 站点解析源（按用户给定顺序；可用/不可用按 2026-12-21 实测标注）——
-        Builtin("zhuidm", "樱花动漫", "https://www.zhuidm.net/", "module-poster",
-            "https://www.zhuidm.net/vodsearch/{q}---------------.html", true,
-            "不可用：搜索触发系统安全验证，播放链路无法稳定通过"),
+        // —— 网页 / 站点解析源（仅保留 2026-12-21 实测可用的站点；不可用源不再收录）——
         Builtin("yhdmtv", "樱花TV", "https://www.yhdmtv.cc/", "custom-json",
             "https://www.yhdmtv.cc/om-search/api?q={q}&page=1", false,
             "可用：搜索 JSON 接口已接入，播放走站内解析"),
-        Builtin("superpix", "PIDEC", "https://superpix.com.cn/", "generic", string.Empty, true,
-            "不可用：站点 DNS 黑洞（A=0.0.0.0），无法访问"),
-        Builtin("vcinema", "南瓜电影", "https://v.vcinema.cn/filtrate", "generic",
-            "https://v.vcinema.cn/search?keyword={q}", true,
-            "不可用：Nuxt 客户端渲染，页面无静态结果数据，且播放需登录"),
-        Builtin("milace", "七猫视频", "https://milace.cn/", "generic",
-            "https://milace.cn/search/?q={q}", true,
-            "不可用：仅 SEO 占位内容，无真实详情与播放链接"),
         Builtin("silidm", "电影先生", "https://silidm.com/", "silidm",
             "https://silidm.com/search/{q}-------------.html", false,
             "可用：新苹果 CMS 模板解析，播放页 player_aaaa 直链 m3u8"),
         Builtin("manmankan", "漫漫看", "https://www.manmankan.com/dy2013/dianshiju/dalu/", "manmankan", string.Empty, false,
             "可用：列表/播放沿用既有漫漫看解析器（站点无搜索接口）"),
-        Builtin("mhys", "麻花影视", "https://mh-ys.cc/", "mhys", string.Empty, true,
-            "不可用：站点指向 Facebook 黑洞 IP，连接超时"),
+    };
+
+    /// <summary>0.1.97 起下线的内置规则 key（实测不可用）：旧版本地保存里残留的这些项加载时直接过滤，不再展示。</summary>
+    private static readonly HashSet<string> RemovedBuiltinKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "zhuidm", "superpix", "vcinema", "milace", "mhys",
+    };
+
+    /// <summary>下线内置规则对应的站点 host（兜底按域名过滤旧保存残留）。</summary>
+    private static readonly HashSet<string> RemovedBuiltinHosts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "zhuidm.net", "superpix.com.cn", "vcinema.cn", "milace.cn", "mh-ys.cc",
     };
 
     private static AnimeCustomRule Builtin(string key, string name, string url, string parser,
@@ -485,6 +484,12 @@ public sealed class AnimeCustomRuleService
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in byId.Values)
         {
+            // 0.1.97 下线的内置规则：旧版本地保存里若残留，加载时直接过滤掉，不进列表、不接入聚合。
+            if (entry.Builtin)
+            {
+                var key = entry.Id.StartsWith("builtin-", StringComparison.OrdinalIgnoreCase) ? entry.Id["builtin-".Length..] : entry.Id;
+                if (RemovedBuiltinKeys.Contains(key) || RemovedBuiltinHosts.Contains(HostOf(entry.Url))) continue;
+            }
             if (builtinHosts.Contains(HostOf(entry.Url))) continue;
             result.Add(entry);
         }

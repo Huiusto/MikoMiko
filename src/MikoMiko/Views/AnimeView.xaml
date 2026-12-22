@@ -390,24 +390,12 @@
         <!-- ==================== 已下载：顶栏叠在插画横幅上 + 首页 / 全部内容 ==================== -->
         <Grid Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
 
-            <!-- 整页同一滚动容器：插画横幅、顶栏与内容一起向上滚出，除刷新/回顶外无固定悬浮遮挡 -->
-            <ScrollViewer x:Name="AnimeScroll" VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled"
-                          ScrollChanged="AnimeScroll_ScrollChanged">
-                <StackPanel>
-            <!-- 顶部横幅：首页是插画图，其他页面是白底；顶栏整条叠在上方 -->
-            <Grid>
-                <Border Height="200" CornerRadius="0,0,18,18" ClipToBounds="True" Background="#EAF6FE"
-                        Visibility="{Binding IsHomeMode, Converter={StaticResource BoolToVis}}">
-                    <Image Source="pack://application:,,,/Assets/Anime/anime-home-hero.png"
-                           Stretch="UniformToFill" VerticalAlignment="Center"
-                           RenderOptions.BitmapScalingMode="HighQuality" />
-                </Border>
-                <Border Height="64" Background="White" BorderBrush="#EAF2F8" BorderThickness="0,0,0,1"
-                        Visibility="{Binding IsHomeMode, Converter={StaticResource InverseBoolToVis}}" />
-
-                <!-- 顶栏：我的追番 + 搜索框 + 自定义规则 / 卸载，叠在横幅上方 -->
-                <Grid Margin="24,14,22,0" VerticalAlignment="Top">
+            <!-- 吸顶顶栏（overlay 固定层）：与滚动容器同格、ZIndex 最高，位于插画与内容之上；
+                 页面滚动时本层不位移，只有下面的插画与内容滚动。 -->
+            <Border VerticalAlignment="Top" Panel.ZIndex="20" Background="#80F4FAFF"
+                    BorderBrush="#33E3EFF9" BorderThickness="0,0,0,1"
+                    Padding="24,11,22,11">
+                <Grid Margin="0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -492,6 +480,23 @@
                         </Button>
                     </StackPanel>
                 </Grid>
+            </Border>
+
+            <!-- 滚动容器：只包插画横幅与下方内容，铺满整块区域；顶栏 overlay 在本层之上独立固定 -->
+            <ScrollViewer x:Name="AnimeScroll" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          ScrollChanged="AnimeScroll_ScrollChanged">
+                <StackPanel>
+            <!-- 顶部横幅：首页是插画图，其他页面是白底 -->
+            <Grid>
+                <Border Height="200" CornerRadius="0,0,18,18" ClipToBounds="True" Background="#EAF6FE"
+                        Visibility="{Binding IsHomeMode, Converter={StaticResource BoolToVis}}">
+                    <Image Source="pack://application:,,,/Assets/Anime/anime-home-hero.png"
+                           Stretch="UniformToFill" VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                </Border>
+                <Border Height="64" Background="White" BorderBrush="#EAF2F8" BorderThickness="0,0,0,1"
+                        Visibility="{Binding IsHomeMode, Converter={StaticResource InverseBoolToVis}}" />
             </Grid>
 
                 <StackPanel Margin="24,18,24,32">
@@ -785,17 +790,53 @@
                         Margin="0,0,24,20" Panel.ZIndex="10">
                 <Button Style="{StaticResource FloatingIconButton}"
                         Command="{Binding RefreshCurrentCommand}" ToolTip="刷新当前内容">
-                    <Path Data="M15 4 A9 9 0 1 0 17 10 M15 4 V9 H10"
-                          Stroke="#2F86B9" StrokeThickness="1.8" Width="18" Height="18"
-                          Stretch="Uniform" StrokeLineJoin="Round" />
+                    <Image Source="pack://application:,,,/Assets/Icons/Float/float-refresh.png"
+                          Width="24" Height="24" Stretch="Uniform"
+                          RenderOptions.BitmapScalingMode="HighQuality" />
                 </Button>
                 <Button Style="{StaticResource FloatingIconButton}" Margin="0"
                         Click="Top_Click" ToolTip="回到顶部">
-                    <Path Data="M9 17 V3 M3 9 L9 3 L15 9"
-                          Stroke="#2F86B9" StrokeThickness="1.9" Width="18" Height="18"
-                          Stretch="Uniform" StrokeLineJoin="Round" />
+                    <Image Source="pack://application:,,,/Assets/Icons/Float/float-top.png"
+                          Width="24" Height="24" Stretch="Uniform"
+                          RenderOptions.BitmapScalingMode="HighQuality" />
                 </Button>
             </StackPanel>
+
+            <!-- 点开视频时的非拦截加载浮层：出流 / 出错后立即隐藏；IsHitTestVisible=False 不拦截点击，下方内容可继续操作 -->
+            <Grid Panel.ZIndex="30" IsHitTestVisible="False"
+                  Visibility="{Binding IsOpeningVideo, Converter={StaticResource BoolToVis}}">
+                <Border Background="#FFF4FAFF" BorderBrush="#BFE2F8" BorderThickness="1" CornerRadius="16"
+                        Padding="24,20" MinWidth="300" MaxWidth="480"
+                        HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0">
+                    <StackPanel MaxWidth="432">
+                        <ProgressBar Height="4" Foreground="#4EA4DD" Background="#E3EFF9"
+                                     IsIndeterminate="True" Margin="0,0,0,14" />
+                        <TextBlock Text="{Binding OpeningVideoText}" FontSize="13" Foreground="#2F5F7E"
+                                   TextWrapping="Wrap" LineHeight="20" TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 暂无可用资源：非模态轻提示气泡，IsHitTestVisible=False 不拦截点击，代码侧约 2.8 秒后自动淡出，无按钮；长正文可滚动 -->
+            <Grid Panel.ZIndex="31" IsHitTestVisible="False"
+                  Visibility="{Binding NoResourceShown, Converter={StaticResource BoolToVis}}">
+                <Border Background="#FFF4FAFF" BorderBrush="#BFE2F8" BorderThickness="1" CornerRadius="16"
+                        MaxWidth="430" Padding="20,16"
+                        HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0">
+                    <StackPanel MaxWidth="390">
+                        <TextBlock Text="✕" FontSize="22" FontWeight="Bold" Foreground="#E53935"
+                                   HorizontalAlignment="Center" Margin="0,0,0,6" />
+                        <TextBlock Text="暂无可用资源" FontSize="16" FontWeight="Bold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}"
+                                   HorizontalAlignment="Center" Margin="0,0,0,8" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      MaxHeight="220">
+                            <TextBlock Text="{Binding NoResourceText}" FontSize="12.5" Foreground="#5E7486"
+                                       TextWrapping="Wrap" LineHeight="20" TextAlignment="Center" />
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
 
         <!-- 轻提示（播放器消息等），由 ShowToast 控制显隐 -->
@@ -808,14 +849,17 @@
         <!-- 卸载确认框：点「卸载追番/影视」后先确认，再真的删模块目录 -->
         <Grid Panel.ZIndex="50" Visibility="{Binding IsUninstallConfirmOpen, Converter={StaticResource BoolToVis}}"
               Background="#660B1E2E">
-            <Border Background="White" CornerRadius="18" Width="440" Padding="26,24"
+            <Border Background="White" CornerRadius="18" Width="440" MaxHeight="620" Padding="26,24"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="卸载追番/影视模块？" FontSize="17" FontWeight="Bold"
                                Foreground="{DynamicResource Brush.TextPrimary}" />
-                    <TextBlock Margin="0,10,0,0" FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}"
-                               TextWrapping="Wrap" LineHeight="21"
-                               Text="卸载只会删掉模块自己的数据（数据源配置、规则源、内置片单和封面），然后回到下载页；软件本体和其他功能不受影响，已追的番单也会保留。" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  MaxHeight="360" Margin="0,10,0,0">
+                        <TextBlock FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}"
+                                   TextWrapping="Wrap" LineHeight="21"
+                                   Text="卸载只会删掉模块自己的数据（数据源配置、规则源、内置片单和封面），然后回到下载页；软件本体和其他功能不受影响，已追的番单也会保留。" />
+                    </ScrollViewer>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                         <Button Content="再想想" Style="{StaticResource GhostButton}" Height="34" Padding="18,0"
                                 Command="{Binding CancelUninstallCommand}" />
@@ -829,13 +873,16 @@
         <!-- 卸载进行中弹窗：模态遮罩 + 进度提示，完成后提示「已卸载」并自动关闭 -->
         <Grid Panel.ZIndex="55" Visibility="{Binding IsUninstalling, Converter={StaticResource BoolToVis}}"
               Background="#660B1E2E">
-            <Border Background="White" CornerRadius="18" Width="380" Padding="26,22"
+            <Border Background="White" CornerRadius="18" Width="380" MaxHeight="620" Padding="26,22"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="正在卸载追番/影视模块…" FontSize="16" FontWeight="Bold"
                                Foreground="{DynamicResource Brush.TextPrimary}" TextAlignment="Center" />
-                    <TextBlock Text="{Binding UninstallStatusText}" FontSize="12" Foreground="#6C8FA5"
-                               Margin="0,10,0,0" TextAlignment="Center" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  MaxHeight="300" Margin="0,10,0,0">
+                        <TextBlock Text="{Binding UninstallStatusText}" FontSize="12" Foreground="#6C8FA5"
+                                   TextWrapping="Wrap" LineHeight="19" TextAlignment="Center" />
+                    </ScrollViewer>
                     <ProgressBar IsIndeterminate="True" Height="6" Margin="0,16,0,0"
                                  Foreground="#4EA4DD" Background="#EAF3FB" />
                 </StackPanel>

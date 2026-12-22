@@ -68,7 +68,8 @@
                             CornerRadius="14" Padding="18,10" MinWidth="460">
                         <StackPanel>
                             <TextBlock x:Name="StatusText" FontSize="11.5" Foreground="#5F7F9A"
-                                       HorizontalAlignment="Center" TextAlignment="Center" />
+                                       HorizontalAlignment="Center" TextAlignment="Center"
+                                       TextWrapping="Wrap" MaxWidth="640" />
                             <ProgressBar x:Name="DownloadProgress" Visibility="Collapsed" Height="7"
                                          Minimum="0" Maximum="1" Value="0" Margin="0,8,0,0"
                                          Foreground="#63A7DB" Background="#E6F1FB" BorderThickness="0" />

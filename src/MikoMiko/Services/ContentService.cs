@@ -394,26 +394,41 @@ public sealed class ContentService
         }).ToList();
     }
 
-    private static MomentItem ToMoment(FeedItem i) => new()
+    private static MomentItem ToMoment(FeedItem i)
     {
-        Id = i.PostId,
-        PostId = i.PostId,
-        Author = i.Author,
-        AuthorUid = i.AuthorUid,
-        Avatar = i.AuthorAvatar,
-        TimeText = i.TimeText,
-        CreatedAt = i.CreatedAt,
-        Text = string.IsNullOrWhiteSpace(i.Summary) ? i.Title : i.Summary,
-        Topic = string.IsNullOrEmpty(i.ForumName) ? string.Empty : $"#{i.ForumName}#",
-        LikeText = i.LikeText,
-        ReplyText = i.ReplyText,
-        IsOfficial = i.IsOfficial,
-        IsFollowing = true,
-        IsVideo = i.IsVideo,
-        VideoCover = i.Cover,
-        DurationText = i.DurationText,
-        Images = i.Images.Take(3).ToList(),
-    };
+        // 0.1.97：关注页原先只带正文（Summary），有 subject 的帖子看不到标题。
+        // 这里同时保留标题与正文：标题单独显示在正文上方；正文为空或与标题重复时不再重复显示。
+        var title = (i.Title ?? string.Empty).Trim();
+        var body = (i.Summary ?? string.Empty).Trim();
+        if (body.Length == 0) body = (i.Body ?? string.Empty).Trim();
+        if (body.Length > 0 && title.Length > 0 &&
+            string.Equals(body, title, StringComparison.OrdinalIgnoreCase))
+        {
+            body = string.Empty;
+        }
+
+        return new MomentItem
+        {
+            Id = i.PostId,
+            PostId = i.PostId,
+            Author = i.Author,
+            AuthorUid = i.AuthorUid,
+            Avatar = i.AuthorAvatar,
+            TimeText = i.TimeText,
+            CreatedAt = i.CreatedAt,
+            Title = title,
+            Text = body,
+            Topic = string.IsNullOrEmpty(i.ForumName) ? string.Empty : $"#{i.ForumName}#",
+            LikeText = i.LikeText,
+            ReplyText = i.ReplyText,
+            IsOfficial = i.IsOfficial,
+            IsFollowing = true,
+            IsVideo = i.IsVideo,
+            VideoCover = i.Cover,
+            DurationText = i.DurationText,
+            Images = i.Images.Take(3).ToList(),
+        };
+    }
 
     /// <summary>关注页左侧导航使用的关注用户列表（UID / 昵称 / 头像）。</summary>
     public Task<IReadOnlyList<(string Uid, string Nickname, string Avatar)>> GetFollowingUsersAsync(

@@ -188,7 +188,8 @@
                     <Border.Effect>
                         <DropShadowEffect Color="#1B6FA3" Opacity="0.22" BlurRadius="14" ShadowDepth="2" Direction="270" />
                     </Border.Effect>
-                    <TextBlock Text="{Binding Toast}" Foreground="#1F78B4" FontSize="13" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Toast}" Foreground="#1F78B4" FontSize="13" FontWeight="SemiBold"
+                               TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center" />
                 </Border>
 
                 <!-- 0.1.4：不再显示「第 1/12 个」序号 -->

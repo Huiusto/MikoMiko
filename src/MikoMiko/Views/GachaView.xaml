@@ -327,7 +327,8 @@
                 Visibility="Collapsed" Panel.ZIndex="40"
                 Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}"
                 BorderThickness="1" CornerRadius="12" Padding="16,14">
-            <StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
                 <TextBlock Text="抽卡记录设置" FontSize="13" FontWeight="SemiBold"
                            Foreground="{DynamicResource Brush.TextPrimary}" />
                 <TextBlock x:Name="TxtDataDir" Text="数据目录：—" FontSize="10"
@@ -360,13 +361,14 @@
                     <Button Content="关闭" Height="30" Padding="11,0" Style="{StaticResource GachaButton}"
                             Click="BtnSettings_Click" />
                 </StackPanel>
-            </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
         </Border>
 
-        <Border x:Name="TxtToast" Grid.Row="0" Grid.RowSpan="3" Background="{DynamicResource Brush.Card}" CornerRadius="8" Padding="16,8"
-                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,46"
-                Visibility="Collapsed" Panel.ZIndex="50" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-            <TextBlock x:Name="TxtToastText" Text="" FontSize="11.5" Foreground="{DynamicResource Brush.TextPrimary}" />
+        <Border x:Name="TxtToast" Grid.Row="0" Grid.RowSpan="3" Style="{StaticResource MikoToastBubble}"
+                VerticalAlignment="Bottom" Margin="0,0,0,46"
+                Visibility="Collapsed" Panel.ZIndex="50">
+            <TextBlock x:Name="TxtToastText" Style="{StaticResource MikoToastText}" Text="" />
         </Border>
 
         <!-- 更新记录时的居中加载动画，GIF 自带透明背景 -->

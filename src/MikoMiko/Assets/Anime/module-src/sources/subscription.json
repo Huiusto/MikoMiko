@@ -1,6 +1,6 @@
 {
   "name": "MikoMiko 追番/影视数据源订阅",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "updatedAt": "2026-12-21",
   "format": "LibreTV-SourceList",
   "note": "参考 LibreTV 的 SourceList 订阅格式（name + sources[]，每项含 key/name/url/detail/parser/search）；MikoMiko 运行时以 manifest.json 为准，本文件是同一批数据源的可移植导出，方便对照与二次整理。MacCMS 源（parser=maccms）与 LibreTV 的站点数据源同为 api.php/provide/vod 的 JSON 接口。",
@@ -218,18 +218,6 @@
       "region": "其他",
       "parser": "maccms",
       "search": "https://api.ukuapi.com/api.php/provide/vod/?ac=videolist&wd={q}",
-      "searchable": true,
-      "isAdult": false
-    },
-    {
-      "key": "yzzy",
-      "name": "优质资源",
-      "url": "https://api.yzzy-api.com/inc/apijson.php",
-      "detail": "https://api.yzzy-api.com/inc/apijson.php",
-      "kind": "影视",
-      "region": "其他",
-      "parser": "maccms",
-      "search": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&wd={q}",
       "searchable": true,
       "isAdult": false
     },

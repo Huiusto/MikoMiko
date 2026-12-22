@@ -126,14 +126,15 @@
             <!-- 左侧视频 -->
             <Grid Background="#EAF4FC" ClipToBounds="True">
                 <wv2:WebView2 x:Name="Web" Loaded="Web_Loaded" />
-                <Border x:Name="LoadingPanel" Background="#F2F8FD" Opacity="0.95">
+                <Border x:Name="LoadingPanel" Background="#F2F8FD" Opacity="0.95" IsHitTestVisible="False">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Background="#F4FFFFFF" CornerRadius="16" Padding="20,12,20,8"
                                 HorizontalAlignment="Center">
                             <StackPanel>
                                 <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="214" />
                                 <TextBlock x:Name="LoadingText" Text="正在连接视频流…" Foreground="#33546B"
-                                           FontSize="11.5" Margin="0,2,0,0" HorizontalAlignment="Center" />
+                                           FontSize="11.5" Margin="0,2,0,0" HorizontalAlignment="Center"
+                                           TextWrapping="Wrap" TextAlignment="Center" MaxWidth="280" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -213,29 +214,47 @@
                         <StackPanel x:Name="ProviderSection" Margin="0,18,0,0">
                             <Grid>
                                 <TextBlock Text="查询网站" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
-                                <TextBlock Text="可换站重新查询" FontSize="9.5" Foreground="#8AA6B8"
-                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock x:Name="ProviderProbeStatus" FontSize="9.5" Foreground="#8AA6B8"
+                                               VerticalAlignment="Center" Margin="0,0,10,0"
+                                               TextWrapping="Wrap" TextAlignment="Right" />
+                                    <Button x:Name="ToggleProvidersButton" Style="{StaticResource LinkButton}" Height="26"
+                                            Padding="10,0" Click="ToggleProviders_Click" Content="显示全部"
+                                            FontSize="10" ToolTip="展开查看全部网站" />
+                                </StackPanel>
                             </Grid>
-                            <ListBox x:Name="ProviderList" Margin="0,9,0,0" Background="Transparent"
-                                     BorderThickness="0" ItemContainerStyle="{StaticResource PlayerSourceItem}"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                     SelectionChanged="Providers_SelectionChanged">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="✕" Foreground="#E53935" FontSize="11" FontWeight="Bold"
-                                                       VerticalAlignment="Center" Margin="0,0,5,0"
-                                                       Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}"
-                                                       ToolTip="该网站没有可用资源" />
-                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
+                            <!-- 默认只显示两排，超出部分可滚动；点「显示全部」展开完整列表 -->
+                            <ScrollViewer x:Name="ProviderScroll" Margin="0,9,0,0" MaxHeight="76"
+                                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ListBox x:Name="ProviderList" Background="Transparent"
+                                         BorderThickness="0" ItemContainerStyle="{StaticResource PlayerSourceItem}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         SelectionChanged="Providers_SelectionChanged">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="✓" Foreground="#4EA4DD" FontSize="11" FontWeight="Bold"
+                                                           VerticalAlignment="Center" Margin="0,0,5,0"
+                                                           Visibility="{Binding HasResource, Converter={StaticResource BoolToVis}}"
+                                                           ToolTip="有资源" />
+                                                <TextBlock Text="✕" Foreground="#E53935" FontSize="11" FontWeight="Bold"
+                                                           VerticalAlignment="Center" Margin="0,0,5,0"
+                                                           Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVis}}"
+                                                           ToolTip="该网站没有可用资源" />
+                                                <TextBlock Text="…" Foreground="#8AA6B8" FontSize="11" FontWeight="Bold"
+                                                           VerticalAlignment="Center" Margin="0,0,5,0"
+                                                           Visibility="{Binding IsChecking, Converter={StaticResource BoolToVis}}"
+                                                           ToolTip="正在查询" />
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </ScrollViewer>
                         </StackPanel>
 
                         <TextBlock Text="播放线路" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B"
@@ -266,10 +285,12 @@
                             <TextBlock x:Name="EpisodeCountText" FontSize="10" Foreground="#7E99AC"
                                        HorizontalAlignment="Right" />
                         </Grid>
-                        <ListBox x:Name="EpisodeList" MaxHeight="300" Background="Transparent" BorderThickness="0"
+                        <!-- 0.1.97：选集不再自带滚动 / 高度限制，集数全部展开；整块右侧信息面板（DetailScroll）仍可用滚轮上下滚 -->
+                        <ListBox x:Name="EpisodeList" Background="Transparent" BorderThickness="0"
                                  ItemContainerStyle="{StaticResource PlayerEpisodeItem}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                 ScrollViewer.CanContentScroll="False"
                                  SelectionChanged="Episodes_SelectionChanged">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate><UniformGrid Columns="5" /></ItemsPanelTemplate>

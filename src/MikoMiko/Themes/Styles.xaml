@@ -586,4 +586,26 @@
         <Setter Property="FontFamily" Value="{DynamicResource Font.Ui}" />
     </Style>
 
+    <!-- ============ 全站统一 Toast 轻提示（浅蓝白圆角气泡） ============ -->
+    <Style x:Key="MikoToastBubble" TargetType="Border">
+        <Setter Property="Background" Value="#F2FFFFFF" />
+        <Setter Property="BorderBrush" Value="#DCECF7" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16,9" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect Color="#1B6FA3" Opacity="0.18" BlurRadius="14" ShadowDepth="2" Direction="270" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="MikoToastText" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#1F78B4" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
 </ResourceDictionary>

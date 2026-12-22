@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Threading;
 
 namespace MikoMiko.Views;
 
@@ -53,6 +54,8 @@ public partial class AnimePlayerView : UserControl
     private readonly AnimeFollowService _follows;
     private readonly AnimeDanmakuService _danmaku;
     private CancellationTokenSource? _probeCts;
+    private CancellationTokenSource? _providerProbeCts;
+    private bool _providersExpanded;
     private readonly IReadOnlyList<AnimeProvider> _providers;
     private readonly Action<string>? _webFallback;
     private AnimePlayback _playback;
@@ -93,10 +96,12 @@ public partial class AnimePlayerView : UserControl
         InitializeProviderList();
         InitializeSources();
         ProbeSourcesAsync(_playback.Details?.Sources);
+        _ = ProbeProvidersAsync();
         UpdateFollowState();
         Unloaded += (_, _) =>
         {
             _probeCts?.Cancel();
+            _providerProbeCts?.Cancel();
             if (_windowFullscreen && Window.GetWindow(this) is MainWindow window)
                 window.ExitVideoFullscreen();
         };
@@ -149,6 +154,104 @@ public partial class AnimePlayerView : UserControl
             {
             }
         });
+    }
+
+    /// <summary>展开 / 收回「查询网站」列表：默认只显示两排，展开后显示全部条目。</summary>
+    private void ToggleProviders_Click(object sender, RoutedEventArgs e)
+    {
+        _providersExpanded = !_providersExpanded;
+        ProviderScroll.MaxHeight = _providersExpanded ? double.PositiveInfinity : 76;
+        ToggleProvidersButton.Content = _providersExpanded ? "关闭展开" : "显示全部";
+    }
+
+    /// <summary>打开视频后自动并发检索所有站点：同名资源标蓝 ✓，查不到标红 ✕；切换视频取消上一轮。</summary>
+    private async Task ProbeProvidersAsync()
+    {
+        _providerProbeCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _providerProbeCts = cts;
+
+        var title = _playback.Title ?? string.Empty;
+        foreach (var p in _providers)
+        {
+            p.IsChecking = false;
+            p.HasResource = false;
+            p.IsUnavailable = false;
+        }
+
+        var targets = _providers.Where(p => !string.IsNullOrWhiteSpace(p.Search)).ToList();
+        if (targets.Count == 0 || string.IsNullOrWhiteSpace(title))
+        {
+            ProviderProbeStatus.Text = string.Empty;
+            return;
+        }
+
+        var done = 0;
+        var found = 0;
+        ProviderProbeStatus.Text = $"正在查询 0/{targets.Count}…";
+        try
+        {
+            using var gate = new SemaphoreSlim(4);
+            var tasks = targets.Select(async provider =>
+            {
+                await gate.WaitAsync(cts.Token).ConfigureAwait(false);
+                try
+                {
+                    if (cts.IsCancellationRequested) return;
+                    await Dispatcher.BeginInvoke(new Action(() => provider.IsChecking = true));
+                    var results = await _catalog.SearchAsync(new[] { provider }, title, cts.Token).ConfigureAwait(false);
+                    if (cts.IsCancellationRequested) return;
+                    var has = MatchTitle(results, title) is not null;
+                    if (has) Interlocked.Increment(ref found);
+                    await Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        provider.HasResource = has;
+                        provider.IsUnavailable = !has;
+                        provider.IsChecking = false;
+                    }));
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch
+                {
+                    await Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        provider.HasResource = false;
+                        provider.IsUnavailable = true;
+                        provider.IsChecking = false;
+                    }));
+                }
+                finally
+                {
+                    Interlocked.Increment(ref done);
+                    gate.Release();
+                    await Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        if (cts.IsCancellationRequested) return;
+                        ProviderProbeStatus.Text = $"正在查询 {done}/{targets.Count}…";
+                    }));
+                }
+            }).ToList();
+            await Task.WhenAll(tasks).ConfigureAwait(false);
+            if (!cts.IsCancellationRequested)
+                ProviderProbeStatus.Text = $"已查询 {targets.Count} 站 · {found} 个有资源";
+        }
+        catch
+        {
+            // 探测异常不打断播放。
+        }
+    }
+
+    /// <summary>按规范化标题精确 / 包含匹配，判断站点是否有同一部作品。</summary>
+    private static AnimeItem? MatchTitle(List<AnimeItem> results, string title)
+    {
+        var target = NormalizeTitle(title);
+        if (target.Length == 0) return results.FirstOrDefault();
+        return results.FirstOrDefault(i => NormalizeTitle(i.Title) == target)
+            ?? results.FirstOrDefault(i => NormalizeTitle(i.Title).Contains(target, StringComparison.OrdinalIgnoreCase)
+                || target.Contains(NormalizeTitle(i.Title), StringComparison.OrdinalIgnoreCase))
+            ?? results.FirstOrDefault();
     }
 
     /// <summary>详情区红 ✕ 提示条：当前资源实测播不了时显示，成功出流后隐藏。</summary>
@@ -483,6 +586,7 @@ public partial class AnimePlayerView : UserControl
         WebFallbackButton.Visibility = playback.IsBilibili || playback.IsMaccms ? Visibility.Collapsed : Visibility.Visible;
         InitializeSources();
         ProbeSourcesAsync(playback.Details?.Sources);
+        _ = ProbeProvidersAsync();
         SetDetailUnavailable(false);
         UpdateFollowState();
         await LoadPosterAsync(playback);

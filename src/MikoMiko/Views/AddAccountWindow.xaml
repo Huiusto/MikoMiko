@@ -99,7 +99,8 @@
                 </Button>
             </Grid>
 
-            <Grid Grid.Row="2" Margin="24,0,24,0">
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="24,0,24,0">
                 <!-- 扫码 -->
                 <StackPanel x:Name="PanelQr">
                     <Border Width="246" Height="246" CornerRadius="14" Background="#F7FBFE"
@@ -255,7 +256,8 @@
                         </Button.Template>
                     </Button>
                 </StackPanel>
-            </Grid>
+                </Grid>
+            </ScrollViewer>
         </Grid>
     </Border>
 </Window>

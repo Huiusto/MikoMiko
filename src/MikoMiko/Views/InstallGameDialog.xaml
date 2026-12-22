@@ -105,7 +105,8 @@
                 </Grid>
             </Border>
 
-            <StackPanel Grid.Row="1" Margin="26,18,26,0">
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="26,18,26,0">
+                <StackPanel>
                 <TextBlock x:Name="TxtGameInfo" Text="原神" FontSize="14" FontWeight="SemiBold"
                            Foreground="#233648"/>
                 <TextBlock Text="像官方启动器一样按文件清单直接写入游戏目录。点「开始安装」后本窗口会关闭，进度显示在启动页的按钮上。"
@@ -144,7 +145,8 @@
                                    Foreground="#556477" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
-            </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
 
             <Grid Grid.Row="2" Margin="26,0,26,14">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">

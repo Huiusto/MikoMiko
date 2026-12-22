@@ -1,7 +1,9 @@
+using MikoMiko.Controls;
 using MikoMiko.Localization;
 using MikoMiko.Services;
 using MikoMiko.ViewModels;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
@@ -14,6 +16,10 @@ public partial class App : Application
 {
     private static Mutex? _instanceMutex;
     private static EventWaitHandle? _activateEvent;
+    private static string _activateEventName = @"Local\MikoMiko.Activate";
+    private Views.SplashWindow? _splash;
+    private Action? _pendingShowMainWindow;
+    private bool _mainWindowShown;
 
     public static SettingsService SettingsService { get; private set; } = null!;
     public static ContentService ContentService { get; private set; } = null!;
@@ -45,26 +51,40 @@ public partial class App : Application
         }
 
         // 单实例：同一台电脑只允许一个 MikoMiko 进程，避免两个进程同时写 settings.json /
-        // 登录态 / 弹幕库，造成数据互相覆盖。再次启动时把已有窗口唤到前台并退出。
-        _instanceMutex = new Mutex(true, @"Local\MikoMiko.SingleInstance", out var isFirst);
+        // 登录态 / 弹幕库，造成数据互相覆盖。再次启动时不创建任何窗口，通过命名事件通知
+        // 已运行实例还原并激活主窗口，然后新进程立即退出。
+        // 测试隔离钩子：设置 MIKOMIKO_INSTANCE_KEY 后使用独立的互斥量 / 事件名，便于在已装实例
+        // 运行时另起一个隔离探测实例；未设置时与默认行为完全一致。
+        var instanceKey = Environment.GetEnvironmentVariable("MIKOMIKO_INSTANCE_KEY");
+        var suffix = string.IsNullOrEmpty(instanceKey) ? string.Empty : "." + instanceKey;
+        var mutexName = @"Local\MikoMiko.SingleInstance" + suffix;
+        _activateEventName = @"Local\MikoMiko.Activate" + suffix;
+        var isFirst = false;
+        try
+        {
+            // createdNew=true 时由当前线程持有该互斥量；跨进程一直持有直到进程结束。
+            _instanceMutex = new Mutex(true, mutexName, out isFirst);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // 已存在的互斥量由更高权限（管理员）实例创建：视为已有实例，走唤醒流程。
+            isFirst = false;
+        }
+        catch (AbandonedMutexException)
+        {
+            // 上一个实例异常退出：内核对象已销毁，可以继续作为首实例启动。
+            isFirst = true;
+        }
+
         if (!isFirst)
         {
-            try
-            {
-                _activateEvent = EventWaitHandle.OpenExisting(@"Local\MikoMiko.Activate");
-                _activateEvent.Set();
-            }
-            catch
-            {
-                // 已有实例还没建好事件时忽略
-            }
-
-            Shutdown();
+            NotifyExistingInstance();
+            // 直接终止，不初始化 WPF 窗口/服务；--instance-notify 只用于取证，不参与判断。
             Environment.Exit(0);
             return;
         }
 
-        _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\MikoMiko.Activate");
+        _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, _activateEventName);
         StartActivationListener();
 
         DispatcherUnhandledException += (_, args) =>
@@ -73,8 +93,7 @@ public partial class App : Application
             File.AppendAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "error.log"),
                 DateTime.Now + " " + args.Exception + Environment.NewLine);
 #endif
-            MessageBox.Show($"发生了未处理的异常：\n{args.Exception.Message}", "MikoMiko",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            DialogService.ShowError($"发生了未处理的异常：\n{args.Exception.Message}", "MikoMiko");
             args.Handled = true;
         };
 
@@ -97,22 +116,22 @@ public partial class App : Application
         // 正常启动时先展示萌系启动画面；截图模式直接进主窗口，避免挡住验收页面。
         var showSplash = !e.Args.Contains("--shot") && !e.Args.Contains("--update-preview")
             && !e.Args.Contains("--captcha-preview");
-        Views.SplashWindow? splash = null;
-        if (showSplash)
-        {
-            splash = new Views.SplashWindow();
-            splash.Show();
-        }
 
         void ShowMainWindow()
         {
+            if (_mainWindowShown) return;
+            _mainWindowShown = true;
             window.Show();
             _ = Shell.InitializeAsync();
-            splash?.Close();
+            _splash?.Close();
+            _splash = null;
         }
+        _pendingShowMainWindow = ShowMainWindow;
 
         if (showSplash)
         {
+            _splash = new Views.SplashWindow();
+            _splash.Show();
             var splashTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2200) };
             splashTimer.Tick += (_, _) =>
             {
@@ -126,11 +145,16 @@ public partial class App : Application
             ShowMainWindow();
         }
 
+        // 调试取证钩子：仅当设置 MIKOMIKO_PROBE 环境变量时触发（confirm/info/error/toast），
+        // 正常启动不设置该变量，行为完全不受影响。
+        StartProbeHook();
+
         // 官方启动页壁纸每小时检查一次；发现新壁纸后自动下载并替换旧缓存。
         StartLaunchBackgroundLoop();
 
-        // 每次启动自动检查一次更新；点了「取消」的版本不再打扰
-        if (settings.CheckUpdateOnStartup && !e.Args.Contains("--shot"))
+        // 每次启动自动检查一次更新；点了「取消」的版本不再打扰（探针取证时跳过，避免更新窗遮挡）
+        if (settings.CheckUpdateOnStartup && !e.Args.Contains("--shot")
+            && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MIKOMIKO_PROBE")))
         {
             var updateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
             updateTimer.Tick += async (_, _) =>
@@ -176,17 +200,109 @@ public partial class App : Application
                 Log(Path.Combine(Path.GetTempPath(), "miko-shot"), "captcha-preview active=" + (account?.Uid ?? "null"));
                 if (account is null)
                 {
-                    MessageBox.Show("没有可用账号");
+                    DialogService.ShowInfo("没有可用账号");
                     return;
                 }
                 var result = await Views.VerifyDialog.ShowAsync(MainWindow, account);
                 Log(Path.Combine(Path.GetTempPath(), "miko-shot"), "captcha-preview result=" + (result.Error ?? "ok"));
                 if (!string.IsNullOrWhiteSpace(result.Error))
-                    MessageBox.Show(result.Error);
+                    DialogService.ShowError(result.Error);
             };
             verifyTimer.Start();
         }
 #endif
+    }
+
+    // ---------------------------------------------------------------- 调试取证钩子
+
+    private void StartProbeHook()
+    {
+        var mode = Environment.GetEnvironmentVariable("MIKOMIKO_PROBE");
+        if (string.IsNullOrWhiteSpace(mode)) return;
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.0) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            try
+            {
+                RunProbe(mode.Trim());
+            }
+            catch
+            {
+                // 探针钩子失败不影响正常启动
+            }
+        };
+        timer.Start();
+    }
+
+    private void RunProbe(string mode)
+    {
+        var logPath = Path.Combine(SettingsService.DataDirectory, "probe.log");
+        void Log(string msg) { try { File.AppendAllText(logPath, $"{DateTime.Now:HH:mm:ss.fff} {mode} {msg}{Environment.NewLine}"); } catch { } }
+        Log("enter");
+        try
+        {
+            switch (mode)
+            {
+                case "confirm":
+                    // 对应原 GachaView / MineView 清理、删除账号确认弹窗（已由 MessageBox 换为统一弹窗）。
+                    Log("confirm open");
+                    var yes = DialogService.Confirm(
+                        "清理账号数据",
+                        "确定清理「原神」游戏 UID 508927439 的全部本地抽卡记录吗？\n\n只会清理这一个游戏下的这个 UID，不影响米游社登录账号或其他游戏。清理前会自动保留时间戳备份。",
+                        "清理", "取消", MikoIcon.Warning, MainWindow);
+                    Log($"confirm closed yes={yes}");
+                    break;
+                case "info":
+                    Log("info open");
+                    DialogService.ShowInfo("壁纸已保存到 图片\\MikoMiko 壁纸", "提示", MainWindow);
+                    Log("info closed");
+                    break;
+                case "error":
+                    Log("error open");
+                    DialogService.ShowError("导出失败：记录文件可能正被占用", "错误", MainWindow);
+                    Log("error closed");
+                    break;
+                case "confirm-long":
+                    Log("confirm-long open");
+                    var longBody = string.Join("\n", Enumerable.Range(1, 22)
+                        .Select(i => $"第 {i} 行：这是一条用于核对长正文换行与滚动的演示文案，覆盖中文、数字 1234567890 与标点。"));
+                    DialogService.Confirm(
+                        "清理账号数据（含跨游戏 UID 与本地缓存备份的多级确认长标题）",
+                        longBody,
+                        "清理", "取消", MikoIcon.Warning, MainWindow);
+                    Log("confirm-long closed");
+                    break;
+                case "error-long":
+                    Log("error-long open");
+                    var longError = "导出失败：GachaExportException — Failed to write CSV to "
+                        + "C:\\Users\\35847\\AppData\\Local\\MikoMiko\\data\\gacha\\records\\starrail_508927439_export_20261222_103934.csv "
+                        + "because the file is locked by another process. (System.IO.IOException: The process cannot access "
+                        + "the file because it is being used by another process.)\n请关闭占用该文件的程序后重试；若反复出现，可先备份 records 目录再清理。";
+                    DialogService.ShowError(longError, "错误", MainWindow);
+                    Log("error-long closed");
+                    break;
+                case "toast":
+                    Log("toast navigate");
+                    Shell.Navigate("Video");
+                    Shell.Video.Toast = "请先登录账号";
+                    Log("toast set");
+                    break;
+                case "notice":
+                    Log("notice open");
+                    // 纯提示类：独立非模态顶层窗口，不拦截点击、约 2.6 秒自动淡出。
+                    DialogService.ShowError("导出失败：记录文件可能正被占用");
+                    DialogService.ShowWarning("启动页初始化失败：页面加载超时");
+                    DialogService.ShowInfo("壁纸已保存到 图片\\MikoMiko 壁纸");
+                    Log($"toasts={Application.Current.Windows.OfType<MikoToastWindow>().Count()}");
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log("EX " + ex);
+        }
     }
 
     private static void StartLaunchBackgroundLoop()
@@ -210,6 +326,62 @@ public partial class App : Application
 
     // ---------------------------------------------------------------- 单实例唤醒
 
+    /// <summary>新启动的（非首）实例调用：通知已运行的实例还原并激活主窗口。</summary>
+    private static void NotifyExistingInstance()
+    {
+        // 本进程是用户刚点击图标/快捷方式拉起的，通常拥有前台权限；
+        // 放开限制，让已运行实例的 SetForegroundWindow 不被前台锁拦截。
+        try { AllowSetForegroundWindow(AsfwAny); } catch { }
+
+        var deadline = Environment.TickCount64 + 6000;
+        while (Environment.TickCount64 < deadline)
+        {
+            try
+            {
+                using var ev = EventWaitHandle.OpenExisting(_activateEventName);
+                ev.Set();
+                return;
+            }
+            catch (WaitHandleCannotBeOpenedException)
+            {
+                // 已运行实例还处在 OnStartup 极早期、事件尚未创建：稍等重试。
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // 已运行实例权限更高（如管理员）：事件打不开，退回到直接还原其窗口。
+                break;
+            }
+            catch
+            {
+                break;
+            }
+            Thread.Sleep(60);
+        }
+
+        // 兜底：直接找同名的已运行进程，用 Win32 还原/置前它的主窗口。
+        try
+        {
+            var currentPid = Environment.ProcessId;
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName("MikoMiko"))
+            {
+                using (p)
+                {
+                    if (p.Id == currentPid) continue;
+                    var hwnd = p.MainWindowHandle;
+                    if (hwnd == IntPtr.Zero) continue;
+                    if (IsIconic(hwnd)) ShowWindow(hwnd, SwRestore);
+                    else ShowWindow(hwnd, SwShow);
+                    ForceForeground(hwnd);
+                    break;
+                }
+            }
+        }
+        catch
+        {
+            // 兜底失败也不让新进程残留
+        }
+    }
+
     private void StartActivationListener()
     {
         var thread = new Thread(() =>
@@ -225,22 +397,101 @@ public partial class App : Application
                     return;
                 }
 
-                Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    var window = MainWindow;
-                    if (window is null) return;
-                    if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-                    window.Show();
-                    window.Activate();
-                    window.Topmost = true;
-                    window.Topmost = false;
-                    window.Focus();
-                }));
+                Dispatcher.BeginInvoke(new Action(ActivateMainWindow));
             }
         })
         { IsBackground = true, Name = "MikoMiko-Activate" };
         thread.Start();
     }
+
+    /// <summary>把已运行的主窗口还原、显示并激活到前台（托盘隐藏 / 最小化 / 启动画面阶段均适用）。</summary>
+    private void ActivateMainWindow()
+    {
+        var window = MainWindow;
+        if (window is null) return;
+
+        // 仍在启动画面阶段：立刻进入主窗口，由主窗口接管显示。
+        if (!_mainWindowShown) _pendingShowMainWindow?.Invoke();
+        if (_splash is not null)
+        {
+            try { _splash.Close(); } catch { }
+            _splash = null;
+        }
+
+        if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+        if (!window.IsVisible) window.Show();
+        window.Activate();
+        window.Topmost = true;
+        window.Topmost = false;
+        window.Focus();
+
+        // WPF 的 Show/Activate 在「托盘隐藏后由后台进程唤起」场景不可靠，补一层 Win32：
+        // 最小化 → SW_RESTORE；隐藏 → SW_SHOW；再置前。
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        if (hwnd != IntPtr.Zero)
+        {
+            if (IsIconic(hwnd)) ShowWindow(hwnd, SwRestore);
+            else ShowWindow(hwnd, SwShow);
+            ForceForeground(hwnd);
+        }
+    }
+
+    /// <summary>把目标窗口强制带到前台（AttachThreadInput 绕过系统前台锁）。</summary>
+    private static void ForceForeground(IntPtr hwnd)
+    {
+        var fg = GetForegroundWindow();
+        if (fg == hwnd)
+        {
+            BringWindowToTop(hwnd);
+            return;
+        }
+
+        var curThread = GetCurrentThreadId();
+        var fgThread = fg == IntPtr.Zero ? 0 : GetWindowThreadProcessId(fg, out _);
+        var attached = false;
+        try
+        {
+            if (fgThread != 0 && fgThread != curThread)
+                attached = AttachThreadInput(curThread, fgThread, true);
+            BringWindowToTop(hwnd);
+            SetForegroundWindow(hwnd);
+        }
+        finally
+        {
+            if (attached) AttachThreadInput(curThread, fgThread, false);
+        }
+    }
+
+    private const int SwShow = 5;
+    private const int SwRestore = 9;
+    private static readonly IntPtr AsfwAny = new(-1);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(IntPtr dwProcessId);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hWnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool BringWindowToTop(IntPtr hWnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
 
     // ---------------------------------------------------------------- 开发期截图（--shot 页面 路径）
     private void Log(string path, string message)

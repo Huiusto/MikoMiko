@@ -300,6 +300,7 @@ public sealed partial class MomentViewModel : ObservableObject
         if (!string.IsNullOrEmpty(keyword))
         {
             list = list.Where(m => m.Text.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                                   || m.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase)
                                    || m.Author.Contains(keyword, StringComparison.OrdinalIgnoreCase));
         }
 

@@ -39,7 +39,8 @@
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource Brush.WindowBg}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+        <ScrollViewer x:Name="MineScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0"
+                      ScrollChanged="MineScroll_ScrollChanged">
             <StackPanel Margin="26,18,18,30" MaxWidth="1240" HorizontalAlignment="Stretch">
 
                 <!-- ============ 未登录：左右两栏 ============ -->
@@ -756,6 +757,47 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
+
+        <!-- 0.1.97：内容右下角：刷新 / 回到顶部（与首页 / 关注页同款，浅蓝白），仅在内容可滚动时显示 -->
+        <StackPanel x:Name="MineFloatButtons" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,22,22"
+                    Visibility="Collapsed">
+            <Button Width="42" Height="42" Cursor="Hand" Click="MineFloatingRefresh_Click" ToolTip="刷新">
+                <Button.Template>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Bd" CornerRadius="21" Background="#F2FFFFFF"
+                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                            <Image Source="pack://application:,,,/Assets/Icons/Float/float-refresh.png"
+                                   Width="24" Height="24" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button Width="42" Height="42" Margin="0,8,0,0" Cursor="Hand" Click="MineBackToTop_Click" ToolTip="返回顶部">
+                <Button.Template>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Bd" CornerRadius="21" Background="#F2FFFFFF"
+                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                            <Image Source="pack://application:,,,/Assets/Icons/Float/float-top.png"
+                                   Width="24" Height="24" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
 
         <!-- 更换背景：选图后自己选择要显示的区域（软件内裁剪，不新开窗口） -->
         <Grid Background="#CC000000" Visibility="{Binding IsCropOpen, Converter={StaticResource BoolToVis}}">

@@ -422,7 +422,8 @@
                             </Button>
                         </StackPanel>
                         <TextBlock Text="{Binding Toast}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                   FontSize="11.5" Foreground="{DynamicResource Brush.Accent}" />
+                                   FontSize="11.5" Foreground="{DynamicResource Brush.Accent}"
+                                   TextWrapping="Wrap" MaxWidth="360" />
                     </Grid>
                 </Border>
 
@@ -786,9 +787,10 @@
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Border x:Name="Bd" CornerRadius="22" Background="#F2FFFFFF"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-                            <Path Data="M8 1.5 A6.5 6.5 0 1 0 14.6 6.5 M14.6 6.5 V2.6 M14.6 6.5 H10.7"
-                                  Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.8"
-                                  Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image Source="pack://application:,,,/Assets/Icons/Float/float-refresh.png"
+                                   Width="25" Height="25" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -803,9 +805,10 @@
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Border x:Name="Bd" CornerRadius="22" Background="#F2FFFFFF"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-                            <Path Data="M12 3 L12 21 M5 10 L12 3 L19 10" Stroke="{DynamicResource Brush.Accent}"
-                                  StrokeThickness="2.2" StrokeLineJoin="Round" Width="18" Height="18"
-                                  Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image Source="pack://application:,,,/Assets/Icons/Float/float-top.png"
+                                   Width="25" Height="25" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -820,9 +823,10 @@
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Border x:Name="Bd" CornerRadius="22" Background="#F2FFFFFF"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-                            <Path Data="M3 4 H21 V16 H11 L5 21 V16 H3 Z" Stroke="{DynamicResource Brush.Accent}"
-                                  StrokeThickness="2" StrokeLineJoin="Round" Width="18" Height="18"
-                                  Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image Source="pack://application:,,,/Assets/Icons/Float/float-comment.png"
+                                   Width="25" Height="25" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">

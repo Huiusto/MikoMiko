@@ -690,7 +690,9 @@ public sealed partial class ShellViewModel : ObservableObject
         {
             PostId = moment.PostId,
             Id = moment.PostId,
-            Title = moment.Text.Length > 60 ? moment.Text[..60] : moment.Text,
+            Title = !string.IsNullOrWhiteSpace(moment.Title)
+                ? moment.Title
+                : (moment.Text.Length > 60 ? moment.Text[..60] : moment.Text),
             Summary = moment.Text,
             Cover = moment.Images.FirstOrDefault() ?? moment.VideoCover,
             Author = moment.Author,

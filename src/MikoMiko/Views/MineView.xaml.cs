@@ -1,3 +1,4 @@
+using MikoMiko.Controls;
 using MikoMiko.Models;
 using MikoMiko.Services;
 using MikoMiko.ViewModels;
@@ -31,6 +32,25 @@ public partial class MineView : UserControl
         InitializeComponent();
         _vm = viewModel;
         DataContext = viewModel;
+        Loaded += (_, _) => UpdateFloatButtons();
+        SizeChanged += (_, _) => UpdateFloatButtons();
+    }
+
+    /// <summary>0.1.97：「我的」页右下角悬浮的刷新 / 回到顶部按钮，仅在内容可滚动时显示。</summary>
+    private void MineScroll_ScrollChanged(object sender, ScrollChangedEventArgs e) => UpdateFloatButtons();
+
+    private void UpdateFloatButtons()
+    {
+        if (MineFloatButtons is null || MineScroll is null) return;
+        MineFloatButtons.Visibility = MineScroll.ScrollableHeight > 4 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void MineBackToTop_Click(object sender, RoutedEventArgs e) => MineScroll.ScrollToTop();
+
+    private void MineFloatingRefresh_Click(object sender, RoutedEventArgs e)
+    {
+        MineScroll.ScrollToTop();
+        if (_vm.RefreshCommand.CanExecute(null)) _vm.RefreshCommand.Execute(null);
     }
 
     /// <summary>角色卡设置里的游戏排序：按住鼠标左键上下拖动。</summary>
@@ -408,11 +428,11 @@ public partial class MineView : UserControl
         delete.PreviewMouseLeftButtonUp += async (_, e) =>
         {
             e.Handled = true;
-            var confirm = MessageBox.Show(
-                Window.GetWindow(this),
+            var confirm = DialogService.Confirm(
+                "删除账号",
                 $"确定删除账号「{(string.IsNullOrWhiteSpace(account.Nickname) ? account.Uid : account.Nickname)}」吗？\n删除后需要重新登录才能恢复该账号。",
-                "删除账号", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
-            if (confirm != MessageBoxResult.OK) return;
+                "删除", "取消", MikoIcon.Warning, Window.GetWindow(this));
+            if (!confirm) return;
 
             _accountPopup?.SetCurrentValue(Popup.IsOpenProperty, false);
             await _vm.RemoveAccountAsync(account);

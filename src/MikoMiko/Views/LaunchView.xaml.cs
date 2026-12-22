@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
+using MikoMiko.Controls;
 using MikoMiko.Localization;
 using MikoMiko.Services;
 using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
@@ -250,8 +251,7 @@ public partial class LaunchView : UserControl
         catch (Exception ex)
         {
             _webInit = false;
-            MessageBox.Show("启动页初始化失败：" + ex.Message, "MikoMiko",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            DialogService.ShowWarning("启动页初始化失败：" + ex.Message, "MikoMiko");
         }
     }
 
@@ -773,7 +773,7 @@ public partial class LaunchView : UserControl
             var done = p.Done > 0 ? p.Done : p.InstallDone;
             var stage = string.IsNullOrWhiteSpace(p.Stage) ? job.Stage : p.Stage;
             if (job.Pause.IsPaused) stage = "已暂停，正在完成当前分块";
-            else if (job.Cancelling) stage = "正在取消安装并清理…";
+            else if (job.Cancelling) stage = "正在取消，已下载进度会保留…";
 
             job.Stage = stage;
             job.Done = done;
@@ -819,7 +819,7 @@ public partial class LaunchView : UserControl
         catch (OperationCanceledException)
         {
             CleanupCancelledInstall(job);
-            Toast(isUpdate ? "已取消更新，本次写入的文件已清理" : "已取消安装，本次写入的文件已清理");
+            Toast(isUpdate ? "已取消更新，已下载进度已保留，下次继续更新从断点恢复" : "已取消安装，已下载进度已保留，下次继续安装从断点恢复");
         }
         catch (Exception ex)
         {
@@ -864,15 +864,11 @@ public partial class LaunchView : UserControl
     /// <summary>取消安装后收拾目录：本次新建的目录整体删除，原来就有内容的只清空目录壳。</summary>
     private static void CleanupCancelledInstall(InstallJob job)
     {
+        // 断点续传：取消时不再删除目标目录或已写入的文件，已完成的文件与 .part 都保留，
+        // 下次点「开始游戏 / 获取游戏 / 更新游戏」会先校验本地文件再从断点继续；这里只清空空目录。
         try
         {
             if (string.IsNullOrWhiteSpace(job.Target) || !Directory.Exists(job.Target)) return;
-            if (job.OwnsTarget)
-            {
-                Directory.Delete(job.Target, recursive: true);
-                return;
-            }
-
             foreach (var dir in Directory.GetDirectories(job.Target, "*", SearchOption.AllDirectories)
                          .OrderByDescending(path => path.Length))
             {
@@ -965,7 +961,7 @@ public partial class LaunchView : UserControl
         if (_installJobs.TryGetValue(_selectedKey, out var job))
         {
             // 安装中只保留主按钮悬停卡里的进度，页面提示区不再显示“正在写入 xxx”。
-            return job.Cancelling ? "正在取消安装并清理已写入的文件…" : string.Empty;
+            return job.Cancelling ? "正在取消，已下载进度会保留…" : string.Empty;
         }
         if (_runningGames.Contains(_selectedKey)) return "游戏运行中，退出游戏后按钮会自动恢复。";
         var dir = MikoNestBridge.GetGameDir(_selectedKey);
@@ -1411,10 +1407,11 @@ public partial class LaunchView : UserControl
         var appPath = installedByApp.GetValueOrDefault(_selectedKey);
         if (!string.IsNullOrWhiteSpace(appPath) && Directory.Exists(appPath) && SamePath(appPath, dir))
         {
-            var answer = MessageBox.Show(
+            var answer = DialogService.Confirm(
+                "卸载并清理",
                 $"将删除由 MikoMiko 安装的「{game.Name}」全部文件：\n{dir}\n\n此操作不可撤销，确定卸载并清理吗？",
-                "卸载并清理", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
-            if (answer != MessageBoxResult.Yes) return;
+                "卸载并清理", "取消", MikoIcon.Warning);
+            if (!answer) return;
             try
             {
                 if (_runningGames.Contains(_selectedKey))
@@ -1443,16 +1440,16 @@ public partial class LaunchView : UserControl
             return;
         }
 
-        var officialAnswer = MessageBox.Show(
+        var officialAnswer = DialogService.Confirm(
+            "卸载游戏",
             $"将通过米哈游启动器卸载「{game.Name}」。\n这会关闭游戏并删除游戏文件，确定继续吗？",
-            "卸载游戏", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
-        if (officialAnswer != MessageBoxResult.Yes) return;
+            "继续卸载", "取消", MikoIcon.Warning);
+        if (!officialAnswer) return;
 
         var launcher = FindLauncher(dir);
         if (launcher is null)
         {
-            MessageBox.Show("没有找到米哈游启动器，请打开米哈游启动器手动卸载。", "MikoMiko",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            DialogService.ShowInfo("没有找到米哈游启动器，请打开米哈游启动器手动卸载。", "MikoMiko");
             return;
         }
 

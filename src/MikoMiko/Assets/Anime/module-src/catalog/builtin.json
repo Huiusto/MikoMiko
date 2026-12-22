@@ -1,6 +1,6 @@
 {
   "name": "MikoMiko 追番/影视 · 内置片单",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "updatedAt": "2026-12-21",
   "note": "随模块包下发的内置片单：每一条都先经采集接口取线路，再真实请求视频流（m3u8 需返回 #EXTM3U、mp4 需 200/206），实测可播才收录；条目指向各公开采集源（MacCMS JSON 接口）公示的影片编号 vod_id，点击后由模块经该接口取线路与播放直链；封面为模块自绘原图，不内置任何受版权保护的视频文件。站点失联或离线时，内容页会先用这份片单兜底。",
   "items": [
@@ -123,21 +123,6 @@
       "vodId": "35384",
       "genre": "动作,动画,奇幻,古装,国产动漫",
       "okLine": "snm3u8"
-    },
-    {
-      "id": "b009",
-      "title": "被家族抛弃，我觉醒九亿属性点第二季",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=102554",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=102554",
-      "source": "优质资源",
-      "note": "全40集",
-      "kind": "动漫",
-      "region": "国产",
-      "cover": "covers/b009.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "102554",
-      "genre": "",
-      "okLine": "1080zyk"
     },
     {
       "id": "b010",
@@ -393,21 +378,6 @@
       "vodId": "50827",
       "genre": "",
       "okLine": "dbm3u8"
-    },
-    {
-      "id": "b027",
-      "title": "灵韵少女",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=109480",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=109480",
-      "source": "优质资源",
-      "note": "更新至15集",
-      "kind": "动漫",
-      "region": "国产",
-      "cover": "covers/b027.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "109480",
-      "genre": "",
-      "okLine": "1080zyk"
     },
     {
       "id": "b028",
@@ -680,21 +650,6 @@
       "okLine": "mtm3u8"
     },
     {
-      "id": "b046",
-      "title": "苍蓝传承",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=105931",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=105931",
-      "source": "优质资源",
-      "note": "全12集",
-      "kind": "动漫",
-      "region": "日本",
-      "cover": "covers/b046.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "105931",
-      "genre": "",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b047",
       "title": "黑色五叶草第二季",
       "url": "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&ids=179927",
@@ -828,21 +783,6 @@
       "vodId": "236046",
       "genre": "喜剧,动画,日本动漫",
       "okLine": "xlm3u8"
-    },
-    {
-      "id": "b056",
-      "title": "女友的朋友",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=106232",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=106232",
-      "source": "优质资源",
-      "note": "全12集",
-      "kind": "动漫",
-      "region": "日本",
-      "cover": "covers/b056.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "106232",
-      "genre": "爱情",
-      "okLine": "1080zyk"
     },
     {
       "id": "b057",
@@ -980,21 +920,6 @@
       "okLine": "sdm3u8"
     },
     {
-      "id": "b066",
-      "title": "来自远方2026",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=106225",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=106225",
-      "source": "优质资源",
-      "note": "更新至12集",
-      "kind": "动漫",
-      "region": "日本",
-      "cover": "covers/b066.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "106225",
-      "genre": "冒险,剧情,奇幻",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b067",
       "title": "顶点武装",
       "url": "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&ids=179955",
@@ -1038,36 +963,6 @@
       "vodId": "132188",
       "genre": "",
       "okLine": "nnm3u8"
-    },
-    {
-      "id": "b070",
-      "title": "钻石王牌第四季Part2",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=106878",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=106878",
-      "source": "优质资源",
-      "note": "更新至11集",
-      "kind": "动漫",
-      "region": "日本",
-      "cover": "covers/b070.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "106878",
-      "genre": "运动",
-      "okLine": "1080zyk"
-    },
-    {
-      "id": "b071",
-      "title": "夜樱家的大作战第2季Part2",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=106876",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=106876",
-      "source": "优质资源",
-      "note": "更新至11集",
-      "kind": "动漫",
-      "region": "日本",
-      "cover": "covers/b071.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "106876",
-      "genre": "剧情,奇幻",
-      "okLine": "1080zyk"
     },
     {
       "id": "b072",
@@ -1235,21 +1130,6 @@
       "okLine": "rym3u8"
     },
     {
-      "id": "b083",
-      "title": "辛普森一家第三十八季",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=105595",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=105595",
-      "source": "优质资源",
-      "note": "更新至11集",
-      "kind": "动漫",
-      "region": "欧美",
-      "cover": "covers/b083.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "105595",
-      "genre": "",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b084",
       "title": "泰迪熊：动画版",
       "url": "https://api.guangsuapi.com/api.php/provide/vod/?ac=videolist&ids=227189",
@@ -1340,21 +1220,6 @@
       "okLine": "bfzym3u8"
     },
     {
-      "id": "b090",
-      "title": "游戏BUG修复中",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=96566",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=96566",
-      "source": "优质资源",
-      "note": "全12集",
-      "kind": "动漫",
-      "region": "港台",
-      "cover": "covers/b090.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "96566",
-      "genre": "",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b091",
       "title": "轩辕剑苍之曜",
       "url": "https://cj.rycjapi.com/api.php/provide/vod/?ac=videolist&ids=5196",
@@ -1413,21 +1278,6 @@
       "vodId": "16713",
       "genre": "动画",
       "okLine": "rym3u8"
-    },
-    {
-      "id": "b095",
-      "title": "坏家伙们：闹鬼抢劫",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=59711",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=59711",
-      "source": "优质资源",
-      "note": "HD中字",
-      "kind": "动漫",
-      "region": "其他",
-      "cover": "covers/b095.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "59711",
-      "genre": "",
-      "okLine": "1080zyk"
     },
     {
       "id": "b096",
@@ -1653,21 +1503,6 @@
       "vodId": "137892",
       "genre": "",
       "okLine": "sdm3u8"
-    },
-    {
-      "id": "b111",
-      "title": "神奇画笔之南极王国",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113028",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113028",
-      "source": "优质资源",
-      "note": "HD国语",
-      "kind": "动漫",
-      "region": "其他",
-      "cover": "covers/b111.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "113028",
-      "genre": "动画,儿童,动画",
-      "okLine": "1080zyk"
     },
     {
       "id": "b112",
@@ -2075,21 +1910,6 @@
       "okLine": "jsm3u8"
     },
     {
-      "id": "b139",
-      "title": "爱的部",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113034",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113034",
-      "source": "优质资源",
-      "note": "HD中字",
-      "kind": "电影",
-      "region": "其他",
-      "cover": "covers/b139.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "113034",
-      "genre": "喜剧",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b140",
       "title": "无可替代的你",
       "url": "https://api.xinlangapi.com/xinlangapi.php/provide/vod/?ac=videolist&ids=239873",
@@ -2420,21 +2240,6 @@
       "okLine": "snm3u8"
     },
     {
-      "id": "b162",
-      "title": "我未许愿先吹蜡烛",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113029",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113029",
-      "source": "优质资源",
-      "note": "HD国语",
-      "kind": "电影",
-      "region": "其他",
-      "cover": "covers/b162.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "113029",
-      "genre": "",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b163",
       "title": "男左女右",
       "url": "https://www.mdzyapi.com/api.php/provide/vod/?ac=videolist&ids=93888",
@@ -2523,21 +2328,6 @@
       "vodId": "157810",
       "genre": "剧情,犯罪",
       "okLine": "mtm3u8"
-    },
-    {
-      "id": "b169",
-      "title": "雪花球小镇",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=45147",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=45147",
-      "source": "优质资源",
-      "note": "HD中字",
-      "kind": "电影",
-      "region": "其他",
-      "cover": "covers/b169.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "45147",
-      "genre": "爱情,喜剧",
-      "okLine": "1080zyk"
     },
     {
       "id": "b170",
@@ -2705,21 +2495,6 @@
       "okLine": "mtm3u8"
     },
     {
-      "id": "b181",
-      "title": "罗摩衍那：传奇崛起",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=109919",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=109919",
-      "source": "优质资源",
-      "note": "HD中字",
-      "kind": "电影",
-      "region": "其他",
-      "cover": "covers/b181.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "109919",
-      "genre": "冒险,奇幻,动作,剧情",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b182",
       "title": "押运风暴",
       "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&ids=202301",
@@ -2853,21 +2628,6 @@
       "vodId": "134976",
       "genre": "",
       "okLine": "nnm3u8"
-    },
-    {
-      "id": "b191",
-      "title": "温柔以待",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=112916",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=112916",
-      "source": "优质资源",
-      "note": "HD中字",
-      "kind": "电影",
-      "region": "其他",
-      "cover": "covers/b191.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "112916",
-      "genre": "喜剧,剧情",
-      "okLine": "1080zyk"
     },
     {
       "id": "b192",
@@ -3108,21 +2868,6 @@
       "vodId": "52233",
       "genre": "",
       "okLine": "dbm3u8"
-    },
-    {
-      "id": "b208",
-      "title": "岁岁沉香",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=110883",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=110883",
-      "source": "优质资源",
-      "note": "全12集",
-      "kind": "电视剧",
-      "region": "其他",
-      "cover": "covers/b208.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "110883",
-      "genre": "剧情",
-      "okLine": "1080zyk"
     },
     {
       "id": "b209",
@@ -3380,21 +3125,6 @@
       "okLine": "sdm3u8"
     },
     {
-      "id": "b226",
-      "title": "针线缘",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=101959",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=101959",
-      "source": "优质资源",
-      "note": "更新至94集",
-      "kind": "电视剧",
-      "region": "其他",
-      "cover": "covers/b226.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "101959",
-      "genre": "",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b227",
       "title": "叫我贝姐第二季",
       "url": "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&ids=187040",
@@ -3620,21 +3350,6 @@
       "okLine": "hhm3u8"
     },
     {
-      "id": "b242",
-      "title": "妈祖在人间",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=111104",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=111104",
-      "source": "优质资源",
-      "note": "更新至21集",
-      "kind": "电视剧",
-      "region": "其他",
-      "cover": "covers/b242.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "111104",
-      "genre": "奇幻,剧情",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b243",
       "title": "香港人在北京 国语",
       "url": "https://www.hongniuzy2.com/api.php/provide/vod/?ac=videolist&ids=79346",
@@ -3768,21 +3483,6 @@
       "vodId": "51708",
       "genre": "",
       "okLine": "dbm3u8"
-    },
-    {
-      "id": "b252",
-      "title": "小孩才做选择",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113110",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113110",
-      "source": "优质资源",
-      "note": "更新至02集",
-      "kind": "电视剧",
-      "region": "其他",
-      "cover": "covers/b252.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "113110",
-      "genre": "爱情",
-      "okLine": "1080zyk"
     },
     {
       "id": "b253",
@@ -3980,21 +3680,6 @@
       "okLine": "mtm3u8"
     },
     {
-      "id": "b266",
-      "title": "【戏说台湾】崇武英雄传",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=111192",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=111192",
-      "source": "优质资源",
-      "note": "全集",
-      "kind": "电视剧",
-      "region": "其他",
-      "cover": "covers/b266.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "111192",
-      "genre": "剧情",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b267",
       "title": "叠影狙击 粤语",
       "url": "https://hhzyapi.com/api.php/provide/vod/?ac=videolist&ids=69816",
@@ -4160,21 +3845,6 @@
       "okLine": "sdm3u8"
     },
     {
-      "id": "b278",
-      "title": "我要看见你",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=103532",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=103532",
-      "source": "优质资源",
-      "note": "全13集",
-      "kind": "电视剧",
-      "region": "其他",
-      "cover": "covers/b278.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "103532",
-      "genre": "剧情",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b279",
       "title": "团宠小师妹背后竟有女帝撑腰",
       "url": "https://caiji.maotaizy.cc/api.php/provide/vod/?ac=videolist&ids=156685",
@@ -4325,21 +3995,6 @@
       "okLine": "mtm3u8"
     },
     {
-      "id": "b289",
-      "title": "【戏说台湾】太岁马仙掠五毒",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=110104",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=110104",
-      "source": "优质资源",
-      "note": "全集",
-      "kind": "电视剧",
-      "region": "其他",
-      "cover": "covers/b289.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "110104",
-      "genre": "剧情",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b290",
       "title": "小学风云第六季",
       "url": "https://sdzyapi.com/api.php/provide/vod/?ac=videolist&ids=137627",
@@ -4473,21 +4128,6 @@
       "vodId": "159944",
       "genre": "短片,纪录片",
       "okLine": "jsm3u8"
-    },
-    {
-      "id": "b299",
-      "title": "革命的预演",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113122",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113122",
-      "source": "优质资源",
-      "note": "HD中字",
-      "kind": "纪录片",
-      "region": "其他",
-      "cover": "covers/b299.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "113122",
-      "genre": "历史,传记",
-      "okLine": "1080zyk"
     },
     {
       "id": "b300",
@@ -4683,21 +4323,6 @@
       "vodId": "110190",
       "genre": "",
       "okLine": "bfzym3u8"
-    },
-    {
-      "id": "b313",
-      "title": "平凡中的奇迹",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113023",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=113023",
-      "source": "优质资源",
-      "note": "HD中字",
-      "kind": "纪录片",
-      "region": "其他",
-      "cover": "covers/b313.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "113023",
-      "genre": "",
-      "okLine": "1080zyk"
     },
     {
       "id": "b314",
@@ -4910,21 +4535,6 @@
       "okLine": "rym3u8"
     },
     {
-      "id": "b328",
-      "title": "男生女生向前冲第十八季",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=78491",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=78491",
-      "source": "优质资源",
-      "note": "更新至20261220期",
-      "kind": "综艺",
-      "region": "其他",
-      "cover": "covers/b328.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "78491",
-      "genre": "",
-      "okLine": "1080zyk"
-    },
-    {
       "id": "b329",
       "title": "奔跑吧·大湾区篇",
       "url": "https://sdzyapi.com/api.php/provide/vod/?ac=videolist&ids=139751",
@@ -5133,21 +4743,6 @@
       "vodId": "51925",
       "genre": "",
       "okLine": "dbm3u8"
-    },
-    {
-      "id": "b343",
-      "title": "背后第二季",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=103347",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=103347",
-      "source": "优质资源",
-      "note": "更新至20261219期",
-      "kind": "综艺",
-      "region": "其他",
-      "cover": "covers/b343.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "103347",
-      "genre": "脱口秀",
-      "okLine": "1080zyk"
     },
     {
       "id": "b344",
@@ -5643,21 +5238,6 @@
       "vodId": "139089",
       "genre": "",
       "okLine": "sdm3u8"
-    },
-    {
-      "id": "b377",
-      "title": "夜墟女掌柜：五帝卖命钱",
-      "url": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=110235",
-      "playUrl": "https://api.yzzy-api.com/inc/apijson.php?ac=videolist&ids=110235",
-      "source": "优质资源",
-      "note": "全集",
-      "kind": "动漫",
-      "region": "国产",
-      "cover": "covers/b377.png",
-      "api": "https://api.yzzy-api.com/inc/apijson.php",
-      "vodId": "110235",
-      "genre": "",
-      "okLine": "1080zyk"
     },
     {
       "id": "b378",

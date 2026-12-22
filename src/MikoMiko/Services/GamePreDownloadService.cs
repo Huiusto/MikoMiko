@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -15,7 +15,7 @@ public static class GamePreDownloadService
 {
     private const string LauncherId = "jGHBHlcOq1";
     private const string PackageApi = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGamePackages";
-    private const string UserAgent = "MikoMiko/0.1.96";
+    private const string UserAgent = "MikoMiko/0.1.97";
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
@@ -273,15 +273,7 @@ public static class GamePreDownloadService
         _ = Task.Run(async () =>
         {
             try { if (job.Runner != null) await job.Runner.ConfigureAwait(false); } catch { }
-            foreach (var file in BuildFiles(job.Plan, job.IncludeGame, job.Languages))
-            {
-                try
-                {
-                    var part = PartPath(job.Plan, file);
-                    if (File.Exists(part)) File.Delete(part);
-                }
-                catch { }
-            }
+            // 取消后保留未完成分块与断点状态，下次继续时从断点恢复；不删除 .part。
             lock (Gate)
             {
                 if (Jobs.TryGetValue(key, out var current) && current == job) Jobs.Remove(key);
@@ -333,6 +325,7 @@ public static class GamePreDownloadService
         catch { }
 
         RemovePredownloadMarker(plan.Directory);
+        GameDownloadState.Clear(key);
     }
 
     private static void ResumeCore(Job job)
@@ -352,87 +345,117 @@ public static class GamePreDownloadService
         var completed = 0L;
         try
         {
+            job.Phase = "verifying";
             foreach (var file in files)
             {
                 job.Cts.Token.ThrowIfCancellationRequested();
                 var finalPath = FinalPath(job.Plan, file);
-                if (File.Exists(finalPath) && new FileInfo(finalPath).Length == file.Size)
-                {
-                    completed += file.Size;
-                    job.Done = completed;
-                    continue;
-                }
-
                 var partPath = PartPath(job.Plan, file);
                 Directory.CreateDirectory(Path.GetDirectoryName(partPath)!);
-                var have = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
-                if (have > file.Size) have = 0;
 
-                using (var request = new HttpRequestMessage(HttpMethod.Get, file.Url))
+                var check = await GameDownloadState
+                    .CheckLooseFileAsync(finalPath, partPath, file.Size, file.Md5, job.Cts.Token)
+                    .ConfigureAwait(false);
+
+                switch (check.Kind)
                 {
-                    request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
-                    if (have > 0)
-                        request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
+                    case ResumeKind.FinalValid:
+                        completed += file.Size;
+                        job.Done = completed;
+                        GameDownloadState.MarkDone(job.GameKey, file.Name, file.Size, file.Md5);
+                        continue;
+                    case ResumeKind.PartValid:
+                        File.Move(partPath, finalPath, true);
+                        completed += file.Size;
+                        job.Done = completed;
+                        GameDownloadState.MarkDone(job.GameKey, file.Name, file.Size, file.Md5);
+                        continue;
+                    case ResumeKind.Partial:
+                        break;
+                    default:
+                        break;
+                }
 
-                    using var response = await Http.SendAsync(
-                        request, HttpCompletionOption.ResponseHeadersRead, job.Cts.Token).ConfigureAwait(false);
-                    if (!response.IsSuccessStatusCode)
-                        throw new IOException($"下载失败（HTTP {(int)response.StatusCode}）");
-
-                    var append = have > 0 &&
-                                 response.StatusCode == System.Net.HttpStatusCode.PartialContent;
-                    if (!append) have = 0;
-
-                    await using var input = await response.Content.ReadAsStreamAsync(job.Cts.Token).ConfigureAwait(false);
-                    await using var output = new FileStream(partPath, append ? FileMode.Append : FileMode.Create,
-                        FileAccess.Write, FileShare.Read, 1024 * 1024, true);
-                    var buffer = new byte[1024 * 1024];
-                    var sinceTick = 0L;
-                    var lastSave = Environment.TickCount64;
-                    while (true)
+                var have = check.Kind == ResumeKind.Partial ? check.ExistingBytes : 0;
+                try
+                {
+                    using (var request = new HttpRequestMessage(HttpMethod.Get, file.Url))
                     {
-                        var read = await input.ReadAsync(buffer, job.Cts.Token).ConfigureAwait(false);
-                        if (read <= 0) break;
-                        await output.WriteAsync(buffer.AsMemory(0, read), job.Cts.Token).ConfigureAwait(false);
-                        have += read;
-                        sinceTick += read;
-                        job.Done = completed + have;
-                        var now = Environment.TickCount64;
-                        if (now - lastSave >= 1000)
+                        request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+                        if (have > 0)
+                            request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
+
+                        using var response = await Http.SendAsync(
+                            request, HttpCompletionOption.ResponseHeadersRead, job.Cts.Token).ConfigureAwait(false);
+                        if (!response.IsSuccessStatusCode)
+                            throw new IOException($"下载失败（HTTP {(int)response.StatusCode}）");
+
+                        var append = have > 0 &&
+                                     response.StatusCode == System.Net.HttpStatusCode.PartialContent;
+                        if (!append) have = 0;
+
+                        await using var input = await response.Content.ReadAsStreamAsync(job.Cts.Token).ConfigureAwait(false);
+                        await using var output = new FileStream(partPath, append ? FileMode.Append : FileMode.Create,
+                            FileAccess.Write, FileShare.Read, 1024 * 1024, true);
+                        var buffer = new byte[1024 * 1024];
+                        var sinceTick = 0L;
+                        var lastSave = Environment.TickCount64;
+                        while (true)
                         {
-                            var seconds = (now - job.LastTick) / 1000.0;
-                            if (seconds > 0)
+                            var read = await input.ReadAsync(buffer, job.Cts.Token).ConfigureAwait(false);
+                            if (read <= 0) break;
+                            await output.WriteAsync(buffer.AsMemory(0, read), job.Cts.Token).ConfigureAwait(false);
+                            have += read;
+                            sinceTick += read;
+                            job.Done = completed + have;
+                            var now = Environment.TickCount64;
+                            if (now - lastSave >= 1000)
                             {
-                                var delta = job.Done - job.LastBytes;
-                                job.Speed = job.Speed <= 0 ? delta / seconds :
-                                    job.Speed * 0.7 + delta / seconds * 0.3;
-                                job.LastBytes = job.Done;
-                                job.LastTick = now;
+                                var seconds = (now - job.LastTick) / 1000.0;
+                                if (seconds > 0)
+                                {
+                                    var delta = job.Done - job.LastBytes;
+                                    job.Speed = job.Speed <= 0 ? delta / seconds :
+                                        job.Speed * 0.7 + delta / seconds * 0.3;
+                                    job.LastBytes = job.Done;
+                                    job.LastTick = now;
+                                }
+                                lastSave = now;
                             }
-                            lastSave = now;
+                            if (sinceTick >= 4 * 1024 * 1024) sinceTick = 0;
                         }
-                        if (sinceTick >= 4 * 1024 * 1024) sinceTick = 0;
                     }
+
+                    var length = new FileInfo(partPath).Length;
+                    if (length != file.Size)
+                        throw new IOException($"文件大小不完整（{length}/{file.Size}）");
+
+                    job.Phase = "verifying";
+                    var md5 = await ComputeMd5Async(partPath, job.Cts.Token).ConfigureAwait(false);
+                    if (!string.IsNullOrWhiteSpace(file.Md5) &&
+                        !string.Equals(md5, file.Md5, StringComparison.OrdinalIgnoreCase))
+                    {
+                        try { File.Delete(partPath); } catch { }
+                        throw new IOException("预下载文件校验失败");
+                    }
+
+                    if (File.Exists(finalPath)) File.Delete(finalPath);
+                    File.Move(partPath, finalPath);
+                    completed += file.Size;
+                    job.Done = completed;
+                    GameDownloadState.MarkDone(job.GameKey, file.Name, file.Size, file.Md5);
+                    job.Phase = "running";
                 }
-
-                var length = new FileInfo(partPath).Length;
-                if (length != file.Size)
-                    throw new IOException($"文件大小不完整（{length}/{file.Size}）");
-
-                job.Phase = "verifying";
-                var md5 = await ComputeMd5Async(partPath, job.Cts.Token).ConfigureAwait(false);
-                if (!string.IsNullOrWhiteSpace(file.Md5) &&
-                    !string.Equals(md5, file.Md5, StringComparison.OrdinalIgnoreCase))
+                catch (OperationCanceledException)
                 {
-                    try { File.Delete(partPath); } catch { }
-                    throw new IOException("预下载文件校验失败");
+                    KeepPartForResume(job.GameKey, file.Name, file.Size, file.Md5, partPath);
+                    throw;
                 }
-
-                if (File.Exists(finalPath)) File.Delete(finalPath);
-                File.Move(partPath, finalPath);
-                completed += file.Size;
-                job.Done = completed;
-                job.Phase = "running";
+                catch
+                {
+                    KeepPartForResume(job.GameKey, file.Name, file.Size, file.Md5, partPath);
+                    throw;
+                }
             }
 
             if (job.IncludeGame || job.Plan.ChunkMode)
@@ -452,6 +475,16 @@ public static class GamePreDownloadService
             job.Error = ex.Message;
             job.Speed = 0;
         }
+    }
+
+    private static void KeepPartForResume(string gameKey, string rel, long size, string md5, string partPath)
+    {
+        try
+        {
+            var len = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
+            GameDownloadState.MarkPart(gameKey, rel, size, md5, len);
+        }
+        catch { }
     }
 
     private static List<PackageFile> BuildFiles(Plan plan, bool includeGame, IReadOnlyList<string> languages)
@@ -694,6 +727,18 @@ public static class GamePreDownloadService
         return p + "/" + id + s;
     }
 
+    private static string SafeFileName(string url)
+    {
+        try
+        {
+            return Path.GetFileName(new Uri(url).AbsolutePath);
+        }
+        catch
+        {
+            return url.GetHashCode().ToString();
+        }
+    }
+
     private static IEnumerable<PackageFile> ReadFiles(JsonElement root, string languageField)
     {
         var result = new List<PackageFile>();
@@ -706,7 +751,8 @@ public static class GamePreDownloadService
             long.TryParse(sizeText, out var size);
             var md5 = Str(item, "md5");
             var language = string.IsNullOrEmpty(languageField) ? "" : Str(item, languageField);
-            result.Add(new PackageFile { Url = url, Md5 = md5, Size = size, Language = language });
+            var name = SafeFileName(url);
+            result.Add(new PackageFile { Url = url, Md5 = md5, Size = size, Language = language, Name = name });
         }
         return result;
     }

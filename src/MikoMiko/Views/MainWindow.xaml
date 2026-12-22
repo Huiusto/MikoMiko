@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:loc="clr-namespace:MikoMiko.Localization"
         xmlns:conv="clr-namespace:MikoMiko.Converters"
+        xmlns:controls="clr-namespace:MikoMiko.Controls"
         mc:Ignorable="d"
         Title="MikoMiko"
         Icon="pack://application:,,,/Assets/icon.png"
@@ -258,6 +259,8 @@
                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                             Focusable="False"
                             Visibility="{Binding IsUploadOpen, Converter={StaticResource BoolToVis}}" />
+
+            <!-- ==================== 非模态轻提示：独立顶层非模态窗口（不拦截点击，自动淡出） ==================== -->
         </Grid>
     </Border>
 </Window>

@@ -10,6 +10,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using MikoMiko.Controls;
 using MikoMiko.Models;
 using MikoMiko.Services;
 using Button = System.Windows.Controls.Button;
@@ -1438,14 +1439,11 @@ public partial class GachaView : UserControl
         var label = _game == "genshin_beyond"
             ? "千星奇域"
             : Games.FirstOrDefault(g => g.Key == _game)?.Name ?? _game;
-        var confirm = MessageBox.Show(
-            Window.GetWindow(this),
-            $"确定清理「{label}」游戏 UID {_uid} 的全部本地抽卡记录吗？\n\n只会清理这一个游戏下的这个 UID，不影响米游社登录账号或其他游戏。清理前会自动保留时间戳备份。",
+        var confirm = DialogService.Confirm(
             "清理账号数据",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No);
-        if (confirm != MessageBoxResult.Yes) return;
+            $"确定清理「{label}」游戏 UID {_uid} 的全部本地抽卡记录吗？\n\n只会清理这一个游戏下的这个 UID，不影响米游社登录账号或其他游戏。清理前会自动保留时间戳备份。",
+            "清理", "取消", MikoIcon.Warning, Window.GetWindow(this));
+        if (!confirm) return;
 
         var removed = GachaFetchService.ClearRecords(_game, _uid);
         if (removed < 0)
@@ -1509,7 +1507,7 @@ public partial class GachaView : UserControl
         TxtToastText.Text = text;
         TxtToast.Visibility = Visibility.Visible;
         _toastTimer?.Stop();
-        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _toastTimer.Tick += (_, _) =>
         {
             TxtToast.Visibility = Visibility.Collapsed;

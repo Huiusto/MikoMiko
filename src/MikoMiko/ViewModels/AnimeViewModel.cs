@@ -4,6 +4,7 @@ using MikoMiko.Models;
 using MikoMiko.Services;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace MikoMiko.ViewModels;
@@ -179,6 +180,12 @@ public sealed partial class AnimeViewModel : ObservableObject
     [ObservableProperty] private bool _isUninstalling;
     [ObservableProperty] private string _uninstallStatusText = "正在卸载追番/影视模块…";
 
+    // ---- 点开视频时的加载提示 / 暂无可用资源提示（浅蓝白风格，非系统 MessageBox）----
+    [ObservableProperty] private bool _isOpeningVideo;
+    [ObservableProperty] private string? _openingVideoText;
+    [ObservableProperty] private bool _noResourceShown;
+    [ObservableProperty] private string? _noResourceText;
+
     // ---- 自定义规则面板：编辑表单与校验提示 ----
     [ObservableProperty] private bool _isRulePanelOpen;
     [ObservableProperty] private string _ruleEditingId = string.Empty;
@@ -199,7 +206,7 @@ public sealed partial class AnimeViewModel : ObservableObject
         new ChoiceOption(AnimeCustomRuleTypes.Json, "JSON 接口"),
     };
     [ObservableProperty] private string _heroTitle = "追番 / 影视";
-    [ObservableProperty] private string _heroMeta = "24 个 MacCMS 公开采集源 + 樱花动漫、樱花TV、电影先生等站点，片源逐条真实校验，全部在软件内播放";
+    [ObservableProperty] private string _heroMeta = "23 个 MacCMS 公开采集源 + 樱花TV、电影先生、漫漫看等站点，片源逐条真实校验，全部在软件内播放";
     [ObservableProperty] private bool _showRecommendations;
 
     /// <summary>首页「推荐」区：7 条固定的 B 站番剧 / 概念 PV，封面为随包资源，点击进入软件内播放。</summary>
@@ -400,6 +407,8 @@ public sealed partial class AnimeViewModel : ObservableObject
                 items = BuildBuiltinItems();
                 usedBuiltin = items.Count > 0;
             }
+            // 不同来源链接但同一部作品只保留一条，避免首页/片单重复铺卡。
+            items = Dedupe(items);
             _homeItems = items;
             _baseItems = items;
             if (resetView)
@@ -454,8 +463,8 @@ public sealed partial class AnimeViewModel : ObservableObject
         if (IsWatchlistPage) return;
         if (!IsMorePage && !IsSearching)
         {
-            // 首页“猜你喜欢”每次进入都从聚合池里换一批，保持内容新鲜感。
-            var picks = _homeItems
+            // 首页“猜你喜欢”每次进入都从聚合池里换一批，保持内容新鲜感；同一部作品只留一条。
+            var picks = Dedupe(_homeItems)
                 .OrderBy(_ => Random.Shared.Next())
                 .Take(14)
                 .ToList();
@@ -515,7 +524,7 @@ public sealed partial class AnimeViewModel : ObservableObject
                 : query.OrderBy(_ => Random.Shared.Next()),
         };
 
-        var list = query.Take(240).ToList();
+        var list = Dedupe(query).Take(240).ToList();
         Items.Clear();
         foreach (var item in list) Items.Add(item);
         IsEmpty = list.Count == 0;
@@ -1035,10 +1044,9 @@ public sealed partial class AnimeViewModel : ObservableObject
         {
             var remote = await _catalog.SearchAsync(GetAllProviders(), keyword, cts.Token);
             if (cts.IsCancellationRequested) return;
-            var merged = remote
+            var merged = Dedupe(remote
                 .GroupBy(i => i.Source + "|" + i.Url, StringComparer.OrdinalIgnoreCase)
-                .Select(g => g.First())
-                .ToList();
+                .Select(g => g.First()));
             _baseItems = merged;
             _categoryKey = "all";
             ResetFilters();
@@ -1179,7 +1187,7 @@ public sealed partial class AnimeViewModel : ObservableObject
             IsWatchlistPage = false;
             SectionTitle = "编辑精选 · 内置片单";
             if (resetFilters) ResetFilters();
-            _baseItems = BuildBuiltinItems();
+            _baseItems = Dedupe(BuildBuiltinItems());
             ApplyFilter();
             StatusText = _baseItems.Count == 0
                 ? "模块里还没有内置片单，请稍后刷新重试。"
@@ -1213,7 +1221,7 @@ public sealed partial class AnimeViewModel : ObservableObject
             {
                 var items = await _catalog.LoadCategoryAsync(category, cts.Token);
                 if (cts.IsCancellationRequested) return;
-                _baseItems = items;
+                _baseItems = Dedupe(items);
                 StatusText = items.Count == 0
                     ? "站点列表暂未返回可解析内容，稍后刷新重试。"
                     : $"已同步 {items.Count} 部 {option.Label} 作品";
@@ -1307,14 +1315,17 @@ public sealed partial class AnimeViewModel : ObservableObject
     {
         if (item is null || _isOpening) return;
         _isOpening = true;
-        StatusText = $"正在软件内提取《{item.Title}》的视频…";
+        IsOpeningVideo = true;
+        NoResourceShown = false;
+        OpeningVideoText = $"正在加载《{item.Title}》…";
+        StatusText = string.Empty;
         try
         {
             AnimePlayback? playback;
             if (item.Url.Contains("bilibili.com", StringComparison.OrdinalIgnoreCase) || item.IsRecommended)
             {
                 // 推荐区的 B 站番剧 / 概念 PV：走官方接口解析直连流，在软件内播放。
-                StatusText = $"正在缓冲《{item.Title}》…";
+                OpeningVideoText = $"正在缓冲《{item.Title}》…";
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(14));
                 playback = await _bilibili.ResolveAsync(item.Url, item.Title, timeout.Token);
             }
@@ -1327,18 +1338,26 @@ public sealed partial class AnimeViewModel : ObservableObject
                 item.IsUnavailable = true;
                 if (!item.IsRecommended)
                     AnimeAvailabilityService.Remember(AnimeAvailabilityService.KeyOf(item), false);
-                StatusText = $"《{item.Title}》暂时没有可播放的资源，已标红 ✕，可以换个来源或线路试试。";
+                IsOpeningVideo = false;
+                NoResourceShown = true;
+                NoResourceText = $"暂无可用资源：所有资源网站都未找到《{item.Title}》可播放的资源，可以换个标题或稍后再试。";
+                StatusText = $"《{item.Title}》暂时没有可播放的资源，已标红 ✕。";
                 return;
             }
 
             item.IsUnavailable = false;
             if (!item.IsRecommended)
                 AnimeAvailabilityService.Remember(AnimeAvailabilityService.KeyOf(item), true);
+            IsOpeningVideo = false;
+            NoResourceShown = false;
             StatusText = string.Empty;
             _openPlayer(playback);
         }
         catch
         {
+            IsOpeningVideo = false;
+            NoResourceShown = true;
+            NoResourceText = "视频提取失败，请检查网络后重试。";
             StatusText = "视频提取失败，请检查网络后重试。";
         }
         finally
@@ -1353,7 +1372,11 @@ public sealed partial class AnimeViewModel : ObservableObject
     /// </summary>
     private async Task<AnimePlayback?> ResolveWithFallbackAsync(AnimeItem item)
     {
-        var playback = await _streams.ResolveAsync(item);
+        // 整轮回退带总取消：切换视频 / 退出页面时可被打断，不会无限等待。
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken.None);
+        cts.CancelAfter(TimeSpan.FromSeconds(30));
+
+        var playback = await _streams.ResolveAsync(item, cts.Token).ConfigureAwait(false);
         if (playback is not null && !string.IsNullOrWhiteSpace(playback.StreamUrl)) return playback;
 
         var playable = GetAllProviders()
@@ -1363,21 +1386,50 @@ public sealed partial class AnimeViewModel : ObservableObject
             .ToList();
         if (playable.Count == 0) return null;
 
-        StatusText = $"当前来源「{item.Source}」无法提取，正在自动检索其他站点…";
-        var candidates = await _catalog.SearchAsync(playable, item.Title);
+        OpeningVideoText = $"当前来源「{item.Source}」无法提取，正在自动检索其他站点…";
+        List<AnimeItem> candidates;
+        try
+        {
+            candidates = await _catalog.SearchAsync(playable, item.Title, cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+
         var normalized = NormalizeTitle(item.Title);
+        // 候选排序：先取缓存标记为可播的源，再按标题精确 / 包含匹配，最后其余；同一源去重。
+        static bool? CachedAvailable(AnimeItem c) => AnimeAvailabilityService.GetCached(AnimeAvailabilityService.KeyOf(c));
         var ranked = candidates
             .Where(candidate => !string.Equals(candidate.Source, item.Source, StringComparison.Ordinal))
             .Where(candidate => !string.Equals(candidate.Source, "哔哩哔哩", StringComparison.Ordinal))
-            .OrderBy(candidate => NormalizeTitle(candidate.Title) == normalized ? 0 :
+            .DistinctBy(candidate => candidate.Source + "|" + candidate.Url)
+            .OrderByDescending(candidate => CachedAvailable(candidate) == true)
+            .ThenBy(candidate => NormalizeTitle(candidate.Title) == normalized ? 0 :
                 NormalizeTitle(candidate.Title).Contains(normalized, StringComparison.Ordinal) ? 1 : 2)
             .Take(4)
             .ToList();
 
         foreach (var candidate in ranked)
         {
-            StatusText = $"当前站点无法提取，正在自动切换到「{candidate.Source}」…";
-            var fallback = await _streams.ResolveAsync(candidate);
+            if (cts.IsCancellationRequested) return null;
+            OpeningVideoText = $"正在自动切换到「{candidate.Source}」…";
+            // 每个站点单独超时，单站卡死不会拖垮整轮回退。
+            using var perSource = CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
+            perSource.CancelAfter(TimeSpan.FromSeconds(10));
+            AnimePlayback? fallback;
+            try
+            {
+                fallback = await _streams.ResolveAsync(candidate, perSource.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                fallback = null;
+            }
+            catch
+            {
+                fallback = null;
+            }
             if (fallback is not null && !string.IsNullOrWhiteSpace(fallback.StreamUrl))
                 return fallback;
         }
@@ -1387,6 +1439,76 @@ public sealed partial class AnimeViewModel : ObservableObject
 
     private static string NormalizeTitle(string title)
         => Regex.Replace(title ?? string.Empty, @"[\s\p{P}\p{S}]+", string.Empty).ToLowerInvariant();
+
+    /// <summary>
+    /// 作品去重键：NFKC 归一全/半角，去空白与标点符号，小写；再把季 / 部数写法归一
+    /// （「第二季」=「第2季」=「S2」= 季2）。季数本身保留——不同季仍是不同作品，
+    /// 不能因为写法不同就把第一季和第二季并成同一张卡片。
+    /// </summary>
+    private static string TitleKey(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return string.Empty;
+        var s = title.Normalize(NormalizationForm.FormKC);
+        s = Regex.Replace(s, @"[\s\p{P}\p{S}]+", string.Empty).ToLowerInvariant();
+
+        var season = string.Empty;
+        var m = Regex.Match(s, @"第[0-9一二三四五六七八九十百]+季");
+        if (m.Success)
+        {
+            season = "季" + SeasonDigit(m.Value);
+            s = s.Remove(m.Index, m.Length);
+        }
+        else if ((m = Regex.Match(s, @"第[0-9一二三四五六七八九十百]+部")).Success)
+        {
+            season = "部" + SeasonDigit(m.Value);
+            s = s.Remove(m.Index, m.Length);
+        }
+        else if ((m = Regex.Match(s, @"s\d+")).Success)
+        {
+            season = "季" + Regex.Replace(m.Value, @"^s", string.Empty);
+            s = s.Remove(m.Index, m.Length);
+        }
+
+        return season.Length == 0 ? s : s + "|" + season;
+    }
+
+    /// <summary>把「第二季 / 第2季」这类写法里的季数转成阿拉伯数字。</summary>
+    private static string SeasonDigit(string token)
+    {
+        var m = Regex.Match(token, @"[0-9一二三四五六七八九十百]+");
+        if (!m.Success) return string.Empty;
+        var raw = m.Value;
+        if (int.TryParse(raw, out var arabic)) return arabic.ToString();
+        var map = new Dictionary<char, int>
+        {
+            ['一'] = 1, ['二'] = 2, ['三'] = 3, ['四'] = 4, ['五'] = 5,
+            ['六'] = 6, ['七'] = 7, ['八'] = 8, ['九'] = 9, ['十'] = 10,
+        };
+        if (raw.Length == 1) return map[raw[0]].ToString();
+        if (raw.StartsWith("十")) return (10 + map[raw[1]]).ToString();
+        if (raw.EndsWith("十")) return (map[raw[0]] * 10).ToString();
+        var idx = raw.IndexOf("十", StringComparison.Ordinal);
+        return (map[raw[0]] * 10 + map[raw[idx + 1]]).ToString();
+    }
+
+    /// <summary>按规范化作品标题去重：不同链接但同一部作品只保留第一条展示。</summary>
+    private static List<AnimeItem> Dedupe(IEnumerable<AnimeItem> items)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<AnimeItem>();
+        foreach (var item in items)
+        {
+            var key = TitleKey(item.Title);
+            if (key.Length == 0)
+            {
+                result.Add(item);
+                continue;
+            }
+            if (!seen.Add(key)) continue;
+            result.Add(item);
+        }
+        return result;
+    }
 
     private void SelectCategoryItem(string key)
     {

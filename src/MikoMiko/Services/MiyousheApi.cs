@@ -80,9 +80,9 @@ public sealed class MiyousheApi
     public Task<bool> LikePostAsync(string postId, bool cancel = false, CancellationToken ct = default)
         => WebLikeService.LikeAsync(postId, cancel, _cookie);
 
-    /// <summary>收藏。</summary>
-    public Task<bool> FavoritePostAsync(string postId, CancellationToken ct = default)
-        => PostActionAsync("collectPost", postId, ct);
+    /// <summary>收藏 / 取消收藏。官方收藏与取消收藏共用 post/wapi/collectPost，body 用 is_cancel 区分。</summary>
+    public Task<bool> FavoritePostAsync(string postId, bool cancel = false, CancellationToken ct = default)
+        => PostActionAsync("collectPost", postId, cancel, ct);
 
     /// <summary>
     /// 发表评论（同步到米游社）。官方网页端在 post/wapi/releaseReply，
@@ -143,16 +143,23 @@ public sealed class MiyousheApi
         }
     }
 
-    private async Task<bool> PostActionAsync(string action, string postId, CancellationToken ct)
+    private async Task<bool> PostActionAsync(string action, string postId, bool cancel = false, CancellationToken ct = default)
     {
         if (!HasCookie || string.IsNullOrWhiteSpace(postId)) return false;
 
         try
         {
             var url = $"{PostApi}/{action}?post_id={postId}";
-            using var request = new HttpRequestMessage(HttpMethod.Post, url);
-            request.Content = new StringContent(string.Empty);
-            AddX4Headers(request, $"post_id={postId}", string.Empty);
+            var body = JsonSerializer.Serialize(new
+            {
+                post_id = postId,
+                is_cancel = cancel,
+            });
+            using var request = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json"),
+            };
+            AddX4Headers(request, $"post_id={postId}", body);
             var response = await _http.SendAsync(request, ct);
             response.EnsureSuccessStatusCode();
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
@@ -728,6 +735,32 @@ public sealed class MiyousheApi
         }
 
         return detail;
+    }
+
+    /// <summary>轻量状态：只解析 self_operation / stat / user，不解析正文与图片，供视频页同步点赞 / 收藏 / 关注态。</summary>
+    public async Task<PostStatus?> GetPostStatusAsync(string postId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(postId)) return null;
+        try
+        {
+            var url = $"{PostApi}/getPostFull?post_id={postId}&read=1";
+            var root = await GetJsonAsync(url, ct);
+            var post = Obj(Obj(root, "data"), "post");
+            var self = Obj(post, "self_operation");
+            var stat = Obj(post, "stat");
+            var user = Obj(post, "user");
+            return new PostStatus(
+                Num(self, "attitude") > 0,
+                Obj(self, "is_collected")?.ValueKind == JsonValueKind.True,
+                Obj(user, "is_following")?.ValueKind == JsonValueKind.True,
+                Num(stat, "like_num"),
+                Num(stat, "bookmark_num"),
+                Num(stat, "reply_num"));
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     /// <summary>热门评论（first page）。注意：必须显式带 is_hot=true，否则返回 retcode=-1。</summary>

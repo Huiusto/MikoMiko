@@ -46,7 +46,7 @@ public partial class FlutterAnimeView : UserControl
         _playRequested = playRequested;
         _bilibiliRequested = bilibiliRequested;
         _http = CreateHttpClient();
-        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.2) };
+        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _toastTimer.Tick += (_, _) =>
         {
             _toastTimer.Stop();

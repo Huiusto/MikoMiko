@@ -16,6 +16,7 @@ public partial class AnimeView : UserControl
 {
     private readonly AnimeViewModel _viewModel;
     private DispatcherTimer? _toastTimer;
+    private DispatcherTimer? _noResourceTimer;
 
     public AnimeView(AnimeViewModel viewModel)
     {
@@ -32,7 +33,31 @@ public partial class AnimeView : UserControl
         if (e.PropertyName is nameof(AnimeViewModel.IsMorePage) or nameof(AnimeViewModel.IsInstalled)
             or nameof(AnimeViewModel.IsSearching) or nameof(AnimeViewModel.IsWatchlistPage))
             ScrollToTop();
+
+        if (e.PropertyName == nameof(AnimeViewModel.NoResourceShown))
+        {
+            if (_viewModel.NoResourceShown) StartNoResourceTimer();
+            else StopNoResourceTimer();
+        }
     }
+
+    /// <summary>暂无可用资源轻提示：约 2.8 秒后自动收起，非模态、不拦截点击。</summary>
+    private void StartNoResourceTimer()
+    {
+        _noResourceTimer ??= new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.8) };
+        _noResourceTimer.Stop();
+        _noResourceTimer.Tick -= NoResourceTimer_Tick;
+        _noResourceTimer.Tick += NoResourceTimer_Tick;
+        _noResourceTimer.Start();
+    }
+
+    private void NoResourceTimer_Tick(object? sender, EventArgs e)
+    {
+        StopNoResourceTimer();
+        _viewModel.NoResourceShown = false;
+    }
+
+    private void StopNoResourceTimer() => _noResourceTimer?.Stop();
 
     private void AnimeScroll_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
@@ -102,6 +127,7 @@ public partial class AnimeView : UserControl
     public void Shutdown()
     {
         HideToast();
+        StopNoResourceTimer();
         _toastTimer?.Stop();
         // 离开页签时顺手把卸载确认框收起来，下次进来不会还挂着。
         if (_viewModel.IsUninstallConfirmOpen) _viewModel.CancelUninstallCommand.Execute(null);

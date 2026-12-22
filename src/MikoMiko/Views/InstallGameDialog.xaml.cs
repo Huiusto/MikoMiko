@@ -1,3 +1,4 @@
+using MikoMiko.Controls;
 using MikoMiko.Services;
 using System;
 using System.IO;
@@ -131,17 +132,18 @@ public partial class InstallGameDialog : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show("无法创建安装目录：" + ex.Message, "MikoMiko",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+            DialogService.ShowWarning("无法创建安装目录：" + ex.Message, "MikoMiko");
             return;
         }
 
         var free = FreeSpace(target);
         if (free > 0 && free < 2L * 1024 * 1024 * 1024)
         {
-            var answer = MessageBox.Show($"目标磁盘剩余空间只有 {FormatSize(free)}，可能不足以安装。仍要继续吗？",
-                "空间不足", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (answer != MessageBoxResult.Yes) return;
+            var answer = DialogService.Confirm(
+                "空间不足",
+                $"目标磁盘剩余空间只有 {FormatSize(free)}，可能不足以安装。仍要继续吗？",
+                "继续安装", "取消", MikoIcon.Warning, this);
+            if (!answer) return;
         }
 
         TargetDirectory = target;
