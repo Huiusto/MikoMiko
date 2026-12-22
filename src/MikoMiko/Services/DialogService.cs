@@ -8,7 +8,8 @@ namespace MikoMiko.Services;
 /// 全软件统一弹窗服务：替代散落各处的 <see cref="System.Windows.MessageBox"/>。
 /// 分级原则：
 /// · 纯信息/轻提醒（成功、失败、请先登录、网络错误等无需决策）→ 非模态浮层轻提示，不拦截点击，约 2.6 秒自动淡出；
-/// · 确认/输入类（卸载确认、三态选择等）→ 模态弹窗，主/次按钮 + ✕ / Esc / 遮罩关闭。
+/// · 确认/输入类（卸载确认、三态选择等）→ 模态弹窗（浅蓝白底、不压暗页面），主/次按钮 + 右上角 ✕；
+///   0.1.99 起确认类一律禁用「点空白处 / Esc 关闭」，只能点「取消」等次按钮或右上角 ✕。
 /// 线程安全（非 UI 线程调用自动切回 UI 线程）。
 /// </summary>
 public static class DialogService
@@ -37,7 +38,7 @@ public static class DialogService
 
     /// <summary>
     /// 确认弹窗：返回 <see langword="true"/> 表示点了主按钮（确认），
-    /// 次按钮 / ✕ / Esc / 点遮罩均返回 <see langword="false"/>。
+    /// 次按钮 / ✕ 返回 <see langword="false"/>（点空白处与 Esc 不关闭）。
     /// </summary>
     public static bool Confirm(string title, string message,
         string primaryText = "确定", string secondaryText = "取消",
@@ -45,7 +46,7 @@ public static class DialogService
         => ShowModal(icon, title, message, primaryText, secondaryText, owner, allowDrag) == MikoChoice.Primary;
 
     /// <summary>
-    /// 三选一弹窗：主按钮 / 次按钮 / 关闭（✕、Esc、点遮罩 = <see cref="MikoChoice.Cancel"/>）。
+    /// 三选一弹窗：主按钮 / 次按钮 / 关闭（✕ = <see cref="MikoChoice.Cancel"/>；点空白处与 Esc 不关闭）。
     /// </summary>
     public static MikoChoice Ask(string title, string message,
         string primaryText, string secondaryText, string cancelText,

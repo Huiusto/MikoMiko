@@ -4,7 +4,7 @@ using System.Windows.Media;
 
 namespace MikoMiko.Controls;
 
-/// <summary>弹窗结果：主按钮 / 次按钮 / 关闭（✕、Esc、点遮罩）。</summary>
+/// <summary>弹窗结果：主按钮 / 次按钮 / 关闭（✕ 或「取消」等次按钮）。</summary>
 public enum MikoChoice
 {
     Primary,
@@ -24,7 +24,9 @@ public enum MikoIcon
 
 /// <summary>
 /// MikoMiko 全软件统一消息弹窗：浅蓝白主题、#4EA4DD 主色、白色圆角卡片、
-/// 标题栏 + 右上角 ✕、主/次按钮统一，支持 Esc 与点遮罩关闭。
+/// 标题栏 + 右上角 ✕、主/次按钮统一。
+/// 0.1.99：确认类弹窗禁用「点遮罩 / Esc 关闭」，只能通过「取消」（次按钮）或右上角 ✕ 关闭；
+/// 遮罩改为浅蓝白半透明底，不再压暗页面。
 /// 由 <see cref="Services.DialogService"/> 统一对外调用，不在调用点直接 new。
 /// </summary>
 public partial class MikoMessageDialog : Window
@@ -132,20 +134,8 @@ public partial class MikoMessageDialog : Window
 
     private void OnCloseClick(object sender, RoutedEventArgs e) => CloseWith(DefaultDismiss());
 
-    private void OnMaskClick(object sender, MouseButtonEventArgs e)
-    {
-        // 确认类点遮罩 = 取消；纯提示类点遮罩直接关闭。
-        if (e.OriginalSource == Mask) CloseWith(DefaultDismiss());
-    }
-
-    private void OnPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape)
-        {
-            e.Handled = true;
-            CloseWith(DefaultDismiss());
-        }
-    }
+    // 0.1.99：确认类弹窗不再支持点空白处 / 按 Esc 关闭 —— 只能点「取消」（次按钮）或右上角 ✕。
+    // 遮罩层只做浅色背景，不挂任何关闭逻辑。
 
     private void OnTitleBarDrag(object sender, MouseButtonEventArgs e)
     {

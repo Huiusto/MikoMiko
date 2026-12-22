@@ -311,7 +311,7 @@
                     <StackPanel>
                         <TextBlock Text="应用信息"
                                    Style="{StaticResource SectionTitle}" />
-                        <TextBlock Text="版本、运行环境与数据目录一览。"
+                        <TextBlock Text="版本、运行环境与数据目录。"
                                    FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}"
                                    Margin="0,0,0,16" />
 
@@ -326,7 +326,7 @@
 
                         <TextBlock Text="{Binding [About.Desc], Source={x:Static loc:Loc.Instance}}"
                                    FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}"
-                                   TextWrapping="Wrap" LineHeight="20" Margin="0,14,0,0" HorizontalAlignment="Stretch" />
+                                   TextWrapping="Wrap" LineHeight="22" Margin="0,14,0,0" HorizontalAlignment="Stretch" />
 
                         <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="0,18,0,16" />
 
@@ -370,7 +370,6 @@
                     </StackPanel>
                 </Border>
 
-
                 <!-- 免责说明 -->
                 <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource SectionCard}"
                         Margin="0,0,0,14" Tag="Disclaimer">
@@ -397,7 +396,8 @@
                         </Grid>
                         <TextBlock TextWrapping="Wrap" LineHeight="22" FontSize="12.5"
                                    HorizontalAlignment="Stretch" Foreground="{DynamicResource Brush.TextSecondary}"
-                                   Text="MikoMiko 全部源码以 MIT 协议公开在 GitHub，欢迎阅读、学习、提交 Issue 与参与改进。" />
+                                   Margin="0,0,0,2"
+                                   Text="{Binding [OpenSource.Desc], Source={x:Static loc:Loc.Instance}}" />
 
                         <Border Background="{DynamicResource Brush.ControlBg}" CornerRadius="9" Padding="14,10"
                                 Margin="0,12,0,0">
@@ -411,12 +411,6 @@
                                 <TextBlock FontSize="12" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}"
                                            TextWrapping="Wrap"
                                            Text="• 复用说明：转载或基于本项目发布衍生版本时，请注明原仓库地址并保留原有版权声明。" />
-                                <TextBlock FontSize="12" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}"
-                                           TextWrapping="Wrap"
-                                           Text="• 致谢：项目在架构与交互上参考了部分优秀开源项目，在此向原作者致谢。" />
-                                <TextBlock FontSize="12" LineHeight="22" Foreground="{DynamicResource Brush.TextSecondary}"
-                                           TextWrapping="Wrap"
-                                           Text="• 非官方声明：本项目由个人开发者维护，与米哈游及米游社官方无任何关联。" />
                             </StackPanel>
                         </Border>
 

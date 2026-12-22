@@ -470,29 +470,18 @@ public sealed class BilibiliAnimeService
 
     private async Task<List<(long TimeMs, string Text)>> GetDanmakuAsync(long cid, CancellationToken ct)
     {
-        var result = new List<(long, string)>();
-        if (cid <= 0) return result;
+        // 与第三方源弹幕同步共用同一实现：优先 protobuf 分段接口 seg.so，再回退老式 list.so XML。
+        if (cid <= 0) return new List<(long, string)>();
         try
         {
-            using var response = await Http.GetAsync($"https://api.bilibili.com/x/v1/dm/list.so?oid={cid}", ct);
-            if (!response.IsSuccessStatusCode) return result;
-            var xml = await response.Content.ReadAsStringAsync(ct);
-            foreach (Match match in DmPattern.Matches(xml))
-            {
-                var p = match.Groups["p"].Value.Split(',');
-                if (p.Length == 0) continue;
-                var seconds = double.TryParse(p[0], out var value) ? value : 0;
-                var text = WebUtility.HtmlDecode(Regex.Replace(match.Groups["text"].Value, "<[^>]+>", string.Empty)).Trim();
-                if (text.Length == 0) continue;
-                result.Add(((long)Math.Round(seconds * 1000), text));
-                if (result.Count >= 2000) break;
-            }
+            var items = await AnimeWebDanmakuService.FetchByCidAsync(cid, ct);
+            return items.Take(2000).Select(i => (i.TimeMs, i.Text)).ToList();
         }
         catch
         {
             // 弹幕失败不影响播放。
+            return new List<(long, string)>();
         }
-        return result;
     }
 
     private async Task<List<BilibiliComment>> GetCommentsAsync(long aid, CancellationToken ct)

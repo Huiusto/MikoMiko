@@ -4,8 +4,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        FontFamily="{DynamicResource Font.Ui}"
-        PreviewKeyDown="OnPreviewKeyDown">
+        FontFamily="{DynamicResource Font.Ui}">
     <Window.Resources>
         <!-- 主按钮：米蓝填充 -->
         <Style x:Key="MikoDialogPrimaryBtn" TargetType="Button">
@@ -67,8 +66,8 @@
         </Style>
     </Window.Resources>
 
-    <!-- 遮罩：确认类点遮罩 = 取消；纯提示类点遮罩 = 关闭 -->
-    <Grid x:Name="Mask" Background="#66112233" MouseLeftButtonDown="OnMaskClick">
+    <!-- 0.1.99：确认类弹窗改为浅蓝白半透明底（不再压暗页面），点空白处 / Esc 均不关闭，只能点「取消」或右上角 ✕ -->
+    <Grid x:Name="Mask" Background="#59F4FAFF">
         <Border x:Name="Card" Width="420" MaxWidth="520" CornerRadius="18"
                 Background="#FFFFFF" BorderBrush="#DCECF7" BorderThickness="1"
                 HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0">
@@ -92,7 +91,7 @@
                         <Button Content="✕" Width="36" Height="36" HorizontalAlignment="Right" Margin="0,0,8,0"
                                 Background="Transparent" BorderThickness="0" Foreground="#5E93B5"
                                 FontSize="13" Cursor="Hand" Click="OnCloseClick" Focusable="False"
-                                ToolTip="关闭（Esc）">
+                                ToolTip="关闭">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10">

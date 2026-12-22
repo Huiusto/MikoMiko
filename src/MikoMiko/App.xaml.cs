@@ -192,6 +192,8 @@ public partial class App : Application
             };
             previewTimer.Start();
         }
+#endif
+
         TryCapture(e.Args);
 
         // 设计验收：只打开每日任务验证器本体，便于核对尺寸与样式。
@@ -215,7 +217,6 @@ public partial class App : Application
             };
             verifyTimer.Start();
         }
-#endif
     }
 
     // ---------------------------------------------------------------- 调试取证钩子
@@ -495,6 +496,9 @@ public partial class App : Application
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool EnableWindow(IntPtr hWnd, bool bEnable);
+
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
     private static extern uint GetCurrentThreadId();
 
@@ -531,7 +535,18 @@ public partial class App : Application
                 MainWindow.Left = 0;
                 MainWindow.Top = 0;
                 Log(path, "resized");
-                var navPage = page is "Reader" or "ReaderComments" or "Search" or "Posts" or "UserProfile" or "UserGame" ? "Home"
+                // 取证窗口在截图期间禁止鼠标 / 键盘输入：避免本人同时操作电脑时误点「关闭」「下载」「显示全部」等按钮干扰截图。
+                try
+                {
+                    var shotHwnd = new System.Windows.Interop.WindowInteropHelper(MainWindow!).Handle;
+                    if (shotHwnd != IntPtr.Zero) EnableWindow(shotHwnd, false);
+                }
+                catch
+                {
+                    // 禁用输入失败不影响截图。
+                }
+                var navPage = page is "AnimePlayer" or "AnimeDialog" or "SettingsUninstall" ? "Settings"
+                    : page is "Reader" or "ReaderComments" or "Search" or "Posts" or "UserProfile" or "UserGame" ? "Home"
                     : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" ? "Anime"
                     : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? "Video"
                     : page is "SettingsBottom" or "SettingsChangelog" or "SettingsGroups" ? "Settings"
@@ -639,6 +654,74 @@ public partial class App : Application
                         };
                         moreDelay.Start();
                     }
+                }
+                if (page is "AnimePlayer" or "AnimeDialog")
+                {
+                    // 追番播放页排版取证：state = collapsed（默认两排 + 横向滑块）/ scrolled（拖动滑块后）/ expanded（显示全部）
+                    // / dmoff（弹幕关闭）/ AnimeDialog（点击「下载」后的「选集下载选择」弹窗）
+                    var state = args.Length >= 4 ? args[3] : "collapsed";
+                    var openDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                    openDelay.Tick += (_, _) =>
+                    {
+                        openDelay.Stop();
+                        Shell.OpenAnimePlayerForCapture(state);
+                        Log(path, "anime-player-open=" + state);
+                        if (state is "expanded" or "scrolled" or "dmoff" or "dmon")
+                        {
+                            var actionDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                            actionDelay.Tick += (_, _) =>
+                            {
+                                actionDelay.Stop();
+                                if (state == "expanded") Shell.AnimePlayerView?.DebugSetProvidersExpanded(true);
+                                else if (state == "dmoff") Shell.AnimePlayerView?.DebugSetDanmaku(false);
+                                else if (state == "dmon") Shell.AnimePlayerView?.DebugSetDanmaku(true);
+                                else Shell.AnimePlayerView?.DebugScrollProviders(140);
+                                Log(path, "anime-player-action=" + state + " " + Shell.AnimePlayerView?.DebugDescribeProviders());
+                            };
+                            actionDelay.Start();
+                        }
+                        // 弹幕探针：播放约 8 秒后读取网页弹幕层实时状态（开关 / 载入条数 / 当前在屏条数 / 播放进度），写进日志作为证据。
+                        var danmakuProbe = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(6500) };
+                        danmakuProbe.Tick += async (_, _) =>
+                        {
+                            danmakuProbe.Stop();
+                            try
+                            {
+                                var view = Shell.AnimePlayerView;
+                                var info = view is null ? "no-view" : await view.DebugQueryDanmakuAsync();
+                                Log(path, "anime-player-danmaku=" + info);
+                            }
+                            catch (Exception ex)
+                            {
+                                Log(path, "anime-player-danmaku=error " + ex.Message);
+                            }
+                        };
+                        danmakuProbe.Start();
+                        if (page == "AnimeDialog")
+                        {
+                            var dialogDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.4) };
+                            dialogDelay.Tick += (_, _) =>
+                            {
+                                dialogDelay.Stop();
+                                Shell.AnimePlayerView?.DebugOpenDownloadDialog();
+                                Log(path, "anime-download-dialog-open");
+                            };
+                            dialogDelay.Start();
+                        }
+                    };
+                    openDelay.Start();
+                }
+                if (page == "SettingsUninstall")
+                {
+                    // 卸载确认弹窗取证：只打开确认弹窗，不点「卸载」不会真的卸载。
+                    var uninstallDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.4) };
+                    uninstallDelay.Tick += (_, _) =>
+                    {
+                        uninstallDelay.Stop();
+                        Log(path, "settings-uninstall-confirm-open");
+                        Shell.SettingsViewModel.DebugOpenUninstallConfirm();
+                    };
+                    uninstallDelay.Start();
                 }
                 if (page == "Collection")
                 {
@@ -802,7 +885,7 @@ public partial class App : Application
                     FindChild<Views.GachaView>(MainWindow!)?.DebugOpenSettings();
                     MainWindow!.UpdateLayout();
                 }
-                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "Reservation" or "Mhyy" ? 10 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
+                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" ? 8 : page is "Reservation" or "Mhyy" ? 10 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
                 delayed.Tick += (_, _) =>
                 {
                     delayed.Stop();
@@ -858,6 +941,7 @@ public partial class App : Application
                         page == "GachaUpdate" ? 45000
                         : page is "Reservation" or "Mhyy" ? 5000
                         : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 7000
+                        : page is "AnimePlayer" or "AnimeDialog" ? 900
                         : page == "Anime4K" ? 22000 : page == "AnimeTap" ? 26000 : 400) };
                     settle.Tick += (_, _) =>
                     {
@@ -865,7 +949,12 @@ public partial class App : Application
                         Shell.AnimePage?.ResetScroll();
                         if (page == "ReaderComments") Shell.ReaderView?.ScrollToComments();
                         MainWindow!.UpdateLayout();
-                        if (page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" or "Reservation" or "Mhyy")
+                        if (page is "AnimePlayer" or "AnimeDialog")
+                        {
+                            MainWindow!.UpdateLayout();
+                            Log(path, "anime-player-settle " + Shell.AnimePlayerView?.DebugDescribeProviders());
+                        }
+                        if (page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" or "AnimePlayer" or "AnimeDialog" or "SettingsUninstall" or "Reservation" or "Mhyy")
                             CaptureWindowFromScreen(path);
                         else
                             CaptureWindow(path);

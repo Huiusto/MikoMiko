@@ -830,21 +830,97 @@ public sealed partial class ShellViewModel : ObservableObject
         }, true);
     }
 
-    private void ShowAnimePlayer(AnimePlayback playback, bool anime4K = false)
+    /// <summary>开发期截图入口：用离线示例数据打开追番播放器，检查播放页排版、收藏/下载按钮、查询网站滑块与展开态。</summary>
+    public void OpenAnimePlayerForCapture(string state = "")
+    {
+        static List<AnimeEpisode> Episodes(int count)
+            => Enumerable.Range(1, count)
+                .Select(n => new AnimeEpisode { Name = $"第{n}集", Order = n, PageUrl = $"https://example.invalid/play/1-{n}" })
+                .ToList();
+
+        var sourceA = new AnimeSource { Name = "量子线路", Episodes = Episodes(12) };
+        var sourceB = new AnimeSource { Name = "无尽线路", Episodes = Episodes(12) };
+        var sourceC = new AnimeSource { Name = "最大线路", Episodes = Episodes(12) };
+        var sources = new List<AnimeSource> { sourceA, sourceB, sourceC };
+
+        var providerNames = new[]
+        {
+            "魔都", "360", "百度", "光速", "豪华", "红牛", "虎牙", "金鹰",
+            "量子", "牛牛", "闪电", "无尽", "最大", "樱花TV", "电影先生", "漫漫看"
+        };
+        var hit = new HashSet<string> { "魔都", "百度", "光速", "红牛", "量子", "无尽", "樱花TV", "漫漫看" };
+        var providers = providerNames
+            .Select(n => new AnimeProvider { Name = n, Kind = "动漫", HasResource = hit.Contains(n) })
+            .ToList();
+
+        var title = "示例作品：星海旅程";
+        var description = "这里是一段用于检查播放页排版的示例简介：作品讲述一群少年跨越星海、寻找失落家园的旅程。沿途他们会遇到不同的伙伴与考验，也在一次次选择中慢慢明白「守护」两个字的分量。";
+        var meta = "2026 · 国产动漫 · 更新至第 12 集 · 9.6 分";
+        var playback = new AnimePlayback
+        {
+            Title = title,
+            Episode = "第1集",
+            Source = sourceA.Name,
+            StreamUrl = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+            Referer = "https://test-streams.mux.dev/",
+            Description = description,
+            Meta = meta,
+            Details = new AnimeDetails { Title = title, Description = description, Meta = meta, Sources = sources },
+            SelectedSource = sourceA,
+            SelectedEpisode = sourceA.Episodes[0],
+            CatalogItem = new AnimeItem { Title = title, Url = "https://example.invalid/anime/0199", Source = sourceA.Name },
+            // 0.1.99 弹幕取证：模拟一条带弹幕的源（真实播放时由 B 站官方弹幕 / AnimeWebDanmakuService 填充）
+            Danmaku = new List<(long TimeMs, string Text)>
+            {
+                (600, "来了来了！"),
+                (900, "画面好舒服"),
+                (1300, "前排围观"),
+                (1800, "这个 OP 百听不厌"),
+                (2400, "弹幕护体"),
+                (3000, "星海出发！"),
+                (3600, "这一帧作画很稳啊"),
+                (4200, "配乐绝了"),
+                (4800, "弹幕氛围感拉满"),
+                (5400, "每周准时来报到"),
+                (6000, "这个转场很丝滑"),
+                (6600, "弹幕开关在右下角哦"),
+                (7200, "细节满满"),
+                (7800, "打卡第 1 集"),
+                (8400, "追番的快乐回来了"),
+                (9000, "这帧可以当壁纸"),
+                (9600, "继续继续"),
+                (10400, "星海旅程冲鸭"),
+                (11200, "二刷路过"),
+                (12400, "片头曲好上头"),
+                (13800, "弹幕有点少，多来点"),
+                (15400, "高能预警"),
+                (17600, "名场面来了"),
+                (20500, "主角这波稳了"),
+                (24000, "期待下一集"),
+                (28000, "星海旅程冲鸭！"),
+            },
+            Comments = new List<BilibiliComment>
+            {
+                new() { Nickname = "星河旅人", Message = "这一集的节奏和作画都很稳，配乐也很好听。", TimeText = "2 小时前", LikeCount = 128 },
+                new() { Nickname = "小鱼干", Message = "等更新等得好辛苦，终于来了！", TimeText = "5 小时前", LikeCount = 36 },
+                new() { Nickname = "夜航船", Message = "片尾那段太感人了，已经反复看了三遍。", TimeText = "昨天", LikeCount = 9 },
+            },
+        };
+        ShowAnimePlayer(playback, false, providers);
+    }
+
+    private void ShowAnimePlayer(AnimePlayback playback, bool anime4K = false, IReadOnlyList<AnimeProvider>? providersOverride = null)
     {
         if (playback is null || string.IsNullOrWhiteSpace(playback.StreamUrl)) return;
         CloseAnimePlayer();
         CloseAnimeSitePlayer();
-        AnimePlayerView = new Views.AnimePlayerView(playback,
-            playback.IsBilibili || string.Equals(playback.CatalogItem?.Source, "樱花动漫", StringComparison.Ordinal)
+        var providers = providersOverride
+            ?? (playback.IsBilibili || string.Equals(playback.CatalogItem?.Source, "樱花动漫", StringComparison.Ordinal)
                 ? Array.Empty<AnimeProvider>()
-                : _anime.Providers,
-            _animeFollows, _animeDanmaku, CloseAnimePlayer, anime4K,
-            _ =>
-            {
-                CloseAnimePlayer();
-                AnimePage?.ShowToast($"播放失败：《{playback.Title}》暂时无法播放");
-            });
+                : _anime.Providers);
+        AnimePlayerView = new Views.AnimePlayerView(playback,
+            providers,
+            _animeFollows, _animeDanmaku, CloseAnimePlayer, anime4K);
         // WebView2 是原生子窗口，会盖在 WPF 内容之上；播放时必须先隐藏 Flutter 宿主。
         AnimePage?.Suspend();
         IsAnimePageOpen = false;

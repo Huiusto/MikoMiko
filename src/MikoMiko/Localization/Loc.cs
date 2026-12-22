@@ -95,9 +95,9 @@ public sealed class Loc : INotifyPropertyChanged
 
         ("About.Title", "MikoMiko"),
         ("About.Slogan", "一个更轻盈的米游社桌面客户端"),
-        ("About.Desc", "MikoMiko 是基于 .NET 8 与 WPF 构建的米游社第三方桌面客户端，覆盖资讯、帖子、视频、关注动态、抽卡记录、每日任务、追番/影视与游戏启动等功能，源码以 MIT 协议开源。"),
-        ("OpenSource.Desc", "本项目在架构与交互上参考了下列优秀的开源项目，在此向作者致谢："),
-        ("Disclaimer.Desc", "1. MikoMiko 是由个人开发者维护的非官方第三方客户端，与米哈游（miHoYo）及其关联公司无任何隶属或合作关系。\n2. 软件内展示的资讯、帖子、视频、图片与游戏资源等内容，版权均归原作者及米哈游所有，本程序仅作学习与技术交流使用，请勿用于任何商业用途。\n3. 使用本软件产生的一切后果由使用者自行承担；如认为内容侵犯了您的权益，请通过 GitHub 仓库联系我们，我们会及时处理。\n4. 使用本软件即表示您已阅读并同意上述说明。")
+        ("About.Desc", "MikoMiko 是我用 .NET 8 与 WPF 开发的米游社第三方桌面客户端，覆盖资讯、帖子、视频、关注动态、抽卡记录、每日任务、追番/影视与游戏启动等功能，源码以 MIT 协议开源。"),
+        ("OpenSource.Desc", "本软件的架构与交互参考了部分优秀的开源项目，在此向原作者致谢；全部源码以 MIT 协议公开在 GitHub，欢迎阅读、学习与提交 Issue。"),
+        ("Disclaimer.Desc", "1. MikoMiko 是由我独立开发和维护的非官方第三方客户端，与米哈游（miHoYo）及其关联公司没有任何隶属或合作关系。\n2. 软件内展示的资讯、帖子、视频、图片与游戏资源等内容，版权均归原作者及米哈游所有；本软件仅供学习与技术交流使用，请勿用于任何商业用途。\n3. 使用本软件产生的一切后果由使用者自行承担。如认为内容侵犯了你的权益，请通过 GitHub 仓库联系我，我会尽快处理。\n4. 使用本软件即表示你已阅读并同意以上说明。")
     );
 
     private static readonly Dictionary<string, string> ZhHant = Build(
@@ -164,9 +164,9 @@ public sealed class Loc : INotifyPropertyChanged
 
         ("About.Title", "MikoMiko"),
         ("About.Slogan", "一個更輕盈的米遊社桌面客戶端"),
-        ("About.Desc", "MikoMiko 是以 .NET 8 與 WPF 建置的米遊社第三方桌面客戶端，涵蓋資訊、貼文、影片、追蹤動態、抽卡紀錄、每日任務、追番/影視與遊戲啟動等功能，原始碼以 MIT 授權開源。"),
-        ("OpenSource.Desc", "本專案在架構與互動上參考了下列優秀的開源專案，在此向作者致謝："),
-        ("Disclaimer.Desc", "1. MikoMiko 是由個人開發者維護的非官方第三方客戶端，與米哈遊（miHoYo）及其關聯公司無任何隸屬或合作關係。\n2. 軟體內展示的資訊、貼文、影片、圖片與遊戲資源等內容，版權均歸原作者及米哈遊所有，本程式僅作學習與技術交流使用，請勿用於任何商業用途。\n3. 使用本軟體產生的一切後果由使用者自行承擔；如認為內容侵犯了您的權益，請透過 GitHub 儲存庫聯絡我們，我們會及時處理。\n4. 使用本軟體即表示您已閱讀並同意上述說明。")
+        ("About.Desc", "MikoMiko 是我用 .NET 8 與 WPF 開發的米遊社第三方桌面用戶端，涵蓋資訊、貼文、影片、追蹤動態、抽卡紀錄、每日任務、追番/影視與遊戲啟動等功能，原始碼以 MIT 協議開源。"),
+        ("OpenSource.Desc", "本軟體的架構與互動參考了部分優秀的開源專案，在此向原作者致謝；全部原始碼以 MIT 協議公開在 GitHub，歡迎閱讀、學習與提交 Issue。"),
+        ("Disclaimer.Desc", "1. MikoMiko 是由我獨立開發與維護的非官方第三方用戶端，與米哈遊（miHoYo）及其關聯公司沒有任何隸屬或合作關係。\n2. 軟體內展示的資訊、貼文、影片、圖片與遊戲資源等內容，版權均歸原作者及米哈遊所有；本軟體僅供學習與技術交流使用，請勿用於任何商業用途。\n3. 使用本軟體產生的一切後果由使用者自行承擔。如認為內容侵犯了你的權益，請透過 GitHub 儲存庫聯絡我，我會盡快處理。\n4. 使用本軟體即表示你已閱讀並同意以上說明。")
     );
 
     private static readonly Dictionary<string, string> En = Build(
@@ -233,9 +233,9 @@ public sealed class Loc : INotifyPropertyChanged
 
         ("About.Title", "MikoMiko"),
         ("About.Slogan", "A lighter Miyoushe desktop client"),
-        ("About.Desc", "MikoMiko is an unofficial Miyoushe desktop client built with .NET 8 and WPF, covering news, posts, videos, followed feeds, gacha records, daily tasks, anime/movies and game launching. The source is open under the MIT license."),
-        ("OpenSource.Desc", "The architecture and interactions of this project were inspired by these excellent open-source projects. Thanks to their authors:"),
-        ("Disclaimer.Desc", "1. MikoMiko is an unofficial third-party client maintained by an individual developer, not affiliated with or endorsed by miHoYo.\n2. All news, posts, videos, images and game resources shown in the app belong to their original authors and miHoYo. This app is for learning and technical exchange only, not for commercial use.\n3. You use this software at your own risk. If you believe any content infringes your rights, please contact us via the GitHub repository and we will handle it promptly.\n4. By using this software you agree to the statements above.")
+        ("About.Desc", "MikoMiko is the unofficial Miyoushe desktop client I build with .NET 8 and WPF. It covers news, posts, videos, followed feeds, gacha records, daily tasks, anime/movies and game launching, and its source is open under the MIT license."),
+        ("OpenSource.Desc", "This software drew on the following open-source projects for its architecture and interaction design - thanks to their original authors. The full source is open on GitHub under the MIT license; feel free to read, learn and open issues."),
+        ("Disclaimer.Desc", "1. MikoMiko is an unofficial third-party client that I develop and maintain on my own; it is not affiliated with or endorsed by miHoYo or its affiliates.\n2. All news, posts, videos, images and game resources shown in this software belong to their original authors and miHoYo. This software is for learning and technical exchange only, not for any commercial use.\n3. You use this software at your own risk. If you believe any content infringes your rights, please contact me via the GitHub repository and I will handle it promptly.\n4. By using this software, you agree to the statements above.")
     );
 
     private static readonly Dictionary<string, string> Ja = Build(

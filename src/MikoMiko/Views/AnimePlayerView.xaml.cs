@@ -61,7 +61,6 @@ public partial class AnimePlayerView : UserControl
     private readonly IReadOnlyList<AnimeProvider> _providers;
     /// <summary>「查询网站」当前展示的站点：探测后没有资源的站点直接从列表移除，不再展示红 ✕。</summary>
     private readonly ObservableCollection<AnimeProvider> _visibleProviders = new();
-    private readonly Action<string>? _webFallback;
     private AnimePlayback _playback;
     private string _referer;
     private string _providerName = string.Empty;
@@ -74,17 +73,25 @@ public partial class AnimePlayerView : UserControl
     private bool _isFollowing;
     private bool _disposed;
     private bool _anime4K;
-    private bool _fallbackRequested;
     private bool _windowFullscreen;
-    private GridLength _detailWidthBeforeFullscreen = new(400);
+    private GridLength _detailWidthBeforeFullscreen = new(420);
 
     private readonly AnimeDownloadService _downloadService = new();
     private readonly ObservableCollection<AnimeDownloadTask> _downloadTasks = new();
 
+    // 0.1.99 弹幕同步：B 站直连自带官方弹幕，第三方源按片名到 B 站匹配后拉取该集弹幕文件。
+    private readonly AnimeWebDanmakuService _webDanmaku = new();
+    private List<AnimeDanmakuItem> _danmakuItems = new();
+    private int _danmakuRequestId;
+    private bool _danmakuOn = true;
+    private string _danmakuSource = "none";
+    private AnimePlayback? _danmakuLoadedPlayback;
+
     public AnimePlayerView(AnimePlayback playback, IReadOnlyList<AnimeProvider> providers,
         AnimeFollowService follows, AnimeDanmakuService danmaku, Action? closeRequested = null,
-        bool anime4K = false, Action<string>? webFallback = null)
+        bool anime4K = false)
     {
+        _danmakuOn = App.SettingsService.Current.ShowDanmaku;
         InitializeComponent();
         _playback = playback;
         _follows = follows;
@@ -92,14 +99,23 @@ public partial class AnimePlayerView : UserControl
         _providers = providers;
         _referer = playback.Referer;
         _anime4K = anime4K;
-        _webFallback = webFallback;
+        // B 站直连播放时官方弹幕已经在 playback.Danmaku 里，先塞进首帧 HTML；第三方源等网页加载后再异步拉取。
+        if (playback.Danmaku is { Count: > 0 })
+        {
+            _danmakuItems = playback.Danmaku
+                .Where(d => !string.IsNullOrWhiteSpace(d.Text))
+                .Select(d => new AnimeDanmakuItem { TimeMs = Math.Max(0, d.TimeMs), Text = d.Text.Trim(), Color = "#FFFFFF", Mode = 1 })
+                .OrderBy(d => d.TimeMs)
+                .Take(3000)
+                .ToList();
+            _danmakuSource = "bilibili-official";
+        }
         CloseRequested = closeRequested;
         Anime4KToggle.IsChecked = anime4K;
 
         UpdateHeader();
         UpdateDetails();
         UpdateComments();
-        WebFallbackButton.Visibility = playback.IsBilibili || playback.IsMaccms ? Visibility.Collapsed : Visibility.Visible;
         InitializeProviderList();
         InitializeSources();
         ProbeSourcesAsync(_playback.Details?.Sources);
@@ -163,12 +179,147 @@ public partial class AnimePlayerView : UserControl
         });
     }
 
-    /// <summary>展开 / 收回「查询网站」列表：默认只显示两排，展开后显示全部条目。</summary>
+    /// <summary>
+    /// 展开 / 收回「查询网站」：默认两排横向滚动（自带可见滑块）；
+    /// 点「显示全部」后改为 WrapPanel 纵向换行，列表在下方自然撑开显示全部站点、把后面的区块往下推，不遮挡任何内容。
+    /// </summary>
     private void ToggleProviders_Click(object sender, RoutedEventArgs e)
     {
-        _providersExpanded = !_providersExpanded;
-        ProviderScroll.MaxHeight = _providersExpanded ? double.PositiveInfinity : 76;
-        ToggleProvidersButton.Content = _providersExpanded ? "关闭展开" : "显示全部";
+        SetProvidersExpanded(!_providersExpanded);
+    }
+
+    private void SetProvidersExpanded(bool expanded)
+    {
+        _providersExpanded = expanded;
+        if (ProviderList is null) return;
+
+        var panelKey = expanded ? "ProviderWrapPanel" : "ProviderTwoRowPanel";
+        if (FindResource(panelKey) is ItemsPanelTemplate panel)
+            ProviderList.ItemsPanel = panel;
+        ScrollViewer.SetHorizontalScrollBarVisibility(ProviderList,
+            expanded ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto);
+        ScrollViewer.SetVerticalScrollBarVisibility(ProviderList, ScrollBarVisibility.Disabled);
+        ToggleProvidersButton.Content = expanded ? "关闭展开" : "显示全部";
+        ToggleProvidersButton.ToolTip = expanded ? "收回为两排" : "展开查看全部网站";
+
+        // 切换 ItemsPanel 后强制重新生成条目容器，保证布局立即按新面板重算。
+        var selected = ProviderList.SelectedItem;
+        ProviderList.ItemsSource = null;
+        ProviderList.ItemsSource = _visibleProviders;
+        ProviderList.SelectedItem = selected;
+        ProviderList.UpdateLayout();
+        DetailScroll?.UpdateLayout();
+    }
+
+    /// <summary>开发期截图：设置「查询网站」展开 / 收起状态。</summary>
+    public void DebugSetProvidersExpanded(bool expanded) => SetProvidersExpanded(expanded);
+
+    /// <summary>开发期截图：像点击「下载」一样弹出「选集下载选择」弹窗（非模态 Show，不阻塞截图流程）。</summary>
+    public void DebugOpenDownloadDialog()
+    {
+        try
+        {
+            var sources = _playback.Details?.Sources;
+            if (sources is null || sources.Count == 0) return;
+            var source = sources[0];
+            var episodes = source.Episodes;
+            if (episodes.Count == 0) return;
+
+            var showTitle = string.IsNullOrWhiteSpace(_playback.Title) ? "未命名" : _playback.Title;
+            var showDir = _downloadService.ResolveShowDirectory(showTitle);
+            var tasks = new List<AnimeDownloadTask>();
+            for (var i = 0; i < episodes.Count; i++)
+            {
+                var ep = episodes[i];
+                var order = ep.Order > 0 ? ep.Order : i + 1;
+                var label = $"第{AnimeDownloadService.ChineseNumeral(order)}集";
+                tasks.Add(new AnimeDownloadTask(ep, source, _playback.CatalogItem, showTitle, order, label)
+                {
+                    TargetPath = Path.Combine(showDir, label + ".mp4"),
+                    IsSelected = true,
+                });
+            }
+            var dialog = new AnimeDownloadDialog(showTitle, tasks) { Owner = Window.GetWindow(this) };
+            dialog.Show();
+        }
+        catch
+        {
+            // 调试弹窗失败忽略。
+        }
+    }
+
+    /// <summary>开发期截图：把「查询网站」横向滚动到指定偏移（模拟拖动滑块后查看后面的站点）。</summary>
+    public void DebugScrollProviders(double offset)
+    {
+        var sv = FindDescendant<ScrollViewer>(ProviderList);
+        sv?.ScrollToHorizontalOffset(offset);
+        ProviderList.UpdateLayout();
+    }
+
+    /// <summary>开发期截图：返回「查询网站」区域的实测布局摘要（滚动范围、滑块宽度、面板类型），写进截图日志作为证据。</summary>
+    public string DebugDescribeProviders()
+    {
+        var sv = FindDescendant<ScrollViewer>(ProviderList);
+        var bar = sv?.Template.FindName("PART_HorizontalScrollBar", sv) as System.Windows.Controls.Primitives.ScrollBar;
+        var track = bar?.Template.FindName("PART_Track", bar) as System.Windows.Controls.Primitives.Track;
+        var thumbW = track?.Thumb?.ActualWidth ?? 0;
+        var panel = FindDescendant<System.Windows.Controls.Primitives.UniformGrid>(ProviderList) is not null ? "UniformGrid2"
+            : FindDescendant<WrapPanel>(ProviderList) is not null ? "WrapPanel" : "unknown";
+        var svInfo = sv is null
+            ? "scrollviewer=null"
+            : $"extent={sv.ExtentWidth:F0} viewport={sv.ViewportWidth:F0} scrollable={sv.ScrollableWidth:F0} offset={sv.HorizontalOffset:F0} hbar={sv.ComputedHorizontalScrollBarVisibility} vbar={sv.ComputedVerticalScrollBarVisibility}";
+        var barInfo = bar is null
+            ? "hbar=null"
+            : $"hbarH={bar.ActualHeight:F0} hbarVis={bar.Visibility} thumbW={thumbW:F0}";
+        return $"expanded={_providersExpanded} count={_visibleProviders.Count} listW={ProviderList.ActualWidth:F0} listH={ProviderList.ActualHeight:F0} panel={panel} {svInfo} {barInfo}";
+    }
+
+    /// <summary>
+    /// 开发期截图 / 探针：切换弹幕开关。走与真实点击右下角弹幕按钮完全相同的路径（JS 点击 → 切层 → 回传消息 → 写回设置持久化）。
+    /// </summary>
+    public void DebugSetDanmaku(bool on)
+    {
+        _danmakuOn = on;
+        if (!_webReady) return;
+        try
+        {
+            var flag = on ? "true" : "false";
+            _ = Web.CoreWebView2.ExecuteScriptAsync(
+                $"(function(){{ if (window.mikoDanmakuCurrent && window.mikoDanmakuCurrent() !== {flag}) {{ document.getElementById('dmToggle').click(); }} }})()");
+        }
+        catch
+        {
+            // 调试切弹幕失败忽略。
+        }
+    }
+
+    /// <summary>开发期探针：读取播放器网页里弹幕层的实时状态（开关、载入条数、当前在屏条数、播放进度）。</summary>
+    public async Task<string> DebugQueryDanmakuAsync()
+    {
+        var js = "not-ready";
+        try
+        {
+            if (_webReady)
+                js = await Web.CoreWebView2.ExecuteScriptAsync("window.mikoDanmakuState ? window.mikoDanmakuState() : ''");
+        }
+        catch
+        {
+            js = "error";
+        }
+        return $"on={_danmakuOn} source={_danmakuSource} items={_danmakuItems.Count} js={js}";
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) return match;
+            var found = FindDescendant<T>(child);
+            if (found is not null) return found;
+        }
+        return null;
     }
 
     /// <summary>打开视频后自动并发检索所有站点：同名资源标蓝 ✓，查不到的站点直接移出列表；切换视频取消上一轮。</summary>
@@ -179,16 +330,20 @@ public partial class AnimePlayerView : UserControl
         _providerProbeCts = cts;
 
         var title = _playback.Title ?? string.Empty;
+        var targets = _providers.Where(p => !string.IsNullOrWhiteSpace(p.Search)).ToList();
         _visibleProviders.Clear();
         foreach (var p in _providers)
         {
-            p.IsChecking = false;
-            p.HasResource = false;
-            p.IsUnavailable = false;
+            // 没有可检索的站点（或标题为空）时不重置已有徽标，避免无意义地清空。
+            if (targets.Count > 0 && !string.IsNullOrWhiteSpace(title))
+            {
+                p.IsChecking = false;
+                p.HasResource = false;
+                p.IsUnavailable = false;
+            }
             _visibleProviders.Add(p);
         }
 
-        var targets = _providers.Where(p => !string.IsNullOrWhiteSpace(p.Search)).ToList();
         if (targets.Count == 0 || string.IsNullOrWhiteSpace(title))
         {
             ProviderProbeStatus.Text = string.Empty;
@@ -597,7 +752,6 @@ public partial class AnimePlayerView : UserControl
         UpdateHeader();
         UpdateDetails();
         UpdateComments();
-        WebFallbackButton.Visibility = playback.IsBilibili || playback.IsMaccms ? Visibility.Collapsed : Visibility.Visible;
         InitializeSources();
         ProbeSourcesAsync(playback.Details?.Sources);
         _ = ProbeProvidersAsync();
@@ -610,6 +764,72 @@ public partial class AnimePlayerView : UserControl
             await Web.CoreWebView2.ExecuteScriptAsync(
                 $"window.mikoPlay({JsonSerializer.Serialize(playback.StreamUrl)}, {JsonSerializer.Serialize(caption)})");
         }
+        _ = LoadDanmakuAsync(playback);
+    }
+
+    /// <summary>
+    /// 弹幕同步：B 站直连用播放结果自带的官方弹幕；第三方源交给 <see cref="AnimeWebDanmakuService"/> 按片名匹配 B 站后拉取该集弹幕。
+    /// 没有弹幕也照常推送空列表，弹幕开关仍可用，不报错。
+    /// </summary>
+    private async Task LoadDanmakuAsync(AnimePlayback playback)
+    {
+        if (ReferenceEquals(_danmakuLoadedPlayback, playback))
+        {
+            await PushDanmakuAsync();
+            return;
+        }
+        _danmakuLoadedPlayback = playback;
+        var requestId = ++_danmakuRequestId;
+        List<AnimeDanmakuItem> items;
+        string source;
+        if (playback.Danmaku is { Count: > 0 })
+        {
+            items = playback.Danmaku
+                .Where(d => !string.IsNullOrWhiteSpace(d.Text))
+                .Select(d => new AnimeDanmakuItem { TimeMs = Math.Max(0, d.TimeMs), Text = d.Text.Trim(), Color = "#FFFFFF", Mode = 1 })
+                .OrderBy(d => d.TimeMs)
+                .Take(3000)
+                .ToList();
+            source = "bilibili-official";
+        }
+        else
+        {
+            items = await _webDanmaku.FetchAsync(playback).ConfigureAwait(true);
+            source = items.Count > 0 ? "bilibili-match" : "empty";
+        }
+        if (requestId != _danmakuRequestId || _disposed) return;
+        _danmakuItems = items;
+        _danmakuSource = source;
+        await PushDanmakuAsync();
+    }
+
+    /// <summary>把当前弹幕列表推给播放器网页渲染（无弹幕时推空数组）。</summary>
+    private async Task PushDanmakuAsync()
+    {
+        if (!_webReady) return;
+        try
+        {
+            var payload = JsonSerializer.Serialize(_danmakuItems.Select(i => new DanmakuPayload
+            {
+                t = i.TimeMs,
+                x = i.Text,
+                c = i.Color,
+                m = i.Mode,
+            }));
+            await Web.CoreWebView2.ExecuteScriptAsync($"window.mikoSetDanmakuData({payload})");
+        }
+        catch
+        {
+            // 弹幕推送失败不影响播放。
+        }
+    }
+
+    private sealed class DanmakuPayload
+    {
+        public long t { get; set; }
+        public string x { get; set; } = string.Empty;
+        public string c { get; set; } = "#FFFFFF";
+        public int m { get; set; } = 1;
     }
 
     private void Web_MessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
@@ -621,16 +841,21 @@ public partial class AnimePlayerView : UserControl
             var type = root.TryGetProperty("type", out var typeNode) ? typeNode.GetString() : null;
             if (type == "playerError")
             {
-                // 直连流加载失败：把当前线路标记为不可用，再走站点原页兜底。
+                // 直连流加载失败：把当前线路标记为不可用，留在软件内播放器，不再跳转站点网页播放。
                 if (!_playback.IsBilibili)
                 {
                     var currentSource = _playback.SelectedSource;
                     if (currentSource is not null) currentSource.IsUnavailable = true;
                 }
-                RequestWebFallback();
             }
             else if (type == "fullscreen") ToggleWindowFullscreen();
             else if (type == "exitFullscreen" && _windowFullscreen) ToggleWindowFullscreen();
+            else if (type == "danmakuToggle" && root.TryGetProperty("on", out var dmOn))
+            {
+                // 右下角弹幕开关：写回设置并持久化，下次打开播放页 / 重开软件都记住。
+                _danmakuOn = dmOn.GetBoolean();
+                App.SettingsService.Current.ShowDanmaku = _danmakuOn;
+            }
         }
         catch
         {
@@ -730,6 +955,7 @@ public partial class AnimePlayerView : UserControl
                 _webReady = true;
                 _ = Web.CoreWebView2.ExecuteScriptAsync(
                     $"window.mikoSetAnime4K({(_anime4K ? "true" : "false")})");
+                _ = LoadDanmakuAsync(_playback);
             };
             core.WebMessageReceived += Web_MessageReceived;
 
@@ -827,6 +1053,8 @@ public partial class AnimePlayerView : UserControl
 
         var dialog = new AnimeDownloadDialog(showTitle, tasks) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() != true) return;
+        // 弹窗里可能改过「下载位置」：确认后重新按最新下载目录解析剧集文件夹。
+        showDir = _downloadService.ResolveShowDirectory(showTitle);
         var selected = dialog.SelectedTasks;
 
         // 已存在的集数：询问覆盖 / 跳过；不完整的残留文件不视为已存在。
@@ -897,22 +1125,6 @@ public partial class AnimePlayerView : UserControl
 
     private void Close_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke();
 
-    private void WebFallback_Click(object sender, RoutedEventArgs e) => RequestWebFallback();
-
-    /// <summary>直连流反复失败时，关闭本站播放器，改用站点的网页播放页。</summary>
-    private void RequestWebFallback()
-    {
-        if (_fallbackRequested || _playback.IsBilibili || _playback.IsMaccms) return;
-        var url = _playback.SelectedEpisode?.PageUrl;
-        if (string.IsNullOrWhiteSpace(url)) url = _playback.CatalogItem?.PlayUrl;
-        if (string.IsNullOrWhiteSpace(url)) url = _playback.CatalogItem?.Url;
-        if (string.IsNullOrWhiteSpace(url) || _webFallback is null) return;
-        _fallbackRequested = true;
-        var callback = _webFallback;
-        // 不要在 WebMessageReceived 回调里直接 Dispose 当前 WebView2，延后到消息处理结束。
-        Dispatcher.BeginInvoke(new Action(() => callback(url)));
-    }
-
     private static string LoadHlsJs()
     {
         try
@@ -935,6 +1147,13 @@ public partial class AnimePlayerView : UserControl
         var caption = JsonSerializer.Serialize($"{_playback.Title} · {_playback.Episode}");
         var title = WebUtility.HtmlEncode(_playback.Title);
         var episode = WebUtility.HtmlEncode(_playback.Episode);
+        var danmakuJson = JsonSerializer.Serialize(_danmakuItems.Select(i => new DanmakuPayload
+        {
+            t = i.TimeMs,
+            x = i.Text,
+            c = i.Color,
+            m = i.Mode,
+        }));
 
         return $$"""
 <!DOCTYPE html>
@@ -974,12 +1193,33 @@ public partial class AnimePlayerView : UserControl
              box-shadow:0 6px 18px rgba(78,164,221,.22); transition:background .18s, transform .18s; }
   #fsFloat:hover { background:#CBE9FC; transform:translateY(-1px); }
   #fsFloat svg { width:24px; height:24px; stroke:#2F86B9; stroke-width:2; fill:none; }
+  /* 0.1.99 弹幕层：盖在画面上方（不挡住按钮），只在画面上半部分滚动，文字带描边阴影保证可读性 */
+  #dmLayer { position:absolute; inset:0; z-index:8; overflow:hidden; pointer-events:none; display:none; }
+  #dmLayer .dm { position:absolute; left:0; top:0; white-space:nowrap; font-weight:600;
+                 font-family:"Microsoft YaHei UI", "Segoe UI", "PingFang SC", sans-serif;
+                 color:#FFFFFF; opacity:.88; text-shadow:0 0 3px rgba(0,0,0,.78), 1px 1px 2px rgba(0,0,0,.6);
+                 will-change:transform; }
+  #dmLayer .dm.fixed { opacity:.9; }
+  /* 0.1.99 弹幕开关：右下角、全屏按钮左侧，浅蓝白胶囊按钮，开/关两态 */
+  #dmToggle { position:absolute; right:74px; bottom:22px; z-index:26; height:34px; padding:0 12px 0 6px;
+              display:flex; align-items:center; gap:6px; border:1px solid #BFE2F8; border-radius:17px; cursor:pointer;
+              background:linear-gradient(160deg, rgba(255,255,255,.94), rgba(223,242,254,.96));
+              color:#1F6E9D; font:12px "Microsoft YaHei UI", sans-serif;
+              box-shadow:0 6px 18px rgba(78,164,221,.22); transition:background .18s, color .18s, border-color .18s; }
+  #dmToggle:hover { background:#CBE9FC; }
+  #dmToggle .dot { width:22px; height:22px; border-radius:11px; background:#4EA4DD; color:#FFFFFF;
+                   display:flex; align-items:center; justify-content:center;
+                   font:600 11px/1 "Microsoft YaHei UI", sans-serif; }
+  #dmToggle.off { color:#8AA3B5; border-color:#D6E9F8;
+                  background:linear-gradient(160deg, rgba(255,255,255,.92), rgba(238,246,253,.96)); }
+  #dmToggle.off .dot { background:#B9CEDD; }
 </style>
 </head>
 <body>
 <div id="stage">
   <video id="video" controls autoplay playsinline preload="auto"></video>
   <canvas id="glCanvas"></canvas>
+  <div id="dmLayer"></div>
   <div id="playerBar">
     <button id="ppBtn" type="button">暂停</button>
     <span id="timeText">00:00 / 00:00</span>
@@ -988,6 +1228,9 @@ public partial class AnimePlayerView : UserControl
     <button id="muteBtn" type="button">静音</button>
     <button id="fullBtn" type="button">全屏</button>
   </div>
+  <button id="dmToggle" type="button" title="关闭弹幕">
+    <span class="dot">弹</span><span id="dmToggleText">弹幕开</span>
+  </button>
   <button id="fsFloat" type="button" title="全屏播放">
     <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
   </button>
@@ -1000,6 +1243,8 @@ public partial class AnimePlayerView : UserControl
   const initial = {{source}};
   const initialCaption = {{caption}};
   const initialAnime4K = {{(_anime4K ? "true" : "false")}};
+  const initialDanmaku = {{danmakuJson}};
+  const initialDanmakuOn = {{(_danmakuOn ? "true" : "false")}};
   const stage = document.getElementById('stage');
   const video = document.getElementById('video');
   const status = document.getElementById('status');
@@ -1012,11 +1257,142 @@ public partial class AnimePlayerView : UserControl
   const muteBtn = document.getElementById('muteBtn');
   const fullBtn = document.getElementById('fullBtn');
   const fsFloat = document.getElementById('fsFloat');
+  const dmLayer = document.getElementById('dmLayer');
+  const dmToggle = document.getElementById('dmToggle');
+  const dmToggleText = document.getElementById('dmToggleText');
   let hls = null;
   let retried = 0;
   let a4k = false;
   let gl = null, glProgram = null, glTexture = null, glTexel = null;
   let glReady = false, glWidth = 0, glHeight = 0, rafId = 0, lastDraw = 0;
+
+  // ===== 0.1.99 弹幕引擎：数据按时间轴随视频播放滚动渲染，暂停即停，关闭后隐藏 =====
+  let dmOn = !!initialDanmakuOn;
+  let dmItems = [];
+  let dmIndex = 0, dmLastMs = -1, dmRaf = 0, dmActive = [], dmLaneFree = [];
+
+  function dmFontSize() {
+    const w = stage.clientWidth || 960;
+    return Math.max(15, Math.min(26, Math.round(w / 48)));
+  }
+  function dmLaneCount() {
+    const h = stage.clientHeight || 480;
+    return Math.max(3, Math.min(8, Math.floor(h * 0.52 / (dmFontSize() + 14))));
+  }
+  function dmClear() {
+    for (let i = 0; i < dmActive.length; i++) {
+      try { dmActive[i].el.remove(); } catch (_) {}
+    }
+    dmActive = [];
+    dmLaneFree = [];
+  }
+  function dmReset(nowMs) {
+    dmClear();
+    dmLastMs = nowMs;
+    dmIndex = 0;
+    while (dmIndex < dmItems.length && dmItems[dmIndex].t < nowMs - 1200) dmIndex++;
+  }
+  function dmTextWidth(item, fs) {
+    let w = 0;
+    for (let i = 0; i < item.x.length; i++) {
+      w += item.x.charCodeAt(i) > 255 ? fs : fs * 0.56;
+    }
+    return w;
+  }
+  function dmSpawn(item, nowMs) {
+    const lanes = dmLaneCount();
+    const fs = dmFontSize();
+    const width = dmTextWidth(item, fs);
+    const stageW = stage.clientWidth || 960;
+    const fixed = item.m === 4 || item.m === 5;
+    let lane = -1;
+    for (let i = 0; i < lanes; i++) {
+      if ((dmLaneFree[i] || 0) <= item.t) { lane = i; break; }
+    }
+    if (lane < 0) return;
+
+    const el = document.createElement('div');
+    el.className = fixed ? 'dm fixed' : 'dm';
+    el.textContent = item.x;
+    el.style.fontSize = fs + 'px';
+    el.style.color = (item.c && item.c.toLowerCase() !== '#ffffff') ? item.c : '#FFFFFF';
+    dmLayer.appendChild(el);
+
+    const top = Math.round(10 + lane * (fs + 14));
+    if (fixed) {
+      // 顶部 / 底部弹幕：居中停留 4 秒（4 = 底部，5 = 顶部）。
+      el.style.left = '50%';
+      el.style.top = (item.m === 4 ? (stage.clientHeight || 480) - 120 - top : top) + 'px';
+      el.style.transform = 'translateX(-50%)';
+      dmLaneFree[lane] = item.t + 4000;
+      dmActive.push({ el: el, fixed: true, startMs: nowMs, durationMs: 4000 });
+    } else {
+      const duration = Math.max(7.5, Math.min(13, 7.5 + item.x.length * 0.18));
+      const speed = (stageW + width) / duration;
+      const enterMs = width / speed * 1000;
+      dmLaneFree[lane] = item.t + enterMs + 260;
+      el.style.transform = 'translate3d(' + stageW + 'px,' + top + 'px,0)';
+      dmActive.push({ el: el, fixed: false, startMs: nowMs, durationMs: duration * 1000, speed: speed, stageW: stageW, top: top });
+    }
+  }
+  function dmTick() {
+    dmRaf = 0;
+    if (!dmOn) return;
+    const now = (video.currentTime || 0) * 1000;
+    if (dmLastMs < 0 || now < dmLastMs - 500) dmReset(now);
+    dmLastMs = now;
+    while (dmIndex < dmItems.length && dmItems[dmIndex].t <= now + 60) {
+      const item = dmItems[dmIndex++];
+      if (now - item.t <= 900) dmSpawn(item, now);
+    }
+    for (let i = dmActive.length - 1; i >= 0; i--) {
+      const a = dmActive[i];
+      const elapsed = now - a.startMs;
+      if (elapsed < 0 || elapsed > a.durationMs + 400) {
+        try { a.el.remove(); } catch (_) {}
+        dmActive.splice(i, 1);
+        continue;
+      }
+      if (a.fixed) continue;
+      const x = a.stageW - a.speed * (elapsed / 1000);
+      a.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + a.top + 'px,0)';
+    }
+    dmRaf = requestAnimationFrame(dmTick);
+  }
+  function dmEnsureLoop() {
+    if (!dmRaf && dmOn) dmRaf = requestAnimationFrame(dmTick);
+  }
+  function dmSyncButton() {
+    dmToggle.classList.toggle('off', !dmOn);
+    dmToggleText.textContent = dmOn ? '弹幕开' : '弹幕关';
+    dmToggle.title = dmOn ? '关闭弹幕' : '打开弹幕';
+    dmLayer.style.display = dmOn ? 'block' : 'none';
+  }
+  window.mikoSetDanmaku = function (on) {
+    dmOn = !!on;
+    dmSyncButton();
+    if (!dmOn) { dmClear(); dmRaf = 0; return; }
+    dmReset((video.currentTime || 0) * 1000);
+    dmEnsureLoop();
+  };
+  window.mikoSetDanmakuData = function (items) {
+    dmItems = (items || []).map(function (raw) { return { t: Number(raw.t) || 0, x: String(raw.x || ''), c: raw.c || '#FFFFFF', m: Number(raw.m) || 1 }; })
+      .filter(function (raw) { return raw.x.length > 0; })
+      .sort(function (a, b) { return a.t - b.t; });
+    dmReset((video.currentTime || 0) * 1000);
+    dmEnsureLoop();
+  };
+  window.mikoDanmakuState = function () {
+    return JSON.stringify({ on: dmOn, items: dmItems.length, active: dmActive.length, lanes: dmLaneCount(), fs: dmFontSize(), t: Math.round((video.currentTime || 0) * 1000) });
+  };
+  window.mikoDanmakuCurrent = function () { return dmOn; };
+  dmToggle.addEventListener('click', function () {
+    window.mikoSetDanmaku(!dmOn);
+    try { if (window.chrome && window.chrome.webview) chrome.webview.postMessage({ type: 'danmakuToggle', on: dmOn }); } catch (_) {}
+  });
+  window.mikoSetDanmakuData(initialDanmaku);
+  dmSyncButton();
+  dmEnsureLoop();
 
   function formatTime(value) {
     const total = Math.max(0, Math.floor(value || 0));
@@ -1261,6 +1637,7 @@ public partial class AnimePlayerView : UserControl
     if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
     retried = 0;
     resetVideo();
+    dmReset(0);
     show('正在连接视频流…');
 
     if (src.indexOf('.m3u8') >= 0) {

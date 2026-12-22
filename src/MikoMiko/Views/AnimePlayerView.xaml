@@ -64,6 +64,70 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- ============ 查询网站：默认两排横向滚动，展开后改为纵向自然换行 ============ -->
+        <ItemsPanelTemplate x:Key="ProviderTwoRowPanel">
+            <UniformGrid Rows="2" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="ProviderWrapPanel">
+            <WrapPanel />
+        </ItemsPanelTemplate>
+
+        <!-- 自定义横向滚动条：浅蓝轨道 + 圆角滑块，清晰可见、可拖动 -->
+        <Style x:Key="PlayerScrollPageButton" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PlayerHorizontalScrollBar" TargetType="ScrollBar">
+            <Setter Property="Height" Value="14" />
+            <Setter Property="Margin" Value="0,4,8,2" />
+            <Setter Property="Background" Value="#E1EFFA" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Border x:Name="TrackBd" Height="10" CornerRadius="5" VerticalAlignment="Center"
+                                    Background="{TemplateBinding Background}" />
+                            <Track x:Name="PART_Track" IsDirectionReversed="False" Height="10" VerticalAlignment="Center">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageLeftCommand"
+                                                  Style="{StaticResource PlayerScrollPageButton}" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb x:Name="Thumb" MinWidth="28">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBd" Height="10" CornerRadius="5" Background="#8DBFDF" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbBd" Property="Background" Value="#4EA4DD" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbBd" Property="Background" Value="#2F86B9" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageRightCommand"
+                                                  Style="{StaticResource PlayerScrollPageButton}" />
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
@@ -96,11 +160,6 @@
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="WebFallbackButton" Content="网页播放" Height="26" Padding="10,0"
-                            Margin="0,0,8,0" FontSize="10" Cursor="Hand"
-                            Background="#EFF8FF" Foreground="#2F86B9" BorderBrush="#CBE5F7"
-                            BorderThickness="1" Click="WebFallback_Click"
-                            ToolTip="直连流播放异常时，打开站点原播放页" />
                     <ToggleButton x:Name="Anime4KToggle" Content="Anime4K 超分" Height="26" Padding="10,0"
                                   Margin="0,0,8,0" FontSize="10" Cursor="Hand"
                                   Background="#EFF8FF" Foreground="#2F86B9" BorderBrush="#CBE5F7"
@@ -121,7 +180,7 @@
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition x:Name="PlayerDetailColumn" Width="400" />
+                <ColumnDefinition x:Name="PlayerDetailColumn" Width="420" />
             </Grid.ColumnDefinitions>
 
             <!-- 左侧视频 -->
@@ -142,13 +201,13 @@
                 </Border>
             </Grid>
 
-            <!-- 右侧详情 / 线路 / 选集 -->
+            <!-- 右侧详情 / 按钮 / 查询网站 / 线路 / 选集 -->
             <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E3EFF9" BorderThickness="1,0,0,0">
                 <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               PreviewMouseWheel="DetailScroll_PreviewMouseWheel">
-                    <StackPanel Margin="20,18,18,28">
+                    <StackPanel Margin="20,16,20,30">
 
-                        <Border Height="150" CornerRadius="14" ClipToBounds="True" Background="#E8F3FB">
+                        <Border Height="152" CornerRadius="14" ClipToBounds="True" Background="#E8F3FB">
                             <Grid>
                                 <TextBlock Text="MikoMiko" FontSize="15" Foreground="#7FA3BA"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -157,117 +216,136 @@
                             </Grid>
                         </Border>
 
-                        <TextBlock x:Name="DetailTitle" FontSize="21" FontWeight="Bold" Foreground="#1B2B3A"
-                                   TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="28" />
+                        <TextBlock x:Name="DetailTitle" FontSize="20" FontWeight="Bold" Foreground="#1B2B3A"
+                                   TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="27" />
                         <TextBlock x:Name="DetailMeta" FontSize="10.5" Foreground="#6C879B"
-                                   TextWrapping="Wrap" Margin="0,7,0,0" />
+                                   TextWrapping="Wrap" Margin="0,6,0,0" />
 
-                        <Border Background="#F4FAFF" BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="10"
-                                Padding="13,11" Margin="0,12,0,0">
+                        <!-- 收藏 / 下载：两枚等宽加长按钮（长圆角），文字图标居中；右侧为当前选集计数胶囊 -->
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="FollowButton" Grid.Column="0" Height="40" Background="#4EA4DD" Foreground="White"
+                                    BorderThickness="0" Cursor="Hand" Click="Follow_Click">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="20">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Opacity" Value="0.86" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path x:Name="FollowIcon" Data="M3 1 H10 V14 L6.5 11 L3 14 Z"
+                                          Stroke="White" StrokeThickness="1.2" Width="10" Height="13"
+                                          Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="FollowText" Text="收藏" FontSize="12.5" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="DownloadButton" Grid.Column="2" Height="40" Cursor="Hand"
+                                    Background="#EFF8FF" Foreground="#2F86B9"
+                                    BorderBrush="#CBE5F7" BorderThickness="1" Click="DownloadButton_Click"
+                                    ToolTip="选择集数下载到本地">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="20"
+                                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#E1F1FD" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path Data="M6 1 V9 M2.2 5.8 L6 9.8 L9.8 5.8 M1.5 12 H10.5"
+                                          Stroke="#2F86B9" StrokeThickness="1.3" StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="12" Height="12"
+                                          Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="下载" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Border Grid.Column="3" Background="#EAF6FE" CornerRadius="15" Padding="12,0"
+                                    Height="30" Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="EpisodeInfoText" Text="选集" FontSize="10.5" MaxWidth="84"
+                                           Foreground="#6C879B" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Border>
+                        </Grid>
+
+                        <!-- 简介 -->
+                        <TextBlock Text="简介" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B"
+                                   Margin="0,16,0,8" />
+                        <Border Background="#F4FAFF" BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="12"
+                                Padding="14,12">
                             <TextBlock x:Name="DescriptionText" FontSize="11.5" LineHeight="19"
                                        Foreground="#4E6A7E" TextWrapping="Wrap" MaxHeight="104"
                                        TextTrimming="CharacterEllipsis" />
                         </Border>
 
-                        <Grid Margin="0,14,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal" Grid.Column="0">
-                                <Button x:Name="FollowButton" Height="36" Background="#4EA4DD" Foreground="White"
-                                        BorderThickness="0" Cursor="Hand" Click="Follow_Click">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="18">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Opacity" Value="0.86" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Path x:Name="FollowIcon" Data="M3 1 H10 V14 L6.5 11 L3 14 Z"
-                                              Stroke="White" StrokeThickness="1.2" Width="10" Height="13"
-                                              Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock x:Name="FollowText" Text="收藏" FontSize="12" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Button>
-                                <Button x:Name="DownloadButton" Content="下载" Height="36" Margin="10,0,0,0"
-                                        Padding="16,0" Cursor="Hand" Background="#EFF8FF" Foreground="#2F86B9"
-                                        BorderBrush="#CBE5F7" BorderThickness="1" Click="DownloadButton_Click"
-                                        ToolTip="选择集数下载到本地">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="18"
-                                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="#E1F1FD" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                </Button>
-                            </StackPanel>
-                            <Border Grid.Column="1" Background="#EAF6FE" CornerRadius="18" Padding="14,0"
-                                    VerticalAlignment="Center" Height="36">
-                                <TextBlock x:Name="EpisodeInfoText" Text="选集" FontSize="10.5"
-                                           Foreground="#6C879B" VerticalAlignment="Center" />
-                            </Border>
-                        </Grid>
-
-                        <StackPanel x:Name="ProviderSection" Margin="0,18,0,0">
+                        <!-- 查询网站：默认两排 + 可见横向滑块；「显示全部」向下自然展开全部站点 -->
+                        <StackPanel x:Name="ProviderSection" Margin="0,16,0,0">
                             <Grid>
-                                <TextBlock Text="查询网站" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <TextBlock x:Name="ProviderProbeStatus" FontSize="9.5" Foreground="#8AA6B8"
-                                               VerticalAlignment="Center" Margin="0,0,10,0"
-                                               TextWrapping="Wrap" TextAlignment="Right" />
-                                    <Button x:Name="ToggleProvidersButton" Style="{StaticResource LinkButton}" Height="26"
-                                            Padding="10,0" Click="ToggleProviders_Click" Content="显示全部"
-                                            FontSize="10" ToolTip="展开查看全部网站" />
-                                </StackPanel>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="查询网站" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="#6C879B" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" x:Name="ProviderProbeStatus" FontSize="9.5"
+                                           Foreground="#8AA6B8" VerticalAlignment="Center"
+                                           HorizontalAlignment="Right" Margin="10,0,8,0"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Button Grid.Column="2" x:Name="ToggleProvidersButton"
+                                        Style="{StaticResource LinkButton}" Height="26" Padding="10,0"
+                                        Click="ToggleProviders_Click" Content="显示全部" FontSize="10"
+                                        ToolTip="展开查看全部网站" />
                             </Grid>
-                            <!-- 默认两排，横向滑块 / 滚动条查看后面的站点；点「显示全部」展开完整列表 -->
-                            <ScrollViewer x:Name="ProviderScroll" Margin="0,9,0,0" MaxHeight="76"
-                                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                                          PanningMode="HorizontalOnly">
-                                <ListBox x:Name="ProviderList" Background="Transparent"
-                                         BorderThickness="0" ItemContainerStyle="{StaticResource PlayerSourceItem}"
-                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                         ScrollViewer.CanContentScroll="False"
-                                         SelectionChanged="Providers_SelectionChanged">
-                                    <ListBox.ItemsPanel>
-                                        <ItemsPanelTemplate><UniformGrid Rows="2" /></ItemsPanelTemplate>
-                                    </ListBox.ItemsPanel>
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" MinWidth="120">
-                                                <TextBlock Text="✓" Foreground="#4EA4DD" FontSize="11" FontWeight="Bold"
-                                                           VerticalAlignment="Center" Margin="0,0,5,0"
-                                                           Visibility="{Binding HasResource, Converter={StaticResource BoolToVis}}"
-                                                           ToolTip="有资源" />
-                                                <TextBlock Text="…" Foreground="#8AA6B8" FontSize="11" FontWeight="Bold"
-                                                           VerticalAlignment="Center" Margin="0,0,5,0"
-                                                           Visibility="{Binding IsChecking, Converter={StaticResource BoolToVis}}"
-                                                           ToolTip="正在查询" />
-                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                            </ScrollViewer>
+                            <!-- 单个 ListBox 自带横向滚动条（浅蓝圆角滑块），不再套双层 ScrollViewer -->
+                            <ListBox x:Name="ProviderList" Margin="0,9,0,0" Padding="0,0,0,2"
+                                     Background="Transparent" BorderThickness="0"
+                                     ItemContainerStyle="{StaticResource PlayerSourceItem}"
+                                     ItemsPanel="{StaticResource ProviderTwoRowPanel}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                     ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                     ScrollViewer.CanContentScroll="False"
+                                     SelectionChanged="Providers_SelectionChanged">
+                                <ListBox.Resources>
+                                    <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource PlayerHorizontalScrollBar}" />
+                                </ListBox.Resources>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" MinWidth="96">
+                                            <TextBlock Text="✓" Foreground="#4EA4DD" FontSize="11" FontWeight="Bold"
+                                                       VerticalAlignment="Center" Margin="0,0,5,0"
+                                                       Visibility="{Binding HasResource, Converter={StaticResource BoolToVis}}"
+                                                       ToolTip="有资源" />
+                                            <TextBlock Text="…" Foreground="#8AA6B8" FontSize="11" FontWeight="Bold"
+                                                       VerticalAlignment="Center" Margin="0,0,5,0"
+                                                       Visibility="{Binding IsChecking, Converter={StaticResource BoolToVis}}"
+                                                       ToolTip="正在查询" />
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
                         </StackPanel>
 
+                        <!-- 播放线路 -->
                         <TextBlock Text="播放线路" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B"
-                                   Margin="0,12,0,9" />
+                                   Margin="0,16,0,8" />
                         <ListBox x:Name="SourceList" Background="Transparent" BorderThickness="0"
                                  ItemContainerStyle="{StaticResource PlayerSourceItem}"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -285,10 +363,11 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
 
-                        <Grid Margin="0,6,0,9">
+                        <!-- 选集 -->
+                        <Grid Margin="0,16,0,8">
                             <TextBlock Text="选集" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
                             <TextBlock x:Name="EpisodeCountText" FontSize="10" Foreground="#7E99AC"
-                                       HorizontalAlignment="Right" />
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <!-- 0.1.97：选集不再自带滚动 / 高度限制，集数全部展开；整块右侧信息面板（DetailScroll）仍可用滚轮上下滚 -->
                         <ListBox x:Name="EpisodeList" Background="Transparent" BorderThickness="0"
@@ -309,7 +388,7 @@
 
                         <!-- 下载进度面板：任务列表 + 进度条 / 状态 / 失败原因，可取消 -->
                         <Border x:Name="DownloadPanel" Visibility="Collapsed" Background="#F4FAFF"
-                                BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="10" Margin="0,4,0,9">
+                                BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="12" Margin="0,12,0,0">
                             <StackPanel Margin="12,10,12,10">
                                 <Grid>
                                     <TextBlock Text="下载" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
@@ -339,10 +418,10 @@
                             </StackPanel>
                         </Border>
 
-                        <Grid Margin="0,10,0,9">
+                        <Grid Margin="0,16,0,8">
                             <TextBlock Text="热门评论" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
                             <TextBlock x:Name="CommentCountText" FontSize="10" Foreground="#7E99AC"
-                                       HorizontalAlignment="Right" />
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <ItemsControl x:Name="CommentList" MaxHeight="260">
                             <ItemsControl.Template>
@@ -384,7 +463,7 @@
                                    Margin="0,2,0,0" Visibility="Collapsed"/>
 
                         <TextBlock x:Name="SwitchStatus" FontSize="10.5" Foreground="#2F86B9"
-                                   TextWrapping="Wrap" Margin="0,6,0,0" />
+                                   TextWrapping="Wrap" Margin="0,10,0,0" />
                     </StackPanel>
                 </ScrollViewer>
             </Border>
