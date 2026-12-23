@@ -19,16 +19,15 @@ using WinForms = System.Windows.Forms;
 [assembly: AssemblyProduct("MikoMiko")]
 [assembly: AssemblyCompany("MikoMiko Contributors")]
 [assembly: AssemblyDescription("MikoMiko 安装与卸载程序")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.50.0")]
+[assembly: AssemblyFileVersion("1.0.50.0")]
 
 namespace MikoMikoSetup
 {
     internal static class Program
     {
         private const string AppName = "MikoMiko";
-        internal const string AppVersion = "1.0.00";
-        internal const string AppEdition = "正式版";
+        internal const string AppVersion = "1.0.50";
         private const string AppExe = "MikoMiko.exe";
         private const string Publisher = "MikoMiko Contributors";
         private const string AppUrl = "https://github.com/Huiusto/MikoMiko";
@@ -539,7 +538,7 @@ namespace MikoMikoSetup
                 ? target
                 : (Program.ReadInstallDir() ?? Program.DefaultInstallDir());
 
-            Title = "MikoMiko " + Program.AppVersion + " " + Program.AppEdition + (uninstallMode ? " 卸载" : " 安装");
+            Title = "MikoMiko " + Program.AppVersion + (uninstallMode ? " 卸载" : " 安装");
             Width = DesignWidth;
             Height = 640;
             WindowStyle = WindowStyle.None;
@@ -673,8 +672,8 @@ namespace MikoMikoSetup
         private void ShowWelcome()
         {
             ShowPage("Page.Welcome.png");
-            // 1.0.00 正式版：Logo 下方标注版本与版本性质
-            AddText(_pageCanvas, "v" + Program.AppVersion + " " + Program.AppEdition, 68, 272, 250, 34, 20,
+            // 1.0.50：Logo 下方只标注版本号，与设置页「应用信息」显示保持一致
+            AddText(_pageCanvas, "v" + Program.AppVersion, 68, 272, 250, 34, 20,
                 new SolidColorBrush(Color.FromRgb(0x4E, 0xA4, 0xDD)), FontWeights.SemiBold, TextAlignment.Left);
             AddHotspot(_pageCanvas, 204, 509, 214, 55, Close);
             AddHotspot(_pageCanvas, 545, 509, 220, 55, ShowDirectory);
@@ -961,7 +960,7 @@ namespace MikoMikoSetup
         private void ShowFinish()
         {
             ShowPage("Page.Finish.png");
-            AddText(_pageCanvas, "v" + Program.AppVersion + " " + Program.AppEdition, 100, 434, 250, 28, 16,
+            AddText(_pageCanvas, "v" + Program.AppVersion, 100, 434, 250, 28, 16,
                 new SolidColorBrush(Color.FromRgb(0x4E, 0xA4, 0xDD)), FontWeights.SemiBold, TextAlignment.Left);
             AddHotspot(_pageCanvas, 343, 520, 272, 65, delegate
             {

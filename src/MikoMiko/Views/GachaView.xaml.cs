@@ -257,6 +257,7 @@ public partial class GachaView : UserControl
             "zzz" => "调频记录",
             "bh3" => "补给记录",
             "genshin_beyond" => "颂愿记录",
+            "hyg" => "唤舟记录",
             _ => "祈愿记录",
         };
         TxtSubtitle.Text = $"{label} · 本地记录 · MikoNest 数据";

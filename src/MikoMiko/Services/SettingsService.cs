@@ -87,6 +87,7 @@ public sealed class SettingsService
                         model.StartOnLaunch = true;
                         model.StartOnHome = false;
                         model.StartOnVideo = false;
+                        model.StartOnAnime = false;
                         model.LaunchDefaultApplied = true;
                         _needsSave = true;
                     }

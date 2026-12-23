@@ -2,15 +2,16 @@ using System.IO;
 
 namespace MikoMiko.Services;
 
-/// <summary>缓存自动清理：运行期间每 1 小时清理一次超过 24 小时的过期缓存文件。</summary>
+/// <summary>缓存自动清理：运行期间每 10 分钟清理一次超过 24 小时的过期缓存文件。</summary>
 public static class CacheJanitor
 {
+    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
     private static Timer? _timer;
 
     public static void Start()
     {
         if (_timer is not null) return;
-        _timer = new Timer(_ => Cleanup(), null, TimeSpan.FromHours(1), TimeSpan.FromHours(1));
+        _timer = new Timer(_ => Cleanup(), null, Interval, Interval);
     }
 
     public static void Cleanup()

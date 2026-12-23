@@ -195,7 +195,9 @@
                             <RadioButton Content="{Binding [S.StartHome], Source={x:Static loc:Loc.Instance}}"
                                          GroupName="StartPage" IsChecked="{Binding Settings.StartOnHome}" Margin="0,0,24,0" />
                             <RadioButton Content="启动时默认进入视频" GroupName="StartPage"
-                                         IsChecked="{Binding Settings.StartOnVideo}" />
+                                         IsChecked="{Binding Settings.StartOnVideo}" Margin="0,0,24,0" />
+                            <RadioButton Content="启动时默认进入首页的追番/影视板块" GroupName="StartPage"
+                                         IsChecked="{Binding Settings.StartOnAnime}" />
                         </StackPanel>
                         <CheckBox Content="视频结束自动下滑"
                                   Style="{StaticResource MikoCheckBox}" IsChecked="{Binding Settings.AutoNextVideo}" />
@@ -251,7 +253,7 @@
                                         Style="{StaticResource GhostButton}" Height="34" Padding="16,0"
                                         HorizontalAlignment="Left" Margin="0,16,0,0"
                                         Command="{Binding ClearCacheCommand}" />
-                                <TextBlock Text="运行期间每1小时自动清理一次过期缓存文件。" Style="{StaticResource RowHint}"
+                                <TextBlock Text="运行期间每 10 分钟自动清理一次过期缓存文件。" Style="{StaticResource RowHint}"
                                            TextWrapping="Wrap" Margin="0,10,0,0" />
                             </StackPanel>
 

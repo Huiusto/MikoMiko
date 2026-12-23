@@ -40,13 +40,18 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" Background="#FFFFFFFF">
-            <wv2:WebView2 x:Name="Web" Loaded="Web_Loaded" />
-            <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="220" />
-                <TextBlock Text="正在软件内加载网页…" Foreground="#66707A" FontSize="11.5"
-                           HorizontalAlignment="Center" Margin="0,4,0,0" />
-            </StackPanel>
+        <Grid x:Name="WebHost" Grid.Row="1" Background="{DynamicResource Brush.WindowBg}">
+            <!-- 1.0.50：mobileLayout 模式下 WebFrame 变成居中的移动端宽度列（用于米游社积分兑换页） -->
+            <Border x:Name="WebFrame" Background="#FFFFFFFF" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0">
+                <Grid>
+                    <wv2:WebView2 x:Name="Web" Loaded="Web_Loaded" />
+                    <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="220" />
+                        <TextBlock Text="正在软件内加载网页…" Foreground="#66707A" FontSize="11.5"
+                                   HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

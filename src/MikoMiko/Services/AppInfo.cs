@@ -4,7 +4,7 @@
 public static class AppInfo
 {
     public const string Name = "MikoMiko";
-    public const string Version = "1.0.00";
+    public const string Version = "1.0.50";
     public const string RepositoryUrl = "https://github.com/Huiusto/MikoMiko";
     public const string ReleasesApi = "https://api.github.com/repos/Huiusto/MikoMiko/releases?per_page=30";
     public const string License = "MIT License";

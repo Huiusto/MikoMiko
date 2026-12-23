@@ -557,6 +557,7 @@ public partial class App : Application
                     : page is "Upload" or "UploadType" or "UploadArticle" ? "Home"
                     : page == "UploadLaunch" ? "Launch"
                     : page is "Reservation" or "Mhyy" ? "Launch"
+                    : page == "Shop" ? "Daily"
                     : page;
                 Shell.Navigate(navPage, pushHistory: false);
                 if (page == "Reservation")
@@ -581,6 +582,28 @@ public partial class App : Application
                         Log(path, "mhyy-open");
                     };
                     openDelay.Start();
+                }
+                if (page == "Shop")
+                {
+                    // 1.0.50：每日任务「积分兑换」取证——在软件内以移动端宽度居中打开米游社兑换中心；state=dark 用深色主题取证。
+                    var shopState = args.Length >= 4 ? args[3] : "";
+                    var shopDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                    shopDelay.Tick += (_, _) =>
+                    {
+                        shopDelay.Stop();
+                        try
+                        {
+                            if (shopState == "dark")
+                            {
+                                ThemeService.Apply("Dark");
+                                MainWindow!.UpdateLayout();
+                            }
+                        }
+                        catch { }
+                        Shell.OpenWeb(Views.DailyTaskView.RedeemUrl, mobileLayout: true);
+                        Log(path, "shop-open=" + shopState);
+                    };
+                    shopDelay.Start();
                 }
                 if ((page is "Gacha" or "GachaUpdate") && args.Length >= 4)
                 {                    var targetGame = args[3];
@@ -885,7 +908,7 @@ public partial class App : Application
                     FindChild<Views.GachaView>(MainWindow!)?.DebugOpenSettings();
                     MainWindow!.UpdateLayout();
                 }
-                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" ? 8 : page is "Reservation" or "Mhyy" ? 10 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
+                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" ? 8 : page is "Reservation" or "Mhyy" ? 10 : page == "Shop" ? 8 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
                 delayed.Tick += (_, _) =>
                 {
                     delayed.Stop();
@@ -940,6 +963,7 @@ public partial class App : Application
                     var settle = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(
                         page == "GachaUpdate" ? 45000
                         : page is "Reservation" or "Mhyy" ? 5000
+                        : page == "Shop" ? 3000
                         : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 7000
                         : page is "AnimePlayer" or "AnimeDialog" ? 900
                         : page == "Anime4K" ? 22000 : page == "AnimeTap" ? 26000 : 400) };
@@ -954,7 +978,7 @@ public partial class App : Application
                             MainWindow!.UpdateLayout();
                             Log(path, "anime-player-settle " + Shell.AnimePlayerView?.DebugDescribeProviders());
                         }
-                        if (page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" or "AnimePlayer" or "AnimeDialog" or "SettingsUninstall" or "Reservation" or "Mhyy")
+                        if (page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" or "AnimePlayer" or "AnimeDialog" or "SettingsUninstall" or "Reservation" or "Mhyy" or "Shop")
                             CaptureWindowFromScreen(path);
                         else
                             CaptureWindow(path);

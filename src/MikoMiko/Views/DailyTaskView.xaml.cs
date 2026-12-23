@@ -63,6 +63,12 @@ public partial class DailyTaskView : UserControl
     private bool _busy;
     private bool _runningAll;
 
+    /// <summary>1.0.50：请求在软件内打开网页（由 ShellViewModel 接管，不跳外部浏览器）。</summary>
+    public event Action<string>? OpenUrlRequested;
+
+    /// <summary>1.0.50：米游社米游币兑换中心（积分兑换）。</summary>
+    public const string RedeemUrl = "https://webstatic.miyoushe.com/app/community-shop/index.html?id=44#/myb/redeem";
+
     public DailyTaskView()
     {
         InitializeComponent();
@@ -918,6 +924,11 @@ public partial class DailyTaskView : UserControl
         if (_busy) return;
         AppendLog(new SignLogEntry { Text = "开始刷新账号与任务状态…", Level = "INFO" });
         await RefreshAllAsync();
+    }
+
+    private void BtnRedeem_Click(object sender, RoutedEventArgs e)
+    {
+        OpenUrlRequested?.Invoke(RedeemUrl);
     }
 
     private async void BtnAddAccount_Click(object sender, RoutedEventArgs e)

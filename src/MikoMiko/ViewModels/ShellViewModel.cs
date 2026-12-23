@@ -492,6 +492,14 @@ public sealed partial class ShellViewModel : ObservableObject
         _ = EnsureLoadedAsync(key);
     }
 
+    /// <summary>1.0.50：每日任务页的「积分兑换」在软件内浏览器打开，按移动端视口居中排版。</summary>
+    private Views.DailyTaskView CreateDailyView()
+    {
+        var view = new Views.DailyTaskView();
+        view.OpenUrlRequested += url => OpenWeb(url, mobileLayout: true);
+        return view;
+    }
+
     private Views.LaunchView CreateLaunchView()
     {
         var view = new Views.LaunchView();
@@ -507,7 +515,7 @@ public sealed partial class ShellViewModel : ObservableObject
         "Video" => new Views.VideoView(_video, _settings),
         "Moment" => new Views.MomentView(_moment),
         "Gacha" => new Views.GachaView(),
-        "Daily" => new Views.DailyTaskView(),
+        "Daily" => CreateDailyView(),
         "Mine" => new Views.MineView(_mine),
         "Settings" => new Views.SettingsView(_settingsVm),
         _ => new Views.HomeView(_home),
@@ -546,15 +554,17 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public async Task InitializeAsync()
     {
-        var start = _settings.StartOnLaunch
-            ? "Launch"
-            : _settings.StartOnVideo
-                ? "Video"
-                : _settings.StartOnHome
-                    ? "Home"
-                    : _settings.RememberLastPage
-                        ? _settings.LastPage
-                        : "Home";
+        var start = "Home";
+        if (_settings.StartOnAnime)
+        {
+            // 1.0.50：启动时直接进入首页的「追番/影视」板块（首页页签默认选中「追剧/影视」）。
+            foreach (var option in HomeTabs) option.IsSelected = option.Key == "Anime";
+            start = "Home";
+        }
+        else if (_settings.StartOnLaunch) start = "Launch";
+        else if (_settings.StartOnVideo) start = "Video";
+        else if (_settings.StartOnHome) start = "Home";
+        else if (_settings.RememberLastPage) start = _settings.LastPage;
         if (Navigation.Concat(FooterNavigation).All(i => i.Key != start)) start = "Home";
         // Navigate 内部已经触发一次 EnsureLoadedAsync(key)，这里等同一个加载任务并再兜底一次，
         // 避免首页的推荐流在冷启动时被并发拉两遍。
@@ -755,8 +765,8 @@ public sealed partial class ShellViewModel : ObservableObject
         IsBrowserOpen = true;
     }
 
-    /// <summary>启动页相关内容直接交给软件内浏览器，避免米游社阅读器对活动页/特殊链接打开失败。</summary>
-    public void OpenWeb(string? url)
+    /// <summary>1.0.50：mobileLayout=true 时以手机视口宽度居中渲染（如米游社积分兑换页）。</summary>
+    public void OpenWeb(string? url, bool mobileLayout = false)
     {
         if (string.IsNullOrWhiteSpace(url)) return;
         if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
@@ -766,7 +776,7 @@ public sealed partial class ShellViewModel : ObservableObject
         CloseBrowser();
         WebHubPage?.PauseMedia();
         _launchView?.SetWebHidden(true);
-        BrowserView = new Views.BrowserView(url, CloseBrowser);
+        BrowserView = new Views.BrowserView(url, CloseBrowser, mobileLayout: mobileLayout);
         IsBrowserOpen = true;
     }
 

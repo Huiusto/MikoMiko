@@ -9,18 +9,38 @@ namespace MikoMiko.Views;
 /// <summary>软件内网页浏览器：帖内外部链接在这里打开，不弹出系统浏览器。</summary>
 public partial class BrowserView : UserControl
 {
+    private const string DesktopUserAgent =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+
+    private const string MobileUserAgent =
+        "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
+
+    /// <summary>移动端页面居中列宽度（接近主流手机 375–430 逻辑宽度的放大上限）。</summary>
+    private const double MobileFrameWidth = 460;
+
     private readonly string _url;
     private readonly bool _isUploadPage;
     private readonly bool _isPlayer;
+    private readonly bool _mobileLayout;
     private bool _initialized;
 
-    public BrowserView(string url, Action? closeRequested = null, bool immersivePlayer = false)
+    public BrowserView(string url, Action? closeRequested = null, bool immersivePlayer = false, bool mobileLayout = false)
     {
         InitializeComponent();
         _url = url;
         _isUploadPage = url.Contains("newArticle", StringComparison.OrdinalIgnoreCase);
         _isPlayer = immersivePlayer;
+        // 1.0.50：积分兑换等米游社移动端页面按手机视口宽度渲染，并在窗口内居中适配。
+        _mobileLayout = mobileLayout || url.Contains("community-shop", StringComparison.OrdinalIgnoreCase);
         CloseRequested = closeRequested;
+        if (_mobileLayout)
+        {
+            WebFrame.Width = MobileFrameWidth;
+            WebFrame.HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
+            WebFrame.VerticalAlignment = System.Windows.VerticalAlignment.Stretch;
+            WebFrame.Margin = new Thickness(0, 12, 0, 12);
+            WebFrame.BorderThickness = new Thickness(1);
+        }
     }
 
     public Action? CloseRequested { get; set; }
@@ -35,12 +55,24 @@ public partial class BrowserView : UserControl
             Directory.CreateDirectory(dataDir);
             var environment = await CoreWebView2Environment.CreateAsync(null, dataDir);
             await Web.EnsureCoreWebView2Async(environment);
+            // 1.0.50：移动端页面跟随软件当前浅色 / 深色主题，页面自带 prefers-color-scheme 深色样式。
+            if (_mobileLayout)
+            {
+                try
+                {
+                    Web.CoreWebView2.Profile.PreferredColorScheme = ThemeService.IsDark
+                        ? CoreWebView2PreferredColorScheme.Dark
+                        : CoreWebView2PreferredColorScheme.Light;
+                }
+                catch
+                {
+                    // 旧版运行时没有 PreferredColorScheme 时退回网页默认配色。
+                }
+            }
             // 默认 WebView2 UA 会被米游社等站点识别为嵌入式浏览器并返回空页/验证页。
             try
             {
-                Web.CoreWebView2.Settings.UserAgent =
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-                    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+                Web.CoreWebView2.Settings.UserAgent = _mobileLayout ? MobileUserAgent : DesktopUserAgent;
             }
             catch
             {
@@ -53,6 +85,10 @@ public partial class BrowserView : UserControl
                 if (_isPlayer)
                 {
                     try { await Web.CoreWebView2.ExecuteScriptAsync(PlayerHelperScript); } catch { }
+                }
+                if (_mobileLayout)
+                {
+                    try { await Web.CoreWebView2.ExecuteScriptAsync(MobileWebScript); } catch { }
                 }
             };
             Web.CoreWebView2.NewWindowRequested += (_, args) =>
@@ -147,6 +183,32 @@ public partial class BrowserView : UserControl
             // Cookie 注入失败不阻断浏览；用户仍可用右上角头像登录。
         }
     }
+
+    /// <summary>
+    /// 1.0.50：积分兑换等移动端页面在居中列内的排版优化——去掉横向溢出与多余留白、
+    /// 收窄滚动条、图片自适应列宽，深色 / 浅色沿用页面自身的 prefers-color-scheme 主题。
+    /// </summary>
+    private const string MobileWebScript = """
+        (() => {
+          const css = `
+            html, body { overflow-x: hidden !important; max-width: 100% !important; }
+            #root, #app { width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; }
+            body { -webkit-font-smoothing: antialiased; }
+            ::-webkit-scrollbar { width: 3px; height: 3px; }
+            ::-webkit-scrollbar-thumb { background: rgba(78,164,221,.45); border-radius: 3px; }
+            ::-webkit-scrollbar-track { background: transparent; }
+            img, video, canvas { max-width: 100% !important; }
+            * { -webkit-tap-highlight-color: transparent; }
+          `;
+          const apply = () => {
+            let el = document.getElementById('miko-mobile-css');
+            if (!el) { el = document.createElement('style'); el.id = 'miko-mobile-css'; document.head.appendChild(el); }
+            if (el.textContent !== css) el.textContent = css;
+          };
+          window.__mikoMobileWeb = apply;
+          apply();
+        })();
+        """;
 
     /// <summary>
     /// 站内播放辅助：关闭常见的浮层广告与下载提示，保证视频区域可获得焦点；

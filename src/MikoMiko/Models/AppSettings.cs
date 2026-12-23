@@ -16,6 +16,7 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _autoStart;
     [ObservableProperty] private bool _startOnHome;
     [ObservableProperty] private bool _startOnVideo;
+    [ObservableProperty] private bool _startOnAnime;
     [ObservableProperty] private bool _startOnLaunch = true;
     [ObservableProperty] private bool _launchDefaultApplied;
     [ObservableProperty] private bool _autoNextVideo = true;
@@ -33,13 +34,14 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _showGameText = true;
     [ObservableProperty] private string _closeAction = "Tray";    // Tray / Exit / Ask
 
-    /// <summary>启动首页、视频页与启动页三选一：勾选其一时自动取消另外两个。</summary>
+    /// <summary>启动页 / 首页 / 视频页 / 首页追番·影视板块四选一：勾选其一时自动取消另外三个。</summary>
     partial void OnStartOnHomeChanged(bool value)
     {
         if (value)
         {
             StartOnVideo = false;
             StartOnLaunch = false;
+            StartOnAnime = false;
         }
     }
 
@@ -49,6 +51,7 @@ public sealed partial class AppSettings : ObservableObject
         {
             StartOnHome = false;
             StartOnLaunch = false;
+            StartOnAnime = false;
         }
     }
 
@@ -58,6 +61,18 @@ public sealed partial class AppSettings : ObservableObject
         {
             StartOnHome = false;
             StartOnVideo = false;
+            StartOnAnime = false;
+        }
+    }
+
+    /// <summary>1.0.50：启动时默认进入首页的「追番/影视」板块。</summary>
+    partial void OnStartOnAnimeChanged(bool value)
+    {
+        if (value)
+        {
+            StartOnHome = false;
+            StartOnVideo = false;
+            StartOnLaunch = false;
         }
     }
 
