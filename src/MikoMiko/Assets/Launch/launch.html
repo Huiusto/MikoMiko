@@ -707,7 +707,7 @@
         <span class="feed-kicker" id="feedKicker">活动</span>
         <div class="feed-title" id="feedTitle">官方相关内容</div>
         <div class="feed-sub" id="feedSub">与官方启动器同步的活动、公告与资讯</div>
-        <span class="feed-more" id="feedMore">查看详情 · 软件内打开 ↗</span>
+        <span class="feed-more" id="feedMore">查看详情 ›</span>
       </div>
       <div class="feed-nav">
         <button id="feedPrev" aria-label="上一张" title="上一张">‹</button>
@@ -721,7 +721,7 @@
       <span class="title">预约游戏</span>
       <div class="card" data-game="nodusfall" data-url="https://nodusfall.mihoyo.com/home"><b>源初之结</b><span>未上线 · 预约</span></div>
       <div class="card" data-game="yinyuan" data-url="https://yyjl.mihoyo.com"><b>因缘精灵</b><span>未上线 · 预约</span></div>
-      <div class="card" data-game="varsapura" data-url="https://varsapura.city/"><b>Varsapura</b><span>未上线 · 介绍</span></div>
+      <div class="card" data-game="varsapura" data-url="https://varsapura.city/"><b>雨之城</b><span>未上线 · 介绍</span></div>
     </div>
     <div class="actions">
       <div class="main-row">
@@ -1579,7 +1579,8 @@
     $('feedSub').textContent = item.date
       ? `${item.date} · 官方${feedLabels[item.kind] || label}`
       : `官方${feedLabels[item.kind] || label}`;
-    $('feedMore').textContent = '查看详情 · 软件内打开 ↗';
+    // 1.0.80：不再标注「软件内打开」，点击后用软件内帖子阅读器展示
+    $('feedMore').textContent = '查看详情 ›';
 
     if (item.cover) {
       cover.classList.remove('noimg');

@@ -16,6 +16,10 @@ public partial class AnimeDownloadDialog : Window
 {
     private readonly ObservableCollection<AnimeDownloadTask> _tasks = new();
     private readonly string _showTitle;
+    private readonly CancellationTokenSource _sizeCts = new();
+
+    /// <summary>每集大小探测回调（由播放页传入下载服务的 ProbeSizesAsync）。</summary>
+    public Func<IReadOnlyList<AnimeDownloadTask>, CancellationToken, Task>? SizeProbe { get; set; }
 
     /// <summary>弹窗确认后勾选的下载任务。</summary>
     public IReadOnlyList<AnimeDownloadTask> SelectedTasks => _tasks.Where(t => t.IsSelected).ToList();
@@ -29,6 +33,22 @@ public partial class AnimeDownloadDialog : Window
         EpisodeList.ItemsSource = _tasks;
         UpdateCount();
         UpdateDownloadLocationText();
+        Loaded += OnLoaded;
+        Closed += (_, _) => _sizeCts.Cancel();
+    }
+
+    /// <summary>弹窗显示后异步探测各集大小，逐条刷新为 MB 文案；探测失败保持「大小未知」。</summary>
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        if (SizeProbe is null) return;
+        try
+        {
+            await SizeProbe(_tasks.ToList(), _sizeCts.Token);
+        }
+        catch
+        {
+            // 探测失败不影响下载
+        }
     }
 
     private void UpdateDownloadLocationText()

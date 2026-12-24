@@ -601,7 +601,7 @@ public partial class App : Application
                 {
                     // 禁用输入失败不影响截图。
                 }
-                var navPage = page is "AnimePlayer" or "AnimeDialog" or "SettingsUninstall" ? "Settings"
+                var navPage = page is "AnimePlayer" or "AnimeDialog" or "AnimeDlDialog" or "AnimeDlRun" or "SettingsUninstall" ? "Settings"
                     : page is "Reader" or "ReaderComments" or "Search" or "Posts" or "UserProfile" or "UserGame" ? "Home"
                     : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" ? "Anime"
                     : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? "Video"
@@ -612,7 +612,7 @@ public partial class App : Application
                     : page == "MineAccount" ? "Mine"
                     : page is "Upload" or "UploadType" or "UploadArticle" ? "Home"
                     : page == "UploadLaunch" ? "Launch"
-                    : page is "Reservation" or "Mhyy" ? "Launch"
+                    : page is "Reservation" or "Mhyy" or "LaunchFeed" or "LaunchFeedNext" or "LaunchFeedWrap" ? "Launch"
                     : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? "Daily"
                     : page;
                 Shell.Navigate(navPage, pushHistory: false);
@@ -638,6 +638,83 @@ public partial class App : Application
                         Log(path, "mhyy-open");
                     };
                     openDelay.Start();
+                }
+
+                if (page is "LaunchFeed" or "LaunchFeedNext" or "LaunchFeedWrap")
+                {
+                    // 1.0.80 取证：启动页「相关内容」→ 软件内阅读器（帖子阅读器样式）+ 循环「下一条」。
+                    // 参数：--shot LaunchFeed <png> [url]   不给 url 时用当前游戏相关内容的第一条。
+                    var explicitUrl = args.Length >= 4 ? args[3] : string.Empty;
+                    var feedDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(11) };
+                    feedDelay.Tick += (_, _) =>
+                    {
+                        feedDelay.Stop();
+                        var posts = Shell.LaunchFeedPosts;
+                        Log(path, "launch-feed-count=" + posts.Count);
+                        foreach (var post in posts.Take(12))
+                            Log(path, $"launch-feed-item kind={post.Kind} title={post.Title} url={post.Url}");
+                        // LaunchFeedWrap：从最后一条（资讯）点「下一条」，验证能回到开头的活动。
+                        var wrap = page == "LaunchFeedWrap";
+                        var target = !string.IsNullOrWhiteSpace(explicitUrl)
+                            ? explicitUrl
+                            : wrap
+                                ? posts.Select(p => p.Url).LastOrDefault() ?? string.Empty
+                                : posts.Select(p => p.Url).FirstOrDefault() ?? string.Empty;
+                        if (string.IsNullOrWhiteSpace(target))
+                        {
+                            Log(path, "launch-feed-empty");
+                            return;
+                        }
+                        Shell.OpenLaunchFeed(target);
+                        Log(path, "launch-feed-open=" + target);
+
+                        var readerTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+                        readerTimer.Tick += (_, _) =>
+                        {
+                            readerTimer.Stop();
+                            LogReader("first");
+                            if (page == "LaunchFeed")
+                            {
+                                SaveShot(path, "launch-feed");
+                                return;
+                            }
+
+                            // 连点两次「下一条」，验证 活动 → 公告 → 资讯 → 回到活动 的循环。
+                            StepNext(1, wrap ? 1 : 2);
+                        };
+
+                        // 逐步点「下一条」，每步等正文加载完再记录并继续。
+                        void StepNext(int step, int max)
+                        {
+                            if (step > max)
+                            {
+                                SaveShot(path, wrap ? "launch-feed-wrap" : "launch-feed-next");
+                                return;
+                            }
+
+                            Shell.CurrentReader?.NextFeedCommand.Execute(null);
+                            Log(path, $"launch-feed-next{step}-click title={Shell.CurrentReader?.Title}");
+                            var wait = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+                            wait.Tick += (_, _) =>
+                            {
+                                wait.Stop();
+                                LogReader($"next{step}");
+                                StepNext(step + 1, max);
+                            };
+                            wait.Start();
+                        }
+
+                        void LogReader(string tag)
+                        {
+                            var reader = Shell.CurrentReader;
+                            Log(path, $"launch-feed-{tag} title={reader?.Title} web={reader?.IsWebArticle} " +
+                                      $"next={reader?.HasNextFeed} hint={reader?.NextFeedHint} " +
+                                      $"blocks={reader?.Blocks.Count} images={reader?.Images.Count}");
+                        }
+
+                        readerTimer.Start();
+                    };
+                    feedDelay.Start();
                 }
                 if (page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose")
                 {
@@ -792,6 +869,78 @@ public partial class App : Application
                     };
                     openDelay.Start();
                 }
+                if (page == "AnimeDlDialog")
+                {
+                    // 1.0.80 取证：选集下载弹窗——原始集名（正片 / PV / 第03话 / 第4集）+ 每集大小（MB）。
+                    // 参数：--shot AnimeDlDialog <png> <本机流地址，如 http://127.0.0.1:8899>
+                    var baseUrl = args.Length >= 4 ? args[3] : "http://127.0.0.1:8899";
+                    var openDl = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                    openDl.Tick += (_, _) =>
+                    {
+                        openDl.Stop();
+                        Shell.OpenAnimePlayerForDownloadTest(baseUrl);
+                        Log(path, "anime-dl-player-open=" + baseUrl);
+                        var dlg = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.4) };
+                        dlg.Tick += (_, _) =>
+                        {
+                            dlg.Stop();
+                            Shell.AnimePlayerView?.DebugOpenDownloadDialog();
+                            Log(path, "anime-dl-dialog-open");
+                        };
+                        dlg.Start();
+                    };
+                    openDl.Start();
+                }
+
+                if (page == "AnimeDlRun")
+                {
+                    // 1.0.80 取证：真实下载 4 集（含「正片」），轮询到全部结束，记录集名 / 状态 / 大小 / 落盘文件。
+                    var baseUrl = args.Length >= 4 ? args[3] : "http://127.0.0.1:8899";
+                    var runOpen = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                    runOpen.Tick += (_, _) =>
+                    {
+                        runOpen.Stop();
+                        Shell.OpenAnimePlayerForDownloadTest(baseUrl);
+                        Log(path, "anime-dlr-player-open=" + baseUrl);
+                        var startTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.2) };
+                        startTimer.Tick += (_, _) =>
+                        {
+                            startTimer.Stop();
+                            var tasks = Shell.AnimePlayerView?.DebugStartDownload(4) ?? new List<Services.AnimeDownloadTask>();
+                            Log(path, "anime-dlr-start labels=" + string.Join(" / ", tasks.Select(t => t.EpisodeLabel)));
+                            var ticks = 0;
+                            var poll = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+                            poll.Tick += (_, _) =>
+                            {
+                                ticks++;
+                                var view = Shell.AnimePlayerView;
+                                if (view is null) { poll.Stop(); return; }
+                                if (!view.DebugAllDownloadsFinished() && ticks < 150) return;
+                                poll.Stop();
+                                Log(path, "anime-dlr-status " + view.DebugDescribeDownloads());
+                                try
+                                {
+                                    var root = Services.AnimeDownloadService.ResolveRootDirectory();
+                                    Log(path, "anime-dlr-root=" + root);
+                                    foreach (var dir in Directory.Exists(root) ? Directory.GetDirectories(root) : Array.Empty<string>())
+                                    {
+                                        foreach (var file in Directory.GetFiles(dir))
+                                            Log(path, "file=" + System.IO.Path.GetFileName(file) + " bytes=" + new FileInfo(file).Length);
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    Log(path, "anime-dlr-list-error=" + ex.Message);
+                                }
+                                SaveShot(path, "anime-dlr");
+                            };
+                            poll.Start();
+                        };
+                        startTimer.Start();
+                    };
+                    runOpen.Start();
+                }
+
                 if (page == "SettingsUninstall")
                 {
                     // 卸载确认弹窗取证：只打开确认弹窗，不点「卸载」不会真的卸载。
@@ -966,7 +1115,7 @@ public partial class App : Application
                     FindChild<Views.GachaView>(MainWindow!)?.DebugOpenSettings();
                     MainWindow!.UpdateLayout();
                 }
-                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" ? 8 : page is "Reservation" or "Mhyy" ? 10 : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? 8 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
+                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" or "AnimeDlDialog" ? 8 : page == "AnimeDlRun" ? 300 : page is "LaunchFeed" or "LaunchFeedNext" or "LaunchFeedWrap" ? 180 : page is "Reservation" or "Mhyy" ? 10 : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? 8 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
                 delayed.Tick += (_, _) =>
                 {
                     delayed.Stop();
@@ -1028,6 +1177,8 @@ public partial class App : Application
                     settle.Tick += (_, _) =>
                     {
                         settle.Stop();
+                        // 1.0.80：启动页「相关内容」取证由自己的定时器控制截屏与退出。
+                        if (page is "LaunchFeed" or "LaunchFeedNext" or "LaunchFeedWrap") return;
                         Shell.AnimePage?.ResetScroll();
                         if (page == "ReaderComments") Shell.ReaderView?.ScrollToComments();
                         MainWindow!.UpdateLayout();
@@ -1041,6 +1192,17 @@ public partial class App : Application
                             // 1.0.60：滚动 / 点外关闭取证——真实鼠标动作完成后读 scrollTop 再截屏。
                             RunShopSequence(path, page);
                             return;
+                        }
+                        if (page == "AnimeDlDialog")
+                        {
+                            // 1.0.80：选集下载弹窗是独立窗口，单独按弹窗窗口截图（先置顶）。
+                            var dlg = Shell.AnimePlayerView?.DebugDownloadDialog;
+                            if (dlg is { IsVisible: true })
+                            {
+                                SaveShotOfWindow(dlg, path, "saved");
+                                return;
+                            }
+                            Log(path, "anime-dl-dialog-missing");
                         }
                         if (page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" or "AnimePlayer" or "AnimeDialog" or "SettingsUninstall" or "Reservation" or "Mhyy" or "Shop")
                             CaptureWindowFromScreen(path);
@@ -1165,6 +1327,37 @@ public partial class App : Application
     {
         MainWindow!.UpdateLayout();
         CaptureWindowFromScreen(path);
+        Log(path, tag);
+        Shutdown();
+        Environment.Exit(0);
+    }
+
+    /// <summary>1.0.80 取证：按指定窗口（如选集下载弹窗）截屏并退出——先置顶，避免被主窗口盖住。</summary>
+    private void SaveShotOfWindow(Window target, string path, string tag)
+    {
+        try
+        {
+            target.UpdateLayout();
+            target.Topmost = true;
+            target.Activate();
+            target.UpdateLayout();
+            var handle = new System.Windows.Interop.WindowInteropHelper(target).Handle;
+            if (!NativeMethods.GetWindowRect(handle, out var rect)) return;
+            var width = rect.Right - rect.Left;
+            var height = rect.Bottom - rect.Top;
+            if (width > 0 && height > 0)
+            {
+                using var bitmap = new System.Drawing.Bitmap(width, height);
+                using var graphics = System.Drawing.Graphics.FromImage(bitmap);
+                graphics.CopyFromScreen(rect.Left, rect.Top, 0, 0, bitmap.Size);
+                bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                Log(path, $"captured-window {width}x{height} at {rect.Left},{rect.Top}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log(path, "capture-window-error " + ex.Message);
+        }
         Log(path, tag);
         Shutdown();
         Environment.Exit(0);

@@ -400,7 +400,12 @@
                                         <DataTemplate>
                                             <StackPanel Margin="0,0,0,10">
                                                 <Grid>
-                                                    <TextBlock Text="{Binding EpisodeLabel}" FontSize="11" Foreground="#33495C" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding EpisodeLabel}" FontSize="11" Foreground="#33495C" />
+                                                        <TextBlock Text="·" FontSize="11" Foreground="#9FB4C6" Margin="5,0" />
+                                                        <TextBlock Text="{Binding SizeText}" FontSize="10" Foreground="#5E93B5"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
                                                     <Button Content="取消" HorizontalAlignment="Right" Height="22" Padding="8,0"
                                                             Background="Transparent" BorderThickness="0" Foreground="#7E99AC"
                                                             FontSize="10" Cursor="Hand" Click="CancelDownload_Click" Tag="{Binding}" />

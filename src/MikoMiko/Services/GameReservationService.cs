@@ -1,4 +1,4 @@
-﻿using System.Net.Http;
+using System.Net.Http;
 using System.Text.Json;
 
 namespace MikoMiko.Services;
@@ -36,7 +36,8 @@ public static class GameReservationService
         ["planet"] = ("ERYDdvf0w8", "星布谷地", "https://planet.mihoyo.com"),
         ["yinyuan"] = ("m8TGERqknS", "崩坏：因缘精灵", "https://yyjl.mihoyo.com"),
         ["nodusfall"] = ("", "源初之结", "https://nodusfall.mihoyo.com/home"),
-        ["varsapura"] = ("", "Varsapura", "https://varsapura.city/"),
+        // 1.0.80：启动页与预约页统一显示中文名「雨之城」（英文代号 Varsapura 只在 logo 内保留）。
+        ["varsapura"] = ("", "雨之城", "https://varsapura.city/"),
     };
 
     public static bool Supports(string key) => Games.ContainsKey(key);
@@ -68,7 +69,7 @@ public static class GameReservationService
         {
             var url = $"{ApiRoot}/getGameReservationContent?launcher_id={LauncherId}&language=zh-cn&game_id={info.GameId}";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.UserAgent.ParseAdd("MikoMiko/1.0.60 HoYoPlay/1.0");
+            request.Headers.UserAgent.ParseAdd("MikoMiko/1.0.80 HoYoPlay/1.0");
             using var response = await Http.SendAsync(request).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             await using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
@@ -160,8 +161,8 @@ public static class GameReservationService
         return new Content(
             "varsapura",
             name,
-            baseUrl + "logo.png",
-            "《Varsapura》是米哈游 HoYoverse 用虚幻引擎 5 打造的一款新怪谈风格都市开放世界动作 RPG，玩家扮演「空心人」加入「阴影控制局」，在雨城现实中对抗超自然沼泽化灾厄，可能登陆 PC、主机和移动端多平台。",
+            baseUrl + "logo-yuchengzhi.png",
+            "《雨之城》（VARSAPURA）是米哈游 HoYoverse 用虚幻引擎 5 打造的一款新怪谈风格都市开放世界动作 RPG，玩家扮演「空心人」加入「阴影控制局」，在雨城现实中对抗超自然沼泽化灾厄，可能登陆 PC、主机和移动端多平台。",
             new[] { "新怪谈", "都市开放世界", "动作 RPG", "虚幻引擎 5" },
             medias,
             officialUrl,

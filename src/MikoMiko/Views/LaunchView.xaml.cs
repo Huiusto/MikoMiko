@@ -119,6 +119,13 @@ public partial class LaunchView : UserControl
     /// <summary>预约卡片：参数为游戏键（planet / yinyuan 等）和官网兜底链接。</summary>
     public event Action<string, string?>? ReservationRequested;
 
+    /// <summary>1.0.80：启动页「相关内容」点击 → 交给 Shell 用软件内阅读器打开，可在阅读器里循环看下一条。</summary>
+    public event Action<string>? FeedOpenRequested;
+
+    /// <summary>1.0.80：当前选中游戏「相关内容」的原始条目（活动 / 公告 / 资讯），供阅读器拼循环顺序。</summary>
+    public IReadOnlyList<GameContentService.Post> CurrentFeedPosts =>
+        _feedCache.TryGetValue(_selectedKey, out var content) ? content.Posts : Array.Empty<GameContentService.Post>();
+
     private static readonly Dictionary<string, string> UninstallBiz = new()
     {
         ["genshin"] = "hk4e_cn",
@@ -1247,7 +1254,10 @@ public partial class LaunchView : UserControl
                 case "openFeed":
                 {
                     var url = ReadString(e.WebMessageAsJson, "url");
-                    if (!string.IsNullOrWhiteSpace(url)) OpenUrlRequested?.Invoke(url);
+                    if (string.IsNullOrWhiteSpace(url)) break;
+                    // 1.0.80：相关内容在软件内阅读器打开（帖子阅读器样式），不再直接丢给网页视图。
+                    if (FeedOpenRequested is { } handler) handler(url);
+                    else OpenUrlRequested?.Invoke(url);
                     break;
                 }
 

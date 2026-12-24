@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 
@@ -63,7 +63,7 @@ public static class GameUpdateService
         {
             using var req = new HttpRequestMessage(HttpMethod.Get,
                 $"{PackageApi}?launcher_id={LauncherId}&language=zh-cn");
-            req.Headers.TryAddWithoutValidation("User-Agent", "MikoMiko/1.0.60");
+            req.Headers.TryAddWithoutValidation("User-Agent", "MikoMiko/1.0.80");
             using var resp = await Http.SendAsync(req).ConfigureAwait(false);
             if (!resp.IsSuccessStatusCode) return _versions;
             using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));

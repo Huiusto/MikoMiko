@@ -112,6 +112,11 @@
                            VerticalAlignment="Center" Margin="14,0,0,0" />
 
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- 1.0.80：启动页「相关内容」可循环看下一条（活动 → 公告 → 资讯 → 回到活动） -->
+                    <Button Content="下一条 ›" Style="{StaticResource LinkButton}" Height="30" Padding="10,0"
+                            Margin="0,0,8,0" Command="{Binding NextFeedCommand}"
+                            ToolTip="{Binding NextFeedHint}" VerticalAlignment="Center"
+                            Visibility="{Binding HasNextFeed, Converter={StaticResource BoolToVis}}" />
                     <TextBlock Text="{Binding CopyLinkHint}" VerticalAlignment="Center" Margin="0,0,8,0"
                                FontSize="11.5" Foreground="{DynamicResource Brush.Accent}"
                                Visibility="{Binding CopyLinkHint, Converter={StaticResource NotEmptyToVis}}" />
@@ -133,7 +138,7 @@
             <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="24,20,16,34">
 
                 <!-- 作者：头像 / 昵称可点击进入用户主页，右侧关注同步官方 -->
-                <Grid>
+                <Grid Visibility="{Binding HasAuthor, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -160,7 +165,8 @@
                     </Button>
                     <Button Grid.Column="2" Content="{Binding FollowText}" Style="{StaticResource AccentButton}"
                             Height="30" Padding="16,0" VerticalAlignment="Center" FontSize="11.5"
-                            Command="{Binding FollowAuthorCommand}" />
+                            Command="{Binding FollowAuthorCommand}"
+                            Visibility="{Binding CanFollowAuthor, Converter={StaticResource BoolToVis}}" />
                 </Grid>
 
                 <controls:SelectableText Text="{Binding Title}" FontSize="21" FontWeight="SemiBold"
@@ -372,7 +378,8 @@
                 <!-- 图片已按正文顺序混排在上方 blocks 中 -->
 
                 <!-- 操作栏 -->
-                <Border Background="{DynamicResource Brush.Surface}" CornerRadius="12" Padding="18,12" Margin="0,10,0,0">
+                <Border Background="{DynamicResource Brush.Surface}" CornerRadius="12" Padding="18,12" Margin="0,10,0,0"
+                        Visibility="{Binding IsCommunityVisible, Converter={StaticResource BoolToVis}}">
                     <Grid>
                         <StackPanel Orientation="Horizontal">
                             <Button Style="{StaticResource SoftButton}" Command="{Binding LikeCommand}">
@@ -428,7 +435,8 @@
                 </Border>
 
                 <!-- 评论 -->
-                <Grid x:Name="CommentSection" Margin="2,26,0,10">
+                <Grid x:Name="CommentSection" Margin="2,26,0,10"
+                      Visibility="{Binding IsCommunityVisible, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding [Post.Comments], Source={x:Static loc:Loc.Instance}}"
                                    FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -449,10 +457,11 @@
 
                 <TextBlock Text="{Binding [Post.NoComments], Source={x:Static loc:Loc.Instance}}"
                            FontSize="12.5" Foreground="{DynamicResource Brush.TextTertiary}" Margin="2,0,0,10"
-                           Visibility="{Binding HasComments, Converter={StaticResource InverseBoolToVis}}" />
+                           Visibility="{Binding ShowEmptyCommentsHint, Converter={StaticResource BoolToVis}}" />
 
                 <!-- 评论输入：更矮更圆润的单行/多行输入框 -->
-                <Border x:Name="CommentComposer" Background="{DynamicResource Brush.Surface}" CornerRadius="18" Padding="10,9" Margin="0,4,0,12">
+                <Border x:Name="CommentComposer" Background="{DynamicResource Brush.Surface}" CornerRadius="18" Padding="10,9" Margin="0,4,0,12"
+                        Visibility="{Binding IsCommunityVisible, Converter={StaticResource BoolToVis}}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -483,7 +492,8 @@
                     </Grid>
                 </Border>
 
-                <ItemsControl ItemsSource="{Binding Comments}">
+                <ItemsControl ItemsSource="{Binding Comments}"
+                              Visibility="{Binding IsCommunityVisible, Converter={StaticResource BoolToVis}}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Background="{DynamicResource Brush.Surface}" CornerRadius="10"
@@ -818,7 +828,8 @@
                     </ControlTemplate>
                 </Button.Template>
             </Button>
-            <Button Width="44" Height="44" Margin="0,10,0,0" Cursor="Hand" Click="GoComments_Click" ToolTip="直达评论区">
+            <Button Width="44" Height="44" Margin="0,10,0,0" Cursor="Hand" Click="GoComments_Click" ToolTip="直达评论区"
+                    Visibility="{Binding IsCommunityVisible, Converter={StaticResource BoolToVis}}">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
                         <Border x:Name="Bd" CornerRadius="22" Background="#F2FFFFFF"

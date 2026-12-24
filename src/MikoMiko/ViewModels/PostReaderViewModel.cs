@@ -40,6 +40,49 @@ public sealed partial class PostReaderViewModel : ObservableObject
 
     public FeedItem Item { get; }
 
+    /// <summary>1.0.80：启动页「相关内容」也用这套阅读器样式渲染官方网页正文（标题 + 正文 + 图片）。</summary>
+    public bool IsWebArticle { get; private set; }
+
+    /// <summary>网页正文没有账号互动数据，隐藏点赞 / 收藏 / 评论等社区区块。</summary>
+    public bool IsCommunityVisible => !IsWebArticle;
+
+    /// <summary>「还没有评论」空态：仅社区帖子且确实没有评论时显示。</summary>
+    public bool ShowEmptyCommentsHint => IsCommunityVisible && !HasComments;
+
+    partial void OnHasCommentsChanged(bool value) => OnPropertyChanged(nameof(ShowEmptyCommentsHint));
+
+    /// <summary>网页正文隐藏作者行（官方网页没有可靠的作者信息）。</summary>
+    public bool HasAuthor => !IsWebArticle && !string.IsNullOrWhiteSpace(Author);
+
+    public bool CanFollowAuthor => !IsWebArticle && !string.IsNullOrWhiteSpace(AuthorUid);
+
+    /// <summary>1.0.80：「相关内容」按 活动 → 公告 → 资讯 → 回到活动 循环，阅读器里可一键看下一条。</summary>
+    [ObservableProperty] private bool _hasNextFeed;
+    [ObservableProperty] private string _nextFeedHint = string.Empty;
+
+    public Action? NextFeedRequested { get; set; }
+
+    /// <summary>正文抽取失败时交回 Shell，降级为软件内网页视图。</summary>
+    public Action<string>? FallbackToWebView { get; set; }
+
+    [RelayCommand]
+    private void NextFeed() => NextFeedRequested?.Invoke();
+
+    /// <summary>切换成网页文章模式（在 LoadAsync 之前调用）。</summary>
+    public void EnableWebArticleMode()
+    {
+        IsWebArticle = true;
+        OnPropertyChanged(nameof(IsWebArticle));
+        OnPropertyChanged(nameof(IsCommunityVisible));
+        OnPropertyChanged(nameof(ShowEmptyCommentsHint));
+        OnPropertyChanged(nameof(HasAuthor));
+        OnPropertyChanged(nameof(CanFollowAuthor));
+    }
+
+    partial void OnAuthorChanged(string value) => OnPropertyChanged(nameof(HasAuthor));
+
+    partial void OnAuthorUidChanged(string value) => OnPropertyChanged(nameof(CanFollowAuthor));
+
     /// <summary>由 Shell 接手关闭（收起阅读器覆盖层）。</summary>
     public Action? CloseRequested { get; set; }
 
@@ -170,6 +213,19 @@ public sealed partial class PostReaderViewModel : ObservableObject
         IsLoading = true;
         try
         {
+            if (IsWebArticle)
+            {
+                var article = await WebArticleService.LoadAsync(WebUrl);
+                if (article is null)
+                {
+                    // 正文抽取不到（多为 JS 渲染的活动页）：降级到软件内网页视图。
+                    FallbackToWebView?.Invoke(WebUrl);
+                    return;
+                }
+                ApplyArticle(article);
+                return;
+            }
+
             if (!Item.PostId.StartsWith("demo", StringComparison.OrdinalIgnoreCase))
             {
                 var detail = await _content.Api.GetPostDetailAsync(Item.PostId);
@@ -263,6 +319,30 @@ public sealed partial class PostReaderViewModel : ObservableObject
     }
 
     private long FavoriteValue { get; set; }
+
+    /// <summary>把抽取到的网页正文塞进阅读器（与帖子正文同一套 Blocks 渲染）。</summary>
+    private void ApplyArticle(WebArticle article)
+    {
+        if (!string.IsNullOrWhiteSpace(article.Title)) Title = article.Title;
+        Body = article.Summary;
+        if (!string.IsNullOrWhiteSpace(article.Cover)) Cover = article.Cover;
+        if (!string.IsNullOrWhiteSpace(article.SiteName)) ForumName = article.SiteName;
+
+        Blocks.Clear();
+        if (!string.IsNullOrWhiteSpace(article.Summary))
+            Blocks.Add(new PostBlock { Kind = "text", Text = article.Summary });
+        foreach (var block in article.Blocks) Blocks.Add(block);
+
+        Images.Clear();
+        foreach (var image in article.Images) Images.Add(image);
+
+        var textLength = Blocks.Where(b => b.IsText).Sum(b => b.Text.Length);
+        IsLongBody = textLength > 600;
+        BodyMaxHeight = IsLongBody ? 460 : 20000;
+
+        OnPropertyChanged(nameof(HasImages));
+        OnPropertyChanged(nameof(HasBody));
+    }
 
     [RelayCommand]
     private async Task ReloadCommentsAsync() => await LoadCommentsAsync();

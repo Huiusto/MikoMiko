@@ -215,6 +215,9 @@ public partial class AnimePlayerView : UserControl
     public void DebugSetProvidersExpanded(bool expanded) => SetProvidersExpanded(expanded);
 
     /// <summary>开发期截图：像点击「下载」一样弹出「选集下载选择」弹窗（非模态 Show，不阻塞截图流程）。</summary>
+    /// <summary>1.0.80 取证：调试打开选集下载弹窗后保留引用，便于按弹窗窗口截图。</summary>
+    public AnimeDownloadDialog? DebugDownloadDialog { get; private set; }
+
     public void DebugOpenDownloadDialog()
     {
         try
@@ -227,20 +230,17 @@ public partial class AnimePlayerView : UserControl
 
             var showTitle = string.IsNullOrWhiteSpace(_playback.Title) ? "未命名" : _playback.Title;
             var showDir = _downloadService.ResolveShowDirectory(showTitle);
-            var tasks = new List<AnimeDownloadTask>();
-            for (var i = 0; i < episodes.Count; i++)
-            {
-                var ep = episodes[i];
-                var order = ep.Order > 0 ? ep.Order : i + 1;
-                var label = $"第{AnimeDownloadService.ChineseNumeral(order)}集";
-                tasks.Add(new AnimeDownloadTask(ep, source, _playback.CatalogItem, showTitle, order, label)
-                {
-                    TargetPath = Path.Combine(showDir, label + ".mp4"),
-                    IsSelected = true,
-                });
-            }
+            var tasks = AnimeDownloadService.CreateTasks(source, _playback.CatalogItem, showTitle, showDir);
             var dialog = new AnimeDownloadDialog(showTitle, tasks) { Owner = Window.GetWindow(this) };
+            dialog.SizeProbe = (list, ct) => _downloadService.ProbeSizesAsync(list, _playback, ct);
             dialog.Show();
+            DebugDownloadDialog = dialog;
+            try
+            {
+                System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "miko-anime-dl.log"),
+                    $"{DateTime.Now:HH:mm:ss} dialog-shown visible={dialog.IsVisible} left={dialog.Left:0} top={dialog.Top:0} w={dialog.ActualWidth:0} h={dialog.ActualHeight:0}{Environment.NewLine}");
+            }
+            catch { }
         }
         catch
         {
@@ -1038,30 +1038,29 @@ public partial class AnimePlayerView : UserControl
 
         var showTitle = string.IsNullOrWhiteSpace(_playback.Title) ? "未命名" : _playback.Title;
         var showDir = _downloadService.ResolveShowDirectory(showTitle);
-        var tasks = new List<AnimeDownloadTask>();
-        for (var i = 0; i < episodes.Count; i++)
-        {
-            var ep = episodes[i];
-            var order = ep.Order > 0 ? ep.Order : i + 1;
-            var label = $"第{AnimeDownloadService.ChineseNumeral(order)}集";
-            tasks.Add(new AnimeDownloadTask(ep, source, _playback.CatalogItem, showTitle, order, label)
-            {
-                TargetPath = Path.Combine(showDir, label + ".mp4"),
-                IsSelected = true,
-            });
-        }
+        // 1.0.80：集名保留站点原始标题（正片 / 第01话 / PV / 预告），没名字才用「第X集」。
+        var tasks = AnimeDownloadService.CreateTasks(source, _playback.CatalogItem, showTitle, showDir);
 
         var dialog = new AnimeDownloadDialog(showTitle, tasks) { Owner = Window.GetWindow(this) };
+        // 弹窗打开后异步探测每集大小（MB），拿不到显示「大小未知」，不阻塞勾选与下载。
+        dialog.SizeProbe = (list, ct) => _downloadService.ProbeSizesAsync(list, _playback, ct);
         if (dialog.ShowDialog() != true) return;
         // 弹窗里可能改过「下载位置」：确认后重新按最新下载目录解析剧集文件夹。
         showDir = _downloadService.ResolveShowDirectory(showTitle);
-        var selected = dialog.SelectedTasks;
+        BeginDownload(dialog.SelectedTasks, showTitle);
+    }
+
+    /// <summary>把选中的集数加入下载面板并开始下载（已存在集的覆盖 / 跳过询问也在这里）。</summary>
+    private void BeginDownload(IReadOnlyList<AnimeDownloadTask> selected, string showTitle, bool forceOverwrite = false)
+    {
+        if (selected.Count == 0) return;
+        var showDir = _downloadService.ResolveShowDirectory(showTitle);
 
         // 已存在的集数：询问覆盖 / 跳过；不完整的残留文件不视为已存在。
         var existingCount = selected.Count(t => Directory.EnumerateFiles(showDir, t.EpisodeLabel + ".*")
             .Any(f => !f.EndsWith(".part", StringComparison.OrdinalIgnoreCase) && new FileInfo(f).Length > 0));
-        var overwrite = false;
-        if (existingCount > 0)
+        var overwrite = forceOverwrite;
+        if (existingCount > 0 && !forceOverwrite)
         {
             var choice = DialogService.Ask("下载", $"已存在 {existingCount} 集的本地文件，是否覆盖重新下载？",
                 "覆盖", "跳过", "取消", MikoIcon.Question);
@@ -1121,7 +1120,43 @@ public partial class AnimePlayerView : UserControl
         var done = _downloadTasks.Count(t => t.Status == AnimeDownloadStatus.Completed);
         var failed = _downloadTasks.Count(t => t.Status == AnimeDownloadStatus.Failed);
         DownloadSummaryText.Text = active > 0 ? $"下载中 {active} 集" : $"完成 {done} · 失败 {failed}";
+
+        // 1.0.80 取证：把每一集的集名 / 状态 / 进度 / 大小 / 失败原因写进日志。
+        if (active == 0)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "miko-anime-dl.log"),
+                    $"{DateTime.Now:HH:mm:ss} {DebugDescribeDownloads()}{Environment.NewLine}");
+            }
+            catch { }
+        }
     }
+
+    /// <summary>1.0.80 取证：当前线路前 count 集直接开始下载（不弹窗、强制覆盖），返回任务列表。</summary>
+    public List<AnimeDownloadTask> DebugStartDownload(int count)
+    {
+        var sources = _playback.Details?.Sources;
+        if (sources is null || sources.Count == 0) return new List<AnimeDownloadTask>();
+        var source = _playback.SelectedSource ?? sources[0];
+        var showTitle = string.IsNullOrWhiteSpace(_playback.Title) ? "未命名" : _playback.Title;
+        var showDir = _downloadService.ResolveShowDirectory(showTitle);
+        var tasks = AnimeDownloadService.CreateTasks(source, _playback.CatalogItem, showTitle, showDir);
+        var selected = tasks.Take(Math.Max(1, count)).ToList();
+        BeginDownload(selected, showTitle, forceOverwrite: true);
+        return selected;
+    }
+
+    /// <summary>1.0.80 取证：拼一行下载状态（集名=状态:进度:大小:失败原因）。</summary>
+    public string DebugDescribeDownloads()
+        => string.Join(" | ", _downloadTasks.Select(t =>
+            $"{t.EpisodeLabel}={t.Status}:{t.Progress:0}%:{t.SizeText}" + (string.IsNullOrEmpty(t.Error) ? "" : $"({t.Error})")));
+
+    /// <summary>1.0.80 取证：是否所有任务都已结束。</summary>
+    public bool DebugAllDownloadsFinished()
+        => _downloadTasks.Count > 0 && _downloadTasks.All(t =>
+            t.Status is AnimeDownloadStatus.Completed or AnimeDownloadStatus.Failed
+                or AnimeDownloadStatus.Skipped or AnimeDownloadStatus.Cancelled);
 
     private void Close_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke();
 

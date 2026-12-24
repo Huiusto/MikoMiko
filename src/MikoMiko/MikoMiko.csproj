@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -10,9 +10,9 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
-    <Version>1.0.60</Version>
-    <AssemblyVersion>1.0.60.0</AssemblyVersion>
-    <FileVersion>1.0.60.0</FileVersion>
+    <Version>1.0.80</Version>
+    <AssemblyVersion>1.0.80.0</AssemblyVersion>
+    <FileVersion>1.0.80.0</FileVersion>
     <Product>MikoMiko</Product>
     <AssemblyTitle>MikoMiko</AssemblyTitle>
     <Company>Huiusto</Company>

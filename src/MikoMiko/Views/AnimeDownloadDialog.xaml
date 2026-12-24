@@ -134,9 +134,13 @@
                                               IsChecked="{Binding IsSelected}" Click="OnEpisodeChecked">
                                         <CheckBox.Content>
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding EpisodeLabel}" />
+                                                <TextBlock Text="{Binding EpisodeLabel}" VerticalAlignment="Center" />
+                                                <TextBlock Text="·" FontSize="12" Foreground="#9FB4C6" Margin="6,0" />
+                                                <!-- 1.0.80：每集单独显示大小（MB），未知时显示「大小未知」 -->
+                                                <TextBlock Text="{Binding SizeText}" FontSize="11.5" Foreground="#5E93B5"
+                                                           VerticalAlignment="Center" MinWidth="64" />
                                                 <TextBlock Text="{Binding Source.Name}" FontSize="10"
-                                                           Foreground="#7E99AC" Margin="8,0,0,0" />
+                                                           Foreground="#7E99AC" Margin="8,0,0,0" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </CheckBox.Content>
                                     </CheckBox>

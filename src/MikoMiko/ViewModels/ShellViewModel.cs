@@ -39,7 +39,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private static readonly string[] SearchPlaceholders =
     {
         "搜索你感兴趣的内容", "搜一搜", "MikoMiko", "崩坏学园2", "崩坏3", "未定事件簿", "原神",
-        "崩坏：星穹铁道", "绝区零", "星布谷地", "崩坏：因缘精灵", "Varsapura", "源初之结",
+        "崩坏：星穹铁道", "绝区零", "星布谷地", "崩坏：因缘精灵", "雨之城", "源初之结",
         "FlyMe2theMoon", "崩坏学园1", "林离", "鹿鸣", "陆离", "米游社", "人工桌面", "AnuNeko",
         "Whispers from the Star",
     };
@@ -543,7 +543,106 @@ public sealed partial class ShellViewModel : ObservableObject
         _launchView = view;
         view.OpenUrlRequested += url => OpenWeb(url);
         view.ReservationRequested += (key, fallbackUrl) => OpenReservation(key, fallbackUrl);
+        // 1.0.80：启动页「相关内容」用软件内阅读器打开
+        view.FeedOpenRequested += url => OpenLaunchFeed(url);
         return view;
+    }
+
+    /// <summary>1.0.80：启动页「相关内容」当前选中的循环链（活动 → 公告 → 资讯）。</summary>
+    private List<GameContentService.Post> _launchFeedChain = new();
+
+    /// <summary>1.0.80：点启动页「相关内容」→ 在软件内用帖子阅读器样式打开，并接上循环「下一条」。</summary>
+    public void OpenLaunchFeed(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        _launchFeedChain = BuildLaunchFeedChain(_launchView?.CurrentFeedPosts ?? Array.Empty<GameContentService.Post>());
+        if (_launchFeedChain.Count == 0)
+        {
+            OpenWeb(url);
+            return;
+        }
+
+        var index = _launchFeedChain.FindIndex(p => string.Equals(p.Url, url, StringComparison.OrdinalIgnoreCase));
+        if (index < 0)
+        {
+            // 不在当前游戏的相关内容里（例如外部传进来的官方链接）：单独用阅读器打开，没有「下一条」。
+            _launchFeedChain = new List<GameContentService.Post> { new("info", string.Empty, string.Empty, url, string.Empty) };
+            index = 0;
+        }
+        ShowLaunchFeed(index);
+    }
+
+    /// <summary>活动 → 公告 → 资讯 依次排开，同一条不再重复。</summary>
+    private static List<GameContentService.Post> BuildLaunchFeedChain(IEnumerable<GameContentService.Post> posts)
+    {
+        var list = new List<GameContentService.Post>();
+        foreach (var kind in new[] { "activity", "announce", "info" })
+        {
+            foreach (var post in posts.Where(p => string.Equals(p.Kind, kind, StringComparison.OrdinalIgnoreCase)))
+            {
+                if (string.IsNullOrWhiteSpace(post.Url)) continue;
+                if (list.Any(x => string.Equals(x.Url, post.Url, StringComparison.OrdinalIgnoreCase))) continue;
+                list.Add(post);
+            }
+        }
+        return list;
+    }
+
+    private static string LaunchFeedKindLabel(string kind) => kind switch
+    {
+        "activity" => "活动",
+        "announce" => "公告",
+        _ => "资讯",
+    };
+
+    private void ShowLaunchFeed(int index)
+    {
+        var chain = _launchFeedChain;
+        if (chain.Count == 0) return;
+        index = ((index % chain.Count) + chain.Count) % chain.Count;
+
+        var post = chain[index];
+        var next = chain[(index + 1) % chain.Count];
+        var postId = GameContentService.PostIdFromUrl(post.Url);
+
+        VideoPage?.PausePlayback();
+        WebHubPage?.PauseMedia();
+        CloseReader();
+        CloseBrowser();
+        CloseProfile();
+        // 启动页是 WebView2 子窗口，会盖住 WPF 覆盖层，打开阅读器前先隐藏。
+        _launchView?.SetWebHidden(true);
+
+        var item = new Models.FeedItem
+        {
+            PostId = postId > 0 ? postId.ToString() : "launch-feed-" + index,
+            Id = postId > 0 ? postId.ToString() : "launch-feed-" + index,
+            Title = post.Title,
+            Cover = post.Cover,
+            TimeText = post.Date,
+            WebUrl = post.Url,
+        };
+
+        var reader = new PostReaderViewModel(_content, _settings, item)
+        {
+            NextFeedRequested = () => ShowLaunchFeed(index + 1),
+            HasNextFeed = chain.Count > 1,
+            NextFeedHint = $"下一条：{next.Title}（{LaunchFeedKindLabel(next.Kind)}）",
+        };
+        reader.CloseRequested = CloseReader;
+        reader.OpenAuthorProfile = OpenUserProfile;
+        // 米游社帖子走官方帖子详情接口；其它官方网页先抽正文，抽不到再降级软件内网页视图。
+        if (postId <= 0) reader.EnableWebArticleMode();
+        reader.FallbackToWebView = fallback =>
+        {
+            CloseReader();
+            OpenWeb(fallback);
+        };
+
+        ReaderView = new Views.PostReaderView(reader);
+        IsReaderOpen = true;
+        CurrentReader = reader;
+        _ = reader.LoadAsync();
     }
 
     private object CreateView(string key) => key switch
@@ -714,8 +813,16 @@ public sealed partial class ShellViewModel : ObservableObject
         reader.OpenAuthorProfile = OpenUserProfile;
         ReaderView = new Views.PostReaderView(reader);
         IsReaderOpen = true;
+        CurrentReader = reader;
         _ = reader.LoadAsync();
     }
+
+    /// <summary>1.0.80：当前打开的帖子 / 网页阅读器（取证与「下一条」用）。</summary>
+    public PostReaderViewModel? CurrentReader { get; private set; }
+
+    /// <summary>1.0.80：启动页当前游戏「相关内容」原始条目（活动 / 公告 / 资讯）。</summary>
+    public IReadOnlyList<GameContentService.Post> LaunchFeedPosts =>
+        _launchView?.CurrentFeedPosts ?? Array.Empty<GameContentService.Post>();
 
     /// <summary>打开其他用户主页（软件内覆盖层，不新开窗口）。</summary>
     public void OpenUserProfile(string uid)
@@ -956,6 +1063,43 @@ public sealed partial class ShellViewModel : ObservableObject
         ShowAnimePlayer(playback, false, providers);
     }
 
+    /// <summary>
+    /// 1.0.80 开发期取证：用本机测试流构造 4 集（正片 / PV / 第03话 / 未命名），
+    /// 直接走真实的选集下载链路，验证原始集名、大小与落盘结果。
+    /// </summary>
+    public void OpenAnimePlayerForDownloadTest(string baseUrl)
+    {
+        static AnimeEpisode Ep(string name, string url, int order)
+            => new() { Name = name, Order = order, StreamUrl = url, PageUrl = url };
+
+        baseUrl = baseUrl.TrimEnd('/');
+        var episodes = new List<AnimeEpisode>
+        {
+            Ep("正片", baseUrl + "/ep1/index.m3u8", 1),
+            Ep("PV", baseUrl + "/ep2/master.m3u8", 2),
+            Ep("第03话", baseUrl + "/ep3/index.m3u8", 3),
+            Ep("", baseUrl + "/ep4/index.m3u8", 4),
+        };
+        var source = new AnimeSource { Name = "本机测试线路", Episodes = episodes };
+        var title = "雨夜归途（下载实测）";
+        var playback = new AnimePlayback
+        {
+            Title = title,
+            Episode = "正片",
+            Source = source.Name,
+            StreamUrl = episodes[0].StreamUrl,
+            Referer = baseUrl + "/",
+            Description = "用于验证选集下载：原始集名、每集大小与文件落盘。",
+            Meta = "2026 · 下载实测 · 4 集",
+            Details = new AnimeDetails { Title = title, Description = "下载实测", Meta = "4 集", Sources = new List<AnimeSource> { source } },
+            SelectedSource = source,
+            SelectedEpisode = episodes[0],
+            CatalogItem = new AnimeItem { Title = title, Url = baseUrl + "/detail", Source = source.Name },
+            IsMaccms = true,
+        };
+        ShowAnimePlayer(playback, false, Array.Empty<AnimeProvider>());
+    }
+
     private void ShowAnimePlayer(AnimePlayback playback, bool anime4K = false, IReadOnlyList<AnimeProvider>? providersOverride = null)
     {
         if (playback is null || string.IsNullOrWhiteSpace(playback.StreamUrl)) return;
@@ -1052,6 +1196,9 @@ public sealed partial class ShellViewModel : ObservableObject
         if (ReaderView is null) return;
         ReaderView = null;
         IsReaderOpen = false;
+        CurrentReader = null;
+        // 1.0.80：从启动页打开的「相关内容」阅读器收起后，把启动页 WebView2 放回来。
+        if (_currentKey == "Launch") _launchView?.SetWebHidden(IsBrowserOpen || IsReservationOpen);
     }
 
     /// <summary>收起用户主页覆盖层。</summary>
