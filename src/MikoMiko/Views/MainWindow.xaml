@@ -260,6 +260,13 @@
                             Focusable="False"
                             Visibility="{Binding IsUploadOpen, Converter={StaticResource BoolToVis}}" />
 
+            <!-- ==================== 积分兑换抽屉（1.0.60：右侧滑出轻面板，点外部关闭） ==================== -->
+            <ContentControl Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"
+                            Content="{Binding RedeemDrawer}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                            Focusable="False"
+                            Visibility="{Binding IsRedeemDrawerOpen, Converter={StaticResource BoolToVis}}" />
+
             <!-- ==================== 非模态轻提示：独立顶层非模态窗口（不拦截点击，自动淡出） ==================== -->
         </Grid>
     </Border>

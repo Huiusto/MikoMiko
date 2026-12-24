@@ -39,6 +39,13 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 return;
             }
+            // 1.0.60：积分兑换抽屉打开时，Esc 关闭（点外部关闭的键盘等价物）
+            if (e.Key == Key.Escape && _shell.IsRedeemDrawerOpen)
+            {
+                _shell.CloseRedeemDrawer();
+                e.Handled = true;
+                return;
+            }
             // 追番「自定义规则」面板打开时，Esc 关闭（窗口级隧道，不依赖当前焦点落在哪个控件）
             if (e.Key == Key.Escape && _shell.Anime.IsRulePanelOpen)
             {
@@ -64,7 +71,7 @@ public partial class MainWindow : Window
     private void OnShellPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is "CurrentView" or "IsReaderOpen" or "IsBrowserOpen" or "IsWebHubOpen"
-            or "IsUploadOpen" or "IsProfileOpen" or "IsAnimePageOpen")
+            or "IsUploadOpen" or "IsProfileOpen" or "IsAnimePageOpen" or "IsRedeemDrawerOpen")
             TranslateNow();
     }
 

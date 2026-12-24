@@ -122,6 +122,10 @@ public sealed partial class ShellViewModel : ObservableObject
     [ObservableProperty] private Views.BrowserView? _browserView;
     [ObservableProperty] private bool _isBrowserOpen;
 
+    /// <summary>1.0.60：每日任务「积分兑换」的右侧轻抽屉（点外部可关闭）。</summary>
+    [ObservableProperty] private Views.RedeemDrawer? _redeemDrawer;
+    [ObservableProperty] private bool _isRedeemDrawerOpen;
+
     /// <summary>启动页预约卡片的软件内预约页（官方启动器同款版式）。</summary>
     [ObservableProperty] private Views.ReservationView? _reservationView;
     [ObservableProperty] private bool _isReservationOpen;
@@ -435,6 +439,8 @@ public sealed partial class ShellViewModel : ObservableObject
         // 首页打开帖子后切到视频 / 动态等页面时，自动关闭阅读器与浏览器
         if (IsReaderOpen) CloseReader();
         if (IsBrowserOpen) CloseBrowser();
+        // 1.0.60：离开当前页面时收起积分兑换抽屉（不必等滑出动画）
+        if (IsRedeemDrawerOpen) CloseRedeemDrawer();
         if (IsReservationOpen) CloseReservation();
         if (IsWebHubOpen) CloseWebHub();
         if (IsUploadOpen) CloseUpload();
@@ -492,12 +498,43 @@ public sealed partial class ShellViewModel : ObservableObject
         _ = EnsureLoadedAsync(key);
     }
 
-    /// <summary>1.0.50：每日任务页的「积分兑换」在软件内浏览器打开，按移动端视口居中排版。</summary>
+    /// <summary>1.0.60：每日任务页的「积分兑换」改为右侧滑出的抽屉，不再整页替换内容区。</summary>
     private Views.DailyTaskView CreateDailyView()
     {
         var view = new Views.DailyTaskView();
-        view.OpenUrlRequested += url => OpenWeb(url, mobileLayout: true);
+        view.OpenUrlRequested += url => OpenRedeemDrawer(url);
         return view;
+    }
+
+    /// <summary>1.0.60：打开积分兑换抽屉（首次创建后复用，保留页面状态与滚动位置）。</summary>
+    public void OpenRedeemDrawer(string? url = null)
+    {
+        url ??= Views.DailyTaskView.RedeemUrl;
+        if (IsBrowserOpen) CloseBrowser();
+        if (RedeemDrawer is null)
+        {
+            var drawer = new Views.RedeemDrawer(url);
+            drawer.CloseRequested = CloseRedeemDrawer;
+            drawer.Hidden = () => IsRedeemDrawerOpen = false;
+            RedeemDrawer = drawer;
+        }
+
+        IsRedeemDrawerOpen = true;
+        RedeemDrawer.Show();
+    }
+
+    /// <summary>1.0.60：收起抽屉（自带滑出动画，动画结束后才把 IsRedeemDrawerOpen 置回 false）。</summary>
+    [RelayCommand]
+    public void CloseRedeemDrawer()
+    {
+        if (!IsRedeemDrawerOpen) return;
+        if (RedeemDrawer is null)
+        {
+            IsRedeemDrawerOpen = false;
+            return;
+        }
+
+        RedeemDrawer.Hide();
     }
 
     private Views.LaunchView CreateLaunchView()

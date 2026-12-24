@@ -12,7 +12,8 @@ public partial class BrowserView : UserControl
     private const string DesktopUserAgent =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
-    private const string MobileUserAgent =
+    /// <summary>1.0.60：积分兑换抽屉复用同一套移动端 UA。</summary>
+    internal const string MobileUserAgent =
         "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
 
     /// <summary>移动端页面居中列宽度（接近主流手机 375–430 逻辑宽度的放大上限）。</summary>
@@ -188,7 +189,7 @@ public partial class BrowserView : UserControl
     /// 1.0.50：积分兑换等移动端页面在居中列内的排版优化——去掉横向溢出与多余留白、
     /// 收窄滚动条、图片自适应列宽，深色 / 浅色沿用页面自身的 prefers-color-scheme 主题。
     /// </summary>
-    private const string MobileWebScript = """
+    internal const string MobileWebScript = """
         (() => {
           const css = `
             html, body { overflow-x: hidden !important; max-width: 100% !important; }

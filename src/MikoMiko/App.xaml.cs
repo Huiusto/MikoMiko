@@ -502,6 +502,62 @@ public partial class App : Application
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
     private static extern uint GetCurrentThreadId();
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
+
+    private const uint MouseEventLeftDown = 0x0002;
+    private const uint MouseEventLeftUp = 0x0004;
+    private const uint MouseEventWheel = 0x0800;
+    private const uint MouseEventRightDown = 0x0008;
+    private const uint MouseEventRightUp = 0x0010;
+    private const uint MouseEventMove = 0x0001;
+    private const uint MouseEventAbsolute = 0x8000;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct MouseInput
+    {
+        public int Dx;
+        public int Dy;
+        public uint MouseData;
+        public uint Flags;
+        public uint Time;
+        public IntPtr ExtraInfo;
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Explicit, Size = 40)]
+    private struct InputUnion
+    {
+        [System.Runtime.InteropServices.FieldOffset(0)] public uint Type;
+        [System.Runtime.InteropServices.FieldOffset(8)] public MouseInput Mouse;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint count, InputUnion[] inputs, int size);
+
+    /// <summary>用 SendInput 注入鼠标事件（按钮状态由系统统一维护，WebView2 内部能正确读到）。</summary>
+    private static void SendMouse(uint flags, int screenX, int screenY)
+    {
+        var width = Math.Max(1, GetSystemMetrics(0));
+        var height = Math.Max(1, GetSystemMetrics(1));
+        var input = new InputUnion
+        {
+            Type = 0,
+            Mouse = new MouseInput
+            {
+                Dx = (flags & MouseEventAbsolute) != 0 ? (int)Math.Round(screenX * 65535.0 / (width - 1)) : 0,
+                Dy = (flags & MouseEventAbsolute) != 0 ? (int)Math.Round(screenY * 65535.0 / (height - 1)) : 0,
+                Flags = flags,
+            },
+        };
+        SendInput(1, new[] { input }, System.Runtime.InteropServices.Marshal.SizeOf<InputUnion>());
+    }
+
     // ---------------------------------------------------------------- 开发期截图（--shot 页面 路径）
     private void Log(string path, string message)
     {
@@ -557,7 +613,7 @@ public partial class App : Application
                     : page is "Upload" or "UploadType" or "UploadArticle" ? "Home"
                     : page == "UploadLaunch" ? "Launch"
                     : page is "Reservation" or "Mhyy" ? "Launch"
-                    : page == "Shop" ? "Daily"
+                    : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? "Daily"
                     : page;
                 Shell.Navigate(navPage, pushHistory: false);
                 if (page == "Reservation")
@@ -583,9 +639,11 @@ public partial class App : Application
                     };
                     openDelay.Start();
                 }
-                if (page == "Shop")
+                if (page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose")
                 {
-                    // 1.0.50：每日任务「积分兑换」取证——在软件内以移动端宽度居中打开米游社兑换中心；state=dark 用深色主题取证。
+                    // 1.0.60：每日任务「积分兑换」抽屉取证——Shop 打开态 / ShopScroll 滚动后 /
+                    // ShopScrollBottom 滚到底 / ShopScrollTop 滚到底再滚回顶 / ShopClose 点外部关闭后；
+                    // state=dark 用深色主题取证。
                     var shopState = args.Length >= 4 ? args[3] : "";
                     var shopDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
                     shopDelay.Tick += (_, _) =>
@@ -600,7 +658,7 @@ public partial class App : Application
                             }
                         }
                         catch { }
-                        Shell.OpenWeb(Views.DailyTaskView.RedeemUrl, mobileLayout: true);
+                        Shell.OpenRedeemDrawer(Views.DailyTaskView.RedeemUrl);
                         Log(path, "shop-open=" + shopState);
                     };
                     shopDelay.Start();
@@ -908,7 +966,7 @@ public partial class App : Application
                     FindChild<Views.GachaView>(MainWindow!)?.DebugOpenSettings();
                     MainWindow!.UpdateLayout();
                 }
-                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" ? 8 : page is "Reservation" or "Mhyy" ? 10 : page == "Shop" ? 8 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
+                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" ? 8 : page is "Reservation" or "Mhyy" ? 10 : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? 8 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
                 delayed.Tick += (_, _) =>
                 {
                     delayed.Stop();
@@ -963,7 +1021,7 @@ public partial class App : Application
                     var settle = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(
                         page == "GachaUpdate" ? 45000
                         : page is "Reservation" or "Mhyy" ? 5000
-                        : page == "Shop" ? 3000
+                        : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? 3000
                         : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 7000
                         : page is "AnimePlayer" or "AnimeDialog" ? 900
                         : page == "Anime4K" ? 22000 : page == "AnimeTap" ? 26000 : 400) };
@@ -977,6 +1035,12 @@ public partial class App : Application
                         {
                             MainWindow!.UpdateLayout();
                             Log(path, "anime-player-settle " + Shell.AnimePlayerView?.DebugDescribeProviders());
+                        }
+                        if (page is "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose")
+                        {
+                            // 1.0.60：滚动 / 点外关闭取证——真实鼠标动作完成后读 scrollTop 再截屏。
+                            RunShopSequence(path, page);
+                            return;
                         }
                         if (page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" or "AnimePlayer" or "AnimeDialog" or "SettingsUninstall" or "Reservation" or "Mhyy" or "Shop")
                             CaptureWindowFromScreen(path);
@@ -998,6 +1062,212 @@ public partial class App : Application
         };
         timer.Start();
         Log(path, "timer started");
+    }
+
+    /// <summary>
+    /// 1.0.60：用真实鼠标事件点击窗口内 (x, y) 处（WPF 逻辑坐标），
+    /// 用于验证「点击抽屉外部自动关闭」——取证窗口默认禁用了输入，这里先放开再点。
+    /// </summary>
+    private void RealClickOutside(Window window, double x, double y)
+    {
+        try
+        {
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+            var point = window.PointToScreen(new Point(x, y));
+            EnableWindow(hwnd, true);
+            SetForegroundWindow(hwnd);
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    System.Threading.Thread.Sleep(200);
+                    SetCursorPos((int)Math.Round(point.X), (int)Math.Round(point.Y));
+                    System.Threading.Thread.Sleep(150);
+                    mouse_event(MouseEventLeftDown, 0, 0, 0, UIntPtr.Zero);
+                    System.Threading.Thread.Sleep(70);
+                    mouse_event(MouseEventLeftUp, 0, 0, 0, UIntPtr.Zero);
+                }
+                catch
+                {
+                    // 忽略
+                }
+            });
+        }
+        catch
+        {
+            // 忽略
+        }
+    }
+
+    /// <summary>
+    /// 1.0.60：在窗口内 (x, y) 处用真实滚轮事件滚动（验证抽屉内容的鼠标滚轮滚动）。
+    /// </summary>
+    /// <summary>1.0.60 取证：真实鼠标滚轮 / 点外关闭的完整时序（滚动结束后读 scrollTop，再截屏退出）。</summary>
+    private async void RunShopSequence(string path, string page)
+    {
+        try
+        {
+            await System.Threading.Tasks.Task.Delay(page == "ShopClose" ? 500 : 700);
+            if (page == "ShopClose")
+            {
+                // 真实鼠标点击抽屉外部（左侧内容区）——验证「点外关闭」
+                RealClickOutside(MainWindow!, 340, 430);
+                Log(path, "shop-outside-click");
+                await System.Threading.Tasks.Task.Delay(900);
+                SaveShot(path, "after-outside-click");
+                return;
+            }
+
+            await LogScrollAsync(path, "before");
+            if (page == "ShopDrag")
+            {
+                // 按住鼠标右键向上拖动 400px（内容随拖动方向上移，即向下浏览）
+                await RealRightDrag(MainWindow!, 1350, 720, -400);
+                Log(path, "shop-right-drag dy=-400");
+                await System.Threading.Tasks.Task.Delay(900);
+                await LogScrollAsync(path, "after");
+                SaveShot(path, "saved");
+                return;
+            }
+
+            var notches = page == "ShopScroll" ? 10 : 60;
+            // ShopScroll：指针停在网页内容上（验证 WebView2 原生滚轮）；
+            // 其余：指针停在抽屉外遮罩上（验证 WPF 预览层把滚轮转发进网页）。
+            var wheelX = page == "ShopScroll" ? 1350 : 700;
+            await RealWheel(MainWindow!, wheelX, 600, notches);
+            Log(path, "shop-scroll n=" + notches);
+            await System.Threading.Tasks.Task.Delay(900);
+
+            if (page == "ShopScrollTop")
+            {
+                // 已滚到最底，再反向滚回顶部——验证双向滚动且到边界不卡死
+                await LogScrollAsync(path, "bottom");
+                await RealWheel(MainWindow!, wheelX, 600, -80);
+                Log(path, "shop-scroll-up n=-80");
+                await System.Threading.Tasks.Task.Delay(900);
+                await LogScrollAsync(path, "backtop");
+                SaveShot(path, "saved");
+                return;
+            }
+
+            await LogScrollAsync(path, page == "ShopScrollBottom" ? "bottom" : "after");
+            SaveShot(path, "saved");
+        }
+        catch (Exception ex)
+        {
+            Log(path, "shop-sequence-err " + ex.Message);
+            SaveShot(path, "saved-after-error");
+        }
+    }
+
+    /// <summary>1.0.60 取证：截屏并退出。</summary>
+    private void SaveShot(string path, string tag)
+    {
+        MainWindow!.UpdateLayout();
+        CaptureWindowFromScreen(path);
+        Log(path, tag);
+        Shutdown();
+        Environment.Exit(0);
+    }
+
+    /// <summary>1.0.60 取证：把抽屉网页当前滚动位置写进截图日志。</summary>
+    private async System.Threading.Tasks.Task LogScrollAsync(string path, string tag)
+    {
+        try
+        {
+            var drawer = Shell.RedeemDrawer;
+            if (drawer is null)
+            {
+                Log(path, "scroll-" + tag + " no-drawer");
+                return;
+            }
+
+            Log(path, "scroll-" + tag + " " + await drawer.ScrollInfoAsync());
+        }
+        catch (Exception ex)
+        {
+            Log(path, "scroll-" + tag + " err " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 1.0.60：在窗口内 (x, y) 处按住鼠标右键向下拖动 dy 像素（验证抽屉内右键拖动滑动页面）。
+    /// </summary>
+    private System.Threading.Tasks.Task RealRightDrag(Window window, double x, double y, int dy)
+    {
+        try
+        {
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+            var from = window.PointToScreen(new Point(x, y));
+            var to = window.PointToScreen(new Point(x, y + dy));
+            EnableWindow(hwnd, true);
+            SetForegroundWindow(hwnd);
+            return System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    System.Threading.Thread.Sleep(200);
+                    SendMouse(MouseEventAbsolute | MouseEventMove, (int)Math.Round(from.X), (int)Math.Round(from.Y));
+                    System.Threading.Thread.Sleep(150);
+                    SendMouse(MouseEventRightDown, (int)Math.Round(from.X), (int)Math.Round(from.Y));
+                    System.Threading.Thread.Sleep(120);
+                    const int steps = 24;
+                    for (var i = 1; i <= steps; i++)
+                    {
+                        // 用绝对坐标注入鼠标移动，保证 WebView2 内部收到 mousemove 且按钮状态正确
+                        var cy = from.Y + (to.Y - from.Y) * i / steps;
+                        SendMouse(MouseEventAbsolute | MouseEventMove, (int)Math.Round(from.X), (int)Math.Round(cy));
+                        System.Threading.Thread.Sleep(25);
+                    }
+
+                    System.Threading.Thread.Sleep(120);
+                    SendMouse(MouseEventRightUp, (int)Math.Round(to.X), (int)Math.Round(to.Y));
+                }
+                catch
+                {
+                    // 忽略
+                }
+            });
+        }
+        catch
+        {
+            return System.Threading.Tasks.Task.CompletedTask;
+        }
+    }
+
+    private System.Threading.Tasks.Task RealWheel(Window window, double x, double y, int notches)
+    {
+        try
+        {
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+            var point = window.PointToScreen(new Point(x, y));
+            EnableWindow(hwnd, true);
+            SetForegroundWindow(hwnd);
+            return System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    System.Threading.Thread.Sleep(200);
+                    SetCursorPos((int)Math.Round(point.X), (int)Math.Round(point.Y));
+                    System.Threading.Thread.Sleep(150);
+                    for (var i = 0; i < Math.Abs(notches); i++)
+                    {
+                        // 负数 = 向上滚（Windows 约定：wheel delta 负值为向下）
+                        mouse_event(MouseEventWheel, 0, 0, unchecked((uint)(notches < 0 ? 120 : -120)), UIntPtr.Zero);
+                        System.Threading.Thread.Sleep(90);
+                    }
+                }
+                catch
+                {
+                    // 忽略
+                }
+            });
+        }
+        catch
+        {
+            // 忽略
+            return System.Threading.Tasks.Task.CompletedTask;
+        }
     }
 
     private static T? FindChild<T>(DependencyObject root) where T : DependencyObject
