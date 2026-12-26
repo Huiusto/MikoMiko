@@ -109,9 +109,9 @@
                             </Border>
                             <TextBlock Text="{Binding Nickname}" FontSize="19" FontWeight="SemiBold"
                                        Foreground="{DynamicResource Brush.TextPrimary}" />
-                            <Border Background="#EAF6FD" CornerRadius="4" Padding="5,1" Margin="7,2,0,0"
+                            <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="4" Padding="5,1" Margin="7,2,0,0"
                                     VerticalAlignment="Center" Visibility="{Binding LevelText, Converter={StaticResource NotEmptyToVis}}">
-                                <TextBlock Text="{Binding LevelText}" FontSize="10.5" Foreground="#2B8CC4" />
+                                <TextBlock Text="{Binding LevelText}" FontSize="10.5" Foreground="{DynamicResource Brush.Accent}" />
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,5,0,0">

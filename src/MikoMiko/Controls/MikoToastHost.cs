@@ -134,7 +134,7 @@ internal sealed class MikoToastWindow : Window
         var text = new TextBlock
         {
             Text = message ?? string.Empty,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x78, 0xB4)),
+            Foreground = ThemeBrush("Brush.TextPrimary", Color.FromRgb(0x1F, 0x2A, 0x33)),
             FontSize = 12.5,
             FontWeight = FontWeights.SemiBold,
             TextWrapping = TextWrapping.Wrap,
@@ -149,8 +149,8 @@ internal sealed class MikoToastWindow : Window
 
         return new Border
         {
-            Background = new SolidColorBrush(Color.FromRgb(0xF2, 0xFF, 0xFF)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0xDC, 0xEC, 0xF7)),
+            Background = ThemeBrush("Brush.Card", Color.FromRgb(0xF2, 0xFF, 0xFF)),
+            BorderBrush = ThemeBrush("Brush.Border", Color.FromRgb(0xDC, 0xEC, 0xF7)),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(16, 9, 16, 9),
@@ -164,5 +164,12 @@ internal sealed class MikoToastWindow : Window
             },
             Child = inner,
         };
+    }
+
+    /// <summary>1.1.20：轻提示跟随当前浅色 / 深色主题取色，深色下不再是浅色卡片。</summary>
+    private static Brush ThemeBrush(string key, Color fallback)
+    {
+        if (Application.Current?.TryFindResource(key) is Brush brush) return brush;
+        return new SolidColorBrush(fallback);
     }
 }

@@ -7,7 +7,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         FontFamily="Microsoft YaHei UI" ShowInTaskbar="False">
-    <Border Background="#FFFFFF" CornerRadius="18" BorderBrush="#DCE7F0" BorderThickness="1">
+    <Border Background="{DynamicResource Brush.Card}" CornerRadius="18" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect Color="#22364A" BlurRadius="36" ShadowDepth="10" Opacity="0.22" />
         </Border.Effect>
@@ -21,16 +21,16 @@
 
             <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="26,0,0,0">
-                    <Border Width="34" Height="34" CornerRadius="10" Background="#E7F5FE">
-                        <TextBlock Text="＋" FontSize="19" FontWeight="Bold" Foreground="#2C8CC9"
+                    <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource Brush.AccentSoft}">
+                        <TextBlock Text="＋" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="添加米游社账号" FontSize="20" FontWeight="Bold" Foreground="#172330"
+                    <TextBlock Text="添加米游社账号" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.TextPrimary}"
                                Margin="12,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button x:Name="BtnClose" Content="✕" Width="34" Height="34" FontSize="16"
                         HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0"
-                        Background="Transparent" Foreground="#8393A2" BorderThickness="0" Cursor="Hand"
+                        Background="Transparent" Foreground="{DynamicResource Brush.TextTertiary}" BorderThickness="0" Cursor="Hand"
                         Click="BtnClose_Click" />
             </Grid>
 
@@ -42,8 +42,8 @@
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
                 <Button x:Name="BtnTabQr" Grid.Column="0" Content="扫码登录" Height="36" Margin="0,0,4,0"
-                        Click="BtnTabQr_Click" Cursor="Hand" BorderThickness="0" Background="#E9F6FE"
-                        Foreground="#2587C8" FontWeight="SemiBold" FontSize="13">
+                        Click="BtnTabQr_Click" Cursor="Hand" BorderThickness="0" Background="{DynamicResource Brush.AccentSoft}"
+                        Foreground="{DynamicResource Brush.Accent}" FontWeight="SemiBold" FontSize="13">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}">
@@ -56,8 +56,8 @@
                     </Button.Template>
                 </Button>
                 <Button x:Name="BtnTabCookie" Grid.Column="1" Content="Cookie 登录" Height="36" Margin="4,0,4,0"
-                        Click="BtnTabCookie_Click" Cursor="Hand" BorderThickness="0" Background="#F3F7FA"
-                        Foreground="#687B8D" FontSize="13">
+                        Click="BtnTabCookie_Click" Cursor="Hand" BorderThickness="0" Background="{DynamicResource Brush.Surface}"
+                        Foreground="{DynamicResource Brush.TextTertiary}" FontSize="13">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}">
@@ -70,8 +70,8 @@
                     </Button.Template>
                 </Button>
                 <Button x:Name="BtnTabImport" Grid.Column="2" Content="MikoNest 导入" Height="36" Margin="4,0,4,0"
-                        Click="BtnTabImport_Click" Cursor="Hand" BorderThickness="0" Background="#F3F7FA"
-                        Foreground="#687B8D" FontSize="13">
+                        Click="BtnTabImport_Click" Cursor="Hand" BorderThickness="0" Background="{DynamicResource Brush.Surface}"
+                        Foreground="{DynamicResource Brush.TextTertiary}" FontSize="13">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}">
@@ -84,8 +84,8 @@
                     </Button.Template>
                 </Button>
                 <Button x:Name="BtnTabPhone" Grid.Column="3" Content="手机号登录" Height="36" Margin="4,0,0,0"
-                        Click="BtnTabPhone_Click" Cursor="Hand" BorderThickness="0" Background="#F3F7FA"
-                        Foreground="#687B8D" FontSize="13">
+                        Click="BtnTabPhone_Click" Cursor="Hand" BorderThickness="0" Background="{DynamicResource Brush.Surface}"
+                        Foreground="{DynamicResource Brush.TextTertiary}" FontSize="13">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="B" CornerRadius="9" Background="{TemplateBinding Background}">
@@ -103,20 +103,20 @@
                 <Grid Margin="24,0,24,0">
                 <!-- 扫码 -->
                 <StackPanel x:Name="PanelQr">
-                    <Border Width="246" Height="246" CornerRadius="14" Background="#F7FBFE"
-                            BorderBrush="#D9EAF6" BorderThickness="1" HorizontalAlignment="Center">
+                    <Border Width="246" Height="246" CornerRadius="14" Background="{DynamicResource Brush.Surface}"
+                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" HorizontalAlignment="Center">
                         <Grid>
                             <TextBlock x:Name="TxtQrPlaceholder" Text="点击下方按钮生成二维码" FontSize="12"
-                                       Foreground="#94A6B6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                       Foreground="{DynamicResource Brush.TextTertiary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <Image x:Name="ImgQr" Width="220" Height="220" Stretch="Uniform" />
                         </Grid>
                     </Border>
                     <TextBlock x:Name="TxtQrStatus" Text="使用「米游社」App 扫码，并在手机上确认登录"
-                               FontSize="12" Foreground="#667A8C" TextWrapping="Wrap" TextAlignment="Center"
+                               FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" TextAlignment="Center"
                                Margin="18,16,18,0" MinHeight="38" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
                         <Button x:Name="BtnQrStart" Content="生成二维码" Width="144" Height="40"
-                                Background="#2F9DE0" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand"
+                                Background="{DynamicResource Brush.Accent}" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand"
                                 FontWeight="SemiBold" FontSize="13" Click="BtnQrStart_Click">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
@@ -131,7 +131,7 @@
                             </Button.Template>
                         </Button>
                         <Button x:Name="BtnQrCancel" Content="取消" Width="82" Height="40" Margin="10,0,0,0"
-                                Background="#F2F6FA" Foreground="#708496" BorderThickness="0" Cursor="Hand" FontSize="13"
+                                Background="{DynamicResource Brush.Surface}" Foreground="{DynamicResource Brush.TextTertiary}" BorderThickness="0" Cursor="Hand" FontSize="13"
                                 Click="BtnQrCancel_Click">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
@@ -150,26 +150,26 @@
 
                 <!-- 手机号验证码登录 -->
                 <StackPanel x:Name="PanelPhone" Visibility="Collapsed">
-                    <TextBlock Text="手机号验证登录" FontSize="13" FontWeight="SemiBold" Foreground="#243544" />
-                    <TextBlock Text="手机号" FontSize="11.5" Foreground="#5F7486" Margin="0,14,0,0" />
-                    <Border Background="#F7FAFC" BorderBrush="#DCE8F2" BorderThickness="1" CornerRadius="10" Height="42" Margin="0,6,0,0">
+                    <TextBlock Text="手机号验证登录" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" />
+                    <TextBlock Text="手机号" FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,14,0,0" />
+                    <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Height="42" Margin="0,6,0,0">
                         <TextBox x:Name="TxtPhone" BorderThickness="0" Background="Transparent" Padding="12,0"
                                  VerticalContentAlignment="Center" FontSize="14" MaxLength="11" InputScope="Number"
-                                 Foreground="#1F2D3A" CaretBrush="#1F2D3A" SelectionBrush="#BFE3F7" />
+                                 Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="#1F2D3A" SelectionBrush="#BFE3F7" />
                     </Border>
-                    <TextBlock Text="短信验证码" FontSize="11.5" Foreground="#5F7486" Margin="0,14,0,0" />
+                    <TextBlock Text="短信验证码" FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,14,0,0" />
                     <Grid Margin="0,6,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Background="#F7FAFC" BorderBrush="#DCE8F2" BorderThickness="1" CornerRadius="10" Height="42">
+                        <Border Grid.Column="0" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Height="42">
                             <TextBox x:Name="TxtSmsCode" BorderThickness="0" Background="Transparent" Padding="12,0"
                                      VerticalContentAlignment="Center" FontSize="14" MaxLength="6" InputScope="Number"
-                                     Foreground="#1F2D3A" CaretBrush="#1F2D3A" SelectionBrush="#BFE3F7" />
+                                     Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="#1F2D3A" SelectionBrush="#BFE3F7" />
                         </Border>
                         <Button x:Name="BtnSendSms" Grid.Column="1" Content="获取验证码" Width="132" Height="42" Margin="10,0,0,0"
-                                Background="#EAF5FD" Foreground="#2587C8" BorderThickness="0" Cursor="Hand"
+                                Background="{DynamicResource Brush.AccentSoft}" Foreground="{DynamicResource Brush.Accent}" BorderThickness="0" Cursor="Hand"
                                 FontWeight="SemiBold" FontSize="13" Click="BtnSendSms_Click">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
@@ -184,10 +184,10 @@
                             </Button.Template>
                         </Button>
                     </Grid>
-                    <TextBlock x:Name="TxtPhoneStatus" Text="" FontSize="11.5" Foreground="#718496"
+                    <TextBlock x:Name="TxtPhoneStatus" Text="" FontSize="11.5" Foreground="{DynamicResource Brush.TextTertiary}"
                                TextWrapping="Wrap" Margin="2,12,2,0" MinHeight="48" />
                     <Button x:Name="BtnPhoneLogin" Content="验证码登录" Width="180" Height="42"
-                            HorizontalAlignment="Right" Background="#2F9DE0" Foreground="#FFFFFF"
+                            HorizontalAlignment="Right" Background="{DynamicResource Brush.Accent}" Foreground="#FFFFFF"
                             BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" FontSize="13"
                             Click="BtnPhoneLogin_Click" Margin="0,4,0,0">
                         <Button.Template>
@@ -206,17 +206,17 @@
 
                 <!-- Cookie -->
                 <StackPanel x:Name="PanelCookie" Visibility="Collapsed">
-                    <TextBlock Text="粘贴米游社完整 Cookie" FontSize="13" FontWeight="SemiBold" Foreground="#243544" />
-                    <Border Background="#F7FAFC" BorderBrush="#DCE8F2" BorderThickness="1" CornerRadius="10" Height="210" Margin="0,12,0,0">
+                    <TextBlock Text="粘贴米游社完整 Cookie" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}" />
+                    <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Height="210" Margin="0,12,0,0">
                         <TextBox x:Name="TxtCookie" AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0"
                                  Background="Transparent" Padding="12,10" FontFamily="Consolas" FontSize="11.5"
-                                 VerticalScrollBarVisibility="Auto" Foreground="#1F2D3A" CaretBrush="#1F2D3A"
+                                 VerticalScrollBarVisibility="Auto" Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="#1F2D3A"
                                  SelectionBrush="#BFE3F7" />
                     </Border>
-                    <TextBlock x:Name="TxtCookieStatus" Text="" FontSize="11.5" Foreground="#718496"
+                    <TextBlock x:Name="TxtCookieStatus" Text="" FontSize="11.5" Foreground="{DynamicResource Brush.TextTertiary}"
                                TextWrapping="Wrap" Margin="2,10,2,0" MinHeight="34" />
                     <Button x:Name="BtnCookieAdd" Content="验证并添加账号" Width="180" Height="42"
-                            HorizontalAlignment="Right" Background="#2F9DE0" Foreground="#FFFFFF"
+                            HorizontalAlignment="Right" Background="{DynamicResource Brush.Accent}" Foreground="#FFFFFF"
                             BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" FontSize="13"
                             Click="BtnCookieAdd_Click" Margin="0,10,0,0">
                         <Button.Template>
@@ -235,16 +235,16 @@
 
                 <!-- 导入 -->
                 <StackPanel x:Name="PanelImport" Visibility="Collapsed">
-                    <Border Width="80" Height="80" CornerRadius="40" Background="#E9F6FE" HorizontalAlignment="Center" Margin="0,8,0,0">
-                        <TextBlock Text="⇩" FontSize="34" FontWeight="Bold" Foreground="#2F9DE0"
+                    <Border Width="80" Height="80" CornerRadius="40" Background="{DynamicResource Brush.AccentSoft}" HorizontalAlignment="Center" Margin="0,8,0,0">
+                        <TextBlock Text="⇩" FontSize="34" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="导入 MikoNest 中的米游社账号" FontSize="16" FontWeight="Bold"
-                               Foreground="#213342" HorizontalAlignment="Center" Margin="0,16,0,0" />
-                    <TextBlock x:Name="TxtImportStatus" Text="" FontSize="11.5" Foreground="#718496"
+                               Foreground="{DynamicResource Brush.TextPrimary}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                    <TextBlock x:Name="TxtImportStatus" Text="" FontSize="11.5" Foreground="{DynamicResource Brush.TextTertiary}"
                                TextAlignment="Center" Margin="0,12,0,0" MinHeight="28" />
                     <Button x:Name="BtnImport" Content="开始导入" Width="160" Height="42" Margin="0,10,0,0"
-                            HorizontalAlignment="Center" Background="#2F9DE0" Foreground="#FFFFFF"
+                            HorizontalAlignment="Center" Background="{DynamicResource Brush.Accent}" Foreground="#FFFFFF"
                             BorderThickness="0" Cursor="Hand" FontWeight="SemiBold" FontSize="13"
                             Click="BtnImport_Click">
                         <Button.Template>

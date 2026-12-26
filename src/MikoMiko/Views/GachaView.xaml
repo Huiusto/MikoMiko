@@ -351,7 +351,7 @@
                     <Button Content="记录目录" Height="30" Padding="12,0" Style="{StaticResource GachaButton}"
                             Margin="7,0,0,0" Click="OpenDataDir_Click" />
                     <Button Content="清理账号数据" Height="30" Padding="12,0" Style="{StaticResource GachaButton}"
-                            Margin="7,0,0,0" Foreground="#C0453F" BorderBrush="#E7B9B6"
+                            Margin="7,0,0,0" Foreground="{DynamicResource Brush.Danger}" BorderBrush="{DynamicResource Brush.DangerBorder}"
                             Click="ClearAccount_Click" />
                 </WrapPanel>
                 <TextBlock Text="清理只删除当前游戏 + 当前游戏 UID 的本地抽卡记录，不影响登录账号与其他游戏。"

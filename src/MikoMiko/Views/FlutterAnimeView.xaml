@@ -4,17 +4,17 @@
              xmlns:controls="clr-namespace:MikoMiko.Controls"
              xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
              FontFamily="{DynamicResource Font.Ui}">
-    <Grid Background="#F5FAFD">
+    <Grid Background="{DynamicResource Brush.Surface}">
         <wv2:WebView2 x:Name="Web" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                       DefaultBackgroundColor="#F5FAFD" />
 
-        <Border x:Name="LoadingPanel" Background="#F5FAFD">
+        <Border x:Name="LoadingPanel" Background="{DynamicResource Brush.Surface}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="236" />
-                <TextBlock Text="正在启动 Flutter 追番模块…" FontSize="13" Foreground="#2F86B9"
+                <TextBlock Text="正在启动 Flutter 追番模块…" FontSize="13" Foreground="{DynamicResource Brush.Accent}"
                            HorizontalAlignment="Center" Margin="0,6,0,0" />
                 <TextBlock x:Name="LoadingDetail" Text="加载规则引擎与内置规则"
-                           FontSize="10.5" Foreground="#8CA1B0" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                           FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}" HorizontalAlignment="Center" Margin="0,6,0,0" />
             </StackPanel>
         </Border>
 

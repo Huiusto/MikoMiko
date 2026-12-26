@@ -10,6 +10,9 @@ public static class ThemeService
 {
     public static bool IsDark { get; private set; }
 
+    /// <summary>1.1.20：深浅主题切换后触发，供 WebView / 自绘控件重新渲染（WPF 控件靠 DynamicResource 自动跟随）。</summary>
+    public static event EventHandler? ThemeChanged;
+
     /// <summary>默认主色 #4EA4DD（米蓝）。</summary>
     public const string DefaultAccent = "MikoBlue";
 
@@ -55,6 +58,8 @@ public static class ThemeService
         {
             dictionaries.Add(palette);
         }
+
+        ThemeChanged?.Invoke(null, EventArgs.Empty);
     }
 
     /// <summary>把主色与派生色写入应用资源，所有 DynamicResource 会立即跟着换色。</summary>
@@ -78,6 +83,26 @@ public static class ThemeService
         (byte)(a.R + (b.R - a.R) * ratio),
         (byte)(a.G + (b.G - a.G) * ratio),
         (byte)(a.B + (b.B - a.B) * ratio));
+
+    /// <summary>按资源键取当前主题画刷；取不到时用兜底色。</summary>
+    public static Brush Brush(string key, Color fallback)
+        => Application.Current?.TryFindResource(key) as Brush ?? new SolidColorBrush(fallback);
+
+    /// <summary>
+    /// 1.1.20：帖子正文里来自官方接口的颜色（多为深色字）在深色主题下按亮度提亮，
+    /// 避免深色底上的黑字看不清；浅色主题原样返回。
+    /// </summary>
+    public static Color AdaptContentColor(Color color)
+    {
+        if (!IsDark) return color;
+
+        var luminance = (0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B) / 255.0;
+        if (luminance >= 0.62) return color;
+
+        // 越暗的原文颜色提得越多，浅色 / 彩色强调色基本不动，整体仍保留原文的色相倾向。
+        var ratio = luminance < 0.28 ? 0.86 : luminance < 0.45 ? 0.66 : 0.42;
+        return Mix(color, Colors.White, ratio);
+    }
 
     private static bool Resolve(string theme)
     {

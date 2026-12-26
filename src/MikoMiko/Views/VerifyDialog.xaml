@@ -5,29 +5,29 @@
         Title="安全验证" Width="380" Height="460"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         WindowStyle="None" ShowInTaskbar="False"
-        Background="#FFFFFF" FontFamily="Microsoft YaHei UI">
-    <Border Background="#FFFFFF" BorderBrush="#D6E8F5" BorderThickness="1">
-        <Grid Background="#FFFFFF">
+        Background="{DynamicResource Brush.Card}" FontFamily="Microsoft YaHei UI">
+    <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+        <Grid Background="{DynamicResource Brush.Card}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="36" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <!-- 浅蓝白标题栏：可拖动 + 右上角关闭按钮（Esc 同样可关闭） -->
-            <Border Grid.Row="0" Background="#F2F9FE" BorderBrush="#DEEDF8" BorderThickness="0,0,0,1"
+            <Border Grid.Row="0" Background="{DynamicResource Brush.AccentSoft}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                        <Border Width="18" Height="18" CornerRadius="9" Background="#4EA4DD">
+                        <Border Width="18" Height="18" CornerRadius="9" Background="{DynamicResource Brush.Accent}">
                             <TextBlock Text="✓" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
-                        <TextBlock Text="安全验证" FontSize="12.5" FontWeight="SemiBold" Foreground="#2F86B9"
+                        <TextBlock Text="安全验证" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}"
                                    Margin="8,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Text="完成滑块 / 图形验证后自动继续" FontSize="11" Foreground="#8FB8D2"
                                    Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button Content="✕" Width="34" Height="34" HorizontalAlignment="Right"
-                            Background="Transparent" BorderThickness="0" Foreground="#5E93B5"
+                            Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Brush.Accent}"
                             FontSize="13" Cursor="Hand" Click="Cancel_Click" Focusable="False"
                             ToolTip="关闭（Esc）">
                         <Button.Template>

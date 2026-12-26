@@ -24,6 +24,8 @@ public sealed class SelectableText : System.Windows.Controls.TextBox
         Cursor = System.Windows.Input.Cursors.IBeam;
         Focusable = true;
         IsTabStop = false;
+        // 1.1.20：只读文本框默认是黑字，深色主题下会变成黑底黑字；统一跟主题主文字色。
+        SetResourceReference(ForegroundProperty, "Brush.TextPrimary");
     }
 
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)

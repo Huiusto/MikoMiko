@@ -98,6 +98,8 @@ public sealed partial class ShellViewModel : ObservableObject
     [ObservableProperty] private object? _currentView;
     [ObservableProperty] private bool _canGoBack;
     [ObservableProperty] private bool _isHome = true;
+    /// <summary>1.1.20：当前是否在「启动」页面——左上角游戏图标条只在这个页面显示。</summary>
+    [ObservableProperty] private bool _isLaunch;
     [ObservableProperty] private string _brand = string.Empty;
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private bool _showGlobalSearch = true;
@@ -458,6 +460,7 @@ public sealed partial class ShellViewModel : ObservableObject
 
         _currentKey = key;
         IsHome = key == "Home";
+        IsLaunch = key == "Launch";
 
         foreach (var item in Navigation.Concat(FooterNavigation))
         {
@@ -545,8 +548,93 @@ public sealed partial class ShellViewModel : ObservableObject
         view.ReservationRequested += (key, fallbackUrl) => OpenReservation(key, fallbackUrl);
         // 1.0.80：启动页「相关内容」用软件内阅读器打开
         view.FeedOpenRequested += url => OpenLaunchFeed(url);
+        // 1.1.20：网页里切换游戏 / 重新定位到安装路径后，同步左上角图标条
+        view.GameSelectionChanged += RefreshHeaderGames;
+        view.Loaded += (_, _) => RefreshHeaderGames();
+        RefreshHeaderGames();
         return view;
     }
+
+    // ---------- 1.1.20：左上角游戏图标条 ----------
+
+    /// <summary>图标条的一项：已定位到安装路径的游戏，当前页面对应的会略大并带蓝色短横线。</summary>
+    public sealed partial class HeaderGameIcon : ObservableObject
+    {
+        public string Key { get; init; } = string.Empty;
+
+        public string Name { get; init; } = string.Empty;
+
+        public System.Windows.Media.ImageSource? Icon { get; init; }
+
+        [ObservableProperty]
+        private bool isSelected;
+
+        /// <summary>1.1.20：所有图标统一大小，选中态只靠淡蓝描边 + 蓝色短横表示；拖拽时才放大。</summary>
+        public double IconSize => 34;
+
+        partial void OnIsSelectedChanged(bool value) => OnPropertyChanged(nameof(IconSize));
+    }
+
+    public ObservableCollection<HeaderGameIcon> HeaderGames { get; } = new();
+
+    public bool HasHeaderGames => HeaderGames.Count > 0;
+
+    /// <summary>按启动页里保存的顺序刷新图标条（只放已定位的游戏）。</summary>
+    public void RefreshHeaderGames()
+    {
+        var entries = _launchView?.GetLocatedGames();
+        var selected = _launchView?.SelectedGameKey;
+
+        // 原地同步，避免拖动排序时整条重建导致抖动。
+        if (entries is null || entries.Count == 0)
+        {
+            if (HeaderGames.Count > 0)
+            {
+                HeaderGames.Clear();
+                OnPropertyChanged(nameof(HasHeaderGames));
+            }
+            return;
+        }
+
+        for (var i = 0; i < entries.Count; i++)
+        {
+            var entry = entries[i];
+            var existing = HeaderGames.FirstOrDefault(icon => icon.Key == entry.Key);
+            if (existing is null)
+            {
+                HeaderGames.Insert(Math.Min(i, HeaderGames.Count), new HeaderGameIcon
+                {
+                    Key = entry.Key,
+                    Name = entry.Name,
+                    Icon = entry.Icon,
+                    IsSelected = entry.Key == selected,
+                });
+            }
+            else
+            {
+                var current = HeaderGames.IndexOf(existing);
+                if (current != i) HeaderGames.Move(current, Math.Min(i, HeaderGames.Count - 1));
+                existing.IsSelected = entry.Key == selected;
+            }
+        }
+
+        while (HeaderGames.Count > entries.Count) HeaderGames.RemoveAt(HeaderGames.Count - 1);
+        OnPropertyChanged(nameof(HasHeaderGames));
+    }
+
+    /// <summary>点左上角游戏图标：切到该游戏的启动页面。</summary>
+    public void SelectHeaderGame(HeaderGameIcon icon)
+    {
+        if (icon is null) return;
+        Navigate("Launch");
+        _launchView?.SelectGame(icon.Key);
+        foreach (var item in HeaderGames) item.IsSelected = item.Key == icon.Key;
+    }
+
+    /// <summary>图标条拖动结束后保存新的左右顺序（重启后保持）。</summary>
+    public void SaveHeaderGameOrder()
+        => _launchView?.ApplyGameOrder(HeaderGames.Select(icon => icon.Key).ToList());
+
 
     /// <summary>1.0.80：启动页「相关内容」当前选中的循环链（活动 → 公告 → 资讯）。</summary>
     private List<GameContentService.Post> _launchFeedChain = new();

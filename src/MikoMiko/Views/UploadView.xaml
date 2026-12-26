@@ -91,7 +91,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Button Style="{StaticResource PlainCardButton}" Margin="7"
-                                        Background="#FBFCFE" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                        Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                         Command="{Binding DataContext.ChooseSectionCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                         CommandParameter="{Binding}">
                                     <Grid Height="88" Margin="10,10">
@@ -143,7 +143,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Button Style="{StaticResource PlainCardButton}" Margin="7" Height="168"
-                                        Background="#FBFCFE" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                        Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                         Command="{Binding DataContext.PublishCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                         CommandParameter="{Binding}">
                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">

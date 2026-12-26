@@ -156,8 +156,127 @@ public partial class MainWindow : Window
         _shell.CloseCollectionReader();
     }
 
-    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    // ---------- 1.1.20：左上角游戏图标条（点击切换 / 左键长按拖动排序） ----------
+
+    private ShellViewModel.HeaderGameIcon? _pressGameIcon;
+    private FrameworkElement? _pressHost;
+    private System.Windows.Point _pressPoint;
+    private DispatcherTimer? _pressTimer;
+    private bool _draggingGameIcon;
+    private const int LongPressMs = 320;
+
+    private void HeaderGameIcon_Click(object sender, MouseButtonEventArgs e)
     {
+        if (sender is not FrameworkElement host) return;
+        var icon = host.DataContext as ShellViewModel.HeaderGameIcon;
+        if (icon is not null)
+        {
+            _shell.SelectHeaderGame(icon);
+            e.Handled = true; // 拦下页头的拖动窗口，避免点图标变成拖窗
+        }
+
+        // 记录长按候选：按住 320ms 不动即进入拖动排序
+        _pressHost = host;
+        _pressGameIcon = icon;
+        _pressPoint = e.GetPosition(this);
+        _draggingGameIcon = false;
+        StartLongPressTimer();
+    }
+
+    private void StartLongPressTimer()
+    {
+        StopLongPressTimer();
+        if (_pressGameIcon is null) return;
+        _pressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(LongPressMs) };
+        _pressTimer.Tick += (_, _) =>
+        {
+            StopLongPressTimer();
+            if (_pressGameIcon is null || _pressHost is null) return;
+            _draggingGameIcon = true;
+            // 拖拽反馈：放大 + 半透明
+            _pressHost.RenderTransformOrigin = new System.Windows.Point(0.5, 0.5);
+            _pressHost.RenderTransform = new ScaleTransform(1.26, 1.26);
+            _pressHost.Opacity = 0.6;
+            System.Windows.Controls.Panel.SetZIndex(_pressHost, 20);
+            Cursor = System.Windows.Input.Cursors.SizeAll;
+        };
+        _pressTimer.Start();
+    }
+
+    private void StopLongPressTimer()
+    {
+        if (_pressTimer is null) return;
+        _pressTimer.Stop();
+        _pressTimer = null;
+    }
+
+    private void HeaderGameStrip_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (_pressGameIcon is null) return;
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            EndGameDrag();
+            return;
+        }
+
+        var pos = e.GetPosition(this);
+        if (!_draggingGameIcon)
+        {
+            // 没等到长按就移动了：当作普通点击，不当拖拽
+            if (Math.Abs(pos.X - _pressPoint.X) > 8 || Math.Abs(pos.Y - _pressPoint.Y) > 8) EndGameDrag();
+            return;
+        }
+
+        if (Math.Abs(pos.X - _pressPoint.X) < 4) return;
+
+        var target = FindGameIcon(e.OriginalSource as DependencyObject);
+        if (target is null || ReferenceEquals(target, _pressGameIcon)) return;
+
+        var from = _shell.HeaderGames.IndexOf(_pressGameIcon);
+        var to = _shell.HeaderGames.IndexOf(target);
+        if (from < 0 || to < 0 || from == to) return;
+
+        _shell.HeaderGames.Move(from, to);
+        _pressPoint = pos;
+        e.Handled = true;
+    }
+
+    private void HeaderGameStrip_LeftUp(object sender, MouseButtonEventArgs e)
+    {
+        var dragged = _draggingGameIcon;
+        EndGameDrag();
+        if (!dragged) return;
+        // 松手时落盘，重启后保持新顺序（启动页内的游戏菜单也会同步）。
+        _shell.SaveHeaderGameOrder();
+        e.Handled = true;
+    }
+
+    private void EndGameDrag()
+    {
+        StopLongPressTimer();
+        if (_pressHost is not null)
+        {
+            _pressHost.Opacity = 1;
+            _pressHost.RenderTransform = Transform.Identity;
+            System.Windows.Controls.Panel.SetZIndex(_pressHost, 0);
+        }
+        Cursor = System.Windows.Input.Cursors.Arrow;
+        _pressHost = null;
+        _pressGameIcon = null;
+        _draggingGameIcon = false;
+    }
+
+    private ShellViewModel.HeaderGameIcon? FindGameIcon(DependencyObject? source)
+    {
+        while (source is not null and not System.Windows.Controls.ItemsControl)
+        {
+            if (source is FrameworkElement { DataContext: ShellViewModel.HeaderGameIcon icon }) return icon;
+            source = VisualTreeHelper.GetParent(source);
+        }
+        return null;
+    }
+
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)    {
         if (e.ClickCount == 2)
         {
             ToggleMaximize();

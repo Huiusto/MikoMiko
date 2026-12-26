@@ -45,14 +45,14 @@
 
                 <!-- ============ 未登录：左右两栏 ============ -->
                 <Border Background="{DynamicResource Brush.Card}" CornerRadius="16" Padding="24,22"
-                        Margin="0,26,0,0" BorderBrush="#DCECF7" BorderThickness="1"
+                        Margin="0,26,0,0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                         Visibility="{Binding IsGuest, Converter={StaticResource BoolToVis}}">
                     <StackPanel>
                         <!-- 登录方式提醒：浅蓝白浅底横幅，简洁醒目 -->
-                        <Border Background="#EAF6FE" BorderBrush="#BEDFF5" BorderThickness="1" CornerRadius="10"
+                        <Border Background="{DynamicResource Brush.AccentSoft}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10"
                                 Padding="14,10" Margin="0,0,0,16">
                             <TextBlock Text="优先推荐使用扫码登录" FontSize="13.5" FontWeight="SemiBold"
-                                       Foreground="#2F86C4" HorizontalAlignment="Center" />
+                                       Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" />
                         </Border>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -63,7 +63,7 @@
                         <!-- 左栏：手机号验证登录 + Cookie 备用登录 -->
                         <StackPanel Grid.Column="0" Margin="0,0,10,0">
                             <!-- 手机号验证码登录表单（与账号体系共用，登录后直接同步个人主页） -->
-                            <Border Background="#F5FAFD" CornerRadius="12" Padding="20,18">
+                            <Border Background="{DynamicResource Brush.Surface}" CornerRadius="12" Padding="20,18">
                                 <StackPanel>
                                     <TextBlock Text="手机号验证登录" FontSize="15" FontWeight="SemiBold"
                                                Foreground="{DynamicResource Brush.TextPrimary}" />
@@ -100,7 +100,7 @@
                             </Border>
 
                             <!-- Cookie 备用登录 -->
-                            <Border Background="#F5FAFD" CornerRadius="12" Padding="20,18" Margin="0,16,0,0">
+                            <Border Background="{DynamicResource Brush.Surface}" CornerRadius="12" Padding="20,18" Margin="0,16,0,0">
                                 <StackPanel>
                                     <TextBlock Text="Cookie 备用登录" FontSize="15" FontWeight="SemiBold"
                                                Foreground="{DynamicResource Brush.TextPrimary}" />
@@ -123,7 +123,7 @@
                         </StackPanel>
 
                         <!-- 右栏：扫码登录 -->
-                        <Border Grid.Column="1" Margin="10,0,0,0" Background="#F5FAFD" CornerRadius="12" Padding="20,18">
+                        <Border Grid.Column="1" Margin="10,0,0,0" Background="{DynamicResource Brush.Surface}" CornerRadius="12" Padding="20,18">
                             <StackPanel>
                                 <TextBlock Text="扫码登录" FontSize="15" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Brush.TextPrimary}" />
@@ -131,8 +131,8 @@
                                 <!-- 未打开二维码：生成入口 -->
                                 <StackPanel HorizontalAlignment="Center" Margin="0,18,0,0"
                                             Visibility="{Binding IsQrOpen, Converter={StaticResource InverseBoolToVis}}">
-                                    <Border Width="176" Height="176" CornerRadius="14" Background="White"
-                                            BorderBrush="#DCECF7" BorderThickness="1" HorizontalAlignment="Center">
+                                    <Border Width="176" Height="176" CornerRadius="14" Background="{DynamicResource Brush.Card}"
+                                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" HorizontalAlignment="Center">
                                         <Image Source="pack://application:,,,/Assets/icon.png" Width="64" Height="64"
                                                Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
@@ -144,8 +144,8 @@
                                 <!-- 二维码面板（内嵌，不新开窗口） -->
                                 <StackPanel Margin="0,18,0,0" HorizontalAlignment="Center"
                                             Visibility="{Binding IsQrOpen, Converter={StaticResource BoolToVis}}">
-                                    <Border Width="216" Height="216" Background="White" CornerRadius="12" Padding="10"
-                                            BorderBrush="#DCECF7" BorderThickness="1">
+                                    <Border Width="216" Height="216" Background="{DynamicResource Brush.Card}" CornerRadius="12" Padding="10"
+                                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                                         <Image Source="{Binding QrImage}" Stretch="Uniform" />
                                     </Border>
                                     <TextBlock Text="{Binding LoginStatus}" FontSize="12" Margin="0,12,0,0"
@@ -772,7 +772,7 @@
             <Button Width="42" Height="42" Cursor="Hand" Click="MineFloatingRefresh_Click" ToolTip="刷新">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" CornerRadius="21" Background="#F2FFFFFF"
+                        <Border x:Name="Bd" CornerRadius="21" Background="{DynamicResource Brush.GlassBg}"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                             <Image Source="pack://application:,,,/Assets/Icons/Float/float-refresh.png"
                                    Width="24" Height="24" Stretch="Uniform"
@@ -790,7 +790,7 @@
             <Button Width="42" Height="42" Margin="0,8,0,0" Cursor="Hand" Click="MineBackToTop_Click" ToolTip="返回顶部">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" CornerRadius="21" Background="#F2FFFFFF"
+                        <Border x:Name="Bd" CornerRadius="21" Background="{DynamicResource Brush.GlassBg}"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                             <Image Source="pack://application:,,,/Assets/Icons/Float/float-top.png"
                                    Width="24" Height="24" Stretch="Uniform"

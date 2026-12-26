@@ -112,11 +112,7 @@
                            VerticalAlignment="Center" Margin="14,0,0,0" />
 
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- 1.0.80：启动页「相关内容」可循环看下一条（活动 → 公告 → 资讯 → 回到活动） -->
-                    <Button Content="下一条 ›" Style="{StaticResource LinkButton}" Height="30" Padding="10,0"
-                            Margin="0,0,8,0" Command="{Binding NextFeedCommand}"
-                            ToolTip="{Binding NextFeedHint}" VerticalAlignment="Center"
-                            Visibility="{Binding HasNextFeed, Converter={StaticResource BoolToVis}}" />
+                    <!-- 1.1.20：按用户要求右上角不再出现任何「下一条 / ›」跳转按钮，只保留「复制帖子链接」和 ✕ -->
                     <TextBlock Text="{Binding CopyLinkHint}" VerticalAlignment="Center" Margin="0,0,8,0"
                                FontSize="11.5" Foreground="{DynamicResource Brush.Accent}"
                                Visibility="{Binding CopyLinkHint, Converter={StaticResource NotEmptyToVis}}" />
@@ -351,7 +347,7 @@
                                                                 <ControlTemplate TargetType="{x:Type Thumb}">
                                                                     <Grid Background="Transparent">
                                                                         <Ellipse Width="10" Height="10" Fill="#FFFFFF"
-                                                                                 Stroke="#4EA4DD" StrokeThickness="1" />
+                                                                                 Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1" />
                                                                     </Grid>
                                                                 </ControlTemplate>
                                                             </Thumb.Template>
@@ -525,10 +521,10 @@
                                                     <TextBlock Text="{Binding Level, StringFormat=Lv.{0}}" FontSize="10"
                                                                Foreground="{DynamicResource Brush.Accent}" />
                                                 </Border>
-                                                <Border Background="#FFF2D6" CornerRadius="3" Padding="4,0" Margin="5,0,0,0"
+                                                <Border Background="{DynamicResource Brush.WarnSoft}" CornerRadius="3" Padding="4,0" Margin="5,0,0,0"
                                                         VerticalAlignment="Center"
                                                         Visibility="{Binding IsAuthor, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="作者" FontSize="10" Foreground="#B8860B" />
+                                                    <TextBlock Text="作者" FontSize="10" Foreground="{DynamicResource Brush.TagOrange}" />
                                                 </Border>
                                                 <TextBlock Text="{Binding IpRegion}" FontSize="10.5"
                                                            Foreground="{DynamicResource Brush.TextTertiary}"
@@ -795,7 +791,7 @@
             <Button Width="44" Height="44" Cursor="Hand" Click="FloatingRefresh_Click" ToolTip="刷新帖子与评论">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" CornerRadius="22" Background="#F2FFFFFF"
+                        <Border x:Name="Bd" CornerRadius="22" Background="{DynamicResource Brush.GlassBg}"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                             <Image Source="pack://application:,,,/Assets/Icons/Float/float-refresh.png"
                                    Width="25" Height="25" Stretch="Uniform"
@@ -813,7 +809,7 @@
             <Button Width="44" Height="44" Margin="0,10,0,0" Cursor="Hand" Click="BackToTop_Click" ToolTip="回到帖子顶部">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" CornerRadius="22" Background="#F2FFFFFF"
+                        <Border x:Name="Bd" CornerRadius="22" Background="{DynamicResource Brush.GlassBg}"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                             <Image Source="pack://application:,,,/Assets/Icons/Float/float-top.png"
                                    Width="25" Height="25" Stretch="Uniform"
@@ -832,7 +828,7 @@
                     Visibility="{Binding IsCommunityVisible, Converter={StaticResource BoolToVis}}">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" CornerRadius="22" Background="#F2FFFFFF"
+                        <Border x:Name="Bd" CornerRadius="22" Background="{DynamicResource Brush.GlassBg}"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                             <Image Source="pack://application:,,,/Assets/Icons/Float/float-comment.png"
                                    Width="25" Height="25" Stretch="Uniform"

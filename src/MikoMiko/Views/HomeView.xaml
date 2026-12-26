@@ -356,7 +356,7 @@
             <Button Width="42" Height="42" Cursor="Hand" Click="FloatingRefresh_Click" ToolTip="刷新">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" CornerRadius="21" Background="#F2FFFFFF"
+                        <Border x:Name="Bd" CornerRadius="21" Background="{DynamicResource Brush.GlassBg}"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                             <Image Source="pack://application:,,,/Assets/Icons/Float/float-refresh.png"
                                    Width="24" Height="24" Stretch="Uniform"
@@ -374,7 +374,7 @@
             <Button Width="42" Height="42" Margin="0,8,0,0" Cursor="Hand" Click="BackToTop_Click" ToolTip="返回顶部">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" CornerRadius="21" Background="#F2FFFFFF"
+                        <Border x:Name="Bd" CornerRadius="21" Background="{DynamicResource Brush.GlassBg}"
                                 BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                             <Image Source="pack://application:,,,/Assets/Icons/Float/float-top.png"
                                    Width="24" Height="24" Stretch="Uniform"

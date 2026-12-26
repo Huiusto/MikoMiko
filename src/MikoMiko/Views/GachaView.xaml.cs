@@ -68,12 +68,12 @@ public partial class GachaView : UserControl
 
     private static readonly GameChoice[] Games =
     {
-        new("genshin", "原神", "pack://application:,,,/Assets/Launch/icons/icon_genshin.png"),
-        new("starrail", "星穹铁道", "pack://application:,,,/Assets/Launch/icons/icon_starrail.png"),
-        new("zzz", "绝区零", "pack://application:,,,/Assets/Launch/icons/icon_zzz.png"),
-        new("bh3", "崩坏3", "pack://application:,,,/Assets/Launch/icons/icon_bh3.png"),
+        new("genshin", "原神", "pack://application:,,,/Assets/Launch/icons/game-genshin.png"),
+        new("starrail", "星穹铁道", "pack://application:,,,/Assets/Launch/icons/game-star-rail.png"),
+        new("zzz", "绝区零", "pack://application:,,,/Assets/Launch/icons/game-zzz.png"),
+        new("bh3", "崩坏3", "pack://application:,,,/Assets/Launch/icons/game-honkai3.png"),
         // 0.1.83：星布谷地「唤舟记录」，图标使用官方星布谷地图标
-        new("hyg", "星布谷地", "pack://application:,,,/Assets/Games/ic_section_starbud.png"),
+        new("hyg", "星布谷地", "pack://application:,,,/Assets/Launch/icons/game-xingbugudi.png"),
     };
 
     private static readonly Dictionary<string, PoolDef[]> PoolDefs = new()
@@ -153,6 +153,8 @@ public partial class GachaView : UserControl
         UpdateGameIcon(Games[0]);
         PoolScroll.SizeChanged += (_, _) => ResizePoolColumns();
         Loaded += (_, _) => ReloadData();
+        // 1.1.20：主题切换后重刷「千星奇域颂愿」按钮配色（代码里写的是画刷实例，不会自动跟随资源）
+        ThemeService.ThemeChanged += (_, _) => UpdateBeyondBadge();
     }
 
     /// <summary>截图验收用：直接展开记录设置面板。</summary>
@@ -206,15 +208,17 @@ public partial class GachaView : UserControl
     private void UpdateBeyondBadge()
     {
         BtnBeyond.Visibility = CurrentBaseGame == "genshin" ? Visibility.Visible : Visibility.Collapsed;
+        // 1.1.20：深色模式用控制面色 + 亮蓝字，避免浅蓝底在深色页面上变成一块白药丸
+        var dark = ThemeService.IsDark;
         BtnBeyond.Background = new SolidColorBrush(_beyond
             ? Color.FromRgb(0x25, 0x8D, 0xD1)
-            : Color.FromRgb(0xEA, 0xF7, 0xFF));
+            : dark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xEA, 0xF7, 0xFF));
         BtnBeyond.BorderBrush = new SolidColorBrush(_beyond
             ? Color.FromRgb(0x25, 0x8D, 0xD1)
-            : Color.FromRgb(0xCB, 0xE8, 0xFA));
+            : dark ? Color.FromRgb(0x3A, 0x4A, 0x55) : Color.FromRgb(0xCB, 0xE8, 0xFA));
         BtnBeyond.Foreground = new SolidColorBrush(_beyond
             ? Color.FromRgb(0xFF, 0xFF, 0xFF)
-            : Color.FromRgb(0x2A, 0x78, 0xA8));
+            : dark ? Color.FromRgb(0x6F, 0xB8, 0xE7) : Color.FromRgb(0x2A, 0x78, 0xA8));
         TxtBeyondLabel.Text = _beyond ? "返回祈愿记录" : "千星奇域颂愿";
     }
 

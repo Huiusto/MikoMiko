@@ -239,15 +239,15 @@ public static class MikoNestBridge
     public static readonly NestGame[] Games =
     {
         new("genshin", "原神", new[] { "YuanShen.exe", "GenshinImpact.exe", "YS.exe" },
-            "pack://application:,,,/Assets/Launch/bg_genshin.jpg", "pack://application:,,,/Assets/Launch/icons/icon_genshin.png", "#6FB8E7"),
+            "pack://application:,,,/Assets/Launch/bg_genshin.jpg", "pack://application:,,,/Assets/Launch/icons/game-genshin.png", "#6FB8E7"),
         new("starrail", "星穹铁道", new[] { "StarRail.exe" },
-            "pack://application:,,,/Assets/Launch/bg_StarRail.jpg", "pack://application:,,,/Assets/Launch/icons/icon_starrail.png", "#9C86F5"),
+            "pack://application:,,,/Assets/Launch/bg_StarRail.jpg", "pack://application:,,,/Assets/Launch/icons/game-star-rail.png", "#9C86F5"),
         new("zzz", "绝区零", new[] { "ZenlessZoneZero.exe" },
-            "pack://application:,,,/Assets/Launch/bg_zzz.jpg", "pack://application:,,,/Assets/Launch/icons/icon_zzz.png", "#FFB74D"),
+            "pack://application:,,,/Assets/Launch/bg_zzz.jpg", "pack://application:,,,/Assets/Launch/icons/game-zzz.png", "#FFB74D"),
         new("bh3", "崩坏3", new[] { "BH3.exe" },
-            "pack://application:,,,/Assets/Launch/bg_bh3.jpg", "pack://application:,,,/Assets/Launch/icons/icon_bh3.png", "#E58BD8"),
+            "pack://application:,,,/Assets/Launch/bg_bh3.jpg", "pack://application:,,,/Assets/Launch/icons/game-honkai3.png", "#E58BD8"),
         new("hyg", "星布谷地", new[] { "PetitPlanet.exe" },
-            "pack://application:,,,/Assets/Launch/bg_hyg.jpg", "pack://application:,,,/Assets/Launch/icons/icon_hyg.png", "#74C69D"),
+            "pack://application:,,,/Assets/Launch/bg_hyg.jpg", "pack://application:,,,/Assets/Launch/icons/game-xingbugudi.png", "#74C69D"),
     };
 }
 

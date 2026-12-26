@@ -19,7 +19,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" CornerRadius="10" Background="#4EA4DD"
+                        <Border x:Name="Bg" CornerRadius="10" Background="{DynamicResource Brush.Accent}"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
@@ -41,20 +41,20 @@
             <Setter Property="MinWidth" Value="104" />
             <Setter Property="Padding" Value="24,0" />
             <Setter Property="FontSize" Value="13.5" />
-            <Setter Property="Foreground" Value="#556477" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" CornerRadius="10" Background="#FFFFFF"
-                                BorderBrush="#DCE5EF" BorderThickness="1"
+                        <Border x:Name="Bg" CornerRadius="10" Background="{DynamicResource Brush.Card}"
+                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#F1F6FB" />
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.Surface}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5" />
@@ -67,29 +67,29 @@
     </Window.Resources>
 
     <!-- 0.1.99：确认类弹窗改为浅蓝白半透明底（不再压暗页面），点空白处 / Esc 均不关闭，只能点「取消」或右上角 ✕ -->
-    <Grid x:Name="Mask" Background="#59F4FAFF">
+    <Grid x:Name="Mask" Background="{DynamicResource Brush.Scrim}">
         <Border x:Name="Card" Width="420" MaxWidth="520" CornerRadius="18"
-                Background="#FFFFFF" BorderBrush="#DCECF7" BorderThickness="1"
+                Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                 HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0">
             <Border.Effect>
                 <DropShadowEffect Color="#334EA4DD" Opacity="0.25" BlurRadius="24" ShadowDepth="4" Direction="270" />
             </Border.Effect>
             <DockPanel>
                 <!-- 标题栏：可拖动 + 右上角 ✕ -->
-                <Border DockPanel.Dock="Top" Background="#F2F9FE" BorderBrush="#DEEDF8" BorderThickness="0,0,0,1"
+                <Border DockPanel.Dock="Top" Background="{DynamicResource Brush.AccentSoft}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
                         CornerRadius="18,18,0,0" MouseLeftButtonDown="OnTitleBarDrag">
                     <Grid Height="46">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
-                            <Border x:Name="IconBadge" Width="20" Height="20" CornerRadius="10" Background="#4EA4DD">
+                            <Border x:Name="IconBadge" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource Brush.Accent}">
                                 <TextBlock x:Name="IconGlyph" Text="i" FontSize="11" FontWeight="Bold"
                                            Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock x:Name="TitleText" Text="提示" FontSize="13" FontWeight="SemiBold"
-                                       Foreground="#2F86B9" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Brush.Accent}" Margin="10,0,0,0" VerticalAlignment="Center"
                                        MaxWidth="320" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <Button Content="✕" Width="36" Height="36" HorizontalAlignment="Right" Margin="0,0,8,0"
-                                Background="Transparent" BorderThickness="0" Foreground="#5E93B5"
+                                Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Brush.Accent}"
                                 FontSize="13" Cursor="Hand" Click="OnCloseClick" Focusable="False"
                                 ToolTip="关闭">
                             <Button.Template>
@@ -99,8 +99,8 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="bd" Property="Background" Value="#E1F1FD" />
-                                            <Setter Property="Foreground" Value="#2F86B9" />
+                                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -127,7 +127,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Border x:Name="BodyIcon" Grid.Column="0" Width="40" Height="40" CornerRadius="20"
-                                Background="#4EA4DD" Margin="0,2,0,0" VerticalAlignment="Top">
+                                Background="{DynamicResource Brush.Accent}" Margin="0,2,0,0" VerticalAlignment="Top">
                             <TextBlock x:Name="BodyGlyph" Text="i" FontSize="18" FontWeight="Bold"
                                        Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>

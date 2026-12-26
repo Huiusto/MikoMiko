@@ -149,13 +149,13 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" Background="#FFFFFFFF">
+        <Grid Grid.Row="1" Background="{DynamicResource Brush.Card}">
             <wv2:WebView2 x:Name="Web" Loaded="Web_Loaded" />
-            <Border x:Name="LoadingPanel" Background="#FFFFFFFF">
+            <Border x:Name="LoadingPanel" Background="{DynamicResource Brush.Card}">
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="230" />
-                    <TextBlock Text="正在软件内加载网页…" Foreground="#66707A" FontSize="12.5" HorizontalAlignment="Center" Margin="0,6,0,0" />
-                    <TextBlock Text="默认打开米游社「大别野」" Foreground="#98A1AA" FontSize="11"
+                    <TextBlock Text="正在软件内加载网页…" Foreground="{DynamicResource Brush.TextSecondary}" FontSize="12.5" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    <TextBlock Text="默认打开米游社「大别野」" Foreground="{DynamicResource Brush.TextTertiary}" FontSize="11"
                                Margin="0,5,0,0" HorizontalAlignment="Center" />
                 </StackPanel>
             </Border>

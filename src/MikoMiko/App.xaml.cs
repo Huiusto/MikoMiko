@@ -580,7 +580,7 @@ public partial class App : Application
         var path = args[2];
         Log(path, "start page=" + page);
 
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page == "Collection" ? 16 : page == "Video" ? 10 : page == "Anime" ? 11 : 2) };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page == "Collection" ? 16 : page == "Video" ? 10 : page == "Anime" ? 11 : page == "Launch" ? 9 : 2) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();
@@ -823,7 +823,7 @@ public partial class App : Application
                     {
                         openDelay.Stop();
                         Shell.OpenAnimePlayerForCapture(state);
-                        Log(path, "anime-player-open=" + state);
+                        Log(path, "anime-player-open=" + state + " dark=" + Services.ThemeService.IsDark);
                         if (state is "expanded" or "scrolled" or "dmoff" or "dmon")
                         {
                             var actionDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };

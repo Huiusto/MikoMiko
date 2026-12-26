@@ -19,7 +19,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="#EEF6FC" CornerRadius="8" Padding="4,0">
+                        <Border x:Name="Bd" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="8" Padding="4,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -47,7 +47,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="#EEF6FC" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="8" Padding="{TemplateBinding Padding}">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -65,12 +65,12 @@
             </Setter>
         </Style>
 
-        <!-- ============ 查询网站：默认两排横向滚动，展开后改为纵向自然换行 ============ -->
+        <!-- ============ 查询网站：默认两排横向滚动，展开后每排三个（3 列）自然向下撑开 ============ -->
         <ItemsPanelTemplate x:Key="ProviderTwoRowPanel">
             <UniformGrid Rows="2" />
         </ItemsPanelTemplate>
         <ItemsPanelTemplate x:Key="ProviderWrapPanel">
-            <WrapPanel />
+            <UniformGrid Columns="3" />
         </ItemsPanelTemplate>
 
         <!-- 自定义横向滚动条：浅蓝轨道 + 圆角滑块，清晰可见、可拖动 -->
@@ -142,7 +142,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E3EFF9" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1">
             <Grid Margin="14,0,10,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -150,27 +150,27 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <Button Style="{StaticResource CaptionButton}" Width="30" Height="30" Click="Close_Click" ToolTip="返回追番页">
-                    <Path Data="M9 0 L1 8 L9 16" Stroke="#2F86B9" StrokeThickness="1.5"
+                    <Path Data="M9 0 L1 8 L9 16" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.5"
                           Width="9" Height="16" Stretch="Uniform" />
                 </Button>
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="TitleText" FontSize="13.5" FontWeight="SemiBold" Foreground="#1B2B3A"
+                    <TextBlock x:Name="TitleText" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock x:Name="MetaText" FontSize="10.5" Foreground="#6C879B" Margin="0,2,0,0"
+                    <TextBlock x:Name="MetaText" FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,2,0,0"
                                TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <ToggleButton x:Name="Anime4KToggle" Content="Anime4K 超分" Height="26" Padding="10,0"
                                   Margin="0,0,8,0" FontSize="10" Cursor="Hand"
-                                  Background="#EFF8FF" Foreground="#2F86B9" BorderBrush="#CBE5F7"
+                                  Background="{DynamicResource Brush.AccentSoft}" Foreground="{DynamicResource Brush.Accent}" BorderBrush="{DynamicResource Brush.Border}"
                                   BorderThickness="1" Checked="Anime4K_Toggled" Unchecked="Anime4K_Toggled"
                                   ToolTip="开启实时 Anime4K 自适应边缘超分" />
-                    <Border Background="#EAF6FE" CornerRadius="9" Padding="9,4" Margin="0,0,8,0">
-                        <TextBlock x:Name="ModeText" FontSize="10" Foreground="#2F86B9" />
+                    <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="9" Padding="9,4" Margin="0,0,8,0">
+                        <TextBlock x:Name="ModeText" FontSize="10" Foreground="{DynamicResource Brush.Accent}" />
                     </Border>
                     <Button Style="{StaticResource CaptionButton}" Width="30" Height="30"
                             Click="Close_Click" ToolTip="{Binding [Common.Close], Source={x:Static loc:Loc.Instance}}">
-                        <Path Data="M0 0 L10 10 M10 0 L0 10" Stroke="#5C7A90"
+                        <Path Data="M0 0 L10 10 M10 0 L0 10" Stroke="{DynamicResource Brush.TextTertiary}"
                               StrokeThickness="1.3" Width="10" Height="10" Stretch="Uniform" />
                     </Button>
                 </StackPanel>
@@ -184,15 +184,15 @@
             </Grid.ColumnDefinitions>
 
             <!-- 左侧视频 -->
-            <Grid Background="#EAF4FC" ClipToBounds="True">
+            <Grid Background="{DynamicResource Brush.AccentSoft}" ClipToBounds="True">
                 <wv2:WebView2 x:Name="Web" Loaded="Web_Loaded" />
-                <Border x:Name="LoadingPanel" Background="#F2F8FD" Opacity="0.95" IsHitTestVisible="False">
+                <Border x:Name="LoadingPanel" Background="{DynamicResource Brush.AccentSoft}" Opacity="0.95" IsHitTestVisible="False">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Background="#F4FFFFFF" CornerRadius="16" Padding="20,12,20,8"
+                        <Border Background="{DynamicResource Brush.GlassBg}" CornerRadius="16" Padding="20,12,20,8"
                                 HorizontalAlignment="Center">
                             <StackPanel>
                                 <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="214" />
-                                <TextBlock x:Name="LoadingText" Text="正在连接视频流…" Foreground="#33546B"
+                                <TextBlock x:Name="LoadingText" Text="正在连接视频流…" Foreground="{DynamicResource Brush.TextPrimary}"
                                            FontSize="11.5" Margin="0,2,0,0" HorizontalAlignment="Center"
                                            TextWrapping="Wrap" TextAlignment="Center" MaxWidth="280" />
                             </StackPanel>
@@ -202,23 +202,23 @@
             </Grid>
 
             <!-- 右侧详情 / 按钮 / 查询网站 / 线路 / 选集 -->
-            <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E3EFF9" BorderThickness="1,0,0,0">
+            <Border Grid.Column="1" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0">
                 <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               PreviewMouseWheel="DetailScroll_PreviewMouseWheel">
                     <StackPanel Margin="20,16,20,30">
 
-                        <Border Height="152" CornerRadius="14" ClipToBounds="True" Background="#E8F3FB">
+                        <Border Height="152" CornerRadius="14" ClipToBounds="True" Background="{DynamicResource Brush.AccentSoft}">
                             <Grid>
-                                <TextBlock Text="MikoMiko" FontSize="15" Foreground="#7FA3BA"
+                                <TextBlock Text="MikoMiko" FontSize="15" Foreground="{DynamicResource Brush.Accent}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <Image x:Name="PosterImage" Stretch="UniformToFill"
                                        RenderOptions.BitmapScalingMode="HighQuality" />
                             </Grid>
                         </Border>
 
-                        <TextBlock x:Name="DetailTitle" FontSize="20" FontWeight="Bold" Foreground="#1B2B3A"
+                        <TextBlock x:Name="DetailTitle" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.TextPrimary}"
                                    TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="27" />
-                        <TextBlock x:Name="DetailMeta" FontSize="10.5" Foreground="#6C879B"
+                        <TextBlock x:Name="DetailMeta" FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}"
                                    TextWrapping="Wrap" Margin="0,6,0,0" />
 
                         <!-- 收藏 / 下载：两枚等宽加长按钮（长圆角），文字图标居中；右侧为当前选集计数胶囊 -->
@@ -229,7 +229,7 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Button x:Name="FollowButton" Grid.Column="0" Height="40" Background="#4EA4DD" Foreground="White"
+                            <Button x:Name="FollowButton" Grid.Column="0" Height="40" Background="{DynamicResource Brush.Accent}" Foreground="White"
                                     BorderThickness="0" Cursor="Hand" Click="Follow_Click">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
@@ -252,8 +252,8 @@
                                 </StackPanel>
                             </Button>
                             <Button x:Name="DownloadButton" Grid.Column="2" Height="40" Cursor="Hand"
-                                    Background="#EFF8FF" Foreground="#2F86B9"
-                                    BorderBrush="#CBE5F7" BorderThickness="1" Click="DownloadButton_Click"
+                                    Background="{DynamicResource Brush.AccentSoft}" Foreground="{DynamicResource Brush.Accent}"
+                                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Click="DownloadButton_Click"
                                     ToolTip="选择集数下载到本地">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
@@ -270,27 +270,27 @@
                                 </Button.Template>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <Path Data="M6 1 V9 M2.2 5.8 L6 9.8 L9.8 5.8 M1.5 12 H10.5"
-                                          Stroke="#2F86B9" StrokeThickness="1.3" StrokeStartLineCap="Round"
+                                          Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.3" StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="12" Height="12"
                                           Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
                                     <TextBlock Text="下载" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
-                            <Border Grid.Column="3" Background="#EAF6FE" CornerRadius="15" Padding="12,0"
+                            <Border Grid.Column="3" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="15" Padding="12,0"
                                     Height="30" Margin="10,0,0,0" VerticalAlignment="Center">
                                 <TextBlock x:Name="EpisodeInfoText" Text="选集" FontSize="10.5" MaxWidth="84"
-                                           Foreground="#6C879B" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" />
                             </Border>
                         </Grid>
 
                         <!-- 简介 -->
-                        <TextBlock Text="简介" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B"
+                        <TextBlock Text="简介" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextTertiary}"
                                    Margin="0,16,0,8" />
-                        <Border Background="#F4FAFF" BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="12"
+                        <Border Background="{DynamicResource Brush.AccentSoft}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="12"
                                 Padding="14,12">
                             <TextBlock x:Name="DescriptionText" FontSize="11.5" LineHeight="19"
-                                       Foreground="#4E6A7E" TextWrapping="Wrap" MaxHeight="104"
+                                       Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" MaxHeight="104"
                                        TextTrimming="CharacterEllipsis" />
                         </Border>
 
@@ -303,9 +303,9 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="查询网站" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="#6C879B" VerticalAlignment="Center" />
+                                           Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" x:Name="ProviderProbeStatus" FontSize="9.5"
-                                           Foreground="#8AA6B8" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Center"
                                            HorizontalAlignment="Right" Margin="10,0,8,0"
                                            TextTrimming="CharacterEllipsis" />
                                 <Button Grid.Column="2" x:Name="ToggleProvidersButton"
@@ -332,7 +332,7 @@
                                                        VerticalAlignment="Center" Margin="0,0,5,0"
                                                        Visibility="{Binding HasResource, Converter={StaticResource BoolToVis}}"
                                                        ToolTip="有资源" />
-                                            <TextBlock Text="…" Foreground="#8AA6B8" FontSize="11" FontWeight="Bold"
+                                            <TextBlock Text="…" Foreground="{DynamicResource Brush.TextTertiary}" FontSize="11" FontWeight="Bold"
                                                        VerticalAlignment="Center" Margin="0,0,5,0"
                                                        Visibility="{Binding IsChecking, Converter={StaticResource BoolToVis}}"
                                                        ToolTip="正在查询" />
@@ -344,7 +344,7 @@
                         </StackPanel>
 
                         <!-- 播放线路 -->
-                        <TextBlock Text="播放线路" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B"
+                        <TextBlock Text="播放线路" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextTertiary}"
                                    Margin="0,16,0,8" />
                         <ListBox x:Name="SourceList" Background="Transparent" BorderThickness="0"
                                  ItemContainerStyle="{StaticResource PlayerSourceItem}"
@@ -365,8 +365,8 @@
 
                         <!-- 选集 -->
                         <Grid Margin="0,16,0,8">
-                            <TextBlock Text="选集" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
-                            <TextBlock x:Name="EpisodeCountText" FontSize="10" Foreground="#7E99AC"
+                            <TextBlock Text="选集" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextTertiary}" />
+                            <TextBlock x:Name="EpisodeCountText" FontSize="10" Foreground="{DynamicResource Brush.TextTertiary}"
                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <!-- 0.1.97：选集不再自带滚动 / 高度限制，集数全部展开；整块右侧信息面板（DetailScroll）仍可用滚轮上下滚 -->
@@ -387,12 +387,12 @@
                         </ListBox>
 
                         <!-- 下载进度面板：任务列表 + 进度条 / 状态 / 失败原因，可取消 -->
-                        <Border x:Name="DownloadPanel" Visibility="Collapsed" Background="#F4FAFF"
-                                BorderBrush="#DCEBF7" BorderThickness="1" CornerRadius="12" Margin="0,12,0,0">
+                        <Border x:Name="DownloadPanel" Visibility="Collapsed" Background="{DynamicResource Brush.AccentSoft}"
+                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="12" Margin="0,12,0,0">
                             <StackPanel Margin="12,10,12,10">
                                 <Grid>
-                                    <TextBlock Text="下载" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
-                                    <TextBlock x:Name="DownloadSummaryText" FontSize="10" Foreground="#7E99AC"
+                                    <TextBlock Text="下载" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextTertiary}" />
+                                    <TextBlock x:Name="DownloadSummaryText" FontSize="10" Foreground="{DynamicResource Brush.TextTertiary}"
                                                HorizontalAlignment="Right" />
                                 </Grid>
                                 <ItemsControl x:Name="DownloadTaskList" Margin="0,8,0,0">
@@ -401,19 +401,19 @@
                                             <StackPanel Margin="0,0,0,10">
                                                 <Grid>
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding EpisodeLabel}" FontSize="11" Foreground="#33495C" />
-                                                        <TextBlock Text="·" FontSize="11" Foreground="#9FB4C6" Margin="5,0" />
-                                                        <TextBlock Text="{Binding SizeText}" FontSize="10" Foreground="#5E93B5"
+                                                        <TextBlock Text="{Binding EpisodeLabel}" FontSize="11" Foreground="{DynamicResource Brush.TextPrimary}" />
+                                                        <TextBlock Text="·" FontSize="11" Foreground="{DynamicResource Brush.TextTertiary}" Margin="5,0" />
+                                                        <TextBlock Text="{Binding SizeText}" FontSize="10" Foreground="{DynamicResource Brush.Accent}"
                                                                    VerticalAlignment="Center" />
                                                     </StackPanel>
                                                     <Button Content="取消" HorizontalAlignment="Right" Height="22" Padding="8,0"
-                                                            Background="Transparent" BorderThickness="0" Foreground="#7E99AC"
+                                                            Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Brush.TextTertiary}"
                                                             FontSize="10" Cursor="Hand" Click="CancelDownload_Click" Tag="{Binding}" />
                                                 </Grid>
                                                 <ProgressBar Height="5" Minimum="0" Maximum="100" Value="{Binding Progress}"
-                                                             Foreground="#4EA4DD" Background="#E3EFF9" Margin="0,5,0,3" />
-                                                <TextBlock Text="{Binding StatusText}" FontSize="10" Foreground="#7E99AC" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding Error}" FontSize="9.5" Foreground="#E53935"
+                                                             Foreground="#4EA4DD" Background="{DynamicResource Brush.AccentSoft}" Margin="0,5,0,3" />
+                                                <TextBlock Text="{Binding StatusText}" FontSize="10" Foreground="{DynamicResource Brush.TextTertiary}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Error}" FontSize="9.5" Foreground="{DynamicResource Brush.Danger}"
                                                            TextWrapping="Wrap"
                                                            Visibility="{Binding Error, Converter={StaticResource ErrorToVis}}" />
                                             </StackPanel>
@@ -424,8 +424,8 @@
                         </Border>
 
                         <Grid Margin="0,16,0,8">
-                            <TextBlock Text="热门评论" FontSize="11" FontWeight="SemiBold" Foreground="#6C879B" />
-                            <TextBlock x:Name="CommentCountText" FontSize="10" Foreground="#7E99AC"
+                            <TextBlock Text="热门评论" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextTertiary}" />
+                            <TextBlock x:Name="CommentCountText" FontSize="10" Foreground="{DynamicResource Brush.TextTertiary}"
                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                         <ItemsControl x:Name="CommentList" MaxHeight="260">
@@ -445,29 +445,29 @@
                                         </Grid.ColumnDefinitions>
                                         <Grid Width="24" Height="24" VerticalAlignment="Top">
                                             <Ellipse Fill="#DCEFFC"/>
-                                            <TextBlock Text="{Binding Initial}" FontSize="10" Foreground="#2F86B9"
+                                            <TextBlock Text="{Binding Initial}" FontSize="10" Foreground="{DynamicResource Brush.Accent}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
                                         <StackPanel Grid.Column="1" Margin="8,0,0,0">
                                             <Grid>
-                                                <TextBlock Text="{Binding Nickname}" FontSize="10.5" Foreground="#2F86B9"
+                                                <TextBlock Text="{Binding Nickname}" FontSize="10.5" Foreground="{DynamicResource Brush.Accent}"
                                                            TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding TimeText}" FontSize="9" Foreground="#7E99AC"
+                                                <TextBlock Text="{Binding TimeText}" FontSize="9" Foreground="{DynamicResource Brush.TextTertiary}"
                                                            HorizontalAlignment="Right"/>
                                             </Grid>
                                             <TextBlock Text="{Binding Message}" FontSize="11" LineHeight="17" Margin="0,3,0,0"
                                                        TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis"
-                                                       Foreground="#33495C"/>
-                                            <TextBlock Text="{Binding LikeText}" FontSize="9" Foreground="#7E99AC" Margin="0,3,0,0"/>
+                                                       Foreground="{DynamicResource Brush.TextPrimary}"/>
+                                            <TextBlock Text="{Binding LikeText}" FontSize="9" Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock x:Name="CommentEmpty" Text="暂无评论" FontSize="10.5" Foreground="#7E99AC"
+                        <TextBlock x:Name="CommentEmpty" Text="暂无评论" FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}"
                                    Margin="0,2,0,0" Visibility="Collapsed"/>
 
-                        <TextBlock x:Name="SwitchStatus" FontSize="10.5" Foreground="#2F86B9"
+                        <TextBlock x:Name="SwitchStatus" FontSize="10.5" Foreground="{DynamicResource Brush.Accent}"
                                    TextWrapping="Wrap" Margin="0,10,0,0" />
                     </StackPanel>
                 </ScrollViewer>

@@ -95,9 +95,71 @@
                           StrokeThickness="1.6" StrokeLineJoin="Round" Width="16" Height="20" Stretch="Uniform" />
                 </Button>
 
-                <Image Grid.Column="1" Source="pack://application:,,,/Assets/wordmark.png"
-                       Height="30" Margin="22,0,12,0" VerticalAlignment="Center" Stretch="Uniform"
-                       RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="pack://application:,,,/Assets/wordmark.png"
+                           Height="30" Margin="22,0,12,0" VerticalAlignment="Center" Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+
+                    <!-- 1.1.20：仅在「启动」页面显示的已定位游戏图标条（点切换启动页面，鼠标左键长按可拖动排序） -->
+                    <ItemsControl x:Name="HeaderGameStrip" ItemsSource="{Binding HeaderGames}"
+                                  VerticalAlignment="Center" Margin="4,0,8,0"
+                                  Visibility="{Binding IsLaunch, Converter={StaticResource BoolToVis}}"
+                                  PreviewMouseMove="HeaderGameStrip_MouseMove"
+                                  PreviewMouseLeftButtonUp="HeaderGameStrip_LeftUp">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,12,0" Background="Transparent" Cursor="Hand" Height="52" MinWidth="32"
+                                      ToolTip="{Binding Name}"
+                                      PreviewMouseLeftButtonDown="HeaderGameIcon_Click">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <!-- 1.1.20：选中态外框——比图标略大的淡蓝圆角描边（叠加层，不占布局，圆角不裁图标） -->
+                                        <Grid Width="{Binding IconSize}" Height="{Binding IconSize}" HorizontalAlignment="Center">
+                                            <Image Source="{Binding Icon}"
+                                                   Width="{Binding IconSize}" Height="{Binding IconSize}"
+                                                   HorizontalAlignment="Center"
+                                                   Stretch="Uniform"
+                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <Border Margin="-6" BorderThickness="2" CornerRadius="11"
+                                                    IsHitTestVisible="False" Background="Transparent">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="BorderBrush" Value="#664EA4DD" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                        </Grid>
+                                        <!-- 选中指示：图标下方 #4EA4DD 短横线（与图标留出间距） -->
+                                        <Rectangle Height="3" Width="18" RadiusX="1.5" RadiusY="1.5"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,8,0,0"
+                                                   Fill="{DynamicResource Brush.Accent}">
+                                            <Rectangle.Style>
+                                                <Style TargetType="Rectangle">
+                                                    <Setter Property="Opacity" Value="0" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="Opacity" Value="1" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Rectangle.Style>
+                                        </Rectangle>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
 
                 <ItemsControl Grid.Column="2" ItemsSource="{Binding HomeTabs}" VerticalAlignment="Center"
                               Visibility="{Binding IsHome, Converter={StaticResource BoolToVis}}">

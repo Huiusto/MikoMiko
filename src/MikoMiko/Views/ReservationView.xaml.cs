@@ -23,7 +23,31 @@ public partial class ReservationView : UserControl
         _gameKey = gameKey;
         CloseRequested = closeRequested;
         ReserveRequested = reserveRequested;
-        Web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(0xF3, 0xF7, 0xFB);
+        Web.DefaultBackgroundColor = ThemeService.IsDark
+            ? System.Drawing.Color.FromArgb(0x12, 0x12, 0x12)
+            : System.Drawing.Color.FromArgb(0xF3, 0xF7, 0xFB);
+        // 1.1.20：切换颜色模式后立即重新渲染预约页，保证深浅主题即时生效。
+        ThemeService.ThemeChanged += OnThemeChanged;
+        Unloaded += (_, _) => ThemeService.ThemeChanged -= OnThemeChanged;
+    }
+
+    private void OnThemeChanged(object? sender, System.EventArgs e)
+    {
+        Web.DefaultBackgroundColor = ThemeService.IsDark
+            ? System.Drawing.Color.FromArgb(0x12, 0x12, 0x12)
+            : System.Drawing.Color.FromArgb(0xF3, 0xF7, 0xFB);
+        if (!_initialized) return;
+        _ = Dispatcher.BeginInvoke(new Action(async () =>
+        {
+            try
+            {
+                var content = await GameReservationService.LoadAsync(_gameKey);
+                Web.CoreWebView2?.NavigateToString(BuildHtml(content));
+            }
+            catch
+            {
+            }
+        }));
     }
 
     /// <summary>关闭预约页时先暂停并卸载视频，再销毁 WebView2，避免声音在页面关掉后继续播放。</summary>
@@ -142,6 +166,7 @@ public partial class ReservationView : UserControl
             medias = content.Medias.Select(m => new { type = m.Type.Contains("VIDEO", StringComparison.OrdinalIgnoreCase) ? "video" : "image", cover = m.Cover, resource = m.Resource }),
             link = content.OfficialUrl,
             actionLabel = content.ActionLabel,
+            dark = ThemeService.IsDark,
         };
         var json = JsonSerializer.Serialize(data);
         return template.Replace("__DATA__", json);

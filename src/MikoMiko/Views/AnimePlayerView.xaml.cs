@@ -1009,12 +1009,13 @@ public partial class AnimePlayerView : UserControl
     {
         _isFollowing = _follows.Contains(_playback.CatalogItem?.Url);
         FollowText.Text = _isFollowing ? "已收藏" : "收藏";
-        FollowButton.Background = new SolidColorBrush(_isFollowing
-            ? Color.FromRgb(0xDF, 0xF2, 0xFE)
-            : Color.FromRgb(0x2F, 0x86, 0xB9));
-        FollowText.Foreground = new SolidColorBrush(_isFollowing
-            ? Color.FromRgb(0x1F, 0x6E, 0x9D)
-            : Colors.White);
+        // 1.1.20：跟随浅色 / 深色主题，深色下不再是浅底浅字。
+        FollowButton.Background = _isFollowing
+            ? ThemeService.Brush("Brush.AccentSoft", System.Windows.Media.Color.FromRgb(0xE8, 0xF4, 0xFC))
+            : ThemeService.Brush("Brush.Accent", System.Windows.Media.Color.FromRgb(0x4E, 0xA4, 0xDD));
+        FollowText.Foreground = _isFollowing
+            ? ThemeService.Brush("Brush.Accent", System.Windows.Media.Color.FromRgb(0x2F, 0x86, 0xB9))
+            : System.Windows.Media.Brushes.White;
         FollowIcon.Stroke = FollowText.Foreground;
     }
 
@@ -1176,6 +1177,30 @@ public partial class AnimePlayerView : UserControl
         }
     }
 
+    /// <summary>1.1.20：深色模式下覆盖播放器网页的浅蓝白皮肤（只在深色时注入）。</summary>
+    private const string DarkPlayerCss = """
+<style>
+  html, body, #stage, #glCanvas { background:#121212 !important; }
+  #playerBar { background:linear-gradient(180deg, rgba(24,24,24,.92), rgba(14,14,14,.98) 60%) !important;
+               border-top-color:#2B2B2B !important; color:#E6E6E6 !important; }
+  #playerBar button { color:#CFE6F7 !important; background:#202020 !important; border-color:#303030 !important; }
+  #playerBar button:hover { background:#2A2A2A !important; }
+  #timeText { color:#A0A0A0 !important; }
+  #a4kBadge { color:#6FB8E7 !important; background:#1B2B36 !important; border-color:#20323D !important; }
+  #status { background:rgba(27,27,27,.96) !important; color:#E6E6E6 !important; border-color:#2B2B2B !important; }
+  #caption { color:#C9D4DC !important; text-shadow:0 1px 3px rgba(0,0,0,.9) !important; }
+  #fsFloat, #dmToggle { background:linear-gradient(160deg, rgba(32,32,32,.96), rgba(22,22,22,.98)) !important;
+                        color:#6FB8E7 !important; border-color:#2E3B44 !important;
+                        box-shadow:0 6px 18px rgba(0,0,0,.5) !important; }
+  #fsFloat:hover, #dmToggle:hover { background:#2A2A2A !important; }
+  #fsFloat svg { stroke:#6FB8E7 !important; }
+  #dmToggle .dot { background:#4EA4DD !important; color:#FFFFFF !important; }
+  #dmToggle.off { color:#8A8F96 !important; border-color:#2B2B2B !important;
+                  background:linear-gradient(160deg, rgba(28,28,28,.92), rgba(18,18,18,.96)) !important; }
+  #dmToggle.off .dot { background:#3A3F45 !important; }
+</style>
+""";
+
     private string BuildHtml(string hlsJs)
     {
         var source = JsonSerializer.Serialize(_playback.StreamUrl);
@@ -1190,6 +1215,8 @@ public partial class AnimePlayerView : UserControl
             m = i.Mode,
         }));
 
+        var darkStyle = ThemeService.IsDark ? DarkPlayerCss : string.Empty;
+
         return $$"""
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -1197,8 +1224,7 @@ public partial class AnimePlayerView : UserControl
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
-<style>
-  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#EAF4FC; }
+<style>  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#EAF4FC; }
   #stage { position:relative; width:100vw; height:100vh; background:#EAF4FC; }
   video { width:100%; height:100%; object-fit:contain; background:transparent; outline:none; }
   #glCanvas { position:absolute; inset:0; width:100%; height:100%; background:#EAF4FC;
@@ -1249,6 +1275,7 @@ public partial class AnimePlayerView : UserControl
                   background:linear-gradient(160deg, rgba(255,255,255,.92), rgba(238,246,253,.96)); }
   #dmToggle.off .dot { background:#B9CEDD; }
 </style>
+{{darkStyle}}
 </head>
 <body>
 <div id="stage">

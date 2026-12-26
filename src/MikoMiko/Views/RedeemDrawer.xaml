@@ -45,7 +45,7 @@
                                 Background="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
 
                         <StackPanel Grid.Column="1" Margin="10,0,10,0" VerticalAlignment="Center">
-                            <TextBlock Text="请前往米游社积分中心兑换" FontSize="13.5" FontWeight="SemiBold"
+                            <TextBlock Text="米游币兑换 · 请前往米游社积分中心" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{DynamicResource Brush.TextPrimary}"
                                        TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="米游币商城 · 软件内打开" FontSize="11" Margin="0,2,0,0"

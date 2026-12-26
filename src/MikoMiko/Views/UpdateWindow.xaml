@@ -8,7 +8,7 @@
         FontFamily="{DynamicResource Font.Ui}"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
     <Grid>
-        <Border CornerRadius="28" Background="White" ClipToBounds="True">
+        <Border CornerRadius="28" Background="{DynamicResource Brush.Card}" ClipToBounds="True">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="34" ShadowDepth="8" Direction="270" Opacity="0.20" Color="#6A92B9" />
             </Border.Effect>
@@ -18,12 +18,12 @@
                     <Image Source="/Assets/Setup/update-notice-full.png" Stretch="Fill" />
 
                     <!-- 版本号覆盖图内烘焙的 V1.8.0，始终显示当前检测到的新版本 -->
-                    <Border Width="140" Height="36" Background="#F8FAFD"
+                    <Border Width="140" Height="36" Background="{DynamicResource Brush.Surface}"
                             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="624,299,0,0" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top"
                                 Margin="633,303,0,0">
                         <TextBlock Text="版本" FontSize="18" FontWeight="SemiBold" Foreground="#6B8AAA" />
-                        <TextBlock x:Name="VersionText" FontSize="18" FontWeight="SemiBold" Foreground="#2C7FC4"
+                        <TextBlock x:Name="VersionText" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}"
                                    Margin="5,0,0,0" />
                     </StackPanel>
 
@@ -64,15 +64,15 @@
                     <!-- 下载失败等提示浮层，默认隐藏，不遮挡原图 -->
                     <Border x:Name="DownloadPanel" Visibility="Collapsed"
                             HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
-                            Background="#F4FFFFFF" BorderBrush="#D7E8FA" BorderThickness="1"
+                            Background="{DynamicResource Brush.GlassBg}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                             CornerRadius="14" Padding="18,10" MinWidth="460">
                         <StackPanel>
-                            <TextBlock x:Name="StatusText" FontSize="11.5" Foreground="#5F7F9A"
+                            <TextBlock x:Name="StatusText" FontSize="11.5" Foreground="{DynamicResource Brush.TextTertiary}"
                                        HorizontalAlignment="Center" TextAlignment="Center"
                                        TextWrapping="Wrap" MaxWidth="640" />
                             <ProgressBar x:Name="DownloadProgress" Visibility="Collapsed" Height="7"
                                          Minimum="0" Maximum="1" Value="0" Margin="0,8,0,0"
-                                         Foreground="#63A7DB" Background="#E6F1FB" BorderThickness="0" />
+                                         Foreground="{DynamicResource Brush.Accent}" Background="{DynamicResource Brush.AccentSoft}" BorderThickness="0" />
                         </StackPanel>
                     </Border>
 
@@ -87,18 +87,18 @@
                     <Canvas Width="960" Height="640">
                         <TextBlock x:Name="ProgressStatus" Text="正在下载安装包"
                                    Canvas.Left="0" Canvas.Top="462" Width="960" Height="38"
-                                   FontSize="23.5" FontWeight="SemiBold" Foreground="#3D4C5E"
+                                   FontSize="23.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}"
                                    TextAlignment="Center" />
 
                         <Border Canvas.Left="164" Canvas.Top="494" Width="570" Height="26"
-                                CornerRadius="13" Background="#DDEBFB" />
+                                CornerRadius="13" Background="{DynamicResource Brush.AccentSoft}" />
 
                         <Border x:Name="ProgressFill" Canvas.Left="164" Canvas.Top="494"
                                 Width="0" Height="26" CornerRadius="13" Background="#3FA9F5" />
 
                         <TextBlock x:Name="ProgressPercent" Text="0%"
                                    Canvas.Left="752" Canvas.Top="489" Width="76" Height="34"
-                                   FontSize="22" FontWeight="SemiBold" Foreground="#6B7A90" />
+                                   FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextTertiary}" />
                     </Canvas>
 
                     <!-- 图内自带关闭 ×：下载中关闭即取消 -->

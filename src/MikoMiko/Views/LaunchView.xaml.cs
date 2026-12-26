@@ -25,11 +25,11 @@ public partial class LaunchView : UserControl
 
     private static readonly Dictionary<string, string> IconFiles = new()
     {
-        ["genshin"] = "icon_genshin.png",
-        ["starrail"] = "icon_starrail.png",
-        ["zzz"] = "icon_zzz.png",
-        ["bh3"] = "icon_bh3.png",
-        ["hyg"] = "icon_hyg.png",
+        ["genshin"] = "game-genshin.png",
+        ["starrail"] = "game-star-rail.png",
+        ["zzz"] = "game-zzz.png",
+        ["bh3"] = "game-honkai3.png",
+        ["hyg"] = "game-xingbugudi.png",
     };
 
     private static readonly string[] LogoFiles =
@@ -113,11 +113,70 @@ public partial class LaunchView : UserControl
         Web.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
         // 隐藏 WebView2 后，上传弹层等覆盖页下面会露出这个底色；深色会像一块黑屏。
         Root.Background = new System.Windows.Media.SolidColorBrush(
-            hidden ? System.Windows.Media.Color.FromRgb(0xF3, 0xF7, 0xFB) : System.Windows.Media.Color.FromRgb(0x0B, 0x0D, 0x12));
+            hidden && !ThemeService.IsDark
+                ? System.Windows.Media.Color.FromRgb(0xF3, 0xF7, 0xFB)
+                : System.Windows.Media.Color.FromRgb(0x0B, 0x0D, 0x12));
     }
 
     /// <summary>预约卡片：参数为游戏键（planet / yinyuan 等）和官网兜底链接。</summary>
     public event Action<string, string?>? ReservationRequested;
+
+    // ---------- 1.1.20：顶部游戏图标条 ----------
+
+    /// <summary>图标条条目：只把已定位到安装路径的游戏放上去。</summary>
+    public sealed record LaunchGameEntry(string Key, string Name, System.Windows.Media.ImageSource? Icon);
+
+    /// <summary>启动页里的当前游戏变化（网页内切换或图标条切换都会触发）。</summary>
+    public event Action? GameSelectionChanged;
+
+    public string SelectedGameKey => _selectedKey;
+
+    /// <summary>按用户拖动后的顺序返回已定位游戏，供主界面左上角图标条使用。</summary>
+    public IReadOnlyList<LaunchGameEntry> GetLocatedGames()
+        => OrderedGames()
+            .Where(game => IsLocated(game.Key))
+            .Select(game => new LaunchGameEntry(game.Key, game.Name, LoadGameIcon(game.Key)))
+            .ToList();
+
+    /// <summary>供主界面图标条调用：切到指定游戏的启动页面。</summary>
+    public void SelectGame(string key)
+    {
+        if (string.IsNullOrEmpty(key) || key == _selectedKey) return;
+        if (MikoNestBridge.Games.All(game => game.Key != key)) return;
+        _selectedKey = key;
+        LoadBackgrounds(key);
+        PushState();
+        _ = EnsureCurrentVideoAsync();
+        _ = GamePreDownloadService.PrefetchPlanAsync(key);
+        GameSelectionChanged?.Invoke();
+    }
+
+    /// <summary>供主界面图标条调用：保存拖动后的顺序，并同步给启动页内的游戏菜单。</summary>
+    public void ApplyGameOrder(IReadOnlyList<string> keys)
+    {
+        _gameOrder = keys.Where(key => !string.IsNullOrWhiteSpace(key)).Distinct().ToList();
+        LauncherBackgroundService.SaveGameOrder(_gameOrder);
+        PushState();
+    }
+
+    private static System.Windows.Media.ImageSource? LoadGameIcon(string key)
+    {
+        if (!IconFiles.TryGetValue(key, out var file)) return null;
+        try
+        {
+            var image = new System.Windows.Media.Imaging.BitmapImage();
+            image.BeginInit();
+            image.UriSource = new Uri("pack://application:,,,/Assets/Launch/icons/" + file);
+            image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     /// <summary>1.0.80：启动页「相关内容」点击 → 交给 Shell 用软件内阅读器打开，可在阅读器里循环看下一条。</summary>
     public event Action<string>? FeedOpenRequested;
@@ -1087,11 +1146,7 @@ public partial class LaunchView : UserControl
                     var key = ReadString(e.WebMessageAsJson, "key");
                     if (string.IsNullOrEmpty(key) || key == _selectedKey) break;
                     if (MikoNestBridge.Games.All(g => g.Key != key)) break;
-                    _selectedKey = key;
-                    LoadBackgrounds(key);
-                    PushState();
-                    _ = EnsureCurrentVideoAsync();
-                    _ = GamePreDownloadService.PrefetchPlanAsync(key);
+                    SelectGame(key);
                     break;
                 }
 
@@ -1408,6 +1463,7 @@ public partial class LaunchView : UserControl
         MikoNestBridge.SetLocalGamePath(_selectedKey, selected);
         _updateStates.Remove(_selectedKey);
         PushState();
+        GameSelectionChanged?.Invoke();
         await RefreshUpdateStatesAsync();
         Toast($"已保存「{game.Name}」的安装位置");
     }

@@ -134,6 +134,8 @@ internal static class UiTextExtra
         ["启动时默认进入视频"] = "Open Videos on startup",
         ["启动时默认进入首页的追番/影视板块"] = "Open the Home Anime/Films tab on startup",
         ["积分兑换"] = "Points store",
+        ["米游币兑换"] = "Miyou coin store",
+        ["米游币兑换 · 请前往米游社积分中心"] = "Miyou coin store · redeem at the Miyoushe points center",
         ["请前往米游社积分中心兑换"] = "Redeem at the Miyoushe points center",
         ["米游币商城 · 软件内打开"] = "Miyou coin shop · opens in-app",
         ["正在加载米游币兑换页…"] = "Loading the Miyou coin shop…",

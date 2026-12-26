@@ -41,13 +41,13 @@ public sealed class RichTextBlock : TextBlock
             if (decorations.Count > 0) run.TextDecorations = decorations;
 
             var color = ParseColor(postRun.Color);
-            if (color is not null) run.Foreground = new SolidColorBrush(color.Value);
+            if (color is not null) run.Foreground = new SolidColorBrush(Services.ThemeService.AdaptContentColor(color.Value));
 
             if (!string.IsNullOrWhiteSpace(postRun.Link))
             {
                 var hyperlink = new Hyperlink();
                 hyperlink.Inlines.Add(run);
-                hyperlink.Foreground = new SolidColorBrush(Color.FromRgb(0x4E, 0xA4, 0xDD));
+                hyperlink.Foreground = Services.ThemeService.Brush("Brush.Accent", Color.FromRgb(0x4E, 0xA4, 0xDD));
                 hyperlink.TextDecorations = null;
                 hyperlink.Cursor = System.Windows.Input.Cursors.Hand;
                 hyperlink.Click += (_, _) => LinkTextBlock.LinkRequested?.Invoke(postRun.Link);

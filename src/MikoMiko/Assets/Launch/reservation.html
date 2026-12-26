@@ -126,6 +126,38 @@
   .empty { color: #788492; }
   .loading { color: #6E7A88; }
 
+  /* MikoMiko 深色主题（1.1.20）：#121212 底 + #1B1B1B 面板 + #E6E6E6 / #A0A0A0 文字，点缀仍为米蓝 #4EA4DD */
+  body.dark, body.dark html { background: #121212; color: #E6E6E6; }
+  body.dark #bg { filter: blur(34px) brightness(.72) saturate(.5); opacity: .30; }
+  body.dark #shade { background:
+      radial-gradient(120% 90% at 18% 8%, rgba(78,164,221,.10), rgba(18,18,18,0) 58%),
+      linear-gradient(180deg, rgba(18,18,18,.90), rgba(18,18,18,.98)); }
+  body.dark .close { background: #1E1E1E; color: #A0A0A0; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  body.dark .close:hover { background: #2A2A2A; color: #E6E6E6; }
+  body.dark .media-panel { background: #1B1B1B; border: 1px solid #2B2B2B;
+    box-shadow: 0 18px 48px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4); }
+  body.dark .media-panel video, body.dark .media-panel img { background: #101010; }
+  body.dark .nav-arrow { background: rgba(30,30,30,.92); color: #E6E6E6; box-shadow: 0 3px 12px rgba(0,0,0,.5); }
+  body.dark .nav-arrow:hover { background: #2A2A2A; color: #fff; }
+  body.dark .nav-arrow.right { background: rgba(30,30,30,.92); }
+  body.dark .video-bar { background: rgba(27,27,27,.95); color: #E6E6E6;
+    box-shadow: 0 3px 14px rgba(0,0,0,.5); }
+  body.dark .icon-btn { color: #C9C9C9; }
+  body.dark .time { color: #A0A0A0; }
+  body.dark .seek { background: linear-gradient(90deg, #4EA4DD var(--p, 0%), #3A3A3A var(--p, 0%)); }
+  body.dark .seek::-webkit-slider-thumb { background: #4EA4DD; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  body.dark .logo-title { color: #E6E6E6; }
+  body.dark .intro { color: #A0A0A0; }
+  body.dark .tag { background: #1B2B36; border-color: #2A4254; color: #86C6EA; }
+  body.dark .strip-arrow { background: #1E1E1E; color: #A0A0A0; }
+  body.dark .strip-arrow:hover { background: #2A2A2A; color: #E6E6E6; }
+  body.dark .thumbs { scrollbar-color: #3A3A3A transparent; }
+  body.dark .thumb { background: #1B1B1B; border-color: #2B2B2B; }
+  body.dark .thumb.active { border-color: #4EA4DD; box-shadow: 0 0 0 2px rgba(78,164,221,.28); }
+  body.dark .thumb .play { color: #E6E6E6; background: rgba(0,0,0,.5); text-shadow: none; }
+  body.dark .empty { color: #8A8A8A; }
+  body.dark .loading { color: #A0A0A0; }
+
   /* 播放控件只在鼠标悬浮在视频区域时出现，移开后只留画面 */
   .media-panel .nav-arrow,
   .media-panel #videoBar { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
@@ -197,6 +229,7 @@
   $('reserve').onclick = () => post({ type: 'reserve', url: data.link });
 
   if (data.key) document.body.classList.add(String(data.key));
+  if (data.dark) document.body.classList.add('dark');
   if (data.logo) { $('logo').src = data.logo; $('logo').style.display = 'block'; }
   else { $('logoTitle').textContent = data.name; $('logoTitle').style.display = 'block'; }
   if (data.slogan) { $('slogan').src = data.slogan; }

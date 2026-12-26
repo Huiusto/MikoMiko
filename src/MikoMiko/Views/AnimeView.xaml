@@ -18,9 +18,9 @@
                     Command="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                     CommandParameter="{Binding}">
                 <StackPanel>
-                    <Border Height="266" CornerRadius="14" ClipToBounds="True" Background="#E8F3FB">
+                    <Border Height="266" CornerRadius="14" ClipToBounds="True" Background="{DynamicResource Brush.AccentSoft}">
                         <Grid>
-                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="#5E8298"
+                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextTertiary}"
                                        TextWrapping="Wrap" Margin="18,0" TextAlignment="Center" VerticalAlignment="Center"
                                        MaxHeight="100" />
                             <Image controls:AsyncImage.Url="{Binding Poster}"
@@ -62,7 +62,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Chip" Background="#F6F8FA" CornerRadius="13" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Chip" Background="{DynamicResource Brush.Surface}" CornerRadius="13" Padding="{TemplateBinding Padding}">
                             <TextBlock Text="{TemplateBinding Content}" FontSize="{TemplateBinding FontSize}"
                                        Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
                         </Border>
@@ -97,7 +97,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Circle" Background="#FCFFFFFF" BorderBrush="#DDEBF5"
+                        <Border x:Name="Circle" Background="{DynamicResource Brush.GlassBg}" BorderBrush="{DynamicResource Brush.Border}"
                                 BorderThickness="1" CornerRadius="21">
                             <Border.Effect>
                                 <DropShadowEffect Color="#4E7FA1" BlurRadius="12" ShadowDepth="2" Opacity="0.14" />
@@ -125,7 +125,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="#4EA4DD" CornerRadius="17" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="{DynamicResource Brush.Accent}" CornerRadius="17" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -146,19 +146,19 @@
             <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="13,0" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Foreground" Value="#2F5F7E" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Chip" Background="#E6FFFFFF" BorderBrush="#F4FFFFFF" BorderThickness="1"
+                        <Border x:Name="Chip" Background="{DynamicResource Brush.OverlayChip}" BorderBrush="{DynamicResource Brush.OverlayBarBorder}" BorderThickness="1"
                                 CornerRadius="17" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Chip" Property="Background" Value="#F2FFFFFF" />
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Brush.OverlayChipHover}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -179,7 +179,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Box" Background="White" BorderBrush="#DCE9F2" BorderThickness="1" CornerRadius="10"
+                        <Border x:Name="Box" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10"
                                 SnapsToDevicePixels="True">
                             <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                                           HorizontalScrollBarVisibility="Hidden"
@@ -207,8 +207,8 @@
 
         <!-- ==================== 未下载 / 下载中：按两张参考图还原（可点击下载页 + 正在下载页） ==================== -->
         <Grid Visibility="{Binding IsInstalled, Converter={StaticResource InverseBoolToVis}}"
-              Background="#F8FBFE" ClipToBounds="True">
-            <Border Margin="26" Background="White" CornerRadius="20" ClipToBounds="True"
+              Background="{DynamicResource Brush.Surface}" ClipToBounds="True">
+            <Border Margin="26" Background="{DynamicResource Brush.Card}" CornerRadius="20" ClipToBounds="True"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
                     <Canvas Width="1672" Height="941">
@@ -247,7 +247,7 @@
 
                         <!-- 真实进度：盖住原图进度条内槽（x 219..1467，y 557..619），按百分比铺蓝色填充 -->
                         <Border Canvas.Left="219" Canvas.Top="557" Width="1248" Height="63" CornerRadius="31.5"
-                                Background="#FFFFFF" ClipToBounds="True"
+                                Background="{DynamicResource Brush.Card}" ClipToBounds="True"
                                 Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
                             <Border HorizontalAlignment="Left" Height="63" CornerRadius="31.5" ClipToBounds="True"
                                     Width="{Binding DownloadFillWidth}">
@@ -267,7 +267,7 @@
                         </Border>
 
                         <!-- 三个跳动的圆点（盖在原图圆点上：x 760/820/880，y 836，直径 32） -->
-                        <Ellipse Canvas.Left="760" Canvas.Top="836" Width="32" Height="32" Fill="#4EA4DD"
+                        <Ellipse Canvas.Left="760" Canvas.Top="836" Width="32" Height="32" Fill="{DynamicResource Brush.Accent}"
                                  Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}">
                             <Ellipse.Style>
                                 <Style TargetType="Ellipse">
@@ -339,13 +339,13 @@
 
                         <!-- 下载阶段说明（含真实百分比）放在三个圆点下方 -->
                         <TextBlock Canvas.Left="0" Canvas.Top="876" Width="1672" Text="{Binding DownloadStageText}"
-                                   FontSize="15" Foreground="#5F9FD8" TextAlignment="Center"
+                                   FontSize="15" Foreground="{DynamicResource Brush.Accent}" TextAlignment="Center"
                                    Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}" />
 
                         <!-- 未下载态底部：默认小提示（带颜文字彩蛋）；出错时换成红色重试提示 -->
                         <Grid Canvas.Left="0" Canvas.Top="872" Width="1672"
                               Visibility="{Binding IsDownloading, Converter={StaticResource InverseBoolToVis}}">
-                            <TextBlock FontSize="13.5" Foreground="#86B4D8" TextAlignment="Center">
+                            <TextBlock FontSize="13.5" Foreground="{DynamicResource Brush.Accent}" TextAlignment="Center">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="点一下蓝色大按钮，把「追番/影视」装进 MikoMiko～下载后可随时卸载" />
@@ -358,10 +358,10 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <Border Background="#FFF4F4" BorderBrush="#F6D5D5" BorderThickness="1" CornerRadius="15"
+                            <Border Background="{DynamicResource Brush.DangerSoft}" BorderBrush="{DynamicResource Brush.DangerBorder}" BorderThickness="1" CornerRadius="15"
                                     Padding="18,6" HorizontalAlignment="Center"
                                     Visibility="{Binding StatusText, Converter={StaticResource NotEmptyToVis}}">
-                                <TextBlock Text="{Binding StatusText}" FontSize="13.5" Foreground="#C05050"
+                                <TextBlock Text="{Binding StatusText}" FontSize="13.5" Foreground="{DynamicResource Brush.Danger}"
                                            TextAlignment="Center" TextWrapping="Wrap" />
                             </Border>
                         </Grid>
@@ -375,8 +375,8 @@
 
             <!-- 吸顶顶栏（overlay 固定层）：与滚动容器同格、ZIndex 最高，位于插画与内容之上；
                  页面滚动时本层不位移，只有下面的插画与内容滚动。 -->
-            <Border VerticalAlignment="Top" Panel.ZIndex="20" Background="#80F4FAFF"
-                    BorderBrush="#33E3EFF9" BorderThickness="0,0,0,1"
+            <Border VerticalAlignment="Top" Panel.ZIndex="20" Background="{DynamicResource Brush.OverlayBar}"
+                    BorderBrush="{DynamicResource Brush.OverlayBarBorder}" BorderThickness="0,0,0,1"
                     Padding="24,11,22,11">
                 <Grid Margin="0">
                     <Grid.ColumnDefinitions>
@@ -388,15 +388,15 @@
                     <Button Grid.Column="0" Style="{StaticResource OverlayChip}" VerticalAlignment="Center"
                             Command="{Binding ShowWatchlistCommand}" ToolTip="查看已收藏的作品">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="M3 1 H11 V15 L7 12 L3 15 Z" Stroke="#2F86B9" StrokeThickness="1.4"
+                            <Path Data="M3 1 H11 V15 L7 12 L3 15 Z" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.4"
                                   Width="12" Height="15" Stretch="Uniform" VerticalAlignment="Center" />
-                            <TextBlock Text="我的收藏" FontSize="11" FontWeight="SemiBold" Foreground="#2F86B9"
+                            <TextBlock Text="我的收藏" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}"
                                        Margin="7,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
-                    <Border Grid.Column="1" Width="600" Height="38" CornerRadius="19" Background="#E6FFFFFF"
-                            BorderBrush="#F4FFFFFF" BorderThickness="1"
+                    <Border Grid.Column="1" Width="600" Height="38" CornerRadius="19" Background="{DynamicResource Brush.GlassBg}"
+                            BorderBrush="{DynamicResource Brush.OverlayBarBorder}" BorderThickness="1"
                             HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -406,14 +406,14 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Path Grid.Column="0" Data="M3 3 A7 7 0 1 0 3 17 A7 7 0 1 0 3 3 M8.6 8.6 L14 14"
-                                  Stroke="#8CA1B0" StrokeThickness="1.4" Width="16" Height="16" Stretch="Uniform"
+                                  Stroke="{DynamicResource Brush.TextTertiary}" StrokeThickness="1.4" Width="16" Height="16" Stretch="Uniform"
                                   Margin="16,0,10,0" VerticalAlignment="Center" />
                             <Grid Grid.Column="1">
                                 <TextBox x:Name="AnimeSearch" Style="{StaticResource SearchBox}"
                                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                          KeyDown="AnimeSearch_KeyDown" VerticalAlignment="Center"
                                          Background="Transparent" BorderThickness="0" />
-                                <TextBlock Text="搜索番剧、电影、电视剧" Foreground="#94A6B4" FontSize="12.5"
+                                <TextBlock Text="搜索番剧、电影、电视剧" Foreground="{DynamicResource Brush.TextTertiary}" FontSize="12.5"
                                            VerticalAlignment="Center" IsHitTestVisible="False">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -430,13 +430,13 @@
                             <Button Grid.Column="2" Style="{StaticResource CaptionButton}" Width="30" Height="30"
                                     Margin="0,0,2,0" Command="{Binding ClearSearchCommand}"
                                     Visibility="{Binding SearchText, Converter={StaticResource NotEmptyToVis}}" ToolTip="清空">
-                                <Path Data="M0 0 L9 9 M9 0 L0 9" Stroke="#72899A"
+                                <Path Data="M0 0 L9 9 M9 0 L0 9" Stroke="{DynamicResource Brush.TextTertiary}"
                                       StrokeThickness="1.4" Width="9" Height="9" Stretch="Uniform" />
                             </Button>
                             <Button Grid.Column="3" Style="{StaticResource LinkButton}" Width="44"
                                     Command="{Binding SearchCommand}" ToolTip="搜索">
                                 <Path Data="M3 3 A7 7 0 1 0 3 17 A7 7 0 1 0 3 3 M8.6 8.6 L14 14"
-                                      Stroke="#405A6B" StrokeThickness="1.5" Width="16" Height="16" Stretch="Uniform" />
+                                      Stroke="{DynamicResource Brush.TextTertiary}" StrokeThickness="1.5" Width="16" Height="16" Stretch="Uniform" />
                             </Button>
                         </Grid>
                     </Border>
@@ -445,9 +445,9 @@
                         <Button Style="{StaticResource OverlayChip}" Margin="0,0,10,0"
                                 Command="{Binding OpenRulePanelCommand}" ToolTip="管理自定义采集 / 解析规则">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="M4 4 H12 M4 9 H12 M4 14 H9" Stroke="#2F86B9" StrokeThickness="1.3"
+                                <Path Data="M4 4 H12 M4 9 H12 M4 14 H9" Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.3"
                                       Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center" />
-                                <TextBlock Text="自定义规则" FontSize="11" FontWeight="SemiBold" Foreground="#2F86B9"
+                                <TextBlock Text="自定义规则" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}"
                                            Margin="6,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
@@ -455,9 +455,9 @@
                                 Command="{Binding RequestUninstallCommand}" ToolTip="卸载追番/影视模块（只会删模块本身，不影响软件本体）">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M2 4 H12 M5 4 V2.5 H9 V4 M3.5 4 L4.2 13 H9.8 L10.5 4"
-                                      Stroke="#93A6B5" StrokeThickness="1.2" Width="12" Height="12" Stretch="Uniform"
+                                      Stroke="{DynamicResource Brush.TextTertiary}" StrokeThickness="1.2" Width="12" Height="12" Stretch="Uniform"
                                       VerticalAlignment="Center" />
-                                <TextBlock Text="卸载追番/影视" FontSize="10.5" Foreground="#8CA0AF" Margin="5,0,0,0"
+                                <TextBlock Text="卸载追番/影视" FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}" Margin="5,0,0,0"
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
@@ -472,35 +472,35 @@
                 <StackPanel>
             <!-- 顶部横幅：首页是插画图，其他页面是白底 -->
             <Grid>
-                <Border Height="200" CornerRadius="0,0,18,18" ClipToBounds="True" Background="#EAF6FE"
+                <Border Height="200" CornerRadius="0,0,18,18" ClipToBounds="True" Background="{DynamicResource Brush.AccentSoft}"
                         Visibility="{Binding IsHomeMode, Converter={StaticResource BoolToVis}}">
                     <Image Source="pack://application:,,,/Assets/Anime/anime-home-hero.png"
                            Stretch="UniformToFill" VerticalAlignment="Center"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                 </Border>
-                <Border Height="64" Background="White" BorderBrush="#EAF2F8" BorderThickness="0,0,0,1"
+                <Border Height="64" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1"
                         Visibility="{Binding IsHomeMode, Converter={StaticResource InverseBoolToVis}}" />
             </Grid>
 
                 <StackPanel Margin="24,18,24,32">
 
                     <!-- 推荐区：7 条固定的 B 站番剧 / 概念 PV，点击进入软件内播放 -->
-                    <Border Margin="0,0,0,0" Background="White" BorderBrush="#E3F1FA" BorderThickness="1"
+                    <Border Margin="0,0,0,0" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                             CornerRadius="16" Padding="18,16,12,4"
                             Visibility="{Binding IsHomeMode, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <Grid Margin="0,0,0,12">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Width="4" Height="18" CornerRadius="2" Background="#4EA4DD" Margin="0,0,9,0" />
+                                    <Border Width="4" Height="18" CornerRadius="2" Background="{DynamicResource Brush.Accent}" Margin="0,0,9,0" />
                                     <TextBlock Text="推荐" FontSize="18" FontWeight="Bold"
                                                Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center" />
                                     <TextBlock Text="米哈游官方番剧与概念 PV · 点击软件内播放" FontSize="11"
                                                Foreground="{DynamicResource Brush.TextTertiary}" Margin="12,0,0,0"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
-                                <Border Background="#EAF6FE" CornerRadius="10" Padding="9,2" HorizontalAlignment="Right"
+                                <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="10" Padding="9,2" HorizontalAlignment="Right"
                                         VerticalAlignment="Center">
-                                    <TextBlock Text="为你精选" FontSize="10" Foreground="#2F86B9" FontWeight="SemiBold" />
+                                    <TextBlock Text="为你精选" FontSize="10" Foreground="{DynamicResource Brush.Accent}" FontWeight="SemiBold" />
                                 </Border>
                             </Grid>
                             <ItemsControl ItemsSource="{Binding Recommendations}">
@@ -516,10 +516,10 @@
                                                 Command="{Binding DataContext.OpenItemCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                                 CommandParameter="{Binding}">
                                             <StackPanel>
-                                                <Border Height="196" CornerRadius="12" ClipToBounds="True" Background="#E8F3FB">
+                                                <Border Height="196" CornerRadius="12" ClipToBounds="True" Background="{DynamicResource Brush.AccentSoft}">
                                                     <Grid>
                                                         <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
-                                                                   Foreground="#5E8298" TextWrapping="Wrap" Margin="14,0"
+                                                                   Foreground="{DynamicResource Brush.TextTertiary}" TextWrapping="Wrap" Margin="14,0"
                                                                    TextAlignment="Center" VerticalAlignment="Center" MaxHeight="96" />
                                                         <Image controls:AsyncImage.Url="{Binding Poster}" Stretch="UniformToFill"
                                                                RenderOptions.BitmapScalingMode="HighQuality" />
@@ -599,7 +599,7 @@
                     </Grid>
 
                     <!-- 查看全部：类型 / 排序 / 地区 / 风格 -->
-                    <Border Background="White" BorderBrush="#EDF3F8" BorderThickness="1" CornerRadius="14"
+                    <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="14"
                             Padding="18,16,14,8" Margin="0,0,0,20"
                             Visibility="{Binding IsMorePage, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
@@ -704,7 +704,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10"
                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
                         <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="132" VerticalAlignment="Center" />
-                        <TextBlock Text="正在从片库站点同步…" FontSize="11" Foreground="#6C8FA5" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Text="正在从片库站点同步…" FontSize="11" Foreground="{DynamicResource Brush.TextTertiary}" Margin="6,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
 
                     <Grid Visibility="{Binding IsWatchlistPage, Converter={StaticResource InverseBoolToVis}}">
@@ -717,11 +717,11 @@
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
 
-                        <Border Background="White" BorderBrush="#E3F1FA" BorderThickness="1"
+                        <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                 CornerRadius="14" Padding="28,34" Margin="0,8,0,0"
                                 Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
                             <StackPanel HorizontalAlignment="Center">
-                                <Path Data="M2 4 H16 V15 H2 Z M2 8 H16 M7 4 V2 H11 V4" Stroke="#7DBFE3"
+                                <Path Data="M2 4 H16 V15 H2 Z M2 8 H16 M7 4 V2 H11 V4" Stroke="{DynamicResource Brush.Accent}"
                                       StrokeThickness="1.4" Width="30" Height="26" Stretch="Uniform" />
                                 <TextBlock Text="暂时没有匹配的作品" FontSize="14" FontWeight="SemiBold" Margin="0,12,0,0"
                                            HorizontalAlignment="Center" />
@@ -743,11 +743,11 @@
                             </ItemsControl.ItemsPanel>
                         </ItemsControl>
 
-                        <Border Background="White" BorderBrush="#E3F1FA" BorderThickness="1"
+                        <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                 CornerRadius="14" Padding="28,34" Margin="0,8,0,0"
                                 Visibility="{Binding IsWatchlistEmpty, Converter={StaticResource BoolToVis}}">
                             <StackPanel HorizontalAlignment="Center">
-                                <Path Data="M3 1 H11 V15 L7 12 L3 15 Z" Stroke="#7DBFE3"
+                                <Path Data="M3 1 H11 V15 L7 12 L3 15 Z" Stroke="{DynamicResource Brush.Accent}"
                                       StrokeThickness="1.4" Width="24" Height="28" Stretch="Uniform" />
                                 <TextBlock Text="还没有收藏作品" FontSize="14" FontWeight="SemiBold" Margin="0,12,0,0"
                                            HorizontalAlignment="Center" />
@@ -761,7 +761,7 @@
                         </Border>
                     </Grid>
 
-                    <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="#C05050"
+                    <TextBlock Text="{Binding StatusText}" FontSize="11.5" Foreground="{DynamicResource Brush.Danger}"
                                TextWrapping="Wrap" Margin="2,4,0,0"
                                Visibility="{Binding StatusText, Converter={StaticResource NotEmptyToVis}}" />
                 </StackPanel>
@@ -788,13 +788,13 @@
             <!-- 点开视频时的非拦截加载浮层：出流 / 出错后立即隐藏；IsHitTestVisible=False 不拦截点击，下方内容可继续操作 -->
             <Grid Panel.ZIndex="30" IsHitTestVisible="False"
                   Visibility="{Binding IsOpeningVideo, Converter={StaticResource BoolToVis}}">
-                <Border Background="#FFF4FAFF" BorderBrush="#BFE2F8" BorderThickness="1" CornerRadius="16"
+                <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="16"
                         Padding="24,20" MinWidth="300" MaxWidth="480"
                         HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0">
                     <StackPanel MaxWidth="432">
-                        <ProgressBar Height="4" Foreground="#4EA4DD" Background="#E3EFF9"
+                        <ProgressBar Height="4" Foreground="#4EA4DD" Background="{DynamicResource Brush.AccentSoft}"
                                      IsIndeterminate="True" Margin="0,0,0,14" />
-                        <TextBlock Text="{Binding OpeningVideoText}" FontSize="13" Foreground="#2F5F7E"
+                        <TextBlock Text="{Binding OpeningVideoText}" FontSize="13" Foreground="{DynamicResource Brush.Accent}"
                                    TextWrapping="Wrap" LineHeight="20" TextAlignment="Center" />
                     </StackPanel>
                 </Border>
@@ -811,7 +811,7 @@
         <!-- 卸载确认框：点「卸载追番/影视」后先确认，再真的删模块目录 -->
         <Grid Panel.ZIndex="50" Visibility="{Binding IsUninstallConfirmOpen, Converter={StaticResource BoolToVis}}"
               Background="#660B1E2E">
-            <Border Background="White" CornerRadius="18" Width="440" MaxHeight="620" Padding="26,24"
+            <Border Background="{DynamicResource Brush.Card}" CornerRadius="18" Width="440" MaxHeight="620" Padding="26,24"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="卸载追番/影视模块？" FontSize="17" FontWeight="Bold"
@@ -835,18 +835,18 @@
         <!-- 卸载进行中弹窗：模态遮罩 + 进度提示，完成后提示「已卸载」并自动关闭 -->
         <Grid Panel.ZIndex="55" Visibility="{Binding IsUninstalling, Converter={StaticResource BoolToVis}}"
               Background="#660B1E2E">
-            <Border Background="White" CornerRadius="18" Width="380" MaxHeight="620" Padding="26,22"
+            <Border Background="{DynamicResource Brush.Card}" CornerRadius="18" Width="380" MaxHeight="620" Padding="26,22"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="正在卸载追番/影视模块…" FontSize="16" FontWeight="Bold"
                                Foreground="{DynamicResource Brush.TextPrimary}" TextAlignment="Center" />
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   MaxHeight="300" Margin="0,10,0,0">
-                        <TextBlock Text="{Binding UninstallStatusText}" FontSize="12" Foreground="#6C8FA5"
+                        <TextBlock Text="{Binding UninstallStatusText}" FontSize="12" Foreground="{DynamicResource Brush.TextTertiary}"
                                    TextWrapping="Wrap" LineHeight="19" TextAlignment="Center" />
                     </ScrollViewer>
                     <ProgressBar IsIndeterminate="True" Height="6" Margin="0,16,0,0"
-                                 Foreground="#4EA4DD" Background="#EAF3FB" />
+                                 Foreground="#4EA4DD" Background="{DynamicResource Brush.AccentSoft}" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -854,7 +854,7 @@
         <!-- 自定义规则面板：左侧规则列表，右侧编辑表单 -->
         <Grid Panel.ZIndex="60" Visibility="{Binding IsRulePanelOpen, Converter={StaticResource BoolToVis}}"
               Background="#660B1E2E">
-            <Border Background="White" CornerRadius="20" Width="820" MaxHeight="720" Padding="24,20"
+            <Border Background="{DynamicResource Brush.Card}" CornerRadius="20" Width="820" MaxHeight="720" Padding="24,20"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -879,7 +879,7 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10"
                                             Padding="0">
-                                        <Path Data="M3 3 L13 13 M13 3 L3 13" Stroke="#5E7486" StrokeThickness="1.6"
+                                        <Path Data="M3 3 L13 13 M13 3 L3 13" Stroke="{DynamicResource Brush.TextTertiary}" StrokeThickness="1.6"
                                               Width="14" Height="14" Stretch="Uniform"
                                               VerticalAlignment="Center" HorizontalAlignment="Center" />
                                     </Border>
@@ -907,24 +907,24 @@
                             <ItemsControl ItemsSource="{Binding CustomRules}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#F6F9FC" CornerRadius="12" Padding="12,10" Margin="0,0,0,10">
+                                        <Border Background="{DynamicResource Brush.Surface}" CornerRadius="12" Padding="12,10" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <WrapPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"
                                                                Foreground="{DynamicResource Brush.TextPrimary}" TextWrapping="Wrap" />
-                                                    <Border Background="#EAF6FE" CornerRadius="8" Padding="7,2" Margin="8,1,0,0">
-                                                        <TextBlock Text="{Binding TypeLabel}" FontSize="10" Foreground="#2F86B9" />
+                                                    <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="8" Padding="7,2" Margin="8,1,0,0">
+                                                        <TextBlock Text="{Binding TypeLabel}" FontSize="10" Foreground="{DynamicResource Brush.Accent}" />
                                                     </Border>
-                                                    <Border Background="#F1F9F2" CornerRadius="8" Padding="7,2" Margin="6,1,0,0"
+                                                    <Border Background="{DynamicResource Brush.SuccessSoft}" CornerRadius="8" Padding="7,2" Margin="6,1,0,0"
                                                             Visibility="{Binding Builtin, Converter={StaticResource BoolToVis}}">
-                                                        <TextBlock Text="内置" FontSize="10" Foreground="#3E8E52" />
+                                                        <TextBlock Text="内置" FontSize="10" Foreground="{DynamicResource Brush.Success}" />
                                                     </Border>
-                                                    <Border Background="#FBECEC" CornerRadius="8" Padding="7,2" Margin="6,1,0,0"
+                                                    <Border Background="{DynamicResource Brush.DangerSoft}" CornerRadius="8" Padding="7,2" Margin="6,1,0,0"
                                                             Visibility="{Binding Unavailable, Converter={StaticResource BoolToVis}}">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <Path Data="M3 3 L13 13 M13 3 L3 13" Stroke="#C05050" StrokeThickness="1.4"
+                                                            <Path Data="M3 3 L13 13 M13 3 L3 13" Stroke="{DynamicResource Brush.Danger}" StrokeThickness="1.4"
                                                                   Width="9" Height="9" VerticalAlignment="Center" />
-                                                            <TextBlock Text="不可用" FontSize="10" Foreground="#C05050" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="不可用" FontSize="10" Foreground="{DynamicResource Brush.Danger}" Margin="4,0,0,0" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </Border>
                                                 </WrapPanel>
@@ -947,12 +947,12 @@
                                                         <Button Style="{StaticResource LinkButton}" Height="28" Padding="8,0"
                                                                 Command="{Binding DataContext.DeleteRuleCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                                                 CommandParameter="{Binding}">
-                                                            <TextBlock Text="删除" FontSize="11" Foreground="#C05050" />
+                                                            <TextBlock Text="删除" FontSize="11" Foreground="{DynamicResource Brush.Danger}" />
                                                         </Button>
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Url}" FontSize="10.5" Foreground="#7E94A4"
+                                                <TextBlock Text="{Binding Url}" FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}"
                                                            TextTrimming="CharacterEllipsis" Margin="0,5,0,0" />
-                                                <TextBlock Text="{Binding StatusText}" FontSize="10.5" Foreground="#C05050"
+                                                <TextBlock Text="{Binding StatusText}" FontSize="10.5" Foreground="{DynamicResource Brush.Danger}"
                                                            TextWrapping="Wrap" Margin="0,3,0,0"
                                                            Visibility="{Binding StatusText, Converter={StaticResource NotEmptyToVis}}" />
                                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
@@ -960,11 +960,11 @@
                                                              Fill="#4CAF50"
                                                              Visibility="{Binding Enabled, Converter={StaticResource BoolToVis}}" />
                                                     <Ellipse Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center"
-                                                             Fill="#B9C8D2"
+                                                             Fill="{DynamicResource Brush.TextTertiary}"
                                                              Visibility="{Binding Enabled, Converter={StaticResource InverseBoolToVis}}" />
-                                                    <TextBlock Text="已启用" FontSize="10" Foreground="#7E94A4"
+                                                    <TextBlock Text="已启用" FontSize="10" Foreground="{DynamicResource Brush.TextTertiary}"
                                                                Visibility="{Binding Enabled, Converter={StaticResource BoolToVis}}" />
-                                                    <TextBlock Text="已停用" FontSize="10" Foreground="#7E94A4"
+                                                    <TextBlock Text="已停用" FontSize="10" Foreground="{DynamicResource Brush.TextTertiary}"
                                                                Visibility="{Binding Enabled, Converter={StaticResource InverseBoolToVis}}" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -972,7 +972,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <Border Background="#F6F9FC" CornerRadius="12" Padding="16,18" Margin="0,0,0,10"
+                            <Border Background="{DynamicResource Brush.Surface}" CornerRadius="12" Padding="16,18" Margin="0,0,0,10"
                                     Visibility="{Binding CustomRules.Count, Converter={StaticResource ZeroToVisibilityConverter}}">
                                 <StackPanel HorizontalAlignment="Center">
                                     <TextBlock Text="还没有自定义规则" FontSize="13" FontWeight="SemiBold"
@@ -1025,7 +1025,7 @@
                                      ToolTip="网页解析时补充提取标题 / 链接 / 封面的正则" />
 
                             <!-- 校验 / 探测提示 -->
-                            <Border Background="#FFF4F4" BorderBrush="#F6D5D5" BorderThickness="1" CornerRadius="10"
+                            <Border Background="{DynamicResource Brush.DangerSoft}" BorderBrush="{DynamicResource Brush.DangerBorder}" BorderThickness="1" CornerRadius="10"
                                     Padding="12,8" Margin="0,14,0,0">
                                 <Border.Visibility>
                                     <MultiBinding Converter="{StaticResource BarVis}" ConverterParameter="bad">
@@ -1033,9 +1033,9 @@
                                         <Binding Path="RuleMessage" />
                                     </MultiBinding>
                                 </Border.Visibility>
-                                <TextBlock Text="{Binding RuleMessage}" FontSize="11.5" Foreground="#C05050" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding RuleMessage}" FontSize="11.5" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" />
                             </Border>
-                            <Border Background="#F1F9F2" BorderBrush="#CFEFD3" BorderThickness="1" CornerRadius="10"
+                            <Border Background="{DynamicResource Brush.SuccessSoft}" BorderBrush="{DynamicResource Brush.SuccessBorder}" BorderThickness="1" CornerRadius="10"
                                     Padding="12,8" Margin="0,14,0,0">
                                 <Border.Visibility>
                                     <MultiBinding Converter="{StaticResource BarVis}" ConverterParameter="good">
@@ -1043,7 +1043,7 @@
                                         <Binding Path="RuleMessage" />
                                     </MultiBinding>
                                 </Border.Visibility>
-                                <TextBlock Text="{Binding RuleMessage}" FontSize="11.5" Foreground="#3E8E52" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding RuleMessage}" FontSize="11.5" Foreground="{DynamicResource Brush.Success}" TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>
                         </ScrollViewer>

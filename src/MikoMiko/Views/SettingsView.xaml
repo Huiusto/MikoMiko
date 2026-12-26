@@ -62,6 +62,8 @@
         <Style x:Key="SectionTitle" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="15.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
+            <!-- 1.1.20：分组标题补前景色，深色下不再默认黑字 -->
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
             <Setter Property="Margin" Value="0,0,0,14" />
         </Style>
 
@@ -89,7 +91,8 @@
             <StackPanel Margin="26,18,24,30">
 
                 <StackPanel Margin="2,0,0,14">
-                    <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
                     <TextBlock Text="管理外观、播放、下载与账号；修改后会立即保存。" FontSize="11.5"
                                Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,4,0,0" />
                 </StackPanel>
@@ -108,7 +111,8 @@
                             <Image controls:AsyncImage.Url="{Binding AccountAvatar}" Stretch="UniformToFill" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding AccountName}" FontSize="16" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding AccountName}" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" />
                             <TextBlock Text="{Binding AccountUid}" FontSize="12" Margin="0,4,0,0"
                                        Foreground="{DynamicResource Brush.TextTertiary}" />
                         </StackPanel>
@@ -116,13 +120,25 @@
                 </Border>
 
                 <!-- 0.1.9：项目主页在系统浏览器打开，开发者首页留在软件内打开 -->
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                    <Button Content="访问项目主页（GitHub）" Style="{StaticResource SoftButton}" Height="34"
-                            Padding="16,0" Command="{Binding OpenProjectPageCommand}" />
-                    <Button Content="开发者首页（支持、讨论、问题反馈）" Style="{StaticResource GhostButton}"
-                            Height="34" Padding="16,0" Margin="10,0,0,0"
-                            Command="{Binding OpenDeveloperHomeCommand}" />
-                </StackPanel>
+                <!-- 1.1.20：两个按钮右侧加署名「MikoMiko・米哈游玩家的小窝」（淡色小字，垂直居中） -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="访问项目主页（GitHub）" Style="{StaticResource SoftButton}" Height="34"
+                                Padding="16,0" Command="{Binding OpenProjectPageCommand}" />
+                        <Button Content="开发者首页（支持、讨论、问题反馈）" Style="{StaticResource GhostButton}"
+                                Height="34" Padding="16,0" Margin="10,0,0,0"
+                                Command="{Binding OpenDeveloperHomeCommand}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="MikoMiko・米哈游玩家的小窝"
+                               FontSize="11.5" Margin="12,0,2,0"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Brush.TextTertiary}" />
+                </Grid>
 
                 <Grid x:Name="SectionsPanel">
                     <Grid.ColumnDefinitions>
@@ -191,12 +207,16 @@
                                   Style="{StaticResource MikoCheckBox}" IsChecked="{Binding Settings.AutoStart}" />
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
                             <RadioButton Content="{Binding [S.StartLaunch], Source={x:Static loc:Loc.Instance}}"
+                                         Style="{StaticResource MikoRadioButton}"
                                          GroupName="StartPage" IsChecked="{Binding Settings.StartOnLaunch}" Margin="0,0,20,0" />
                             <RadioButton Content="{Binding [S.StartHome], Source={x:Static loc:Loc.Instance}}"
+                                         Style="{StaticResource MikoRadioButton}"
                                          GroupName="StartPage" IsChecked="{Binding Settings.StartOnHome}" Margin="0,0,24,0" />
                             <RadioButton Content="启动时默认进入视频" GroupName="StartPage"
+                                         Style="{StaticResource MikoRadioButton}"
                                          IsChecked="{Binding Settings.StartOnVideo}" Margin="0,0,24,0" />
                             <RadioButton Content="启动时默认进入首页的追番/影视板块" GroupName="StartPage"
+                                         Style="{StaticResource MikoRadioButton}"
                                          IsChecked="{Binding Settings.StartOnAnime}" />
                         </StackPanel>
                         <CheckBox Content="视频结束自动下滑"
@@ -243,6 +263,7 @@
                                     <TextBlock Text="{Binding [S.CacheSize], Source={x:Static loc:Loc.Instance}}"
                                                Style="{StaticResource RowLabel}" />
                                     <TextBlock Text="{Binding CacheSize}" FontSize="13.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Brush.TextPrimary}"
                                                VerticalAlignment="Center" Margin="6,0,0,0" />
                                     <Button Content="{Binding [Common.Refresh], Source={x:Static loc:Loc.Instance}}"
                                             Style="{StaticResource LinkButton}" Margin="14,0,0,0"
@@ -324,7 +345,8 @@
                         <StackPanel Orientation="Horizontal">
                             <Image Source="pack://application:,,,/Assets/icon.png" Width="64" Height="64" />
                             <StackPanel Margin="16,2,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="MikoMiko" FontSize="17" FontWeight="SemiBold" />
+                                <TextBlock Text="MikoMiko" FontSize="17" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Brush.TextPrimary}" />
                                 <TextBlock Text="{Binding [About.Slogan], Source={x:Static loc:Loc.Instance}}"
                                            FontSize="12" Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,4,0,0" />
                             </StackPanel>
@@ -350,16 +372,19 @@
 
                             <TextBlock Grid.Row="0" Text="名称" Style="{StaticResource RowHint}" Margin="0,0,0,11" />
                             <TextBlock Grid.Row="0" Grid.Column="1" Text="MikoMiko 桌面客户端"
-                                       FontSize="12.5" Margin="0,0,0,11" />
+                                       FontSize="12.5" Foreground="{DynamicResource Brush.TextPrimary}" Margin="0,0,0,11" />
 
                             <TextBlock Grid.Row="1" Text="版本" Style="{StaticResource RowHint}" Margin="0,0,0,11" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding VersionText}" FontSize="12.5" Margin="0,0,0,11" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding VersionText}" FontSize="12.5"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" Margin="0,0,0,11" />
 
                             <TextBlock Grid.Row="2" Text="运行环境" Style="{StaticResource RowHint}" Margin="0,0,0,11" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RuntimeText}" FontSize="12.5" Margin="0,0,0,11" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RuntimeText}" FontSize="12.5"
+                                       Foreground="{DynamicResource Brush.TextPrimary}" Margin="0,0,0,11" />
 
                             <TextBlock Grid.Row="3" Text="数据目录" Style="{StaticResource RowHint}" />
                             <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding AppDataDirectory}" FontSize="12.5"
+                                       Foreground="{DynamicResource Brush.TextPrimary}"
                                        TextWrapping="Wrap" />
                         </Grid>
 
@@ -465,7 +490,8 @@
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0" Margin="0,0,0,14">
                         <TextBlock Text="{Binding [S.Changelog], Source={x:Static loc:Loc.Instance}}"
-                                   FontSize="17" FontWeight="SemiBold" />
+                                   FontSize="17" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
                         <Button HorizontalAlignment="Right" Style="{StaticResource LinkButton}" Content="关闭"
                                 Command="{Binding ToggleChangelogCommand}" />
                     </Grid>

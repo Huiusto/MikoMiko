@@ -75,6 +75,10 @@ public partial class AnimeSitePlayerView : UserControl
             await Web.EnsureCoreWebView2Async(environment);
 
             var core = Web.CoreWebView2;
+            // 1.1.20：深色模式下网页底色跟着变深，避免加载中/留白处闪出一大块白
+            Web.DefaultBackgroundColor = ThemeService.IsDark
+                ? System.Drawing.Color.FromArgb(0x12, 0x12, 0x12)
+                : System.Drawing.Color.White;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
@@ -102,6 +106,15 @@ public partial class AnimeSitePlayerView : UserControl
                     // 站点播放页常把新窗口链接挂在选集上，统一改成当前页打开。
                     _ = core.ExecuteScriptAsync(
                         "document.querySelectorAll('a[target=_blank]').forEach(function(a){a.removeAttribute('target');});");
+                    // 1.1.20：深色模式下给站点页面兜一层深色底（只动页面底色与默认字色，不改站点布局）
+                    if (ThemeService.IsDark)
+                    {
+                        _ = core.ExecuteScriptAsync(
+                            "(function(){if(document.getElementById('miko-dark'))return;" +
+                            "var s=document.createElement('style');s.id='miko-dark';" +
+                            "s.textContent='html,body{background:#121212 !important;}body{color:#E6E6E6 !important;}';" +
+                            "document.head.appendChild(s);})();");
+                    }
                 }
                 else
                 {

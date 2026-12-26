@@ -13,6 +13,7 @@
     <SolidColorBrush x:Key="Brush.TextPrimary" Color="#171A20" />
     <SolidColorBrush x:Key="Brush.TextSecondary" Color="#606670" />
     <SolidColorBrush x:Key="Brush.TextTertiary" Color="#9298A3" />
+    <SolidColorBrush x:Key="Brush.TextOnAccent" Color="#FFFFFF" />
 
     <SolidColorBrush x:Key="Brush.Accent" Color="#4EA4DD" />
     <SolidColorBrush x:Key="Brush.AccentHover" Color="#6FB8E7" />
@@ -24,6 +25,7 @@
     <SolidColorBrush x:Key="Brush.SearchBg" Color="#F2F4F7" />
     <SolidColorBrush x:Key="Brush.HeaderHover" Color="#F2F4F7" />
     <SolidColorBrush x:Key="Brush.CloseHover" Color="#FF5C5C" />
+    <SolidColorBrush x:Key="Brush.GlassBg" Color="#F2FFFFFF" />
 
     <SolidColorBrush x:Key="Brush.PlayerBg" Color="#0E1013" />
     <SolidColorBrush x:Key="Brush.PlayerOverlay" Color="#CC000000" />
@@ -37,13 +39,30 @@
     <SolidColorBrush x:Key="Brush.Danger" Color="#F2555A" />
     <SolidColorBrush x:Key="Brush.Success" Color="#39B86A" />
 
+    <SolidColorBrush x:Key="Brush.WarnSoft" Color="#FFF2D6" />
+    <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#F1F9F2" />
+    <SolidColorBrush x:Key="Brush.SuccessBorder" Color="#CFEFD3" />
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#FFF4F4" />
+    <SolidColorBrush x:Key="Brush.DangerBorder" Color="#F6D5D5" />
+
     <SolidColorBrush x:Key="Brush.Shade10" Color="#14000000" />
     <SolidColorBrush x:Key="Brush.Shade40" Color="#66000000" />
     <SolidColorBrush x:Key="Brush.Shade60" Color="#99000000" />
+
+    <LinearGradientBrush x:Key="Brush.PanelGradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F4FAFF" Offset="0" />
+        <GradientStop Color="#E8F4FD" Offset="1" />
+    </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="Brush.CoverMask" StartPoint="0.5,0.35" EndPoint="0.5,1">
         <GradientStop Color="#00000000" Offset="0" />
         <GradientStop Color="#A6000000" Offset="1" />
     </LinearGradientBrush>
 
+    <!-- 1.1.20：叠在插画/封面上方的半透明条与遮罩 -->
+    <SolidColorBrush x:Key="Brush.OverlayBar" Color="#80F4FAFF" />
+    <SolidColorBrush x:Key="Brush.OverlayBarBorder" Color="#33E3EFF9" />
+    <SolidColorBrush x:Key="Brush.Scrim" Color="#59F4FAFF" />
+    <SolidColorBrush x:Key="Brush.OverlayChip" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="Brush.OverlayChipHover" Color="#F2FFFFFF" />
 </ResourceDictionary>

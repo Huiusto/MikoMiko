@@ -43,7 +43,7 @@
 
         <Style x:Key="HeaderActionButton" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
-            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Background" Value="{DynamicResource Brush.Card}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="11,7" />
@@ -129,7 +129,7 @@
                             <TextBlock Text="兑" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
-                        <TextBlock Text="积分兑换" FontSize="12.5" FontWeight="SemiBold" Margin="7,0,0,0"
+                        <TextBlock Text="米游币兑换" FontSize="12.5" FontWeight="SemiBold" Margin="7,0,0,0"
                                    Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
@@ -153,19 +153,23 @@
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="账号任务" FontSize="16" FontWeight="Bold"
-                                               Foreground="{DynamicResource Brush.TextPrimary}" />
-                                    <Border x:Name="AccountBadge" Background="{DynamicResource Brush.AccentSoft}"
-                                            CornerRadius="8" Padding="8,3" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock x:Name="TxtAccountBadge" Text="0 个账号" FontSize="10.5"
-                                                   Foreground="{DynamicResource Brush.Accent}" />
-                                    </Border>
-                                </StackPanel>
-                                <Button x:Name="BtnRunAll" Grid.Column="1" Content="一键执行所有账号"
+                                <TextBlock Grid.Column="0" Text="账号任务" FontSize="16" FontWeight="Bold"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                                <!-- 1.1.20：数值紧跟标题，与标题同一基线、居中对齐 -->
+                                <Border x:Name="AccountBadge" Grid.Column="1" Background="{DynamicResource Brush.AccentSoft}"
+                                        CornerRadius="8" Padding="8,3" Margin="10,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtAccountBadge" Text="0 个账号" FontSize="10.5"
+                                               TextAlignment="Right"
+                                               Foreground="{DynamicResource Brush.Accent}" />
+                                </Border>
+                                <Button x:Name="BtnRunAll" Grid.Column="3" Content="一键执行所有账号"
                                         Style="{StaticResource PrimaryTaskButton}" HorizontalAlignment="Right"
                                         Click="BtnRunAll_Click" />
                             </Grid>
@@ -192,20 +196,26 @@
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="米游社任务" FontSize="16" FontWeight="Bold"
-                                               Foreground="{DynamicResource Brush.TextPrimary}" />
+                                <TextBlock Grid.Column="0" Text="米游社任务" FontSize="16" FontWeight="Bold"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                                <!-- 1.1.20：数值紧跟标题，与标题同一基线、居中对齐 -->
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                            Margin="10,0,0,0">
+                                    <TextBlock x:Name="TxtPoints" Text="—" FontSize="16" FontWeight="Bold"
+                                               Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center"
+                                               Margin="0,0,10,0" />
                                     <Border x:Name="MissionBadge" Background="{DynamicResource Brush.AccentSoft}"
-                                            CornerRadius="8" Padding="8,3" Margin="10,0,0,0" VerticalAlignment="Center">
+                                            CornerRadius="8" Padding="8,3" VerticalAlignment="Center">
                                         <TextBlock x:Name="TxtMissionBadge" Text="0/50 米游币" FontSize="10.5"
+                                                   TextAlignment="Right"
                                                    Foreground="{DynamicResource Brush.Accent}" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock x:Name="TxtPoints" Grid.Column="1" Text="—" FontSize="22" FontWeight="Bold"
-                                           Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
                             </Grid>
                             <TextBlock x:Name="TxtMissionOwner" Text="当前账号" FontSize="10.5"
                                        Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,3,0,0" />
@@ -232,16 +242,24 @@
                             BorderThickness="1" CornerRadius="16" Padding="18,16,18,14">
                         <StackPanel>
                             <Grid>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="签到任务" FontSize="16" FontWeight="Bold"
-                                               Foreground="{DynamicResource Brush.TextPrimary}" />
-                                    <Border Background="{DynamicResource Brush.Surface}" CornerRadius="8" Padding="8,3"
-                                            Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock x:Name="TxtRoleBadge" Text="0 个角色" FontSize="10.5"
-                                                   Foreground="{DynamicResource Brush.TextSecondary}" />
-                                    </Border>
-                                </StackPanel>
-                                <Button x:Name="BtnSignAll" Content="一键签到当前账号" Style="{StaticResource TaskButton}"
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="签到任务" FontSize="16" FontWeight="Bold"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                                <!-- 1.1.20：数值紧跟标题，与标题同一基线、居中对齐 -->
+                                <Border Grid.Column="1" Background="{DynamicResource Brush.Surface}" CornerRadius="8"
+                                        Padding="8,3" Margin="10,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtRoleBadge" Text="0 个角色" FontSize="10.5"
+                                               TextAlignment="Right"
+                                               Foreground="{DynamicResource Brush.TextSecondary}" />
+                                </Border>
+                                <Button x:Name="BtnSignAll" Grid.Column="3" Content="一键签到当前账号" Style="{StaticResource TaskButton}"
                                         HorizontalAlignment="Right" Click="BtnSignAll_Click" />
                             </Grid>
                             <TextBlock Text="按当前账号绑定的游戏角色逐一签到，已签到的角色会自动跳过。"
@@ -262,16 +280,22 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <Grid>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="输出日志" FontSize="15" FontWeight="Bold"
-                                       Foreground="{DynamicResource Brush.TextPrimary}" />
-                            <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="7" Padding="7,2"
-                                    Margin="8,0,0,0" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtLogCount" Text="0" FontSize="10"
-                                           Foreground="{DynamicResource Brush.Accent}" />
-                            </Border>
-                        </StackPanel>
-                        <Button x:Name="BtnClearLog" Content="清空" Style="{StaticResource TaskButton}"
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="输出日志" FontSize="15" FontWeight="Bold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                        <!-- 1.1.20：数值紧跟标题，与标题同一基线、居中对齐 -->
+                        <Border Grid.Column="1" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="7" Padding="7,2"
+                                Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtLogCount" Text="0" FontSize="10" TextAlignment="Right"
+                                       Foreground="{DynamicResource Brush.Accent}" />
+                        </Border>
+                        <Button x:Name="BtnClearLog" Grid.Column="3" Content="清空" Style="{StaticResource TaskButton}"
                                 HorizontalAlignment="Right" Padding="12,5" Click="BtnClearLog_Click" />
                     </Grid>
 

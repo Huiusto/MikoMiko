@@ -304,13 +304,9 @@ public sealed partial class VideoViewModel : ObservableObject
     [RelayCommand]
     private void ToggleComments()
     {
-        // 未登录时评论 / 互动按钮统一给出轻提示，不静默失败也不跳外部网页。
-        if (!_content.Api.HasCookie)
-        {
-            Toast = "请先登录账号";
-            return;
-        }
+        // 1.1.20：未登录也能浏览评论区（只读）；回复 / 点赞 / 收藏等写操作才提示登录。
         IsCommentsOpen = !IsCommentsOpen;
+        if (IsCommentsOpen && Selected is not null && _allComments.Count == 0) _ = LoadCommentsAsync(Selected);
     }
 
     [RelayCommand]
@@ -931,12 +927,7 @@ public sealed partial class VideoViewModel : ObservableObject
     private void OpenInBrowser()
     {
         if (Selected is null) return;
-        // 分享（发布页）需要登录态：未登录只给轻提示，不再打开外部网页/静默失败。
-        if (!_content.Api.HasCookie)
-        {
-            Toast = "请先登录账号";
-            return;
-        }
+        // 1.1.20：未登录也能打开发布页浏览；只是真正发布需要在官方页面里自行登录。
         if (string.IsNullOrWhiteSpace(Selected.WebUrl)) return;
         try
         {

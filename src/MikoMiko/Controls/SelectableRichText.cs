@@ -35,6 +35,8 @@ public sealed class SelectableRichText : System.Windows.Controls.RichTextBox
         Focusable = true;
         IsTabStop = false;
         Document.PagePadding = new Thickness(0);
+        // 1.1.20：正文默认色跟随主题（RichTextBox 默认是黑字，深色下会看不见）。
+        SetResourceReference(ForegroundProperty, "Brush.TextPrimary");
     }
 
     private static void OnRunsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -65,13 +67,13 @@ public sealed class SelectableRichText : System.Windows.Controls.RichTextBox
                 if (decorations.Count > 0) run.TextDecorations = decorations;
 
                 var color = ParseColor(postRun.Color);
-                if (color is not null) run.Foreground = new SolidColorBrush(color.Value);
+                if (color is not null) run.Foreground = new SolidColorBrush(Services.ThemeService.AdaptContentColor(color.Value));
 
                 if (!string.IsNullOrWhiteSpace(postRun.Link))
                 {
                     var hyperlink = new Hyperlink(run)
                     {
-                        Foreground = new SolidColorBrush(Color.FromRgb(0x4E, 0xA4, 0xDD)),
+                        Foreground = Services.ThemeService.Brush("Brush.Accent", Color.FromRgb(0x4E, 0xA4, 0xDD)),
                         TextDecorations = null,
                         Cursor = System.Windows.Input.Cursors.Hand,
                     };
