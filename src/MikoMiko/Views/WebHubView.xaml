@@ -109,16 +109,50 @@
                     <Path Data="M7 1 A6 6 0 1 0 13 6 M13 6 V2.2 M13 6 H9.2" Stroke="{DynamicResource Brush.TextSecondary}"
                           StrokeThickness="1.4" Width="15" Height="15" Stretch="Uniform" />
                 </Button>
-                <Button Grid.Column="3" Style="{StaticResource ToolIconButton}" Click="Home_Click" ToolTip="回到米游社" Margin="2,0,8,0">
+                <Button Grid.Column="3" Style="{StaticResource ToolIconButton}" Click="Home_Click" ToolTip="回到默认网页" Margin="2,0,8,0">
                     <Path Data="M2 10 L9 3 L16 10 M4 9 V16 H14 V9" Stroke="{DynamicResource Brush.TextSecondary}"
                           StrokeThickness="1.5" StrokeLineJoin="Round" Width="17" Height="17" Stretch="Uniform" />
                 </Button>
 
-                <TextBlock Grid.Column="4" Text="米游社 · 软件内网页" FontSize="11.5"
+                <TextBlock Grid.Column="4" Text="HoYoArc · 软件内网页" FontSize="11.5"
                            Foreground="{DynamicResource Brush.TextTertiary}"
                            VerticalAlignment="Center" Margin="8,0,0,0" />
 
-                <Button AutomationProperties.Name="推荐网页" x:Name="BtnLinks" Grid.Column="5" Height="34" Cursor="Hand" Click="Links_Click"
+                <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ToggleButton x:Name="AutoRecommendedToggle" Height="30" Cursor="Hand" Margin="0,0,10,0"
+                                  AutomationProperties.Name="AutoRecommendedToggle"
+                                  VerticalAlignment="Center" ToolTip="点击「网页」进入时自动展开一次「推荐网页」"
+                                  Checked="AutoRecommended_Changed" Unchecked="AutoRecommended_Changed">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                <Border x:Name="Bd" CornerRadius="9" Background="{DynamicResource Brush.Surface}"
+                                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="10,0" Height="30">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="进入时展开推荐" FontSize="11.5"
+                                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <Border x:Name="Track" Width="30" Height="16" CornerRadius="8"
+                                                Background="{DynamicResource Brush.Border}" VerticalAlignment="Center">
+                                            <Ellipse x:Name="Thumb" Width="12" Height="12" Fill="{DynamicResource Brush.WindowBg}"
+                                                     HorizontalAlignment="Left" Margin="2,0,0,0" />
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Track" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                        <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                                        <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+
+                    <Button AutomationProperties.Name="推荐网页" x:Name="BtnLinks" Grid.Column="5" Height="34" Cursor="Hand" Click="Links_Click"
                         Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1" Padding="14,0" VerticalAlignment="Center">
                     <Button.Template>
@@ -146,6 +180,7 @@
                         </ControlTemplate>
                     </Button.Template>
                 </Button>
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -155,7 +190,7 @@
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                     <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="230" />
                     <TextBlock Text="正在软件内加载网页…" Foreground="{DynamicResource Brush.TextSecondary}" FontSize="12.5" HorizontalAlignment="Center" Margin="0,6,0,0" />
-                    <TextBlock Text="默认打开米游社「大别野」" Foreground="{DynamicResource Brush.TextTertiary}" FontSize="11"
+                    <TextBlock Text="默认打开 HoYoArc（hoyoarc.miyoushe.com）" Foreground="{DynamicResource Brush.TextTertiary}" FontSize="11"
                                Margin="0,5,0,0" HorizontalAlignment="Center" />
                 </StackPanel>
             </Border>

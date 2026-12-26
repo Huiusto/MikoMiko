@@ -7,16 +7,18 @@ using Button = System.Windows.Controls.Button;
 
 namespace MikoMiko.Views;
 
-/// <summary>首页「网页」页签：内置浏览器，默认打开米游社大别野，并提供常用站点快捷入口。</summary>
+/// <summary>首页「网页」页签：内置浏览器，默认打开 HoYoArc（hoyoarc.miyoushe.com），并提供常用站点快捷入口。</summary>
 public partial class WebHubView : UserControl
 {
-    private const string DefaultUrl = "https://www.miyoushe.com/dby";
+    private const string DefaultUrl = "https://hoyoarc.miyoushe.com/";
     private const string NovelUrl = "https://fanqienovel.com/page/7246026499164212256";
     private bool _initialized;
 
     public WebHubView()
     {
         InitializeComponent();
+        // 1.1.40：进入时是否自动展开「推荐网页」——开关状态从设置恢复（默认开）
+        AutoRecommendedToggle.IsChecked = AutoRecommended;
         OfficialLinks.ItemsSource = new[]
         {
             new WebLink("米哈游", "https://www.mihoyo.com/", "米哈游官方网站"),
@@ -97,6 +99,69 @@ public partial class WebHubView : UserControl
         catch (Exception)
         {
             LoadingPanel.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    /// <summary>1.1.40：切回「网页」页签时若已不在默认页，重新加载默认页 hoyoarc.miyoushe.com。</summary>
+    public void EnsureDefaultPage()
+    {
+        try
+        {
+            if (!_initialized) return;
+            var source = Web.CoreWebView2?.Source;
+            if (string.IsNullOrEmpty(source) ||
+                !source.StartsWith("https://hoyoarc.miyoushe.com", System.StringComparison.OrdinalIgnoreCase))
+            {
+                Navigate(DefaultUrl);
+            }
+        }
+        catch
+        {
+            // WebView2 尚未初始化或已释放时无需处理
+        }
+    }
+
+    /// <summary>1.1.40：每次进入「网页」板块都自动展开一次「推荐网页」面板（进入后执行一次，之后点击别处即收起）。</summary>
+    public void OpenRecommendedOnce()
+    {
+        if (!AutoRecommended) return;
+        // 等这次点击手势（按下 / 松开）处理完再展开，否则面板会被同一次点击当成「点在外面」立刻收起。
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = System.TimeSpan.FromMilliseconds(350) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            try
+            {
+                NovelPreview.IsOpen = false;
+                LinksPopup.IsOpen = true;
+            }
+            catch
+            {
+                // 面板还没准备好时忽略
+            }
+        };
+        timer.Start();
+    }
+
+    /// <summary>1.1.40：进入时是否自动展开「推荐网页」——跟随上方小开关，状态写入设置并长期记住。</summary>
+    private bool AutoRecommended
+    {
+        get
+        {
+            try { return App.SettingsService.Current.WebAutoRecommended; }
+            catch { return true; }
+        }
+    }
+
+    private void AutoRecommended_Changed(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            App.SettingsService.Current.WebAutoRecommended = AutoRecommendedToggle.IsChecked == true;
+        }
+        catch
+        {
+            // 写设置失败不影响界面状态
         }
     }
 

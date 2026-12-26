@@ -606,6 +606,7 @@ public partial class App : Application
                     : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" ? "Anime"
                     : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? "Video"
                     : page is "SettingsBottom" or "SettingsChangelog" or "SettingsGroups" ? "Settings"
+                    : page == "Web" ? "Home"
                     : page is "GachaSettings" or "GachaUpdate" ? "Gacha"
                     : page == "MineQr" ? "Mine"
                     : page is "MineProfile" or "MineGame" or "MineSettings" ? "Mine"
@@ -967,6 +968,13 @@ public partial class App : Application
                     foreach (var tab in Shell.HomeTabs) tab.IsSelected = tab.Key == "Posts";
                     _ = Shell.Home.ActivatePostsAsync();
                 }
+                if (page == "Web")
+                {
+                    // 1.1.40 取证：首页「网页」板块默认页 = hoyoarc.miyoushe.com
+                    var webTab = Shell.HomeTabs.FirstOrDefault(t => t.Key == "Web");
+                    if (webTab is not null) Shell.SelectTabCommand.Execute(webTab);
+                    Log(path, "web-tab-selected");
+                }
                 if (page == "MineQr")
                 {
                     Shell.MineViewModel.LoginCommand.Execute(null);
@@ -1170,6 +1178,7 @@ public partial class App : Application
                     var settle = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(
                         page == "GachaUpdate" ? 45000
                         : page is "Reservation" or "Mhyy" ? 5000
+                        : page == "Web" ? 12000
                         : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? 3000
                         : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 7000
                         : page is "AnimePlayer" or "AnimeDialog" ? 900

@@ -250,6 +250,10 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         CloseAnimePage();
         WebHubPage ??= new Views.WebHubView();
+        // 1.1.40：切回「网页」页签时直接落在默认页 hoyoarc.miyoushe.com（前进 / 后退仍可用）
+        WebHubPage.EnsureDefaultPage();
+        // 1.1.40：进入「网页」板块默认展开一次「推荐网页」面板
+        WebHubPage.OpenRecommendedOnce();
         IsWebHubOpen = true;
         ShowGlobalSearch = false;
     }

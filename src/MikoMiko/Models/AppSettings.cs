@@ -32,6 +32,8 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private bool _showMhyy = true;
     [ObservableProperty] private bool _showFeed = true;
     [ObservableProperty] private bool _showGameText = true;
+    // 1.1.40：首页「网页」板块进入时是否自动展开一次「推荐网页」面板
+    [ObservableProperty] private bool _webAutoRecommended = true;
     [ObservableProperty] private string _closeAction = "Tray";    // Tray / Exit / Ask
 
     /// <summary>启动页 / 首页 / 视频页 / 首页追番·影视板块四选一：勾选其一时自动取消另外三个。</summary>
