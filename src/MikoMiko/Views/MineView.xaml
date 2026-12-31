@@ -502,8 +502,8 @@
                                             <ContentPresenter />
                                         </ControlTemplate>
                                     </Button.Template>
-                                <Border Background="{DynamicResource Brush.Surface}" CornerRadius="12" Padding="14,13"
-                                        Margin="0,0,12,12">
+                                <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                        CornerRadius="14" Padding="16,15" Margin="0,0,12,12">
                                     <StackPanel>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -511,13 +511,13 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <Border Width="38" Height="38" CornerRadius="9"
+                                            <Border Width="44" Height="44" CornerRadius="12"
                                                     Background="{DynamicResource Brush.Card}" ClipToBounds="True">
                                                 <Image Source="{Binding Logo}" Stretch="UniformToFill" />
                                             </Border>
                                             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding GameName}" FontSize="13" FontWeight="SemiBold"
+                                                    <TextBlock Text="{Binding GameName}" FontSize="13.5" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" />
                                                     <Border Background="{DynamicResource Brush.Card}" CornerRadius="4" Padding="5,1"
                                                             Margin="6,0,0,0" VerticalAlignment="Center">
@@ -530,7 +530,7 @@
                                                            TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" VerticalAlignment="Top" HorizontalAlignment="Right">
-                                                <TextBlock Text="{Binding Level}" FontSize="20" FontWeight="Bold"
+                                                <TextBlock Text="{Binding Level}" FontSize="22" FontWeight="Bold"
                                                            HorizontalAlignment="Right" />
                                                 <TextBlock Text="{Binding LevelLabel}" FontSize="9"
                                                            Foreground="{DynamicResource Brush.TextTertiary}"
@@ -888,8 +888,8 @@
 
         <!-- 游戏角色详情（点击角色卡打开） -->
         <Grid Background="#CC000000" Visibility="{Binding IsGameDetailOpen, Converter={StaticResource BoolToVis}}">
-            <Border Width="860" MaxHeight="700" Background="{DynamicResource Brush.WindowBg}" CornerRadius="14"
-                    Padding="24,20">
+            <Border Width="1080" MaxHeight="820" Background="{DynamicResource Brush.WindowBg}" CornerRadius="18"
+                    Padding="28,24" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -941,8 +941,8 @@
                         </Button>
                     </Grid>
 
-                    <Border Grid.Row="1" Background="{DynamicResource Brush.Surface}" CornerRadius="12"
-                            Padding="14,12" Margin="0,14,0,14">
+                    <Border Grid.Row="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                            CornerRadius="14" Padding="18,16" Margin="0,18,0,18">
                         <StackPanel>
                             <Grid Margin="0,0,0,10">
                                 <TextBlock Text="战绩详情" FontSize="13.5" FontWeight="SemiBold" />
@@ -955,15 +955,15 @@
                                     </Border>
                                 </StackPanel>
                             </Grid>
-                            <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                            <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding GameStats}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="{DynamicResource Brush.Card}" CornerRadius="9"
-                                                    Padding="11,10" Margin="0,0,9,9">
+                                            <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                                    CornerRadius="10" Padding="13,12" Margin="0,0,10,10">
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Label}" FontSize="10.5"
                                                                Foreground="{DynamicResource Brush.TextTertiary}"
@@ -996,7 +996,7 @@
                             <ItemsControl ItemsSource="{Binding GamePosts}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <UniformGrid Columns="2" />
+                                        <UniformGrid Columns="3" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
@@ -1008,7 +1008,7 @@
                                             <Border Background="{DynamicResource Brush.Surface}" CornerRadius="10"
                                                     ClipToBounds="True">
                                                 <StackPanel>
-                                                    <Grid Height="116">
+                                                    <Grid Height="132">
                                                         <Image controls:AsyncImage.Url="{Binding Cover}" Stretch="UniformToFill" />
                                                         <Border Height="26" VerticalAlignment="Bottom"
                                                                 Background="{DynamicResource Brush.CoverMask}" />
