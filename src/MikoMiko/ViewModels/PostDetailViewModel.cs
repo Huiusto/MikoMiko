@@ -18,15 +18,21 @@ public sealed partial class PostDetailViewModel : ObservableObject
 
     [ObservableProperty] private FeedItem _detail;
     [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] private bool _isError;
     [ObservableProperty] private string _toast = string.Empty;
     [ObservableProperty] private string _copyLinkHint = string.Empty;
 
     public async Task LoadAsync()
     {
         IsLoading = true;
+        IsError = false;
         try
         {
             Detail = await _content.GetDetailAsync(Detail);
+        }
+        catch
+        {
+            IsError = true;
         }
         finally
         {

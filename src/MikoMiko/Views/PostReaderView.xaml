@@ -101,20 +101,14 @@
                     </StackPanel>
                 </Button>
 
-                <Border Grid.Column="1" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="4"
-                        Padding="7,2" Margin="14,0,0,0" VerticalAlignment="Center"
+                <Border Grid.Column="1" Style="{StaticResource Badge.Neutral}" Margin="14,0,0,0"
                         Visibility="{Binding ForumName, Converter={StaticResource NotEmptyToVis}}">
-                    <TextBlock Text="{Binding ForumName}" FontSize="11" Foreground="{DynamicResource Brush.Accent}" />
+                    <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding ForumName}" FontSize="11" />
                 </Border>
 
-                <TextBlock Grid.Column="2" Text="{Binding [Post.Read], Source={x:Static loc:Loc.Instance}}"
-                           FontSize="12.5" Foreground="{DynamicResource Brush.TextTertiary}"
-                           VerticalAlignment="Center" Margin="14,0,0,0" />
-
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- 1.1.20：按用户要求右上角不再出现任何「下一条 / ›」跳转按钮，只保留「复制帖子链接」和 ✕ -->
                     <TextBlock Text="{Binding CopyLinkHint}" VerticalAlignment="Center" Margin="0,0,8,0"
-                               FontSize="11.5" Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}"
                                Visibility="{Binding CopyLinkHint, Converter={StaticResource NotEmptyToVis}}" />
                     <Button Content="复制帖子链接"
                             Style="{StaticResource LinkButton}" Height="30" Padding="10,0"
@@ -132,6 +126,26 @@
         <ScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       Padding="0,0,6,0">
             <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="24,20,16,34">
+
+                <!-- #10 阅读区骨架屏：与真实正文布局同位置，加载完成后替换 -->
+                <StackPanel Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:Skeleton Grid.Column="0" Width="40" Height="40" CornerRadius="20" />
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" WidthRatio="0.3" />
+                            <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="11" WidthRatio="0.45" Margin="0,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <controls:Skeleton Height="22" CornerRadius="5" WidthRatio="0.7" />
+                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" Margin="0,14,0,0" />
+                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" />
+                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" WidthRatio="0.85" />
+                    <controls:Skeleton Height="240" CornerRadius="10" Margin="0,10,0,0" />
+                </StackPanel>
 
                 <!-- 作者：头像 / 昵称可点击进入用户主页，右侧关注同步官方 -->
                 <Grid Visibility="{Binding HasAuthor, Converter={StaticResource BoolToVis}}">
@@ -159,8 +173,8 @@
                             </StackPanel>
                         </StackPanel>
                     </Button>
-                    <Button Grid.Column="2" Content="{Binding FollowText}" Style="{StaticResource AccentButton}"
-                            Height="30" Padding="16,0" VerticalAlignment="Center" FontSize="11.5"
+                    <Button Grid.Column="2" Content="{Binding FollowText}" Style="{StaticResource StableButton}"
+                            Height="30" VerticalAlignment="Center" FontSize="11.5"
                             Command="{Binding FollowAuthorCommand}"
                             Visibility="{Binding CanFollowAuthor, Converter={StaticResource BoolToVis}}" />
                 </Grid>
@@ -178,10 +192,8 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{DynamicResource Brush.TagBlueBg}" CornerRadius="10"
-                                    Padding="9,3" Margin="0,0,7,6">
-                                <TextBlock Text="{Binding StringFormat=#{0}#}" FontSize="11.5"
-                                           Foreground="{DynamicResource Brush.TagBlue}" />
+                            <Border Style="{StaticResource Badge.Neutral}" CornerRadius="10" Margin="0,0,7,6">
+                                <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding StringFormat=#{0}#}" FontSize="11.5" />
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -197,10 +209,10 @@
                                                         Foreground="{DynamicResource Brush.TextPrimary}" Margin="0,0,0,10"
                                                         Visibility="{Binding IsText, Converter={StaticResource BoolToVis}}" />
                                 <Border CornerRadius="10" ClipToBounds="True" Margin="0,2,0,14"
-                                        Background="{DynamicResource Brush.Card}" HorizontalAlignment="Center"
+                                        Background="{DynamicResource Brush.Surface}" HorizontalAlignment="Center"
                                         MaxWidth="820" Cursor="Hand" Tag="{Binding Url}" MouseLeftButtonUp="InlineImage_Click"
                                         Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}">
-                                    <Image controls:AsyncImage.Url="{Binding Url}" Stretch="Uniform" MaxHeight="620" />
+                                    <Image controls:AsyncImage.Url="{Binding Url}" Stretch="UniformToFill" MaxHeight="620" />
                                 </Border>
                                 <Border CornerRadius="10" ClipToBounds="True" Margin="0,2,0,14" Height="220"
                                         Background="{DynamicResource Brush.PlayerBg}"
@@ -425,7 +437,7 @@
                             </Button>
                         </StackPanel>
                         <TextBlock Text="{Binding Toast}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                   FontSize="11.5" Foreground="{DynamicResource Brush.Accent}"
+                                   FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}"
                                    TextWrapping="Wrap" MaxWidth="360" />
                     </Grid>
                 </Border>
@@ -488,6 +500,36 @@
                     </Grid>
                 </Border>
 
+                <!-- #10 评论区骨架屏：与真实评论卡片同尺寸 -->
+                <StackPanel Visibility="{Binding IsLoadingComments, Converter={StaticResource BoolToVis}}">
+                    <Border Background="{DynamicResource Brush.Surface}" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:Skeleton Grid.Column="0" Width="32" Height="32" CornerRadius="16" />
+                            <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                                <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="12" WidthRatio="0.25" />
+                                <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="12" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Background="{DynamicResource Brush.Surface}" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:Skeleton Grid.Column="0" Width="32" Height="32" CornerRadius="16" />
+                            <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                                <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="12" WidthRatio="0.3" />
+                                <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="12" WidthRatio="0.8" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
                 <ItemsControl ItemsSource="{Binding Comments}"
                               Visibility="{Binding IsCommunityVisible, Converter={StaticResource BoolToVis}}">
                     <ItemsControl.ItemTemplate>
@@ -514,17 +556,18 @@
                                                         Command="{Binding DataContext.OpenCommentUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}" ToolTip="查看用户主页">
                                                     <TextBlock Text="{Binding Author}" FontSize="12.5" FontWeight="SemiBold"
-                                                               Foreground="#4EA4DD" VerticalAlignment="Center" />
+                                                               Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center" />
                                                 </Button>
+                                                <!-- 等级与「作者」标记回退 1.0.00 样式（浅蓝底 + 主色字 / 米金底 + 深金字） -->
                                                 <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="3"
                                                         Padding="4,0" Margin="6,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Level, StringFormat=Lv.{0}}" FontSize="10"
                                                                Foreground="{DynamicResource Brush.Accent}" />
                                                 </Border>
-                                                <Border Background="{DynamicResource Brush.WarnSoft}" CornerRadius="3" Padding="4,0" Margin="5,0,0,0"
+                                                <Border Background="#FFF2D6" CornerRadius="3" Padding="4,0" Margin="5,0,0,0"
                                                         VerticalAlignment="Center"
                                                         Visibility="{Binding IsAuthor, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="作者" FontSize="10" Foreground="{DynamicResource Brush.TagOrange}" />
+                                                    <TextBlock Text="作者" FontSize="10" Foreground="#B8860B" />
                                                 </Border>
                                                 <TextBlock Text="{Binding IpRegion}" FontSize="10.5"
                                                            Foreground="{DynamicResource Brush.TextTertiary}"
@@ -659,7 +702,7 @@
                                                                     Command="{Binding DataContext.OpenCommentUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                     CommandParameter="{Binding}" ToolTip="查看用户主页">
                                                                 <TextBlock Text="{Binding Author}" FontSize="11.5" FontWeight="SemiBold"
-                                                                           Foreground="#4EA4DD" VerticalAlignment="Center" />
+                                                                           Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center" />
                                                             </Button>
                                                             <TextBlock Text="{Binding TimeText}" FontSize="10"
                                                                        Foreground="{DynamicResource Brush.TextTertiary}"

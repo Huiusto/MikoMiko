@@ -8,8 +8,8 @@
              ClipToBounds="True">
     <!-- 1.0.60：积分兑换改为右侧滑出的轻抽屉（点外部关闭），不再整页替换内容区。 -->
     <Grid x:Name="Root" Background="Transparent">
-        <!-- 轻微遮罩：只做很淡的蓝色压暗，点它等于点抽屉外部 -->
-        <Border x:Name="Scrim" Background="#0D4EA4DD" MouseLeftButtonDown="Scrim_MouseLeftButtonDown" />
+        <!-- 轻微遮罩：点它等于点抽屉外部 -->
+        <Border x:Name="Scrim" Background="{DynamicResource Brush.Scrim}" MouseLeftButtonDown="Scrim_MouseLeftButtonDown" />
 
         <Grid x:Name="SlideHost" Width="486" HorizontalAlignment="Right" Margin="0,12,12,12"
               RenderTransformOrigin="0.5,0.5" MouseLeftButtonDown="SlideHost_MouseLeftButtonDown">
@@ -36,15 +36,12 @@
                     <!-- 顶部：提示文案 + ✕ 关闭 -->
                     <Grid Grid.Row="0" Margin="18,13,11,11">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Width="4" Height="20" CornerRadius="2"
-                                Background="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
-
-                        <StackPanel Grid.Column="1" Margin="10,0,10,0" VerticalAlignment="Center">
+                        <!-- 1.2.10：删除左侧 4px 强调色条（规则 1） -->
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center">
                             <TextBlock Text="米游币兑换 · 请前往米游社积分中心" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{DynamicResource Brush.TextPrimary}"
                                        TextTrimming="CharacterEllipsis" />
@@ -53,7 +50,7 @@
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
-                        <Button x:Name="BtnClose" Grid.Column="2" Width="28" Height="28" Cursor="Hand"
+                        <Button x:Name="BtnClose" Grid.Column="1" Width="28" Height="28" Cursor="Hand"
                                 Background="Transparent" BorderThickness="0" Click="Close_Click"
                                 ToolTip="{Binding [Common.Close], Source={x:Static loc:Loc.Instance}}"
                                 HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -80,11 +77,10 @@
                             Background="{DynamicResource Brush.Surface}">
                         <Grid>
                             <wv2:WebView2 x:Name="Web" Visibility="Collapsed" Loaded="Web_Loaded" />
+                            <!-- 1.2.10：网页加载骨架，替代转圈 GIF（规则 10） -->
                             <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="180" />
-                                <TextBlock Text="正在加载米游币兑换页…" FontSize="11.5" Margin="0,4,0,0"
-                                           HorizontalAlignment="Center"
-                                           Foreground="{DynamicResource Brush.TextTertiary}" />
+                                <controls:Skeleton Height="320" Width="380" CornerRadius="12" />
+                                <controls:Skeleton Height="12" Width="180" Margin="0,16,0,0" />
                             </StackPanel>
                         </Grid>
                     </Border>

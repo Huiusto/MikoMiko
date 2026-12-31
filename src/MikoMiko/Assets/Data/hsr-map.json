@@ -1,0 +1,2020 @@
+{
+  "version": "2026-12-28",
+  "avatars": {
+    "1001": {
+      "name": "三月七",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1001.png",
+      "rarity": 4,
+      "element": "冰",
+      "path": "存护"
+    },
+    "1002": {
+      "name": "丹恒",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1002.png",
+      "rarity": 4,
+      "element": "风",
+      "path": "巡猎"
+    },
+    "1003": {
+      "name": "姬子",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1003.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "智识"
+    },
+    "1004": {
+      "name": "瓦尔特",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1004.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "虚无"
+    },
+    "1005": {
+      "name": "卡芙卡",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1005.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "虚无"
+    },
+    "1006": {
+      "name": "银狼",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1006.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "虚无"
+    },
+    "1008": {
+      "name": "阿兰",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1008.png",
+      "rarity": 4,
+      "element": "雷",
+      "path": "毁灭"
+    },
+    "1009": {
+      "name": "艾丝妲",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1009.png",
+      "rarity": 4,
+      "element": "火",
+      "path": "同谐"
+    },
+    "1013": {
+      "name": "黑塔",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1013.png",
+      "rarity": 4,
+      "element": "冰",
+      "path": "智识"
+    },
+    "1014": {
+      "name": "Saber",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1014.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "毁灭"
+    },
+    "1015": {
+      "name": "Archer",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1015.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "巡猎"
+    },
+    "1101": {
+      "name": "布洛妮娅",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1101.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "同谐"
+    },
+    "1102": {
+      "name": "希儿",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1102.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "巡猎"
+    },
+    "1103": {
+      "name": "希露瓦",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1103.png",
+      "rarity": 4,
+      "element": "雷",
+      "path": "智识"
+    },
+    "1104": {
+      "name": "杰帕德",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1104.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "存护"
+    },
+    "1105": {
+      "name": "娜塔莎",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1105.png",
+      "rarity": 4,
+      "element": "物理",
+      "path": "丰饶"
+    },
+    "1106": {
+      "name": "佩拉",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1106.png",
+      "rarity": 4,
+      "element": "冰",
+      "path": "虚无"
+    },
+    "1107": {
+      "name": "克拉拉",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1107.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "毁灭"
+    },
+    "1108": {
+      "name": "桑博",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1108.png",
+      "rarity": 4,
+      "element": "风",
+      "path": "虚无"
+    },
+    "1109": {
+      "name": "虎克",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1109.png",
+      "rarity": 4,
+      "element": "火",
+      "path": "毁灭"
+    },
+    "1110": {
+      "name": "玲可",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1110.png",
+      "rarity": 4,
+      "element": "量子",
+      "path": "丰饶"
+    },
+    "1111": {
+      "name": "卢卡",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1111.png",
+      "rarity": 4,
+      "element": "物理",
+      "path": "虚无"
+    },
+    "1112": {
+      "name": "托帕&账账",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1112.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "巡猎"
+    },
+    "1201": {
+      "name": "青雀",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1201.png",
+      "rarity": 4,
+      "element": "量子",
+      "path": "智识"
+    },
+    "1202": {
+      "name": "停云",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1202.png",
+      "rarity": 4,
+      "element": "雷",
+      "path": "同谐"
+    },
+    "1203": {
+      "name": "罗刹",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1203.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "丰饶"
+    },
+    "1204": {
+      "name": "景元",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1204.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "智识"
+    },
+    "1205": {
+      "name": "刃",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1205.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "毁灭"
+    },
+    "1206": {
+      "name": "素裳",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1206.png",
+      "rarity": 4,
+      "element": "物理",
+      "path": "巡猎"
+    },
+    "1207": {
+      "name": "驭空",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1207.png",
+      "rarity": 4,
+      "element": "虚数",
+      "path": "同谐"
+    },
+    "1208": {
+      "name": "符玄",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1208.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "存护"
+    },
+    "1209": {
+      "name": "彦卿",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1209.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "巡猎"
+    },
+    "1210": {
+      "name": "桂乃芬",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1210.png",
+      "rarity": 4,
+      "element": "火",
+      "path": "虚无"
+    },
+    "1211": {
+      "name": "白露",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1211.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "丰饶"
+    },
+    "1212": {
+      "name": "镜流",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1212.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "毁灭"
+    },
+    "1213": {
+      "name": "丹恒•饮月",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1213.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "毁灭"
+    },
+    "1214": {
+      "name": "雪衣",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1214.png",
+      "rarity": 4,
+      "element": "量子",
+      "path": "毁灭"
+    },
+    "1215": {
+      "name": "寒鸦",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1215.png",
+      "rarity": 4,
+      "element": "物理",
+      "path": "同谐"
+    },
+    "1217": {
+      "name": "藿藿",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1217.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "丰饶"
+    },
+    "1218": {
+      "name": "椒丘",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1218.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "虚无"
+    },
+    "1220": {
+      "name": "飞霄",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1220.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "巡猎"
+    },
+    "1221": {
+      "name": "云璃",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1221.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "毁灭"
+    },
+    "1222": {
+      "name": "灵砂",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1222.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "丰饶"
+    },
+    "1223": {
+      "name": "貊泽",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1223.png",
+      "rarity": 4,
+      "element": "雷",
+      "path": "巡猎"
+    },
+    "1224": {
+      "name": "三月七",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1224.png",
+      "rarity": 4,
+      "element": "虚数",
+      "path": "巡猎"
+    },
+    "1225": {
+      "name": "忘归人",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1225.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "虚无"
+    },
+    "1301": {
+      "name": "加拉赫",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1301.png",
+      "rarity": 4,
+      "element": "火",
+      "path": "丰饶"
+    },
+    "1302": {
+      "name": "银枝",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1302.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "智识"
+    },
+    "1303": {
+      "name": "阮•梅",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1303.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "同谐"
+    },
+    "1304": {
+      "name": "砂金",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1304.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "存护"
+    },
+    "1305": {
+      "name": "真理医生",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1305.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "巡猎"
+    },
+    "1306": {
+      "name": "花火",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1306.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "同谐"
+    },
+    "1307": {
+      "name": "黑天鹅",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1307.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "虚无"
+    },
+    "1308": {
+      "name": "黄泉",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1308.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "虚无"
+    },
+    "1309": {
+      "name": "知更鸟",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1309.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "同谐"
+    },
+    "1310": {
+      "name": "流萤",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1310.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "毁灭"
+    },
+    "1312": {
+      "name": "米沙",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1312.png",
+      "rarity": 4,
+      "element": "冰",
+      "path": "毁灭"
+    },
+    "1313": {
+      "name": "星期日",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1313.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "同谐"
+    },
+    "1314": {
+      "name": "翡翠",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1314.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "智识"
+    },
+    "1315": {
+      "name": "波提欧",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1315.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "巡猎"
+    },
+    "1317": {
+      "name": "乱破",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1317.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "智识"
+    },
+    "1321": {
+      "name": "大丽花",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1321.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "虚无"
+    },
+    "1401": {
+      "name": "大黑塔",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1401.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "智识"
+    },
+    "1402": {
+      "name": "阿格莱雅",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1402.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "记忆"
+    },
+    "1403": {
+      "name": "缇宝",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1403.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "同谐"
+    },
+    "1404": {
+      "name": "万敌",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1404.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "毁灭"
+    },
+    "1405": {
+      "name": "那刻夏",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1405.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "智识"
+    },
+    "1406": {
+      "name": "赛飞儿",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1406.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "虚无"
+    },
+    "1407": {
+      "name": "遐蝶",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1407.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "记忆"
+    },
+    "1408": {
+      "name": "白厄",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1408.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "毁灭"
+    },
+    "1409": {
+      "name": "风堇",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1409.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "记忆"
+    },
+    "1410": {
+      "name": "海瑟音",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1410.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "虚无"
+    },
+    "1412": {
+      "name": "刻律德菈",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1412.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "同谐"
+    },
+    "1413": {
+      "name": "长夜月",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1413.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "记忆"
+    },
+    "1414": {
+      "name": "丹恒•腾荒",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1414.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "存护"
+    },
+    "1415": {
+      "name": "昔涟",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1415.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "记忆"
+    },
+    "1501": {
+      "name": "火花",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1501.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "欢愉"
+    },
+    "1502": {
+      "name": "爻光",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1502.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "欢愉"
+    },
+    "1503": {
+      "name": "真珠",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1503.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "欢愉"
+    },
+    "1504": {
+      "name": "不死途",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1504.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "巡猎"
+    },
+    "1505": {
+      "name": "绯英",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1505.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "欢愉"
+    },
+    "1506": {
+      "name": "银狼LV.999",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1506.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "欢愉"
+    },
+    "1507": {
+      "name": "千冶•刃",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1507.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "虚无"
+    },
+    "1508": {
+      "name": "远坂凛",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1508.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "智识"
+    },
+    "1509": {
+      "name": "吉尔伽美什",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1509.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "毁灭"
+    },
+    "1510": {
+      "name": "姬子•启行",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1510.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "智识"
+    },
+    "1511": {
+      "name": "星神★阿哈",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1511.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "欢愉"
+    },
+    "1512": {
+      "name": "知更鸟•晴歌",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1512.png",
+      "rarity": 5,
+      "element": "风",
+      "path": "记忆"
+    },
+    "1513": {
+      "name": "砂金•戏浪",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1513.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "欢愉"
+    },
+    "1514": {
+      "name": "艾莲",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1514.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "毁灭"
+    },
+    "1515": {
+      "name": "耀嘉音",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/1515.png",
+      "rarity": 5,
+      "element": "量子",
+      "path": "同谐"
+    },
+    "8001": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8001.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "毁灭"
+    },
+    "8002": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8002.png",
+      "rarity": 5,
+      "element": "物理",
+      "path": "毁灭"
+    },
+    "8003": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8003.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "存护"
+    },
+    "8004": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8004.png",
+      "rarity": 5,
+      "element": "火",
+      "path": "存护"
+    },
+    "8005": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8005.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "同谐"
+    },
+    "8006": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8006.png",
+      "rarity": 5,
+      "element": "虚数",
+      "path": "同谐"
+    },
+    "8007": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8007.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "记忆"
+    },
+    "8008": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8008.png",
+      "rarity": 5,
+      "element": "冰",
+      "path": "记忆"
+    },
+    "8009": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8009.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "欢愉"
+    },
+    "8010": {
+      "name": "{NICKNAME}",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/character/8010.png",
+      "rarity": 5,
+      "element": "雷",
+      "path": "欢愉"
+    }
+  },
+  "lightcones": {
+    "20000": {
+      "name": "锋镝",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20000.png",
+      "rarity": 3,
+      "path": "巡猎"
+    },
+    "20001": {
+      "name": "物穰",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20001.png",
+      "rarity": 3,
+      "path": "丰饶"
+    },
+    "20002": {
+      "name": "天倾",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20002.png",
+      "rarity": 3,
+      "path": "毁灭"
+    },
+    "20003": {
+      "name": "琥珀",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20003.png",
+      "rarity": 3,
+      "path": "存护"
+    },
+    "20004": {
+      "name": "幽邃",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20004.png",
+      "rarity": 3,
+      "path": "虚无"
+    },
+    "20005": {
+      "name": "齐颂",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20005.png",
+      "rarity": 3,
+      "path": "同谐"
+    },
+    "20007": {
+      "name": "离弦",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20007.png",
+      "rarity": 3,
+      "path": "巡猎"
+    },
+    "20008": {
+      "name": "嘉果",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20008.png",
+      "rarity": 3,
+      "path": "丰饶"
+    },
+    "20009": {
+      "name": "乐圮",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20009.png",
+      "rarity": 3,
+      "path": "毁灭"
+    },
+    "20010": {
+      "name": "戍御",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20010.png",
+      "rarity": 3,
+      "path": "存护"
+    },
+    "20011": {
+      "name": "渊环",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20011.png",
+      "rarity": 3,
+      "path": "虚无"
+    },
+    "20012": {
+      "name": "轮契",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20012.png",
+      "rarity": 3,
+      "path": "同谐"
+    },
+    "20013": {
+      "name": "灵钥",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20013.png",
+      "rarity": 3,
+      "path": "智识"
+    },
+    "20014": {
+      "name": "相抗",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20014.png",
+      "rarity": 3,
+      "path": "巡猎"
+    },
+    "20015": {
+      "name": "蕃息",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20015.png",
+      "rarity": 3,
+      "path": "丰饶"
+    },
+    "20016": {
+      "name": "俱殁",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20016.png",
+      "rarity": 3,
+      "path": "毁灭"
+    },
+    "20017": {
+      "name": "开疆",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20017.png",
+      "rarity": 3,
+      "path": "存护"
+    },
+    "20018": {
+      "name": "匿影",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20018.png",
+      "rarity": 3,
+      "path": "虚无"
+    },
+    "20019": {
+      "name": "调和",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20019.png",
+      "rarity": 3,
+      "path": "同谐"
+    },
+    "20020": {
+      "name": "睿见",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20020.png",
+      "rarity": 3,
+      "path": "智识"
+    },
+    "20021": {
+      "name": "焚影",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20021.png",
+      "rarity": 3,
+      "path": "记忆"
+    },
+    "20022": {
+      "name": "溯忆",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20022.png",
+      "rarity": 3,
+      "path": "记忆"
+    },
+    "20023": {
+      "name": "嗤笑",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20023.png",
+      "rarity": 3,
+      "path": "欢愉"
+    },
+    "20024": {
+      "name": "残泪",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20024.png",
+      "rarity": 3,
+      "path": "欢愉"
+    },
+    "21000": {
+      "name": "一场术后对话",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21000.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "21001": {
+      "name": "晚安与睡颜",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21001.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "21002": {
+      "name": "余生的第一天",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21002.png",
+      "rarity": 4,
+      "path": "存护"
+    },
+    "21003": {
+      "name": "唯有沉默",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21003.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "21004": {
+      "name": "记忆中的模样",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21004.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "21005": {
+      "name": "鼹鼠党欢迎你",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21005.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "21006": {
+      "name": "「我」的诞生",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21006.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "21007": {
+      "name": "同一种心情",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21007.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "21008": {
+      "name": "猎物的视线",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21008.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "21009": {
+      "name": "朗道的选择",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21009.png",
+      "rarity": 4,
+      "path": "存护"
+    },
+    "21010": {
+      "name": "论剑",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21010.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "21011": {
+      "name": "与行星相会",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21011.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "21012": {
+      "name": "秘密誓心",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21012.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "21013": {
+      "name": "别让世界静下来",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21013.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "21014": {
+      "name": "此时恰好",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21014.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "21015": {
+      "name": "决心如汗珠般闪耀",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21015.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "21016": {
+      "name": "宇宙市场趋势",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21016.png",
+      "rarity": 4,
+      "path": "存护"
+    },
+    "21017": {
+      "name": "点个关注吧！",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21017.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "21018": {
+      "name": "舞！舞！舞！",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21018.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "21019": {
+      "name": "在蓝天下",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21019.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "21020": {
+      "name": "天才们的休憩",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21020.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "21021": {
+      "name": "等价交换",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21021.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "21022": {
+      "name": "延长记号",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21022.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "21023": {
+      "name": "我们是地火",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21023.png",
+      "rarity": 4,
+      "path": "存护"
+    },
+    "21024": {
+      "name": "春水初生",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21024.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "21025": {
+      "name": "过往未来",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21025.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "21026": {
+      "name": "汪！散步时间！",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21026.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "21027": {
+      "name": "早餐的仪式感",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21027.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "21028": {
+      "name": "暖夜不会漫长",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21028.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "21029": {
+      "name": "后会有期",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21029.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "21030": {
+      "name": "这就是我啦！",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21030.png",
+      "rarity": 4,
+      "path": "存护"
+    },
+    "21031": {
+      "name": "重返幽冥",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21031.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "21032": {
+      "name": "镂月裁云之意",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21032.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "21033": {
+      "name": "无处可逃",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21033.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "21034": {
+      "name": "今日亦是和平的一日",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21034.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "21035": {
+      "name": "何物为真",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21035.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "21036": {
+      "name": "美梦小镇大冒险",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21036.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "21037": {
+      "name": "最后的赢家",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21037.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "21038": {
+      "name": "在火的远处",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21038.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "21039": {
+      "name": "织造命运之线",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21039.png",
+      "rarity": 4,
+      "path": "存护"
+    },
+    "21040": {
+      "name": "银河沦陷日",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21040.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "21041": {
+      "name": "好戏开演",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21041.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "21042": {
+      "name": "铭记于心的约定",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21042.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "21043": {
+      "name": "两个人的演唱会",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21043.png",
+      "rarity": 4,
+      "path": "存护"
+    },
+    "21044": {
+      "name": "无边曼舞",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21044.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "21045": {
+      "name": "谐乐静默之后",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21045.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "21046": {
+      "name": "芳华待灼",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21046.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "21047": {
+      "name": "黑夜如影随行",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21047.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "21048": {
+      "name": "梦的蒙太奇",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21048.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "21050": {
+      "name": "胜利只在朝夕间",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21050.png",
+      "rarity": 4,
+      "path": "记忆"
+    },
+    "21051": {
+      "name": "天才们的问候",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21051.png",
+      "rarity": 4,
+      "path": "记忆"
+    },
+    "21052": {
+      "name": "多流汗，少流泪",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21052.png",
+      "rarity": 4,
+      "path": "记忆"
+    },
+    "21053": {
+      "name": "愿旅途永远坦然",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21053.png",
+      "rarity": 4,
+      "path": "存护"
+    },
+    "21054": {
+      "name": "故事的下一页",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21054.png",
+      "rarity": 4,
+      "path": "记忆"
+    },
+    "21055": {
+      "name": "直到明天的明天",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21055.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "21056": {
+      "name": "追逐风的时候",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21056.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "21057": {
+      "name": "花儿不会忘记",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21057.png",
+      "rarity": 4,
+      "path": "记忆"
+    },
+    "21058": {
+      "name": "一行往日的血",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21058.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "21060": {
+      "name": "氤氲麦香的梦",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21060.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "21061": {
+      "name": "假日浴场大冒险",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21061.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "21062": {
+      "name": "于那终点再见",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21062.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "21064": {
+      "name": "菇菇嘎嘎历险记",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21064.png",
+      "rarity": 4,
+      "path": "欢愉"
+    },
+    "21065": {
+      "name": "今日好手气",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21065.png",
+      "rarity": 4,
+      "path": "欢愉"
+    },
+    "21066": {
+      "name": "放个短假",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/21066.png",
+      "rarity": 4,
+      "path": "欢愉"
+    },
+    "22000": {
+      "name": "新手任务开始前",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22000.png",
+      "rarity": 4,
+      "path": "虚无"
+    },
+    "22001": {
+      "name": "嘿，我在这儿",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22001.png",
+      "rarity": 4,
+      "path": "丰饶"
+    },
+    "22002": {
+      "name": "为了明日的旅途",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22002.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "22003": {
+      "name": "忍事录•音律狩猎",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22003.png",
+      "rarity": 4,
+      "path": "毁灭"
+    },
+    "22004": {
+      "name": "宇宙大生意",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22004.png",
+      "rarity": 4,
+      "path": "智识"
+    },
+    "22005": {
+      "name": "永远的迷境饭",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22005.png",
+      "rarity": 4,
+      "path": "同谐"
+    },
+    "22006": {
+      "name": "飞向粉色的明天",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22006.png",
+      "rarity": 4,
+      "path": "记忆"
+    },
+    "22007": {
+      "name": "未来，有我们一起",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22007.png",
+      "rarity": 4,
+      "path": "欢愉"
+    },
+    "22008": {
+      "name": "向着地平线的终点",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22008.png",
+      "rarity": 4,
+      "path": "巡猎"
+    },
+    "22009": {
+      "name": "在世界尽头相会吧！",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/22009.png",
+      "rarity": 4,
+      "path": "欢愉"
+    },
+    "23000": {
+      "name": "银河铁道之夜",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23000.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23001": {
+      "name": "于夜色中",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23001.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "23002": {
+      "name": "无可取代的东西",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23002.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23003": {
+      "name": "但战斗还未结束",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23003.png",
+      "rarity": 5,
+      "path": "同谐"
+    },
+    "23004": {
+      "name": "以世界之名",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23004.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23005": {
+      "name": "制胜的瞬间",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23005.png",
+      "rarity": 5,
+      "path": "存护"
+    },
+    "23006": {
+      "name": "只需等待",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23006.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23007": {
+      "name": "雨一直下",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23007.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23008": {
+      "name": "棺的回响",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23008.png",
+      "rarity": 5,
+      "path": "丰饶"
+    },
+    "23009": {
+      "name": "到不了的彼岸",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23009.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23010": {
+      "name": "拂晓之前",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23010.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23011": {
+      "name": "她已闭上双眼",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23011.png",
+      "rarity": 5,
+      "path": "存护"
+    },
+    "23012": {
+      "name": "如泥酣眠",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23012.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "23013": {
+      "name": "时节不居",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23013.png",
+      "rarity": 5,
+      "path": "丰饶"
+    },
+    "23014": {
+      "name": "此身为剑",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23014.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23015": {
+      "name": "比阳光更明亮的",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23015.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23016": {
+      "name": "烦恼着，幸福着",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23016.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "23017": {
+      "name": "惊魂夜",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23017.png",
+      "rarity": 5,
+      "path": "丰饶"
+    },
+    "23018": {
+      "name": "片刻，留在眼底",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23018.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23020": {
+      "name": "纯粹思维的洗礼",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23020.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "23021": {
+      "name": "游戏尘寰",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23021.png",
+      "rarity": 5,
+      "path": "同谐"
+    },
+    "23022": {
+      "name": "重塑时光之忆",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23022.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23023": {
+      "name": "命运从未公平",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23023.png",
+      "rarity": 5,
+      "path": "存护"
+    },
+    "23024": {
+      "name": "行于流逝的岸",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23024.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23025": {
+      "name": "梦应归于何处",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23025.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23026": {
+      "name": "夜色流光溢彩",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23026.png",
+      "rarity": 5,
+      "path": "同谐"
+    },
+    "23027": {
+      "name": "驶向第二次生命",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23027.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "23028": {
+      "name": "偏偏希望无价",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23028.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23029": {
+      "name": "那无数个春天",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23029.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23030": {
+      "name": "落日时起舞",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23030.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23031": {
+      "name": "我将，巡征追猎",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23031.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "23032": {
+      "name": "唯有香如故",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23032.png",
+      "rarity": 5,
+      "path": "丰饶"
+    },
+    "23033": {
+      "name": "忍法帖•缭乱破魔",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23033.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23034": {
+      "name": "回到大地的飞行",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23034.png",
+      "rarity": 5,
+      "path": "同谐"
+    },
+    "23035": {
+      "name": "长路终有归途",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23035.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23036": {
+      "name": "将光阴织成黄金",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23036.png",
+      "rarity": 5,
+      "path": "记忆"
+    },
+    "23037": {
+      "name": "向着不可追问处",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23037.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23038": {
+      "name": "如果时间是一朵花",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23038.png",
+      "rarity": 5,
+      "path": "同谐"
+    },
+    "23039": {
+      "name": "血火啊，燃烧前路",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23039.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23040": {
+      "name": "让告别，更美一些",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23040.png",
+      "rarity": 5,
+      "path": "记忆"
+    },
+    "23041": {
+      "name": "生命当付之一炬",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23041.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23042": {
+      "name": "愿虹光永驻天空",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23042.png",
+      "rarity": 5,
+      "path": "记忆"
+    },
+    "23043": {
+      "name": "谎言在风中飘扬",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23043.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23044": {
+      "name": "黎明恰如此燃烧",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23044.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23045": {
+      "name": "没有回报的加冕",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23045.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23046": {
+      "name": "理想燃烧的地狱",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23046.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "23047": {
+      "name": "海洋为何而歌",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23047.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23048": {
+      "name": "金血铭刻的时代",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23048.png",
+      "rarity": 5,
+      "path": "同谐"
+    },
+    "23049": {
+      "name": "致长夜的星光",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23049.png",
+      "rarity": 5,
+      "path": "记忆"
+    },
+    "23050": {
+      "name": "勿忘她的火焰",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23050.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23051": {
+      "name": "纵然山河万程",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23051.png",
+      "rarity": 5,
+      "path": "存护"
+    },
+    "23052": {
+      "name": "爱如此刻永恒",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23052.png",
+      "rarity": 5,
+      "path": "记忆"
+    },
+    "23053": {
+      "name": "花花世界迷人眼",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23053.png",
+      "rarity": 5,
+      "path": "欢愉"
+    },
+    "23054": {
+      "name": "当她决定看见",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23054.png",
+      "rarity": 5,
+      "path": "欢愉"
+    },
+    "23055": {
+      "name": "献给明日的色彩",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23055.png",
+      "rarity": 5,
+      "path": "欢愉"
+    },
+    "23056": {
+      "name": "一场谎言的终幕",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23056.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "23057": {
+      "name": "欢迎来到银河城",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23057.png",
+      "rarity": 5,
+      "path": "欢愉"
+    },
+    "23058": {
+      "name": "邂逅于下一个花季",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23058.png",
+      "rarity": 5,
+      "path": "欢愉"
+    },
+    "23059": {
+      "name": "灼尽炼狱的新骸",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23059.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "23060": {
+      "name": "当一颗星照亮夜空",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23060.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23061": {
+      "name": "星火悄然闪耀",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23061.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "23062": {
+      "name": "所见即我",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23062.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23063": {
+      "name": "你将起身歌唱",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23063.png",
+      "rarity": 5,
+      "path": "记忆"
+    },
+    "23064": {
+      "name": "向浪花掷下盛夏",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23064.png",
+      "rarity": 5,
+      "path": "欢愉"
+    },
+    "23065": {
+      "name": "当第一声「阿哈」响起",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23065.png",
+      "rarity": 5,
+      "path": "欢愉"
+    },
+    "23066": {
+      "name": "雨天请勿排班",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23066.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "23067": {
+      "name": "闪亮如她",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23067.png",
+      "rarity": 5,
+      "path": "同谐"
+    },
+    "24000": {
+      "name": "记一位星神的陨落",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/24000.png",
+      "rarity": 5,
+      "path": "毁灭"
+    },
+    "24001": {
+      "name": "星海巡航",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/24001.png",
+      "rarity": 5,
+      "path": "巡猎"
+    },
+    "24002": {
+      "name": "记忆的质料",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/24002.png",
+      "rarity": 5,
+      "path": "存护"
+    },
+    "24003": {
+      "name": "孤独的疗愈",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/24003.png",
+      "rarity": 5,
+      "path": "虚无"
+    },
+    "24004": {
+      "name": "不息的演算",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/24004.png",
+      "rarity": 5,
+      "path": "智识"
+    },
+    "24005": {
+      "name": "记忆永不落幕",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/24005.png",
+      "rarity": 5,
+      "path": "记忆"
+    },
+    "24006": {
+      "name": "欢愉满溢祝福",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/24006.png",
+      "rarity": 5,
+      "path": "欢愉"
+    },
+    "20006": {
+      "name": "智库",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/20006.png",
+      "rarity": 3,
+      "path": "智识"
+    },
+    "23019": {
+      "name": "镜中故我",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/light_cone/23019.png",
+      "rarity": 5,
+      "path": "同谐"
+    }
+  },
+  "relicSets": {
+    "101": {
+      "name": "云无留迹的过客",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/101.png"
+    },
+    "102": {
+      "name": "野穗伴行的快枪手",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/102.png"
+    },
+    "103": {
+      "name": "净庭教宗的圣骑士",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/103.png"
+    },
+    "104": {
+      "name": "密林卧雪的猎人",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/104.png"
+    },
+    "105": {
+      "name": "街头出身的拳王",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/105.png"
+    },
+    "106": {
+      "name": "戍卫风雪的铁卫",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/106.png"
+    },
+    "107": {
+      "name": "熔岩锻铸的火匠",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/107.png"
+    },
+    "108": {
+      "name": "繁星璀璨的天才",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/108.png"
+    },
+    "109": {
+      "name": "激奏雷电的乐队",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/109.png"
+    },
+    "110": {
+      "name": "晨昏交界的翔鹰",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/110.png"
+    },
+    "111": {
+      "name": "流星追迹的怪盗",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/111.png"
+    },
+    "112": {
+      "name": "盗匪荒漠的废土客",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/112.png"
+    },
+    "113": {
+      "name": "宝命长存的莳者",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/113.png"
+    },
+    "114": {
+      "name": "骇域漫游的信使",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/114.png"
+    },
+    "115": {
+      "name": "毁烬焚骨的大公",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/115.png"
+    },
+    "116": {
+      "name": "幽锁深牢的系囚",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/116.png"
+    },
+    "117": {
+      "name": "死水深潜的先驱",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/117.png"
+    },
+    "118": {
+      "name": "机心戏梦的钟表匠",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/118.png"
+    },
+    "119": {
+      "name": "荡除蠹灾的铁骑",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/119.png"
+    },
+    "120": {
+      "name": "风举云飞的勇烈",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/120.png"
+    },
+    "121": {
+      "name": "重循苦旅的司铎",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/121.png"
+    },
+    "122": {
+      "name": "识海迷坠的学者",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/122.png"
+    },
+    "123": {
+      "name": "凯歌祝捷的英豪",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/123.png"
+    },
+    "124": {
+      "name": "哀歌覆国的诗人",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/124.png"
+    },
+    "125": {
+      "name": "烈阳惊雷的女武神",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/125.png"
+    },
+    "126": {
+      "name": "恶海逐波的船长",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/126.png"
+    },
+    "127": {
+      "name": "再创天地的救世主",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/127.png"
+    },
+    "128": {
+      "name": "自匿星芒的隐士",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/128.png"
+    },
+    "129": {
+      "name": "闪耀功勋的魔法少女",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/129.png"
+    },
+    "130": {
+      "name": "应天涉远的卜者",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/130.png"
+    },
+    "131": {
+      "name": "星如我见的领航员",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/131.png"
+    },
+    "132": {
+      "name": "叩问天工的名冶",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/132.png"
+    },
+    "133": {
+      "name": "戏梦点星的伶人",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/133.png"
+    },
+    "134": {
+      "name": "贪噬禁果的异端",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/134.png"
+    },
+    "135": {
+      "name": "赤心护梦的女皇卫队",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/135.png"
+    },
+    "302": {
+      "name": "不老者的仙舟",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/302.png"
+    },
+    "303": {
+      "name": "泛银河商业公司",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/303.png"
+    },
+    "304": {
+      "name": "筑城者的贝洛伯格",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/304.png"
+    },
+    "305": {
+      "name": "星体差分机",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/305.png"
+    },
+    "306": {
+      "name": "停转的萨尔索图",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/306.png"
+    },
+    "307": {
+      "name": "盗贼公国塔利亚",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/307.png"
+    },
+    "308": {
+      "name": "生命的翁瓦克",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/308.png"
+    },
+    "309": {
+      "name": "繁星竞技场",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/309.png"
+    },
+    "310": {
+      "name": "折断的龙骨",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/310.png"
+    },
+    "311": {
+      "name": "苍穹战线格拉默",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/311.png"
+    },
+    "312": {
+      "name": "梦想之地匹诺康尼",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/312.png"
+    },
+    "313": {
+      "name": "无主荒星茨冈尼亚",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/313.png"
+    },
+    "314": {
+      "name": "出云显世与高天神国",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/314.png"
+    },
+    "315": {
+      "name": "奔狼的都蓝王朝",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/315.png"
+    },
+    "316": {
+      "name": "劫火莲灯铸炼宫",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/316.png"
+    },
+    "317": {
+      "name": "沉陆海域露莎卡",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/317.png"
+    },
+    "318": {
+      "name": "奇想蕉乐园",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/318.png"
+    },
+    "319": {
+      "name": "谧宁拾骨地",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/319.png"
+    },
+    "320": {
+      "name": "渊思寂虑的巨树",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/320.png"
+    },
+    "321": {
+      "name": "妖精织梦的乐园",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/321.png"
+    },
+    "322": {
+      "name": "沉欢醉饮的海隅",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/322.png"
+    },
+    "323": {
+      "name": "永恒之地翁法罗斯",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/323.png"
+    },
+    "324": {
+      "name": "天国@直播间",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/324.png"
+    },
+    "325": {
+      "name": "零号关卡朋克洛德",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/325.png"
+    },
+    "326": {
+      "name": "千星荟萃之城",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/326.png"
+    },
+    "327": {
+      "name": "坠星启航地",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/327.png"
+    },
+    "328": {
+      "name": "寰宇生研院",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/328.png"
+    },
+    "329": {
+      "name": "神的瞬息欢愉",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/329.png"
+    },
+    "330": {
+      "name": "亚空异容所",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/330.png"
+    },
+    "301": {
+      "name": "太空封印站",
+      "iconUrl": "https://gcore.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/301.png"
+    }
+  }
+}

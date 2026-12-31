@@ -20,6 +20,10 @@ public sealed partial class GameAccount : ObservableObject
     public string Badge { get; set; } = string.Empty;
     public ImageSource? Logo { get; set; }
     public List<GameStatItem> Stats { get; set; } = new();
+    /// <summary>该卡片对应的米游社战绩卡片（他人主页用），保留 role_id / server / region 等原始字段。</summary>
+    public Services.MiHoYoLoginService.GameRecordCard? SourceCard { get; set; }
+    /// <summary>对方是否在米游社把这款游戏设为公开。</summary>
+    public bool IsPublic { get; set; } = true;
     [ObservableProperty] private bool _isVisible = true;
 
     public string Key => GameId.ToString();

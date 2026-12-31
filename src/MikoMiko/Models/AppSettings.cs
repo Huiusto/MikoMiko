@@ -101,6 +101,9 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private int _gameColumns = 4;
     [ObservableProperty] private List<string> _gameOrder = new();
     [ObservableProperty] private bool _showGameRecords = true;
+    // 1.1.60：角色管理里的 UID 查询记录（gameKey|uid）与上次选中的服务器区域
+    [ObservableProperty] private List<string> _recentUidQueries = new();
+    [ObservableProperty] private string _uidQueryServer = "天空岛";
 
     // 通用
     [ObservableProperty] private bool _checkUpdateOnStartup = true;

@@ -61,7 +61,7 @@ public sealed partial class ShellViewModel : ObservableObject
         _anime = new AnimeViewModel(new AnimeModuleService(), new AnimeCatalogService(), new AnimeStreamService(),
             _animeFollows, ShowAnimePlayer, _bilibiliAnime, new AnimeCustomRuleService());
         _moment = new MomentViewModel(content, OpenMoment, OpenUserProfile);
-        _mine = new MineViewModel(content, _settings, OpenItem, OpenCollection);
+        _mine = new MineViewModel(content, _settings, OpenItem, OpenCollection, url => OpenWeb(url));
         _settingsVm = new SettingsViewModel(settingsService, content);
         _upload = new UploadViewModel(OpenUploadUrl);
         _upload.CloseRequested = CloseUpload;
@@ -119,6 +119,11 @@ public sealed partial class ShellViewModel : ObservableObject
     /// <summary>其他用户的「我的」主页覆盖面（不新开窗口）。</summary>
     [ObservableProperty] private Views.UserProfileView? _profileView;
     [ObservableProperty] private bool _isProfileOpen;
+
+    /// <summary>他人主页 → 某游戏账号详情覆盖层（只读他人公开战绩，独立 VM，缓存与本人隔离）。</summary>
+    private GameRoleCenterViewModel? _otherRoleCenter;
+    [ObservableProperty] private Views.GameRoleCenterView? _otherRoleCenterView;
+    [ObservableProperty] private bool _isOtherRoleOpen;
 
     /// <summary>软件内网页视图（正文里的外部链接），不打开系统浏览器。</summary>
     [ObservableProperty] private Views.BrowserView? _browserView;
@@ -461,6 +466,10 @@ public sealed partial class ShellViewModel : ObservableObject
             _history.Push(_currentKey);
             CanGoBack = true;
         }
+
+        // 1.2.00：离开页面时把该页面恢复成默认样子，再次进入不会停在上次的子页面
+        if (_currentKey == "Mine") _mine.ResetToDefault();
+        if (_currentKey == "Video") _video.ResetToDefault();
 
         _currentKey = key;
         IsHome = key == "Home";
@@ -921,12 +930,60 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(uid)) return;
         VideoPage?.PausePlayback();
+        CloseOtherRoleCenter();
         CloseProfile();
-        var vm = new UserProfileViewModel(_content, uid, OpenItem);
+        var vm = new UserProfileViewModel(_content, uid, OpenItem, OpenCollection);
         vm.CloseRequested = CloseProfile;
+        vm.OpenGameRequested = game => OpenOtherRoleCenter(uid, game);
         ProfileView = new Views.UserProfileView(vm);
         IsProfileOpen = true;
         _ = vm.LoadAsync();
+    }
+
+    /// <summary>从他人主页打开该用户的游戏账号详情（只读他人公开战绩）。</summary>
+    public void OpenOtherRoleCenter(string otherUid, GameAccount game)
+    {
+        if (game is null || string.IsNullOrWhiteSpace(otherUid)) return;
+        if (_otherRoleCenter is null)
+        {
+            _otherRoleCenter = new GameRoleCenterViewModel(_settings);
+            _otherRoleCenter.CloseRequested = CloseOtherRoleCenter;
+            OtherRoleCenterView = new Views.GameRoleCenterView { DataContext = _otherRoleCenter };
+        }
+        IsOtherRoleOpen = true;
+        _ = _otherRoleCenter.OpenOtherAsync(otherUid, game, game.SourceCard, _settings.Cookie);
+    }
+
+    /// <summary>收起他人游戏账号详情覆盖层，回到用户主页。</summary>
+    [RelayCommand]
+    public void CloseOtherRoleCenter()
+    {
+        IsOtherRoleOpen = false;
+    }
+
+    /// <summary>
+    /// 截图 / 取证辅助：先打开他人主页，等战绩卡片拉到后，按 gameKey 选一张卡打开他人游戏账号详情；
+    /// view=detail 时再点第一位角色进角色详情。全程走他人只读链路，不读本人缓存。
+    /// </summary>
+    public async Task DebugOpenOtherAsync(string otherUid, string gameKey, string view)
+    {
+        OpenUserProfile(otherUid);
+        await Task.Delay(4000);
+        var pm = ProfileView?.DataContext as ViewModels.UserProfileViewModel;
+        var game = pm?.Games.FirstOrDefault(g => Services.RoleAccountService.GameKeyOf(g.SourceCard) == gameKey)
+                   ?? pm?.Games.FirstOrDefault();
+        if (game is null)
+        {
+            System.Diagnostics.Debug.WriteLine($"[shot] other profile uid={otherUid} 没有可打开的游戏卡");
+            return;
+        }
+        OpenOtherRoleCenter(otherUid, game);
+        await Task.Delay(4000);
+        if (string.Equals(view, "detail", StringComparison.OrdinalIgnoreCase)
+            && _otherRoleCenter is not null && _otherRoleCenter.Characters.Count > 0)
+        {
+            await _otherRoleCenter.DebugOpenCharacterAsync(_otherRoleCenter.Characters[0]);
+        }
     }
 
     private void OpenMoment(MomentItem moment)
@@ -1297,6 +1354,7 @@ public sealed partial class ShellViewModel : ObservableObject
     [RelayCommand]
     public void CloseProfile()
     {
+        CloseOtherRoleCenter();
         if (ProfileView is null) return;
         ProfileView = null;
         IsProfileOpen = false;

@@ -319,7 +319,7 @@ public static class UpdateService
 
     /// <summary>下载安装包到临时目录，返回本地路径。</summary>
     public static async Task<string?> DownloadAsync(UpdateInfo info, IProgress<double>? progress = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default, IProgress<(long Done, long Total)>? detail = null)
     {
         if (string.IsNullOrWhiteSpace(info.AssetUrl)) return null;
 
@@ -336,7 +336,7 @@ public static class UpdateService
                 ct.ThrowIfCancellationRequested();
                 try
                 {
-                    var size = await DownloadFromAsync(source, part, progress, ct).ConfigureAwait(false);
+                    var size = await DownloadFromAsync(source, part, progress, detail, ct).ConfigureAwait(false);
                     if (size > 0 && IsInstaller(part, size))
                     {
                         if (File.Exists(file)) File.Delete(file);
@@ -371,7 +371,7 @@ public static class UpdateService
     }
 
     private static async Task<long> DownloadFromAsync(Source source, string path,
-        IProgress<double>? progress, CancellationToken ct)
+        IProgress<double>? progress, IProgress<(long Done, long Total)>? detail, CancellationToken ct)
     {
         try { if (File.Exists(path)) File.Delete(path); } catch { }
 
@@ -386,7 +386,7 @@ public static class UpdateService
             await using var output = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None,
                 DownloadBuffer, FileOptions.Asynchronous);
             var buffer = new byte[DownloadBuffer];
-            var report = CreateReporter(progress, total);
+            var report = CreateReporter(progress, total, detail);
             long readTotal = 0;
             while (true)
             {
@@ -406,7 +406,7 @@ public static class UpdateService
         RandomAccess.SetLength(handle, size);
 
         var counter = new long[1];
-        var report2 = CreateReporter(progress, size);
+        var report2 = CreateReporter(progress, size, detail);
         Action<long> onBytes = count =>
         {
             var done = Interlocked.Add(ref counter[0], count);
@@ -478,9 +478,10 @@ public static class UpdateService
         }
     }
 
-    private static Action<long> CreateReporter(IProgress<double>? progress, long total)
+    private static Action<long> CreateReporter(IProgress<double>? progress, long total,
+        IProgress<(long Done, long Total)>? detail = null)
     {
-        if (progress is null) return _ => { };
+        if (progress is null && detail is null) return _ => { };
         var watch = Stopwatch.StartNew();
         var lastReport = -1.0;
         return done =>

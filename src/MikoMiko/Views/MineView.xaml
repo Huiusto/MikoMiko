@@ -4,6 +4,7 @@
              xmlns:controls="clr-namespace:MikoMiko.Controls"
              xmlns:loc="clr-namespace:MikoMiko.Localization"
              xmlns:conv="clr-namespace:MikoMiko.Converters"
+             xmlns:views="clr-namespace:MikoMiko.Views"
              FontFamily="{DynamicResource Font.Ui}">
 
     <UserControl.Resources>
@@ -52,7 +53,7 @@
                         <Border Background="{DynamicResource Brush.AccentSoft}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10"
                                 Padding="14,10" Margin="0,0,0,16">
                             <TextBlock Text="优先推荐使用扫码登录" FontSize="13.5" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" />
+                                       Foreground="{DynamicResource Brush.TextPrimary}" HorizontalAlignment="Center" />
                         </Border>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -93,9 +94,19 @@
                                             Margin="0,14,0,0" HorizontalAlignment="Stretch"
                                             Command="{Binding PhoneLoginCommand}" />
 
-                                    <TextBlock Text="{Binding PhoneStatus}" FontSize="11.5" Margin="0,10,0,0"
-                                               Foreground="{DynamicResource Brush.Accent}" TextWrapping="Wrap"
-                                               Visibility="{Binding PhoneStatus, Converter={StaticResource NotEmptyToVis}}" />
+                                    <TextBlock Text="{Binding PhoneStatus}" FontSize="11.5" Margin="0,10,0,0" TextWrapping="Wrap"
+                                               Visibility="{Binding PhoneStatus, Converter={StaticResource NotEmptyToVis}}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </Border>
 
@@ -115,9 +126,19 @@
                                                 Height="36" Padding="18,0" Margin="10,0,0,0"
                                                 Command="{Binding BindCommand}" />
                                     </Grid>
-                                    <TextBlock Text="{Binding BindStatus}" FontSize="11.5" Margin="0,10,0,0"
-                                               Foreground="{DynamicResource Brush.Accent}" TextWrapping="Wrap"
-                                               Visibility="{Binding BindStatus, Converter={StaticResource NotEmptyToVis}}" />
+                                    <TextBlock Text="{Binding BindStatus}" FontSize="11.5" Margin="0,10,0,0" TextWrapping="Wrap"
+                                               Visibility="{Binding BindStatus, Converter={StaticResource NotEmptyToVis}}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -148,8 +169,18 @@
                                             BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                                         <Image Source="{Binding QrImage}" Stretch="Uniform" />
                                     </Border>
-                                    <TextBlock Text="{Binding LoginStatus}" FontSize="12" Margin="0,12,0,0"
-                                               TextAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+                                    <TextBlock Text="{Binding LoginStatus}" FontSize="12" Margin="0,12,0,0" TextAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
                                         <Button Content="刷新二维码" Style="{StaticResource SoftButton}" Height="32" Padding="14,0"
                                                 Command="{Binding RefreshQrCommand}" />
@@ -171,6 +202,21 @@
                     <Border CornerRadius="16" ClipToBounds="True" Background="{StaticResource ProfileBanner}"
                             Height="236">
                         <Grid>
+                            <!-- 默认背景图：冰蓝天空下的元气少女（用户没自选背景时显示） -->
+                            <Image Source="pack://application:,,,/Assets/Profile/home-banner.png" Stretch="UniformToFill"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   Visibility="{Binding HasCustomBackground, Converter={StaticResource InverseBoolToVis}}" />
+                            <!-- 左侧压暗，保证头像、昵称与数据的白字在浅蓝天空上依旧清楚 -->
+                            <Border Visibility="{Binding HasCustomBackground, Converter={StaticResource InverseBoolToVis}}">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#520B2A45" Offset="0" />
+                                        <GradientStop Color="#2B0B2A45" Offset="0.44" />
+                                        <GradientStop Color="#000B2A45" Offset="0.60" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+
                             <!-- 用户自定义背景图 -->
                             <Image Source="{Binding BackgroundImage}" Stretch="UniformToFill"
                                    Visibility="{Binding HasCustomBackground, Converter={StaticResource BoolToVis}}" />
@@ -346,11 +392,7 @@
                                 </Button.Template>
                             </Button>
                             <TextBlock Text="角色管理" FontSize="16" FontWeight="SemiBold" />
-                            <TextBlock Text="已绑定游戏角色" FontSize="12" Margin="10,2,0,0"
-                                       Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Text="数据来自米游社绑定角色" FontSize="11.5" HorizontalAlignment="Right"
-                                   VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextTertiary}" />
                     </Grid>
 
                     <Popup IsOpen="{Binding IsGameSettingsOpen}" PlacementTarget="{Binding ElementName=GameSettingsButton}"
@@ -392,9 +434,9 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <DataTrigger Binding="{Binding GameColumns}" Value="3">
-                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.TagBlueBg}" />
-                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.TagBlue}" />
-                                                                <Setter TargetName="Tx" Property="Foreground" Value="{DynamicResource Brush.TagBlue}" />
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.AccentOverlay}" />
+                                                                <Setter TargetName="Tx" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
                                                             </DataTrigger>
                                                             <Trigger Property="IsMouseOver" Value="True">
                                                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}" />
@@ -415,9 +457,9 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <DataTrigger Binding="{Binding GameColumns}" Value="4">
-                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.TagBlueBg}" />
-                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.TagBlue}" />
-                                                                <Setter TargetName="Tx" Property="Foreground" Value="{DynamicResource Brush.TagBlue}" />
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.AccentOverlay}" />
+                                                                <Setter TargetName="Tx" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
                                                             </DataTrigger>
                                                             <Trigger Property="IsMouseOver" Value="True">
                                                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}" />
@@ -485,7 +527,17 @@
                         </Border>
                     </Popup>
 
-                    <ItemsControl ItemsSource="{Binding VisibleGames}">
+                    <!-- 骨架屏：与下方游戏卡同尺寸占位，首批数据就位后整体替换，不跳动 -->
+                    <UniformGrid Columns="{Binding GameColumns}" Margin="0,0,12,12"
+                                 Visibility="{Binding ShowGamesSkeleton, Converter={StaticResource BoolToVis}}">
+                        <controls:Skeleton CornerRadius="12" Height="150" Margin="0,0,12,0" />
+                        <controls:Skeleton CornerRadius="12" Height="150" Margin="0,0,12,0" />
+                        <controls:Skeleton CornerRadius="12" Height="150" Margin="0,0,12,0" />
+                        <controls:Skeleton CornerRadius="12" Height="150" Margin="0,0,12,0" />
+                    </UniformGrid>
+
+                    <ItemsControl ItemsSource="{Binding VisibleGames}"
+                                  Visibility="{Binding ShowGamesSkeleton, Converter={StaticResource InverseBoolToVis}}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Columns="{Binding GameColumns}" />
@@ -519,10 +571,9 @@
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="{Binding GameName}" FontSize="13" FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" />
-                                                    <Border Background="{DynamicResource Brush.Card}" CornerRadius="4" Padding="5,1"
+                                                    <Border Style="{StaticResource Badge.Neutral}" Padding="5,1"
                                                             Margin="6,0,0,0" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Badge}" FontSize="9"
-                                                                   Foreground="{DynamicResource Brush.TextTertiary}" />
+                                                        <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding Badge}" FontSize="9" />
                                                     </Border>
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding RoleName}" FontSize="11"
@@ -577,8 +628,13 @@
                     </Border>
 
                     <!-- 我的发布 -->
-                    <!-- 四个内容入口合并为一栏按钮，只显示当前选择 -->
-                    <ItemsControl ItemsSource="{Binding MineTabs}" Margin="4,20,0,10">
+                    <!-- 四个内容入口合并为一栏按钮，只显示当前选择；右侧是搜索框（搜索我发布 / 收藏的帖子） -->
+                    <Grid Margin="4,20,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ItemsControl Grid.Column="0" ItemsSource="{Binding MineTabs}" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
@@ -592,14 +648,16 @@
                                         <ControlTemplate TargetType="{x:Type Button}">
                                             <Border x:Name="Bd" CornerRadius="16"
                                                     Background="{DynamicResource Brush.Surface}"
+                                                    BorderBrush="{DynamicResource Brush.ControlBorder}" BorderThickness="1"
                                                     Padding="{TemplateBinding Padding}">
                                                 <TextBlock x:Name="Txt" Text="{Binding Label}" FontSize="12.5"
                                                            Foreground="{DynamicResource Brush.TextSecondary}" />
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Accent}" />
-                                                    <Setter TargetName="Txt" Property="Foreground" Value="White" />
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.AccentOverlay}" />
+                                                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -607,16 +665,38 @@
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                        </ItemsControl>
+
+                        <!-- 搜索我发布 / 收藏的帖子：输入标题关键字即时过滤下面两张卡片列表 -->
+                        <Border Grid.Column="1" Width="240" Height="32" CornerRadius="16" Margin="16,0,12,0"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource Brush.Surface}"
+                                BorderThickness="1" BorderBrush="{DynamicResource Brush.ControlBorder}"
+                                Visibility="{Binding ShowMineSearch, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Image Grid.Column="0" Source="pack://application:,,,/Assets/search.png"
+                                       Width="14" Height="14" Margin="12,0,6,0" VerticalAlignment="Center"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <TextBlock Grid.Column="1" x:Name="MineSearchHint" Text="搜索我发布 / 收藏的帖子" FontSize="12"
+                                           Margin="0,0,10,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                           Foreground="{DynamicResource Brush.TextTertiary}" />
+                                <TextBox Grid.Column="1" x:Name="MineSearchBox" FontSize="12" Margin="0,0,12,0" Padding="0"
+                                         VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0"
+                                         Foreground="{DynamicResource Brush.TextPrimary}"
+                                         Text="{Binding MineSearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
 
                     <StackPanel Visibility="{Binding ShowPostsTab, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal" Margin="4,6,0,12">
                         <TextBlock Text="我的发布" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Text="你自己发布过的内容" FontSize="12"
-                                   Foreground="{DynamicResource Brush.TextTertiary}" Margin="10,2,0,0"
-                                   VerticalAlignment="Center" />
                     </StackPanel>
-                    <ItemsControl ItemsSource="{Binding MyPosts}">
+                    <ItemsControl ItemsSource="{Binding MyPostsView}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
@@ -642,7 +722,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="还没有发布过内容" Foreground="{DynamicResource Brush.TextTertiary}"
+                    <TextBlock Text="{Binding MyPostsEmptyText}" Foreground="{DynamicResource Brush.TextTertiary}"
                                FontSize="12.5" Margin="4,0,0,0"
                                Visibility="{Binding HasNoMyPosts, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
@@ -651,9 +731,6 @@
                     <StackPanel Visibility="{Binding ShowRepliesTab, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal" Margin="4,6,0,12">
                         <TextBlock Text="我的评论" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Text="你自己发布过的评论" FontSize="12"
-                                   Foreground="{DynamicResource Brush.TextTertiary}" Margin="10,2,0,0"
-                                   VerticalAlignment="Center" />
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding MyReplies}">
                         <ItemsControl.ItemsPanel>
@@ -689,9 +766,6 @@
                     <StackPanel Visibility="{Binding ShowCollectionsTab, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal" Margin="4,6,0,12">
                         <TextBlock Text="我的合集" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Text="你自己创建过的合集" FontSize="12"
-                                   Foreground="{DynamicResource Brush.TextTertiary}" Margin="10,2,0,0"
-                                   VerticalAlignment="Center" />
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding MyCollections}">
                         <ItemsControl.ItemsPanel>
@@ -699,19 +773,23 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="{DynamicResource Brush.Surface}" CornerRadius="10" Margin="0,0,12,12"
-                                        ClipToBounds="True" Cursor="Hand" MouseLeftButtonUp="Collection_Click">
-                                    <StackPanel>
-                                        <Grid Height="108">
-                                            <Image controls:AsyncImage.Url="{Binding Cover}" Stretch="UniformToFill" />
-                                            <Border Height="28" VerticalAlignment="Bottom" Background="{DynamicResource Brush.CoverMask}" />
-                                        </Grid>
-                                        <TextBlock Text="{Binding Title}" FontSize="12.5" Margin="10,8,10,4"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding CountText}" FontSize="10.5" Margin="10,0,10,10"
-                                                   Foreground="{DynamicResource Brush.TextTertiary}" />
-                                    </StackPanel>
-                                </Border>
+                                <Button Style="{StaticResource PlainCardButton}"
+                                        HorizontalContentAlignment="Stretch" Margin="0,0,12,12"
+                                        Command="{Binding DataContext.OpenCollectionItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Border Background="{DynamicResource Brush.Surface}" CornerRadius="10" ClipToBounds="True">
+                                        <StackPanel>
+                                            <Grid Height="108">
+                                                <Image controls:AsyncImage.Url="{Binding Cover}" Stretch="UniformToFill" />
+                                                <Border Height="28" VerticalAlignment="Bottom" Background="{DynamicResource Brush.CoverMask}" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5" Margin="10,8,10,4"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding CountText}" FontSize="10.5" Margin="10,0,10,10"
+                                                       Foreground="{DynamicResource Brush.TextTertiary}" />
+                                        </StackPanel>
+                                    </Border>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -724,12 +802,9 @@
                     <StackPanel Visibility="{Binding ShowFavoritesTab, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal" Margin="4,6,0,12">
                         <TextBlock Text="我的收藏" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Text="收藏的帖子会显示在这里" FontSize="12"
-                                   Foreground="{DynamicResource Brush.TextTertiary}" Margin="10,2,0,0"
-                                   VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <ItemsControl ItemsSource="{Binding Favorites}">
+                    <ItemsControl ItemsSource="{Binding FavoritesView}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Columns="4" />
@@ -758,7 +833,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <TextBlock Text="还没有收藏的帖子" Foreground="{DynamicResource Brush.TextTertiary}"
+                    <TextBlock Text="{Binding FavoritesEmptyText}" Foreground="{DynamicResource Brush.TextTertiary}"
                                FontSize="12.5" Margin="4,0,0,0"
                                Visibility="{Binding HasNoFavorites, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
@@ -899,19 +974,16 @@
 
                     <Grid Grid.Row="0">
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="6" Height="44" CornerRadius="3" Background="{Binding SelectedGame.Accent}" />
-                            <StackPanel Margin="12,0,0,0">
+                            <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding SelectedGame.GameName}" FontSize="19" FontWeight="SemiBold" />
-                                    <Border Background="{DynamicResource Brush.Card}" CornerRadius="4" Padding="6,1"
+                                    <Border Style="{StaticResource Badge.Neutral}" Padding="6,1"
                                             Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding SelectedGame.Badge}" FontSize="10"
-                                                   Foreground="{DynamicResource Brush.TextTertiary}" />
+                                        <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding SelectedGame.Badge}" FontSize="10" />
                                     </Border>
-                                    <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="4" Padding="7,1"
+                                    <Border Style="{StaticResource Badge.Neutral}" Padding="7,1"
                                             Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding GameLevelText}" FontSize="10.5"
-                                                   Foreground="{DynamicResource Brush.Accent}" />
+                                        <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding GameLevelText}" FontSize="10.5" />
                                     </Border>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
@@ -949,9 +1021,9 @@
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <TextBlock Text="{Binding GameSummary}" FontSize="10.5"
                                                Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Center" />
-                                    <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="4" Padding="6,1"
+                                    <Border Style="{StaticResource Badge.Neutral}" Padding="6,1"
                                             Margin="8,0,0,0" Visibility="{Binding GameDataPublic, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="公开" FontSize="10" Foreground="{DynamicResource Brush.Accent}" />
+                                        <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="公开" FontSize="10" />
                                     </Border>
                                 </StackPanel>
                             </Grid>
@@ -1028,5 +1100,36 @@
                 </Grid>
             </Border>
         </Grid>
+
+        <!-- 重新授权登录：已登录时从角色中心叫出来的整页扫码浮层（换一次登录态，解 1034 风控） -->
+        <Border Background="#88000000" Visibility="{Binding ShowReloginOverlay, Converter={StaticResource BoolToVis}}">
+            <Border Width="380" Background="{DynamicResource Brush.WindowBg}" CornerRadius="18" Padding="24,20"
+                    BorderThickness="1" BorderBrush="{DynamicResource Brush.Border}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="重新授权登录" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Brush.TextPrimary}" />
+                    <TextBlock Text="用米游社 App 再扫一次码，换一份新的登录态；原神战绩接口回 1034 风控时，通常换过登录态就能放行。"
+                               FontSize="12" TextWrapping="Wrap" Margin="0,6,0,14"
+                               Foreground="{DynamicResource Brush.TextTertiary}" />
+                    <Border Width="216" Height="216" Background="{DynamicResource Brush.Card}" CornerRadius="12" Padding="10"
+                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" HorizontalAlignment="Center">
+                        <Image Source="{Binding QrImage}" Stretch="Uniform" />
+                    </Border>
+                    <TextBlock Text="{Binding LoginStatus}" FontSize="12" Margin="0,12,0,0" TextAlignment="Center"
+                               TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                        <Button Content="刷新二维码" Style="{StaticResource SoftButton}" Height="32" Padding="14,0"
+                                Command="{Binding RefreshQrCommand}" />
+                        <Button Content="取消" Style="{StaticResource LinkButton}" Margin="14,0,0,0"
+                                Command="{Binding CancelLoginCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- 1.1.60：角色管理 → 账号详情 / 全部角色 / 角色详情（原生界面） -->
+        <views:GameRoleCenterView DataContext="{Binding RoleCenter}"
+                                  Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}" />
     </Grid>
 </UserControl>

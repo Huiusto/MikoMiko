@@ -87,13 +87,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0" Style="{StaticResource CaptionButton}" Width="34" Height="30"
-                        Margin="8,0,0,0" Click="Back_Click"
-                        Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVis}}"
-                        ToolTip="{Binding [Common.Back], Source={x:Static loc:Loc.Instance}}">
-                    <Path Data="M13 2 L5 10 L13 18" Stroke="{DynamicResource Brush.TextSecondary}"
-                          StrokeThickness="1.6" StrokeLineJoin="Round" Width="16" Height="20" Stretch="Uniform" />
-                </Button>
+                <!-- 标题栏左侧不再放返回箭头：字标左边只留空白（返回在各自页面内） -->
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Image Source="pack://application:,,,/Assets/wordmark.png"
@@ -202,9 +196,10 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Path Grid.Column="0" Data="M3 3 A7 7 0 1 0 3 17 A7 7 0 1 0 3 3 M8.6 8.6 L14 14"
-                              Stroke="{DynamicResource Brush.TextTertiary}" StrokeThickness="1.4"
-                              Width="18" Height="18" Stretch="Uniform" Margin="12,0,8,0" VerticalAlignment="Center" />
+                        <!-- 搜索图标：用 Assets\search.png（透明底手绘放大镜），全局搜索框统一这个图标 -->
+                        <Image Grid.Column="0" Source="pack://application:,,,/Assets/search.png"
+                               Width="19" Height="19" Margin="12,0,8,0" VerticalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
 
                         <Grid Grid.Column="1">
                             <TextBox x:Name="SearchInput" Style="{StaticResource SearchBox}"
@@ -292,6 +287,12 @@
                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                             Focusable="False"
                             Visibility="{Binding IsProfileOpen, Converter={StaticResource BoolToVis}}" />
+
+            <!-- ==================== 他人主页 → 游戏账号详情（只读覆盖层） ==================== -->
+            <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding OtherRoleCenterView}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                            Focusable="False"
+                            Visibility="{Binding IsOtherRoleOpen, Converter={StaticResource BoolToVis}}" />
 
             <!-- ==================== 游戏预约页（官方启动器同款版式，覆盖内容区） ==================== -->
             <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding ReservationView}"

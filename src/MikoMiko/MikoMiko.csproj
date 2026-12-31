@@ -10,9 +10,9 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
-    <Version>1.1.40</Version>
-    <AssemblyVersion>1.1.40.0</AssemblyVersion>
-    <FileVersion>1.1.40.0</FileVersion>
+    <Version>1.2.00</Version>
+    <AssemblyVersion>1.2.00.0</AssemblyVersion>
+    <FileVersion>1.2.00.0</FileVersion>
     <Product>MikoMiko</Product>
     <AssemblyTitle>MikoMiko</AssemblyTitle>
     <Company>Huiusto</Company>
@@ -36,6 +36,7 @@
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\wordmark.png" />
     <Resource Include="Assets\logo_transparent.png" />
+    <Resource Include="Assets\search.png" />
     <Resource Include="Assets\Nav\*.png" />
     <Resource Include="Assets\Games\*.png" />
     <Resource Include="Assets\Launch\*.jpg" />
@@ -58,6 +59,8 @@
     <Resource Include="Assets\Icons\Interaction\Light\*.png" />
     <Resource Include="Assets\Icons\Float\*.png" />
     <Resource Include="Assets\Login\*.png" />
+    <!-- 1.1.60：角色管理 UID 查询用的图鉴名称/图标快照（官方图鉴抓取，随包内置） -->
+    <Resource Include="Assets\Data\*.json" />
   </ItemGroup>
 
   <ItemGroup>

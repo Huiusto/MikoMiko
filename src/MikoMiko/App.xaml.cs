@@ -21,6 +21,24 @@ public partial class App : Application
     private Action? _pendingShowMainWindow;
     private bool _mainWindowShown;
 
+    /// <summary>启动计时（进程启动 → 主窗口可见 → 首页首次内容就绪），用于核对加预取后启动没有回退。</summary>
+    private static readonly System.Diagnostics.Stopwatch BootWatch = System.Diagnostics.Stopwatch.StartNew();
+
+    /// <summary>仅在 MIKOMIKO_TRACE=1 时写 %TEMP%\startup-trace.txt，正常使用不产生任何文件。</summary>
+    private static void BootTrace(string stage)
+    {
+        if (!string.Equals(Environment.GetEnvironmentVariable("MIKOMIKO_TRACE"), "1", StringComparison.Ordinal)) return;
+        try
+        {
+            System.IO.File.AppendAllText(
+                System.IO.Path.Combine(System.IO.Path.GetTempPath(), "startup-trace.txt"),
+                $"{DateTime.Now:HH:mm:ss.fff} {stage} {BootWatch.ElapsedMilliseconds}ms{Environment.NewLine}");
+        }
+        catch
+        {
+        }
+    }
+
     public static SettingsService SettingsService { get; private set; } = null!;
     public static ContentService ContentService { get; private set; } = null!;
     public static ShellViewModel Shell { get; private set; } = null!;
@@ -31,6 +49,23 @@ public partial class App : Application
 
         // 所有按钮统一接入果冻动效（按压缩放、松开弹性回弹）。
         Interaction.ButtonJelly.Install();
+
+        // 绑定诊断：MIKOMIKO_TRACE_BINDING=1 时把 WPF 绑定错误原文写进 %TEMP%\mikomiko-binding.log。
+        // 只读诊断开关，默认关闭，不影响正常运行。
+        if (string.Equals(Environment.GetEnvironmentVariable("MIKOMIKO_TRACE_BINDING"), "1", StringComparison.Ordinal))
+        {
+            try
+            {
+                var bindingLog = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mikomiko-binding.log");
+                System.IO.File.WriteAllText(bindingLog, $"{DateTime.Now:HH:mm:ss.fff} binding trace start{Environment.NewLine}");
+                var listener = new System.Diagnostics.TextWriterTraceListener(bindingLog) { TraceOutputOptions = System.Diagnostics.TraceOptions.None };
+                System.Diagnostics.PresentationTraceSources.DataBindingSource.Listeners.Add(listener);
+                System.Diagnostics.PresentationTraceSources.DataBindingSource.Switch.Level = System.Diagnostics.SourceLevels.Warning;
+            }
+            catch
+            {
+            }
+        }
 
         // 安装程序在复制完文件后调用：提前铺好启动页壁纸与页面资源，首次打开不再等下载。
         if (e.Args.Contains("--prepare-launch"))
@@ -89,6 +124,15 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, args) =>
         {
+            // 未处理异常一律留痕到临时目录，方便定位（截图/验收时也能拿到现场）。
+            try
+            {
+                File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "mikomiko-error.log"),
+                    DateTime.Now + " " + args.Exception + Environment.NewLine);
+            }
+            catch
+            {
+            }
 #if DEBUG
             File.AppendAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "error.log"),
                 DateTime.Now + " " + args.Exception + Environment.NewLine);
@@ -118,6 +162,9 @@ public partial class App : Application
         var window = new Views.MainWindow(Shell, SettingsService);
         MainWindow = window;
 
+        // 截图取证窗口不抢焦点：本人在同一台电脑上操作时，按键不会打进取证窗口（截不到被误输入过的页面）。
+        if (e.Args.Contains("--shot")) window.ShowActivated = false;
+
         // 正常启动时先展示萌系启动画面；截图模式直接进主窗口，避免挡住验收页面。
         var showSplash = !e.Args.Contains("--shot") && !e.Args.Contains("--update-preview")
             && !e.Args.Contains("--captcha-preview");
@@ -127,7 +174,14 @@ public partial class App : Application
             if (_mainWindowShown) return;
             _mainWindowShown = true;
             window.Show();
+            BootTrace("main-window-shown");
             _ = Shell.InitializeAsync();
+            // 冷启动带着登录态时，后台再静默刷一轮角色中心缓存（首页/视频页的内容优先，晚 8 秒再跑）。
+            // 截图模式不预取，避免和验收截图抢带宽、影响计时；MIKOMIKO_NO_PREFETCH=1 供启动耗时对比测试关闭预取。
+            var prefetchOff = e.Args.Contains("--shot")
+                              || string.Equals(Environment.GetEnvironmentVariable("MIKOMIKO_NO_PREFETCH"), "1", StringComparison.Ordinal);
+            if (!string.IsNullOrWhiteSpace(settings.Cookie) && !prefetchOff)
+                Services.RoleCenterPrefetch.Schedule(settings.Cookie, "冷启动", 8000);
             _splash?.Close();
             _splash = null;
         }
@@ -188,7 +242,9 @@ public partial class App : Application
                     new Version("0.1.63"), "v0.1.63", "MikoMiko 0.1.63",
                     "· 安装器：修复选择安装路径页路径输入框与「浏览」按钮垂直错位\n· 安装器：禁止直接安装到磁盘根目录",
                     "https://github.com/Huiusto/MikoMiko/releases", "MikoMiko-Setup-0.1.63.exe", "");
-                new Views.UpdateWindow(demo, settings).Show();
+                var previewWindow = new Views.UpdateWindow(demo, settings);
+                previewWindow.Show();
+                if (e.Args.Contains("--update-preview-progress")) previewWindow.PreviewProgressPage();
             };
             previewTimer.Start();
         }
@@ -579,17 +635,62 @@ public partial class App : Application
         var page = args[1];
         var path = args[2];
         Log(path, "start page=" + page);
+        // 截图期间立刻冻结这个取证窗口的输入（等待阶段也禁掉）：本人在同一台电脑上操作时，
+        // 按键与点击不会打进取证窗口，避免截到被误操作过的页面。窗口句柄还没建好就每 200ms 重试。
+        try
+        {
+            var freezeTries = 0;
+            var freezeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
+            freezeTimer.Tick += (_, _) =>
+            {
+                freezeTimer.Stop();
+                var hwndNow = IntPtr.Zero;
+                if (MainWindow is not null)
+                    hwndNow = new System.Windows.Interop.WindowInteropHelper(MainWindow).Handle;
+                if (hwndNow != IntPtr.Zero) { EnableWindow(hwndNow, false); return; }
+                if (++freezeTries < 150) freezeTimer.Start();
+            };
+            freezeTimer.Start();
+        }
+        catch
+        {
+        }
 
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page == "Collection" ? 16 : page == "Video" ? 10 : page == "Anime" ? 11 : page == "Launch" ? 9 : 2) };
+        var baseWait = page == "Collection" ? 16 : page == "Video" ? 10 : page == "Anime" ? 11 : page == "Launch" ? 9 : page is "RoleCenter" or "RoleCenterAll" or "RoleCenterDetail" or "RoleHsrCenter" or "RoleHsrDetail" or "RoleZzzCenter" or "RoleZzzDetail" or "RoleBh3Center" or "RoleBh3Detail" or "RoleNxxCenter" or "RoleGameCenter" or "RoleGameDetail" or "RoleWiki" or "RoleWikiEntry" ? 84 : 2;
+        if (int.TryParse(Environment.GetEnvironmentVariable("MIKOMIKO_SHOT_WAIT"), out var waitOverride) && waitOverride > 0)
+            baseWait = waitOverride;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(baseWait) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();
             try
             {
+                MainWindow!.WindowState = WindowState.Normal;
                 MainWindow!.Width = 1614;
                 MainWindow.Height = 940;
-                MainWindow.Left = 0;
-                MainWindow.Top = 0;
+                // 验收用：MIKOMIKO_SHOT_SIZE=1366x768 可以把窗口改成指定尺寸，用来核对一屏不滚动。
+                var shotSize = Environment.GetEnvironmentVariable("MIKOMIKO_SHOT_SIZE");
+                if (!string.IsNullOrWhiteSpace(shotSize))
+                {
+                    var parts = shotSize.Split('x', 'X');
+                    if (parts.Length == 2 && double.TryParse(parts[0], out var sw) && double.TryParse(parts[1], out var sh)
+                        && sw > 400 && sh > 300)
+                    {
+                        MainWindow.Width = sw;
+                        MainWindow.Height = sh;
+                        Log(path, $"size {sw}x{sh}");
+                    }
+                }
+                var shotTheme = Environment.GetEnvironmentVariable("MIKOMIKO_SHOT_THEME");
+                if (!string.IsNullOrWhiteSpace(shotTheme))
+                {
+                    ThemeService.Apply(shotTheme);
+                    Log(path, "theme=" + shotTheme);
+                }
+                // 离屏截图模式：窗口挪到屏幕外，不抢焦点也不打扰本人操作。
+                var offscreen = string.Equals(Environment.GetEnvironmentVariable("MIKOMIKO_SHOT_OFFSCREEN"), "1", StringComparison.Ordinal);
+                MainWindow.Left = offscreen ? -8000 : 0;
+                MainWindow.Top = offscreen ? -8000 : 0;
                 Log(path, "resized");
                 // 取证窗口在截图期间禁止鼠标 / 键盘输入：避免本人同时操作电脑时误点「关闭」「下载」「显示全部」等按钮干扰截图。
                 try
@@ -602,14 +703,14 @@ public partial class App : Application
                     // 禁用输入失败不影响截图。
                 }
                 var navPage = page is "AnimePlayer" or "AnimeDialog" or "AnimeDlDialog" or "AnimeDlRun" or "SettingsUninstall" ? "Settings"
-                    : page is "Reader" or "ReaderComments" or "Search" or "Posts" or "UserProfile" or "UserGame" ? "Home"
+                    : page is "Reader" or "ReaderComments" or "Search" or "Posts" or "UserProfile" or "UserGame" or "OtherUserProfile" or "OtherRoleCenter" or "OtherRoleDetail" or "OtherRolePrivate" ? "Home"
                     : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" or "Anime4K" or "AnimeTap" ? "Anime"
                     : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? "Video"
                     : page is "SettingsBottom" or "SettingsChangelog" or "SettingsGroups" ? "Settings"
                     : page == "Web" ? "Home"
                     : page is "GachaSettings" or "GachaUpdate" ? "Gacha"
                     : page == "MineQr" ? "Mine"
-                    : page is "MineProfile" or "MineGame" or "MineSettings" ? "Mine"
+                    : page is "MineProfile" or "MineGame" or "MineSettings" or "RoleCenter" or "RoleCenterAll" or "RoleCenterDetail" or "RoleHsrCenter" or "RoleHsrDetail" or "RoleZzzCenter" or "RoleZzzDetail" or "RoleBh3Center" or "RoleBh3Detail" or "RoleNxxCenter" or "RoleGameCenter" or "RoleGameDetail" or "RoleWiki" or "RoleWikiEntry" ? "Mine"
                     : page == "MineAccount" ? "Mine"
                     : page is "Upload" or "UploadType" or "UploadArticle" ? "Home"
                     : page == "UploadLaunch" ? "Launch"
@@ -979,8 +1080,14 @@ public partial class App : Application
                 {
                     Shell.MineViewModel.LoginCommand.Execute(null);
                 }
-                if (page is "MineProfile" or "MineGame" or "MineSettings")
+                if (page is "MineProfile" or "MineGame" or "MineSettings" or "RoleCenter" or "RoleCenterAll" or "RoleCenterDetail" or "RoleHsrCenter" or "RoleHsrDetail" or "RoleZzzCenter" or "RoleZzzDetail" or "RoleBh3Center" or "RoleBh3Detail" or "RoleNxxCenter" or "RoleGameCenter" or "RoleGameDetail" or "RoleWiki" or "RoleWikiEntry")
                 {
+                    if (page is "RoleGameCenter" or "RoleGameDetail")
+                    {
+                        // 指定游戏截图：完全走真实登录态（不动演示资料），下方演示数据块直接跳过。
+                    }
+                    else
+                    {
                     // 仅开发期截图：用示例资料检查个人主页版式，不写入设置
                     Shell.MineViewModel.IsLoggedIn = true;
                     Shell.MineViewModel.Profile = new Models.UserProfile
@@ -1017,9 +1124,87 @@ public partial class App : Application
                     {
                         _ = Shell.MineViewModel.OpenGameCommand.ExecuteAsync(Shell.MineViewModel.Games[0]);
                     }
+                    }
+                    if (page is "RoleCenter" or "RoleCenterAll" or "RoleCenterDetail" or "RoleHsrCenter" or "RoleHsrDetail" or "RoleZzzCenter" or "RoleZzzDetail" or "RoleBh3Center" or "RoleBh3Detail" or "RoleNxxCenter" or "RoleGameCenter" or "RoleGameDetail" or "RoleWiki" or "RoleWikiEntry")
+                    {
+                        // 开发期截图：跳过绑定 UID 的自动查询，直接用公开 UID 渲染账号详情 / 全部角色 / 角色详情。
+                        // 第 4 个参数可以写成 "gameKey:uid"（如 bh3:629100234）指定具体游戏，只写 uid 时按页面名推断。
+                        var shotArg = args.Length >= 4 ? args[3] : "618285856";
+                        var wantKey = string.Empty;
+                        var shotUid = shotArg;
+                        var keySep = shotArg.IndexOf(':');
+                        if (keySep > 0)
+                        {
+                            wantKey = shotArg.Substring(0, keySep).Trim();
+                            shotUid = shotArg.Substring(keySep + 1).Trim();
+                        }
+                        var shotMode = page is "RoleCenterAll" ? "all" : page is "RoleCenterDetail" or "RoleHsrDetail" or "RoleZzzDetail" or "RoleBh3Detail" or "RoleGameDetail" ? "detail" : "account";
+                        MikoMiko.Models.GameAccount PickGame(string keyword) =>
+                            Shell.MineViewModel.Games.FirstOrDefault(g => (g.GameName ?? string.Empty).Contains(keyword, StringComparison.Ordinal))
+                            ?? Shell.MineViewModel.Games.FirstOrDefault()!;
+                        if (wantKey.Length > 0)
+                        {
+                            // 指定游戏：直接按 gameKey 打开，不依赖「我的」页的游戏列表是否已加载。
+                            // RoleWiki / RoleWikiEntry 走同一入口，额外把百科区滚到可见位置（验收截图用）。
+                            Dispatcher.InvokeAsync(async () =>
+                            {
+                                try
+                                {
+                                    var wantView = page is "RoleCenterDetail" or "RoleHsrDetail" or "RoleZzzDetail" or "RoleBh3Detail" or "RoleGameDetail" ? "detail" : page == "RoleCenterAll" ? "all" : "account";
+                                    await Shell.MineViewModel.RoleCenter.DebugOpenKeyAsync(wantKey, shotUid, wantView);
+                                    if (page == "RoleWikiEntry")
+                                    {
+                                        await Shell.MineViewModel.RoleCenter.DebugOpenWikiEntryAsync();
+                                    }
+                                }
+                                catch (Exception shotEx)
+                                {
+                                    File.AppendAllText(
+                                        Path.Combine(Path.GetTempPath(), "vm-trace.txt"),
+                                        $"{DateTime.Now:HH:mm:ss.fff} shot ex {shotEx.GetType().Name}: {shotEx.Message}{Environment.NewLine}");
+                                }
+                            });
+                            goto roleShotDone;
+                        }
+                        var shotGame = page is "RoleHsrCenter" or "RoleHsrDetail" ? (Shell.MineViewModel.Games.Count > 1 ? Shell.MineViewModel.Games[1] : Shell.MineViewModel.Games[0])
+                            : page is "RoleZzzCenter" or "RoleZzzDetail" ? (Shell.MineViewModel.Games.Count > 2 ? Shell.MineViewModel.Games[2] : Shell.MineViewModel.Games[0])
+                            : page is "RoleBh3Center" or "RoleBh3Detail" ? PickGame("崩坏3")
+                            : page is "RoleNxxCenter" ? PickGame("未定")
+                            : Shell.MineViewModel.Games[0];
+                        // 必须回到 UI 线程再跑：Debug* 会改 ObservableCollection，跨线程会静默失败，截图会拍到空页面。
+                        Dispatcher.InvokeAsync(async () =>
+                        {
+                            await Shell.MineViewModel.RoleCenter.DebugOpenAsync(shotGame, shotUid, shotMode);
+                        });
+                    roleShotDone:;
+                    }
                     if (page == "MineSettings")
                     {
                         Shell.MineViewModel.IsGameSettingsOpen = true;
+                    }
+                }
+                if (page is "Settings" or "SettingsUninstall")
+                {
+                    // 卸载确认已改为设置页内的就地确认条（不再弹二级弹窗），这里把它展开给验收图用。
+                    var confirmOnUninstall = page == "SettingsUninstall"
+                        || string.Equals(Environment.GetEnvironmentVariable("MIKOMIKO_SHOT_UNINSTALL"), "1", StringComparison.Ordinal);
+                    if (confirmOnUninstall)
+                    {
+                        var openConfirm = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+                        openConfirm.Tick += (_, _) =>
+                        {
+                            openConfirm.Stop();
+                            Shell.SettingsViewModel.DebugOpenUninstallConfirm();
+                            // 卸载确认条在「应用维护」分节里，先滚到这一节再展开，否则落在视口外拍不到。
+                            try
+                            {
+                                FindChild<Views.SettingsView>(MainWindow!)?.RevealUninstallConfirm();
+                            }
+                            catch { }
+                            MainWindow?.UpdateLayout();
+                            Log(path, "uninstall-confirm-open");
+                        };
+                        openConfirm.Start();
                     }
                 }
                 if (page == "Search")
@@ -1052,6 +1237,35 @@ public partial class App : Application
                 {
                     Shell.OpenUserProfile("310621322");
                 }
+                if (page == "OtherUserProfile")
+                {
+                    // 他人主页：第 4 参必须传对方米游社 uid（不默认到本人账号）。
+                    var otherUid = args.Length >= 4 ? args[3] : string.Empty;
+                    if (!string.IsNullOrWhiteSpace(otherUid)) Shell.OpenUserProfile(otherUid);
+                }
+                if (page is "OtherRoleCenter" or "OtherRoleDetail" or "OtherRolePrivate")
+                {
+                    // 他人游戏账号详情 / 角色详情 / 未公开状态：第 4 参 gameKey:uid（如 genshin:100012345）。
+                    var shotArg = args.Length >= 4 ? args[3] : string.Empty;
+                    if (string.IsNullOrWhiteSpace(shotArg)) goto otherRoleShotDone;
+                    var otherKey = "genshin";
+                    var otherUid = shotArg;
+                    var otherSep = shotArg.IndexOf(':');
+                    if (otherSep > 0)
+                    {
+                        otherKey = shotArg.Substring(0, otherSep).Trim();
+                        otherUid = shotArg.Substring(otherSep + 1).Trim();
+                    }
+                    var otherView = page == "OtherRoleDetail" ? "detail" : "account";
+                    var otherDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+                    otherDelay.Tick += (_, _) =>
+                    {
+                        otherDelay.Stop();
+                        _ = Shell.DebugOpenOtherAsync(otherUid, otherKey, otherView);
+                    };
+                    otherDelay.Start();
+                }
+                otherRoleShotDone:;
                 if (page == "UserGame")
                 {
                     Shell.OpenUserProfile("310621322");
@@ -1123,11 +1337,16 @@ public partial class App : Application
                     FindChild<Views.GachaView>(MainWindow!)?.DebugOpenSettings();
                     MainWindow!.UpdateLayout();
                 }
-                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" or "AnimeDlDialog" ? 8 : page == "AnimeDlRun" ? 300 : page is "LaunchFeed" or "LaunchFeedNext" or "LaunchFeedWrap" ? 180 : page is "Reservation" or "Mhyy" ? 10 : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? 8 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
+                var delayed = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "AnimePlayer" or "AnimeDialog" or "AnimeDlDialog" ? 8 : page == "AnimeDlRun" ? 300 : page is "LaunchFeed" or "LaunchFeedNext" or "LaunchFeedWrap" ? 180 : page is "Reservation" or "Mhyy" ? 10 : page == "SettingsUninstall" ? 6 : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? 8 : page is "VideoPlay" or "VideoOptions" or "VideoComments" ? 12 : page is "UploadLaunch" ? 6 : page is "Search" or "MineQr" or "Posts" or "MineGame" or "UserProfile" ? 6 : page is "UserGame" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 12 : page == "Moment" ? 12 : page == "UploadArticle" ? 32 : page == "ReaderComments" ? 9 : 2) };
+                // 取证用：把抓图延时时长压到毫秒级，用来拍「加载中的骨架态」。
+                if (int.TryParse(Environment.GetEnvironmentVariable("MIKOMIKO_SHOT_DELAY_MS"), out var shotDelayMs) && shotDelayMs > 0)
+                    delayed.Interval = TimeSpan.FromMilliseconds(shotDelayMs);
                 delayed.Tick += (_, _) =>
                 {
                     delayed.Stop();
                     Log(path, "capturing");
+                    // 本机同时有人在操作时，搜索框可能被打进几个字；抓图前清掉，保证验收图干净。
+                    try { Shell.SearchText = string.Empty; } catch { }
                     if (page == "GachaSettings")
                     {
                         FindChild<Views.GachaView>(MainWindow!)?.DebugOpenSettings();
@@ -1182,7 +1401,7 @@ public partial class App : Application
                         : page is "Shop" or "ShopScroll" or "ShopScrollBottom" or "ShopScrollTop" or "ShopDrag" or "ShopClose" ? 3000
                         : page is "Anime" or "AnimeHome" or "AnimeMore" or "AnimeMovie" or "AnimeDownload" or "AnimeSearch" ? 7000
                         : page is "AnimePlayer" or "AnimeDialog" ? 900
-                        : page == "Anime4K" ? 22000 : page == "AnimeTap" ? 26000 : 400) };
+                        : page is "Anime4K" ? 22000 : page == "AnimeTap" ? 26000 : page is "RoleCenter" or "RoleCenterAll" or "RoleCenterDetail" or "RoleHsrCenter" or "RoleHsrDetail" or "RoleZzzCenter" or "RoleZzzDetail" or "RoleBh3Center" or "RoleBh3Detail" or "RoleNxxCenter" ? 24000 : page is "OtherUserProfile" ? 8000 : page is "OtherRoleCenter" or "OtherRoleDetail" or "OtherRolePrivate" ? 12000 : 400) };
                     settle.Tick += (_, _) =>
                     {
                         settle.Stop();
@@ -1507,6 +1726,32 @@ public partial class App : Application
     private void CaptureWindowFromScreen(string path)
     {
         var window = MainWindow!;
+        if (string.Equals(Environment.GetEnvironmentVariable("MIKOMIKO_SHOT_OFFSCREEN"), "1", StringComparison.Ordinal))
+        {
+            // 离屏渲染：窗口挪到屏幕外，直接把可视树渲染成 PNG。本机同时有人在操作时不会抢焦点、也不会被打进按键。
+            try
+            {
+                var w = (int)Math.Round(window.ActualWidth);
+                var h = (int)Math.Round(window.ActualHeight);
+                if (window.Content is System.Windows.FrameworkElement root && w > 0 && h > 0)
+                {
+                    window.UpdateLayout();
+                    root.UpdateLayout();
+                    var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                        w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                    rtb.Render(root);
+                    var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                    encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                    using var offscreenStream = System.IO.File.Create(path);
+                    encoder.Save(offscreenStream);
+                    return;
+                }
+            }
+            catch
+            {
+                // 渲染失败就落回屏幕拷贝
+            }
+        }
         window.Activate();
         window.Topmost = true;
         window.Topmost = false;
@@ -1530,5 +1775,8 @@ public partial class App : Application
         public static extern bool GetWindowRect(IntPtr hWnd, out Rect rect);
     }
 }
+
+
+
 
 

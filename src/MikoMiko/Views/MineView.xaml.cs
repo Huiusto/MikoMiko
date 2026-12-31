@@ -34,6 +34,14 @@ public partial class MineView : UserControl
         DataContext = viewModel;
         Loaded += (_, _) => UpdateFloatButtons();
         SizeChanged += (_, _) => UpdateFloatButtons();
+        // 搜索框占位提示：有内容就隐藏，清空就恢复。
+        if (MineSearchBox is not null)
+        {
+            MineSearchBox.TextChanged += (_, _) =>
+                MineSearchHint.Visibility = string.IsNullOrEmpty(MineSearchBox.Text)
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+        }
     }
 
     /// <summary>0.1.97：「我的」页右下角悬浮的刷新 / 回到顶部按钮，仅在内容可滚动时显示。</summary>
@@ -143,6 +151,10 @@ public partial class MineView : UserControl
         }
     }
 
+    /// <summary>按资源键找画刷，找不到时回退给定画刷（不写死十六进制）。</summary>
+    private static Brush ResolveBrush(string resourceKey, Brush fallback) =>
+        Application.Current?.TryFindResource(resourceKey) is Brush brush ? brush : fallback;
+
     private static bool IsOrderButton(DependencyObject? source)
     {
         while (source is not null)
@@ -162,12 +174,6 @@ public partial class MineView : UserControl
             source = VisualTreeHelper.GetParent(source);
         }
         return null;
-    }
-
-    private void Collection_Click(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is FrameworkElement { DataContext: UserCollectionItem item })
-            _vm.OpenCollection(item);
     }
 
     private void SwitchAccount_Click(object sender, RoutedEventArgs e)
@@ -191,8 +197,8 @@ public partial class MineView : UserControl
         {
             Height = 44,
             CornerRadius = new CornerRadius(11),
-            Background = new SolidColorBrush(Color.FromRgb(0xEE, 0xF6, 0xFF)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0xD4, 0xE7, 0xFA)),
+            Background = ResolveBrush("Brush.AccentSoft", Brushes.Transparent),
+            BorderBrush = ResolveBrush("Brush.Border", Brushes.Transparent),
             BorderThickness = new Thickness(1),
             Cursor = Cursors.Hand,
             Child = new StackPanel
@@ -207,7 +213,7 @@ public partial class MineView : UserControl
                         Text = "+",
                         FontSize = 19,
                         FontWeight = FontWeights.SemiBold,
-                        Foreground = new SolidColorBrush(Color.FromRgb(0x2F, 0x86, 0xC9)),
+                        Foreground = ResolveBrush("Brush.Accent", Brushes.Gray),
                         Margin = new Thickness(0, 0, 7, 1),
                     },
                     new TextBlock
@@ -215,7 +221,7 @@ public partial class MineView : UserControl
                         Text = "添加新账号",
                         FontSize = 13,
                         FontWeight = FontWeights.SemiBold,
-                        Foreground = new SolidColorBrush(Color.FromRgb(0x2F, 0x86, 0xC9)),
+                        Foreground = ResolveBrush("Brush.Accent", Brushes.Gray),
                         VerticalAlignment = VerticalAlignment.Center,
                     },
                 },
@@ -235,7 +241,7 @@ public partial class MineView : UserControl
         stack.Children.Add(new Border
         {
             Height = 1,
-            Background = new SolidColorBrush(Color.FromRgb(0xE8, 0xF0, 0xF8)),
+            Background = ResolveBrush("Brush.Border", Brushes.Transparent),
             Margin = new Thickness(0, 10, 0, 6),
         });
 
@@ -245,7 +251,7 @@ public partial class MineView : UserControl
             {
                 Text = "还没有添加账号",
                 FontSize = 12,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x8A, 0x9A, 0xAA)),
+                Foreground = ResolveBrush("Brush.TextTertiary", Brushes.Gray),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 18, 0, 18),
             });
@@ -269,14 +275,14 @@ public partial class MineView : UserControl
         var border = new Border
         {
             Width = 336,
-            Background = Brushes.White,
+            Background = ResolveBrush("Brush.Surface", Brushes.White),
             CornerRadius = new CornerRadius(18),
             Padding = new Thickness(12),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0xDF, 0xEB, 0xF6)),
+            BorderBrush = ResolveBrush("Brush.Border", Brushes.Transparent),
             BorderThickness = new Thickness(1),
             Effect = new DropShadowEffect
             {
-                Color = Color.FromRgb(0x2C, 0x58, 0x88),
+                Color = Colors.Black,
                 BlurRadius = 24,
                 ShadowDepth = 5,
                 Direction = 270,
@@ -308,7 +314,7 @@ public partial class MineView : UserControl
             Width = 42,
             Height = 42,
             CornerRadius = new CornerRadius(21),
-            Background = new SolidColorBrush(Color.FromRgb(0xEA, 0xF3, 0xFC)),
+            Background = ResolveBrush("Brush.ControlBg", Brushes.Transparent),
             ClipToBounds = true,
         };
         var avatarGrid = new Grid();
@@ -318,7 +324,7 @@ public partial class MineView : UserControl
                    account.Nickname[..Math.Min(1, account.Nickname.Length)],
             FontSize = 17,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x4B, 0x7B, 0xC8)),
+            Foreground = ResolveBrush("Brush.TextSecondary", Brushes.Gray),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -344,14 +350,14 @@ public partial class MineView : UserControl
             Text = string.IsNullOrWhiteSpace(account.Nickname) ? "米游社账号" : account.Nickname,
             FontSize = 13.5,
             FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x25, 0x35, 0x46)),
+            Foreground = ResolveBrush("Brush.TextPrimary", Brushes.Black),
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
         var uid = new TextBlock
         {
             Text = $"米游社 UID：{(string.IsNullOrWhiteSpace(account.Uid) ? "未获取" : account.Uid)}",
             FontSize = 10.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x84, 0x95, 0xA8)),
+            Foreground = ResolveBrush("Brush.TextTertiary", Brushes.Gray),
             Margin = new Thickness(0, 3, 0, 0),
         };
         var text = new StackPanel
@@ -379,7 +385,7 @@ public partial class MineView : UserControl
         {
             right.Children.Add(new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(0xE8, 0xF5, 0xFF)),
+                Background = ResolveBrush("Brush.AccentSoft", Brushes.Transparent),
                 CornerRadius = new CornerRadius(9),
                 Padding = new Thickness(8, 3, 8, 3),
                 VerticalAlignment = VerticalAlignment.Center,
@@ -387,7 +393,7 @@ public partial class MineView : UserControl
                 {
                     Text = "当前",
                     FontSize = 10,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0x2F, 0x86, 0xC9)),
+                    Foreground = ResolveBrush("Brush.Accent", Brushes.Gray),
                 },
             });
         }
@@ -412,7 +418,7 @@ public partial class MineView : UserControl
             {
                 Text = "🗑",
                 FontSize = 13,
-                Foreground = new SolidColorBrush(Color.FromRgb(0xA7, 0x64, 0x64)),
+                Foreground = ResolveBrush("Brush.TextSecondary", Brushes.Gray),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             },
@@ -423,7 +429,7 @@ public partial class MineView : UserControl
         };
         delete.Content = deleteBorder;
         deleteBorder.MouseEnter += (_, _) =>
-            deleteBorder.Background = new SolidColorBrush(Color.FromRgb(0xFD, 0xEE, 0xEE));
+            deleteBorder.Background = ResolveBrush("Brush.CardHover", Brushes.Transparent);
         deleteBorder.MouseLeave += (_, _) => deleteBorder.Background = Brushes.Transparent;
         delete.PreviewMouseLeftButtonUp += async (_, e) =>
         {
@@ -448,17 +454,20 @@ public partial class MineView : UserControl
         Grid.SetColumn(right, 2);
         grid.Children.Add(right);
 
+        var rowBackground = active
+            ? ResolveBrush("Brush.AccentSoft", Brushes.Transparent)
+            : Brushes.Transparent;
         var row = new Border
         {
-            Background = active
-                ? new SolidColorBrush(Color.FromRgb(0xF3, 0xF9, 0xFF))
-                : Brushes.Transparent,
+            Background = rowBackground,
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(8, 8, 8, 8),
             Margin = new Thickness(0, 2, 0, 2),
             Cursor = Cursors.Hand,
             Child = grid,
         };
+        row.MouseEnter += (_, _) => row.Background = ResolveBrush("Brush.CardHover", Brushes.Transparent);
+        row.MouseLeave += (_, _) => row.Background = rowBackground;
         row.MouseLeftButtonUp += async (_, _) =>
         {
             _accountPopup?.SetCurrentValue(Popup.IsOpenProperty, false);

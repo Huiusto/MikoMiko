@@ -58,8 +58,8 @@ public partial class GachaView : UserControl
         public int SecondPity;
         public DateTime Earliest;
         public DateTime Latest;
-        public List<(string Name, string ItemType, int Pity, DateTime Time)> TopRows = new();
-        public List<(string Name, string ItemType, int Pity, DateTime Time)> SecondRows = new();
+        public List<(string Name, string ItemType, int Pity, DateTime Time, string ItemId)> TopRows = new();
+        public List<(string Name, string ItemType, int Pity, DateTime Time, string ItemId)> SecondRows = new();
         public double Average => TopRows.Count > 0 ? TopRows.Average(r => r.Pity) : 0;
         public double TopRate => Total > 0 ? TopCount * 100d / Total : 0;
         public double SecondRate => Total > 0 ? SecondCount * 100d / Total : 0;
@@ -89,8 +89,9 @@ public partial class GachaView : UserControl
         {
             // 千星奇域常驻颂愿本身没有 5★，这一列按 4★/3★/2★ 显示；
             // 活动颂愿有 5★，保持 5★/4★/3★。
-            new PoolDef { Name = "常驻颂愿", Types = new[] { "1000" }, PoolNames = new[] { "常驻颂愿" }, TopRank = 4, PityTarget = 90 },
-            new PoolDef { Name = "活动颂愿", Types = new[] { "2000" }, PoolNames = new[] { "活动颂愿" }, PityTarget = 90 },
+            // 保底按官方概率公示（operation-webstatic.mihoyo.com）：常驻颂愿卓越 4★ 70 抽、活动颂愿传说 5★装扮 70 抽。
+            new PoolDef { Name = "常驻颂愿", Types = new[] { "1000" }, PoolNames = new[] { "常驻颂愿" }, TopRank = 4, PityTarget = 70, PityNote = "70 抽保底卓越 4★（官方概率公示）" },
+            new PoolDef { Name = "活动颂愿", Types = new[] { "2000" }, PoolNames = new[] { "活动颂愿" }, PityTarget = 70, PityNote = "70 抽保底传说 5★装扮（官方概率公示）" },
         },
         ["starrail"] = new[]
         {
@@ -142,6 +143,7 @@ public partial class GachaView : UserControl
     private DispatcherTimer? _toastTimer;
     private int _poolCount;
     private readonly List<Border> _poolCards = new();
+    private bool _loading = true;
 
     public GachaView()
     {
@@ -167,6 +169,11 @@ public partial class GachaView : UserControl
     private void ReloadData()
     {
         MikoNestBridge.Reload();
+        if (_loading)
+        {
+            SkeletonHost.Visibility = Visibility.Visible;
+            PoolScroll.Visibility = Visibility.Collapsed;
+        }
         _records = MikoNestBridge.LoadGachaRecords().ToList();
         // 旧版本写盘的颂愿记录 Name / ItemType 为空，这里按 item_id 从内置名称表补全，
         // 不需要用户重新同步也能显示正确的物品名称和图标首字。
@@ -264,7 +271,7 @@ public partial class GachaView : UserControl
             "hyg" => "唤舟记录",
             _ => "祈愿记录",
         };
-        TxtSubtitle.Text = $"{label} · 本地记录 · MikoNest 数据";
+        TxtSubtitle.Text = label;
         TxtDataDir.Text = "数据目录：" + MikoNestBridge.DataDir;
         TxtSummarySub.Text = gameRecords.Count == 0
             ? $"{label} · 暂无记录"
@@ -297,6 +304,9 @@ public partial class GachaView : UserControl
         }
         ResizePoolColumns();
         Dispatcher.BeginInvoke(new Action(ResizePoolColumns), DispatcherPriority.Loaded);
+        _loading = false;
+        SkeletonHost.Visibility = Visibility.Collapsed;
+        PoolScroll.Visibility = Visibility.Visible;
     }
 
     /// <summary>
@@ -374,7 +384,6 @@ public partial class GachaView : UserControl
 
     private void AddSummaryRow(string label, string value, string hint, string colorText)
     {
-        var color = (Color)System.Windows.Media.ColorConverter.ConvertFromString(colorText);
         var grid = new Grid { Margin = new Thickness(0, 5, 0, 5) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -392,7 +401,7 @@ public partial class GachaView : UserControl
             Text = value,
             FontSize = 16,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(color),
+            Foreground = Theme("Brush.TextPrimary"),
             VerticalAlignment = VerticalAlignment.Center,
         });
         right.Children.Add(new TextBlock
@@ -588,14 +597,14 @@ public partial class GachaView : UserControl
             if (rank == topRank)
             {
                 stat.TopCount++;
-                stat.TopRows.Insert(0, (record.Name, record.ItemType, stat.Pity, time));
+                stat.TopRows.Insert(0, (record.Name, record.ItemType, stat.Pity, time, record.ItemId));
                 stat.Pity = 0;
                 stat.SecondPity = 0;
             }
             else if (rank == topRank - 1)
             {
                 stat.SecondCount++;
-                stat.SecondRows.Insert(0, (record.Name, record.ItemType, stat.SecondPity, time));
+                stat.SecondRows.Insert(0, (record.Name, record.ItemType, stat.SecondPity, time, record.ItemId));
                 stat.SecondPity = 0;
             }
             else if (rank == topRank - 2)
@@ -608,14 +617,6 @@ public partial class GachaView : UserControl
 
     private Border BuildPoolCard(PoolStat stat, int index)
     {
-        var accent = _game switch
-        {
-            "starrail" => Color.FromRgb(0x8C, 0x96, 0xE6),
-            "zzz" => Color.FromRgb(0xE0, 0xB0, 0x48),
-            "bh3" => Color.FromRgb(0xD0, 0x8C, 0xE4),
-            "genshin_beyond" => Color.FromRgb(0xE0, 0xB0, 0x48),
-            _ => Color.FromRgb(0x74, 0xC4, 0xE2),
-        };
         var topColor = Color.FromRgb(0xE0, 0xB1, 0x5C);
         var secondColor = Color.FromRgb(0xA9, 0x82, 0xD6);
         var thirdColor = Color.FromRgb(0x86, 0x9C, 0xB3);
@@ -636,29 +637,6 @@ public partial class GachaView : UserControl
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-
-        // 顶部 accent 线 + 淡彩 wash（仿 MikoNest 卡池卡）
-        var topLine = new Border
-        {
-            Height = 3,
-            Background = new SolidColorBrush(accent),
-            CornerRadius = new CornerRadius(16, 16, 0, 0),
-            VerticalAlignment = VerticalAlignment.Top,
-        };
-        root.Children.Add(topLine);
-
-        var wash = new Border
-        {
-            Height = 96,
-            VerticalAlignment = VerticalAlignment.Top,
-            CornerRadius = new CornerRadius(16, 16, 0, 0),
-            Background = new LinearGradientBrush(
-                Color.FromArgb(0x26, accent.R, accent.G, accent.B),
-                Color.FromArgb(0x00, accent.R, accent.G, accent.B),
-                new Point(0, 0), new Point(0, 1)),
-            IsHitTestVisible = false,
-        };
-        root.Children.Add(wash);
         card.Child = root;
 
         var body = new Grid { Margin = new Thickness(16, 14, 16, 12) };
@@ -730,7 +708,7 @@ public partial class GachaView : UserControl
         var padBorder = new Border
         {
             CornerRadius = new CornerRadius(8),
-            Background = Theme("Brush.AccentSoft"),
+            Background = Theme("Brush.Surface"),
             Padding = new Thickness(10, 6, 10, 6),
             Margin = new Thickness(0, 8, 0, 0),
         };
@@ -750,7 +728,7 @@ public partial class GachaView : UserControl
             Text = padded.ToString(),
             FontSize = 16,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme("Brush.Accent"),
+            Foreground = Theme("Brush.TextPrimary"),
             Margin = new Thickness(5, 0, 2, 0),
             VerticalAlignment = VerticalAlignment.Center,
         });
@@ -909,22 +887,18 @@ public partial class GachaView : UserControl
         return card;
     }
 
-    private Border BuildRecordRow((string Name, string ItemType, int Pity, DateTime Time) row, bool topSelected, bool limited, int pityTarget, string pityNote)
+    private Border BuildRecordRow((string Name, string ItemType, int Pity, DateTime Time, string ItemId) row, bool topSelected, bool limited, int pityTarget, string pityNote)
     {
-        var rankColor = topSelected ? Color.FromRgb(0xE0, 0xB1, 0x5C) : Color.FromRgb(0xA9, 0x82, 0xD6);
         var currentTarget = topSelected ? pityTarget : 10;
         var pityColor = PityColor(row.Pity, currentTarget, topSelected);
         var wrap = new StackPanel { Margin = new Thickness(0, 0, 0, 2) };
-
-        // 平铺记录行：高 32，行底 rank 软色，无独立卡片
+        // 平铺记录行：常态行底用中性面，稀有度 / 保底颜色只保留在 UP 标记与保底进度条上
         var rowBorder = new Border
         {
             Height = 34,
             CornerRadius = new CornerRadius(7),
             Padding = new Thickness(6, 0, 8, 0),
-            Background = new SolidColorBrush(topSelected
-                ? Color.FromArgb(0x24, 0xE0, 0xB1, 0x5C)
-                : Color.FromArgb(0x20, 0xA9, 0x82, 0xD6)),
+            Background = Theme("Brush.Surface"),
         };
         var line = new Grid();
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -934,28 +908,53 @@ public partial class GachaView : UserControl
 
         if (_showIcon)
         {
-            var avatar = new Border
+            // 1.1.60：抽到的角色 / 武器优先显示图鉴里的真实图标（圆形裁切 + 异步加载 + 本地缓存）；
+            // 查不到映射时保留低调的字母占位，绝不编造图标。
+            var iconUrl = GachaIconService.IconFor(_game, row.ItemId, row.Name);
+            if (!string.IsNullOrWhiteSpace(iconUrl))
             {
-                Width = 26,
-                Height = 26,
-                CornerRadius = new CornerRadius(13),
-                Background = new SolidColorBrush(Color.FromArgb(0x38, rankColor.R, rankColor.G, rankColor.B)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(0x99, rankColor.R, rankColor.G, rankColor.B)),
-                BorderThickness = new Thickness(1),
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 7, 0),
-                Child = new TextBlock
+                var holder = new Grid
                 {
-                    Text = string.IsNullOrWhiteSpace(row.Name) ? "?" : row.Name[..1],
-                    FontSize = 10.5,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = new SolidColorBrush(rankColor),
-                    HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                    Width = 26,
+                    Height = 26,
                     VerticalAlignment = VerticalAlignment.Center,
-                },
-            };
-            Grid.SetColumn(avatar, 0);
-            line.Children.Add(avatar);
+                    Margin = new Thickness(0, 0, 7, 0),
+                    ClipToBounds = true,
+                };
+                holder.Children.Add(new System.Windows.Shapes.Ellipse
+                {
+                    Fill = Theme("Brush.Surface"),
+                });
+                var icon = new Image { Stretch = Stretch.UniformToFill, Width = 26, Height = 26 };
+                Controls.CircleClip.SetOn(icon, true);
+                Controls.AsyncImage.SetUrl(icon, iconUrl);
+                holder.Children.Add(icon);
+                Grid.SetColumn(holder, 0);
+                line.Children.Add(holder);
+            }
+            else
+            {
+                var avatar = new Border
+                {
+                    Width = 26,
+                    Height = 26,
+                    CornerRadius = new CornerRadius(13),
+                    Background = new SolidColorBrush(Color.FromArgb(0x1C, 0x8A, 0x8A, 0x8A)),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(0, 0, 7, 0),
+                    Child = new TextBlock
+                    {
+                        Text = string.IsNullOrWhiteSpace(row.Name) ? "?" : row.Name[..1],
+                        FontSize = 10.5,
+                        FontWeight = FontWeights.SemiBold,
+                        Foreground = Theme("Brush.TextTertiary"),
+                        HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    },
+                };
+                Grid.SetColumn(avatar, 0);
+                line.Children.Add(avatar);
+            }
         }
         else
         {
@@ -1085,14 +1084,43 @@ public partial class GachaView : UserControl
         },
     };
 
+    private static readonly Color PitySafeColor = Color.FromRgb(0x3F, 0x9B, 0x6B);
+    // 1.2.00：原来琥珀 #C88A24 偏红褐，和红 #C0453F 只差 ΔE76 47，看着几乎一样。
+    // 现在琥珀提亮提饱和到 #F0B338、红压深到 #B23A34，三色两两色差 73 / 62 / 89，浅底深底都一眼可分；
+    // 整条仍单色、转色抽数仍按 70% / 85% 取整到个位 0 或 5。
+    private static readonly Color PityWarnColor = Color.FromRgb(0xF0, 0xB3, 0x38);
+    private static readonly Color PityDangerColor = Color.FromRgb(0xB2, 0x3A, 0x34);
+
+    /// <summary>
+    /// 抽卡次数配色：整条单色，<see cref="WarmAt"/> 以下绿、达到后棕黄、达到 <see cref="DangerAt"/> 转红。
+    /// 转色抽数按保底值的 70% / 85% 计算，再就近取整到个位为 0 或 5 的抽数（10 抽四星池按抽数取 7 / 9）。
+    /// </summary>
+    private const double PityWarnRatio = 0.70;
+    private const double PityDangerRatio = 0.85;
+
+    private static int RoundTo5(double value) =>
+        (int)Math.Round(value / 5.0, MidpointRounding.AwayFromZero) * 5;
+
+    /// <summary>70% 转棕黄的抽数（按保底值取整到 0/5 结尾）。</summary>
+    private static int WarmAt(int max) => max <= 10 ? 7 : RoundTo5(max * PityWarnRatio);
+
+    /// <summary>85% 转红的抽数（按保底值取整到 0/5 结尾）。</summary>
+    private static int DangerAt(int max) => max <= 10 ? 9 : RoundTo5(max * PityDangerRatio);
+
     private static Color PityColor(int value, int max, bool topSelected)
     {
-        if (!topSelected)
-            return value > 7 ? Color.FromRgb(0xC0, 0x45, 0x3F) : Color.FromRgb(0x3F, 0x9B, 0x6B);
-        var threshold = (int)Math.Round(max * 0.78);
-        return value > threshold ? Color.FromRgb(0xC0, 0x45, 0x3F) : Color.FromRgb(0x3F, 0x9B, 0x6B);
+        if (max <= 0) return PitySafeColor;
+        if (!topSelected) max = 10; // 四星列按 10 抽保底算
+
+        if (value >= DangerAt(max)) return PityDangerColor;
+        if (value >= WarmAt(max)) return PityWarnColor;
+        return PitySafeColor;
     }
 
+    /// <summary>
+    /// 整条单色的抽卡次数进度条：同一时刻整条只有一种颜色，
+    /// 安全区间绿色、接近保底黄色、保底/已满红色；未填满部分用中性淡底。
+    /// </summary>
     private static Grid BuildPityBar(int value, int max, Color fill)
     {
         var ratio = max > 0 ? Math.Clamp(value / (double)max, 0, 1) : 0;
@@ -1106,7 +1134,7 @@ public partial class GachaView : UserControl
         });
         var rest = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(0x22, 0x80, 0x80, 0x80)),
+            Background = new SolidColorBrush(Color.FromArgb(0x26, 0x80, 0x80, 0x80)),
             CornerRadius = new CornerRadius(1.5),
         };
         Grid.SetColumn(rest, 1);
@@ -1123,7 +1151,7 @@ public partial class GachaView : UserControl
         {
             Text = title,
             FontSize = 11.5,
-            Foreground = color,
+            Foreground = Theme("Brush.TextSecondary"),
             VerticalAlignment = VerticalAlignment.Center,
         };
         Grid.SetColumn(label, 0);
@@ -1134,7 +1162,7 @@ public partial class GachaView : UserControl
             Text = value,
             FontSize = big ? 13.5 : 13,
             FontWeight = FontWeights.SemiBold,
-            Foreground = color,
+            Foreground = Theme("Brush.TextPrimary"),
             VerticalAlignment = VerticalAlignment.Center,
         };
         valuePanel.Children.Add(valueText);
@@ -1144,7 +1172,7 @@ public partial class GachaView : UserControl
             {
                 Text = percent,
                 FontSize = 9.5,
-                Foreground = color,
+                Foreground = Theme("Brush.TextTertiary"),
                 Opacity = 0.8,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(4, 1, 0, 0),

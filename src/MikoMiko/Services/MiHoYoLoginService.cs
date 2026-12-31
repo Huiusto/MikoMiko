@@ -415,8 +415,19 @@ public sealed class MiHoYoLoginService
     /// <summary>游戏战绩卡片：官方稳定的通用统计（原神活跃/成就/深渊等）。</summary>
     public async Task<List<GameRecordCard>> GetRecordCardsAsync(string cookie, string uid)
     {
+        var (ok, cards, _) = await GetRecordCardsWithStateAsync(cookie, uid).ConfigureAwait(false);
+        return ok ? cards.Where(c => c.HasRole).ToList() : new List<GameRecordCard>();
+    }
+
+    /// <summary>
+    /// 同上，但带状态：把这张账号下每个游戏的卡片（含 has_role=false 的未绑定条目）都返回，
+    /// 供「角色管理」判断该账号是否绑定了某款游戏角色。失败时 Error 是可直接展示的中文原因。
+    /// </summary>
+    public async Task<(bool Ok, List<GameRecordCard> Cards, string Error)> GetRecordCardsWithStateAsync(string cookie, string uid)
+    {
         var result = new List<GameRecordCard>();
-        if (string.IsNullOrWhiteSpace(uid)) return result;
+        if (string.IsNullOrWhiteSpace(uid))
+            return (false, result, "登录信息不完整：Cookie 里没有账号 ID，请到「我的」页重新登录");
         var query = $"uid={Uri.EscapeDataString(uid)}";
         const string salt = "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs";
         var t = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
@@ -434,20 +445,32 @@ public sealed class MiHoYoLoginService
             ["DS"] = ds,
             ["cookie"] = cookie,
         }).ConfigureAwait(false);
-        if (res is null || GetInt(res, "retcode") != 0) return result;
+        if (res is null)
+            return (false, result, "读取战绩卡片失败：网络异常，请稍后重试");
+        if (GetInt(res, "retcode") != 0)
+        {
+            var code = GetInt(res, "retcode");
+            if (SignService.IsLoginExpired(code))
+                return (false, result, "米游社登录已过期，请到「我的」页重新登录");
+            var message = GetString(res, "message");
+            return (false, result, $"读取战绩卡片失败（{code}{(string.IsNullOrWhiteSpace(message) ? "" : "：" + message)}）");
+        }
 
         var data = GetObject(res, "data");
-        if (!data.TryGetProperty("list", out var list) || list.ValueKind != JsonValueKind.Array) return result;
+        if (!data.TryGetProperty("list", out var list) || list.ValueKind != JsonValueKind.Array)
+            return (false, result, "米游社没有返回该账号的游戏战绩卡片");
         foreach (var card in list.EnumerateArray())
         {
-            if (!card.TryGetProperty("has_role", out var hasRole) || hasRole.ValueKind != JsonValueKind.True) continue;
+            var hasRoleValue = card.TryGetProperty("has_role", out var hasRole) && hasRole.ValueKind == JsonValueKind.True;
             var item = new GameRecordCard
             {
+                HasRole = hasRoleValue,
                 GameId = GetInt(card, "game_id"),
                 GameName = GetString(card, "game_name"),
                 Nickname = GetString(card, "nickname"),
                 RoleUid = GetString(card, "game_role_id"),
                 RegionName = GetString(card, "region_name"),
+                Region = GetString(card, "region"),
                 Level = GetInt(card, "level"),
                 IsPublic = card.TryGetProperty("is_public", out var pub) && pub.ValueKind == JsonValueKind.True,
             };
@@ -464,7 +487,7 @@ public sealed class MiHoYoLoginService
             result.Add(item);
         }
 
-        return result;
+        return (true, result, string.Empty);
     }
 
     public sealed class GameRecordCard
@@ -474,8 +497,12 @@ public sealed class MiHoYoLoginService
         public string Nickname { get; set; } = "";
         public string RoleUid { get; set; } = "";
         public string RegionName { get; set; } = "";
+        /// <summary>服务器代码（cn_gf01 / cn_qd01 / prod_gf_cn …），官方战绩接口的 server 参数要用它。</summary>
+        public string Region { get; set; } = "";
         public int Level { get; set; }
         public bool IsPublic { get; set; }
+        /// <summary>米游社返回的 has_role：该账号是否绑定过这款游戏的角色。</summary>
+        public bool HasRole { get; set; }
         public List<GameRecordStat> Stats { get; } = new();
     }
 

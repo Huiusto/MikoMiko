@@ -5,7 +5,7 @@
         Title="安全验证" Width="380" Height="460"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         WindowStyle="None" ShowInTaskbar="False"
-        Background="{DynamicResource Brush.Card}" FontFamily="Microsoft YaHei UI">
+        Background="{DynamicResource Brush.Card}" FontFamily="{DynamicResource Font.Ui}">
     <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
         <Grid Background="{DynamicResource Brush.Card}">
             <Grid.RowDefinitions>
@@ -23,7 +23,7 @@
                         </Border>
                         <TextBlock Text="安全验证" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}"
                                    Margin="8,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Text="完成滑块 / 图形验证后自动继续" FontSize="11" Foreground="#8FB8D2"
+                        <TextBlock Text="完成滑块 / 图形验证后自动继续" FontSize="11" Foreground="{DynamicResource Brush.TextTertiary}"
                                    Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                     <Button Content="✕" Width="34" Height="34" HorizontalAlignment="Right"
@@ -37,8 +37,8 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="bd" Property="Background" Value="#E1F1FD" />
-                                        <Setter Property="Foreground" Value="#2F86B9" />
+                                        <Setter TargetName="bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>

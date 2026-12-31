@@ -1,0 +1,3416 @@
+{
+  "version": "2026-12-28",
+  "avatars": {
+    "10000002": {
+      "name": "神里绫华",
+      "icon": "UI_AvatarIcon_Ayaka",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ayaka.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "单手剑"
+    },
+    "10000003": {
+      "name": "琴",
+      "icon": "UI_AvatarIcon_Qin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Qin.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "单手剑"
+    },
+    "10000005-anemo": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerBoy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerBoy.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "单手剑"
+    },
+    "10000005-cryo": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerBoy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerBoy.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "单手剑"
+    },
+    "10000005-dendro": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerBoy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerBoy.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "单手剑"
+    },
+    "10000005-electro": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerBoy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerBoy.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "单手剑"
+    },
+    "10000005-geo": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerBoy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerBoy.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "单手剑"
+    },
+    "10000005-hydro": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerBoy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerBoy.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "单手剑"
+    },
+    "10000005-pyro": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerBoy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerBoy.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "单手剑"
+    },
+    "10000006": {
+      "name": "丽莎",
+      "icon": "UI_AvatarIcon_Lisa",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Lisa.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "法器"
+    },
+    "10000007-anemo": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerGirl",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerGirl.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "单手剑"
+    },
+    "10000007-cryo": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerGirl",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerGirl.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "单手剑"
+    },
+    "10000007-dendro": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerGirl",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerGirl.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "单手剑"
+    },
+    "10000007-electro": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerGirl",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerGirl.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "单手剑"
+    },
+    "10000007-geo": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerGirl",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerGirl.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "单手剑"
+    },
+    "10000007-hydro": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerGirl",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerGirl.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "单手剑"
+    },
+    "10000007-pyro": {
+      "name": "旅行者",
+      "icon": "UI_AvatarIcon_PlayerGirl",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerGirl.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "单手剑"
+    },
+    "10000014": {
+      "name": "芭芭拉",
+      "icon": "UI_AvatarIcon_Barbara",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Barbara.png",
+      "rarity": 4,
+      "element": "水",
+      "weaponType": "法器"
+    },
+    "10000015": {
+      "name": "凯亚",
+      "icon": "UI_AvatarIcon_Kaeya",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kaeya.png",
+      "rarity": 4,
+      "element": "冰",
+      "weaponType": "单手剑"
+    },
+    "10000016": {
+      "name": "迪卢克",
+      "icon": "UI_AvatarIcon_Diluc",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Diluc.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "双手剑"
+    },
+    "10000020": {
+      "name": "雷泽",
+      "icon": "UI_AvatarIcon_Razor",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Razor.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "双手剑"
+    },
+    "10000021": {
+      "name": "安柏",
+      "icon": "UI_AvatarIcon_Ambor",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ambor.png",
+      "rarity": 4,
+      "element": "火",
+      "weaponType": "弓"
+    },
+    "10000022": {
+      "name": "温迪",
+      "icon": "UI_AvatarIcon_Venti",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Venti.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "弓"
+    },
+    "10000023": {
+      "name": "香菱",
+      "icon": "UI_AvatarIcon_Xiangling",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xiangling.png",
+      "rarity": 4,
+      "element": "火",
+      "weaponType": "长柄武器"
+    },
+    "10000024": {
+      "name": "北斗",
+      "icon": "UI_AvatarIcon_Beidou",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Beidou.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "双手剑"
+    },
+    "10000025": {
+      "name": "行秋",
+      "icon": "UI_AvatarIcon_Xingqiu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xingqiu.png",
+      "rarity": 4,
+      "element": "水",
+      "weaponType": "单手剑"
+    },
+    "10000026": {
+      "name": "魈",
+      "icon": "UI_AvatarIcon_Xiao",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xiao.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "长柄武器"
+    },
+    "10000027": {
+      "name": "凝光",
+      "icon": "UI_AvatarIcon_Ningguang",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ningguang.png",
+      "rarity": 4,
+      "element": "岩",
+      "weaponType": "法器"
+    },
+    "10000029": {
+      "name": "可莉",
+      "icon": "UI_AvatarIcon_Klee",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Klee.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "法器"
+    },
+    "10000030": {
+      "name": "钟离",
+      "icon": "UI_AvatarIcon_Zhongli",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Zhongli.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "长柄武器"
+    },
+    "10000031": {
+      "name": "菲谢尔",
+      "icon": "UI_AvatarIcon_Fischl",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Fischl.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "弓"
+    },
+    "10000032": {
+      "name": "班尼特",
+      "icon": "UI_AvatarIcon_Bennett",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Bennett.png",
+      "rarity": 4,
+      "element": "火",
+      "weaponType": "单手剑"
+    },
+    "10000033": {
+      "name": "达达利亚",
+      "icon": "UI_AvatarIcon_Tartaglia",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Tartaglia.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "弓"
+    },
+    "10000034": {
+      "name": "诺艾尔",
+      "icon": "UI_AvatarIcon_Noel",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Noel.png",
+      "rarity": 4,
+      "element": "岩",
+      "weaponType": "双手剑"
+    },
+    "10000035": {
+      "name": "七七",
+      "icon": "UI_AvatarIcon_Qiqi",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Qiqi.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "单手剑"
+    },
+    "10000036": {
+      "name": "重云",
+      "icon": "UI_AvatarIcon_Chongyun",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chongyun.png",
+      "rarity": 4,
+      "element": "冰",
+      "weaponType": "双手剑"
+    },
+    "10000037": {
+      "name": "甘雨",
+      "icon": "UI_AvatarIcon_Ganyu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ganyu.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "弓"
+    },
+    "10000038": {
+      "name": "阿贝多",
+      "icon": "UI_AvatarIcon_Albedo",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Albedo.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "单手剑"
+    },
+    "10000039": {
+      "name": "迪奥娜",
+      "icon": "UI_AvatarIcon_Diona",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Diona.png",
+      "rarity": 4,
+      "element": "冰",
+      "weaponType": "弓"
+    },
+    "10000041": {
+      "name": "莫娜",
+      "icon": "UI_AvatarIcon_Mona",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mona.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "法器"
+    },
+    "10000042": {
+      "name": "刻晴",
+      "icon": "UI_AvatarIcon_Keqing",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Keqing.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "单手剑"
+    },
+    "10000043": {
+      "name": "砂糖",
+      "icon": "UI_AvatarIcon_Sucrose",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Sucrose.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "法器"
+    },
+    "10000044": {
+      "name": "辛焱",
+      "icon": "UI_AvatarIcon_Xinyan",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xinyan.png",
+      "rarity": 4,
+      "element": "火",
+      "weaponType": "双手剑"
+    },
+    "10000045": {
+      "name": "罗莎莉亚",
+      "icon": "UI_AvatarIcon_Rosaria",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Rosaria.png",
+      "rarity": 4,
+      "element": "冰",
+      "weaponType": "长柄武器"
+    },
+    "10000046": {
+      "name": "胡桃",
+      "icon": "UI_AvatarIcon_Hutao",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Hutao.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "长柄武器"
+    },
+    "10000047": {
+      "name": "枫原万叶",
+      "icon": "UI_AvatarIcon_Kazuha",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kazuha.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "单手剑"
+    },
+    "10000048": {
+      "name": "烟绯",
+      "icon": "UI_AvatarIcon_Feiyan",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Feiyan.png",
+      "rarity": 4,
+      "element": "火",
+      "weaponType": "法器"
+    },
+    "10000049": {
+      "name": "宵宫",
+      "icon": "UI_AvatarIcon_Yoimiya",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Yoimiya.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "弓"
+    },
+    "10000050": {
+      "name": "托马",
+      "icon": "UI_AvatarIcon_Tohma",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Tohma.png",
+      "rarity": 4,
+      "element": "火",
+      "weaponType": "长柄武器"
+    },
+    "10000051": {
+      "name": "优菈",
+      "icon": "UI_AvatarIcon_Eula",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Eula.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "双手剑"
+    },
+    "10000052": {
+      "name": "雷电将军",
+      "icon": "UI_AvatarIcon_Shougun",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Shougun.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "长柄武器"
+    },
+    "10000053": {
+      "name": "早柚",
+      "icon": "UI_AvatarIcon_Sayu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Sayu.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "双手剑"
+    },
+    "10000054": {
+      "name": "珊瑚宫心海",
+      "icon": "UI_AvatarIcon_Kokomi",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kokomi.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "法器"
+    },
+    "10000055": {
+      "name": "五郎",
+      "icon": "UI_AvatarIcon_Gorou",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Gorou.png",
+      "rarity": 4,
+      "element": "岩",
+      "weaponType": "弓"
+    },
+    "10000056": {
+      "name": "九条裟罗",
+      "icon": "UI_AvatarIcon_Sara",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Sara.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "弓"
+    },
+    "10000057": {
+      "name": "荒泷一斗",
+      "icon": "UI_AvatarIcon_Itto",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Itto.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "双手剑"
+    },
+    "10000058": {
+      "name": "八重神子",
+      "icon": "UI_AvatarIcon_Yae",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Yae.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "法器"
+    },
+    "10000059": {
+      "name": "鹿野院平藏",
+      "icon": "UI_AvatarIcon_Heizo",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Heizo.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "法器"
+    },
+    "10000060": {
+      "name": "夜兰",
+      "icon": "UI_AvatarIcon_Yelan",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Yelan.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "弓"
+    },
+    "10000061": {
+      "name": "绮良良",
+      "icon": "UI_AvatarIcon_Momoka",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Momoka.png",
+      "rarity": 4,
+      "element": "草",
+      "weaponType": "单手剑"
+    },
+    "10000062": {
+      "name": "埃洛伊",
+      "icon": "UI_AvatarIcon_Aloy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Aloy.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "弓"
+    },
+    "10000063": {
+      "name": "申鹤",
+      "icon": "UI_AvatarIcon_Shenhe",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Shenhe.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "长柄武器"
+    },
+    "10000064": {
+      "name": "云堇",
+      "icon": "UI_AvatarIcon_Yunjin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Yunjin.png",
+      "rarity": 4,
+      "element": "岩",
+      "weaponType": "长柄武器"
+    },
+    "10000065": {
+      "name": "久岐忍",
+      "icon": "UI_AvatarIcon_Shinobu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Shinobu.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "单手剑"
+    },
+    "10000066": {
+      "name": "神里绫人",
+      "icon": "UI_AvatarIcon_Ayato",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ayato.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "单手剑"
+    },
+    "10000067": {
+      "name": "柯莱",
+      "icon": "UI_AvatarIcon_Collei",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Collei.png",
+      "rarity": 4,
+      "element": "草",
+      "weaponType": "弓"
+    },
+    "10000068": {
+      "name": "多莉",
+      "icon": "UI_AvatarIcon_Dori",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Dori.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "双手剑"
+    },
+    "10000069": {
+      "name": "提纳里",
+      "icon": "UI_AvatarIcon_Tighnari",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Tighnari.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "弓"
+    },
+    "10000070": {
+      "name": "妮露",
+      "icon": "UI_AvatarIcon_Nilou",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nilou.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "单手剑"
+    },
+    "10000071": {
+      "name": "赛诺",
+      "icon": "UI_AvatarIcon_Cyno",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Cyno.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "长柄武器"
+    },
+    "10000072": {
+      "name": "坎蒂丝",
+      "icon": "UI_AvatarIcon_Candace",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Candace.png",
+      "rarity": 4,
+      "element": "水",
+      "weaponType": "长柄武器"
+    },
+    "10000073": {
+      "name": "纳西妲",
+      "icon": "UI_AvatarIcon_Nahida",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nahida.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "法器"
+    },
+    "10000074": {
+      "name": "莱依拉",
+      "icon": "UI_AvatarIcon_Layla",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Layla.png",
+      "rarity": 4,
+      "element": "冰",
+      "weaponType": "单手剑"
+    },
+    "10000075": {
+      "name": "流浪者",
+      "icon": "UI_AvatarIcon_Wanderer",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Wanderer.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "法器"
+    },
+    "10000076": {
+      "name": "珐露珊",
+      "icon": "UI_AvatarIcon_Faruzan",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Faruzan.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "弓"
+    },
+    "10000077": {
+      "name": "瑶瑶",
+      "icon": "UI_AvatarIcon_Yaoyao",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Yaoyao.png",
+      "rarity": 4,
+      "element": "草",
+      "weaponType": "长柄武器"
+    },
+    "10000078": {
+      "name": "艾尔海森",
+      "icon": "UI_AvatarIcon_Alhatham",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Alhatham.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "单手剑"
+    },
+    "10000079": {
+      "name": "迪希雅",
+      "icon": "UI_AvatarIcon_Dehya",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Dehya.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "双手剑"
+    },
+    "10000080": {
+      "name": "米卡",
+      "icon": "UI_AvatarIcon_Mika",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mika.png",
+      "rarity": 4,
+      "element": "冰",
+      "weaponType": "长柄武器"
+    },
+    "10000081": {
+      "name": "卡维",
+      "icon": "UI_AvatarIcon_Kaveh",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kaveh.png",
+      "rarity": 4,
+      "element": "草",
+      "weaponType": "双手剑"
+    },
+    "10000082": {
+      "name": "白术",
+      "icon": "UI_AvatarIcon_Baizhuer",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Baizhuer.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "法器"
+    },
+    "10000083": {
+      "name": "琳妮特",
+      "icon": "UI_AvatarIcon_Linette",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Linette.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "单手剑"
+    },
+    "10000084": {
+      "name": "林尼",
+      "icon": "UI_AvatarIcon_Liney",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Liney.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "弓"
+    },
+    "10000085": {
+      "name": "菲米尼",
+      "icon": "UI_AvatarIcon_Freminet",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Freminet.png",
+      "rarity": 4,
+      "element": "冰",
+      "weaponType": "双手剑"
+    },
+    "10000086": {
+      "name": "莱欧斯利",
+      "icon": "UI_AvatarIcon_Wriothesley",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Wriothesley.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "法器"
+    },
+    "10000087": {
+      "name": "那维莱特",
+      "icon": "UI_AvatarIcon_Neuvillette",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Neuvillette.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "法器"
+    },
+    "10000088": {
+      "name": "夏洛蒂",
+      "icon": "UI_AvatarIcon_Charlotte",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Charlotte.png",
+      "rarity": 4,
+      "element": "冰",
+      "weaponType": "法器"
+    },
+    "10000089": {
+      "name": "芙宁娜",
+      "icon": "UI_AvatarIcon_Furina",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Furina.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "单手剑"
+    },
+    "10000090": {
+      "name": "夏沃蕾",
+      "icon": "UI_AvatarIcon_Chevreuse",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chevreuse.png",
+      "rarity": 4,
+      "element": "火",
+      "weaponType": "长柄武器"
+    },
+    "10000091": {
+      "name": "娜维娅",
+      "icon": "UI_AvatarIcon_Navia",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Navia.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "双手剑"
+    },
+    "10000092": {
+      "name": "嘉明",
+      "icon": "UI_AvatarIcon_Gaming",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Gaming.png",
+      "rarity": 4,
+      "element": "火",
+      "weaponType": "双手剑"
+    },
+    "10000093": {
+      "name": "闲云",
+      "icon": "UI_AvatarIcon_Liuyun",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Liuyun.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "法器"
+    },
+    "10000094": {
+      "name": "千织",
+      "icon": "UI_AvatarIcon_Chiori",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chiori.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "单手剑"
+    },
+    "10000095": {
+      "name": "希格雯",
+      "icon": "UI_AvatarIcon_Sigewinne",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Sigewinne.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "弓"
+    },
+    "10000096": {
+      "name": "阿蕾奇诺",
+      "icon": "UI_AvatarIcon_Arlecchino",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Arlecchino.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "长柄武器"
+    },
+    "10000097": {
+      "name": "赛索斯",
+      "icon": "UI_AvatarIcon_Sethos",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Sethos.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "弓"
+    },
+    "10000098": {
+      "name": "克洛琳德",
+      "icon": "UI_AvatarIcon_Clorinde",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Clorinde.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "单手剑"
+    },
+    "10000099": {
+      "name": "艾梅莉埃",
+      "icon": "UI_AvatarIcon_Emilie",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Emilie.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "长柄武器"
+    },
+    "10000100": {
+      "name": "卡齐娜",
+      "icon": "UI_AvatarIcon_Kachina",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kachina.png",
+      "rarity": 4,
+      "element": "岩",
+      "weaponType": "长柄武器"
+    },
+    "10000101": {
+      "name": "基尼奇",
+      "icon": "UI_AvatarIcon_Kinich",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kinich.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "双手剑"
+    },
+    "10000102": {
+      "name": "玛拉妮",
+      "icon": "UI_AvatarIcon_Mualani",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mualani.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "法器"
+    },
+    "10000103": {
+      "name": "希诺宁",
+      "icon": "UI_AvatarIcon_Xilonen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xilonen.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "单手剑"
+    },
+    "10000104": {
+      "name": "恰斯卡",
+      "icon": "UI_AvatarIcon_Chasca",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chasca.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "弓"
+    },
+    "10000105": {
+      "name": "欧洛伦",
+      "icon": "UI_AvatarIcon_Olorun",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Olorun.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "弓"
+    },
+    "10000106": {
+      "name": "玛薇卡",
+      "icon": "UI_AvatarIcon_Mavuika",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mavuika.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "双手剑"
+    },
+    "10000107": {
+      "name": "茜特菈莉",
+      "icon": "UI_AvatarIcon_Citlali",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Citlali.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "法器"
+    },
+    "10000108": {
+      "name": "蓝砚",
+      "icon": "UI_AvatarIcon_Lanyan",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Lanyan.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "法器"
+    },
+    "10000109": {
+      "name": "梦见月瑞希",
+      "icon": "UI_AvatarIcon_Mizuki",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mizuki.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "法器"
+    },
+    "10000110": {
+      "name": "伊安珊",
+      "icon": "UI_AvatarIcon_Iansan",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Iansan.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "长柄武器"
+    },
+    "10000111": {
+      "name": "瓦雷莎",
+      "icon": "UI_AvatarIcon_Varesa",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Varesa.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "法器"
+    },
+    "10000112": {
+      "name": "爱可菲",
+      "icon": "UI_AvatarIcon_Escoffier",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Escoffier.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "长柄武器"
+    },
+    "10000113": {
+      "name": "伊法",
+      "icon": "UI_AvatarIcon_Ifa",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ifa.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "法器"
+    },
+    "10000114": {
+      "name": "丝柯克",
+      "icon": "UI_AvatarIcon_SkirkNew",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_SkirkNew.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "单手剑"
+    },
+    "10000115": {
+      "name": "塔利雅",
+      "icon": "UI_AvatarIcon_Dahlia",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Dahlia.png",
+      "rarity": 4,
+      "element": "水",
+      "weaponType": "单手剑"
+    },
+    "10000116": {
+      "name": "伊涅芙",
+      "icon": "UI_AvatarIcon_Ineffa",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ineffa.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "长柄武器"
+    },
+    "10000119": {
+      "name": "菈乌玛",
+      "icon": "UI_AvatarIcon_Lauma",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Lauma.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "法器"
+    },
+    "10000120": {
+      "name": "菲林斯",
+      "icon": "UI_AvatarIcon_Flins",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Flins.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "长柄武器"
+    },
+    "10000121": {
+      "name": "爱诺",
+      "icon": "UI_AvatarIcon_Aino",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Aino.png",
+      "rarity": 4,
+      "element": "水",
+      "weaponType": "双手剑"
+    },
+    "10000122": {
+      "name": "奈芙尔",
+      "icon": "UI_AvatarIcon_Nefer",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nefer.png",
+      "rarity": 5,
+      "element": "草",
+      "weaponType": "法器"
+    },
+    "10000123": {
+      "name": "杜林",
+      "icon": "UI_AvatarIcon_Durin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Durin.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "单手剑"
+    },
+    "10000124": {
+      "name": "雅珂达",
+      "icon": "UI_AvatarIcon_Jahoda",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Jahoda.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "弓"
+    },
+    "10000125": {
+      "name": "哥伦比娅",
+      "icon": "UI_AvatarIcon_Columbina",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Columbina.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "法器"
+    },
+    "10000126": {
+      "name": "兹白",
+      "icon": "UI_AvatarIcon_Zibai",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Zibai.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "单手剑"
+    },
+    "10000127": {
+      "name": "叶洛亚",
+      "icon": "UI_AvatarIcon_Illuga",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Illuga.png",
+      "rarity": 4,
+      "element": "岩",
+      "weaponType": "长柄武器"
+    },
+    "10000128": {
+      "name": "法尔伽",
+      "icon": "UI_AvatarIcon_Varka",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Varka.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "双手剑"
+    },
+    "10000129": {
+      "name": "洛恩",
+      "icon": "UI_AvatarIcon_Lohen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Lohen.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "长柄武器"
+    },
+    "10000130": {
+      "name": "莉奈娅",
+      "icon": "UI_AvatarIcon_Linnea",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Linnea.png",
+      "rarity": 5,
+      "element": "岩",
+      "weaponType": "弓"
+    },
+    "10000131": {
+      "name": "尼可",
+      "icon": "UI_AvatarIcon_Nicole",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nicole.png",
+      "rarity": 5,
+      "element": "火",
+      "weaponType": "法器"
+    },
+    "10000132": {
+      "name": "布伦妮",
+      "icon": "UI_AvatarIcon_Prune",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Prune.png",
+      "rarity": 4,
+      "element": "风",
+      "weaponType": "法器"
+    },
+    "10000133": {
+      "name": "桑多涅",
+      "icon": "UI_AvatarIcon_MarionetteNew",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_MarionetteNew.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "双手剑"
+    },
+    "10000136": {
+      "name": "米提亚",
+      "icon": "UI_AvatarIcon_Mitya",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mitya.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "法器"
+    },
+    "10000137": {
+      "name": "瓦列里",
+      "icon": "UI_AvatarIcon_Valeriy",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Valeriy.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "单手剑"
+    },
+    "10000140": {
+      "name": "沃雅妮莎",
+      "icon": "UI_AvatarIcon_Vodyanitsa",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Vodyanitsa.png",
+      "rarity": 5,
+      "element": "水",
+      "weaponType": "法器"
+    },
+    "10000143": {
+      "name": "薇斯纳",
+      "icon": "UI_AvatarIcon_Vesna",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Vesna.png",
+      "rarity": 5,
+      "element": "风",
+      "weaponType": "单手剑"
+    },
+    "10000147": {
+      "name": "达妮卡",
+      "icon": "UI_AvatarIcon_Danica",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Danica.png",
+      "rarity": 5,
+      "element": "雷",
+      "weaponType": "双手剑"
+    },
+    "10000148": {
+      "name": "阿罗夏",
+      "icon": "UI_AvatarIcon_Alyosha",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Alyosha.png",
+      "rarity": 4,
+      "element": "雷",
+      "weaponType": "长柄武器"
+    },
+    "10000149": {
+      "name": "安娜丝塔夏",
+      "icon": "UI_AvatarIcon_Anastasya",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Anastasya.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "弓"
+    },
+    "10000150": {
+      "name": "奥黛塔",
+      "icon": "UI_AvatarIcon_Odette",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Odette.png",
+      "rarity": 5,
+      "element": "冰",
+      "weaponType": "单手剑"
+    }
+  },
+  "weapons": {
+    "11101": {
+      "name": "无锋剑",
+      "icon": "UI_EquipIcon_Sword_Blunt",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Blunt.png",
+      "rarity": 1,
+      "type": "单手剑"
+    },
+    "11201": {
+      "name": "银剑",
+      "icon": "UI_EquipIcon_Sword_Silver",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Silver.png",
+      "rarity": 2,
+      "type": "单手剑"
+    },
+    "11301": {
+      "name": "冷刃",
+      "icon": "UI_EquipIcon_Sword_Steel",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Steel.png",
+      "rarity": 3,
+      "type": "单手剑"
+    },
+    "11302": {
+      "name": "黎明神剑",
+      "icon": "UI_EquipIcon_Sword_Dawn",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Dawn.png",
+      "rarity": 3,
+      "type": "单手剑"
+    },
+    "11303": {
+      "name": "旅行剑",
+      "icon": "UI_EquipIcon_Sword_Traveler",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Traveler.png",
+      "rarity": 3,
+      "type": "单手剑"
+    },
+    "11304": {
+      "name": "暗铁剑",
+      "icon": "UI_EquipIcon_Sword_Darker",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Darker.png",
+      "rarity": 3,
+      "type": "单手剑"
+    },
+    "11305": {
+      "name": "吃虎鱼刀",
+      "icon": "UI_EquipIcon_Sword_Sashimi",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Sashimi.png",
+      "rarity": 3,
+      "type": "单手剑"
+    },
+    "11306": {
+      "name": "飞天御剑",
+      "icon": "UI_EquipIcon_Sword_Mitsurugi",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Mitsurugi.png",
+      "rarity": 3,
+      "type": "单手剑"
+    },
+    "11401": {
+      "name": "西风剑",
+      "icon": "UI_EquipIcon_Sword_Zephyrus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Zephyrus.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11402": {
+      "name": "笛剑",
+      "icon": "UI_EquipIcon_Sword_Troupe",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Troupe.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11403": {
+      "name": "祭礼剑",
+      "icon": "UI_EquipIcon_Sword_Fossil",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Fossil.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11404": {
+      "name": "宗室长剑",
+      "icon": "UI_EquipIcon_Sword_Theocrat",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Theocrat.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11405": {
+      "name": "匣里龙吟",
+      "icon": "UI_EquipIcon_Sword_Rockkiller",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Rockkiller.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11406": {
+      "name": "试作斩岩",
+      "icon": "UI_EquipIcon_Sword_Proto",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Proto.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11407": {
+      "name": "铁蜂刺",
+      "icon": "UI_EquipIcon_Sword_Exotic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Exotic.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11408": {
+      "name": "黑岩长剑",
+      "icon": "UI_EquipIcon_Sword_Blackrock",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Blackrock.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11409": {
+      "name": "黑剑",
+      "icon": "UI_EquipIcon_Sword_Bloodstained",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Bloodstained.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11410": {
+      "name": "暗巷闪光",
+      "icon": "UI_EquipIcon_Sword_Outlaw",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Outlaw.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11412": {
+      "name": "降临之剑",
+      "icon": "UI_EquipIcon_Sword_Psalmus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Psalmus.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11413": {
+      "name": "腐殖之剑",
+      "icon": "UI_EquipIcon_Sword_Magnum",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Magnum.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11414": {
+      "name": "天目影打刀",
+      "icon": "UI_EquipIcon_Sword_Bakufu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Bakufu.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11415": {
+      "name": "辰砂之纺锤",
+      "icon": "UI_EquipIcon_Sword_Opus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Opus.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11416": {
+      "name": "笼钓瓶一心",
+      "icon": "UI_EquipIcon_Sword_Youtou",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Youtou.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11417": {
+      "name": "原木刀",
+      "icon": "UI_EquipIcon_Sword_Arakalari",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Arakalari.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11418": {
+      "name": "西福斯的月光",
+      "icon": "UI_EquipIcon_Sword_Pleroma",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Pleroma.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11422": {
+      "name": "东花坊时雨",
+      "icon": "UI_EquipIcon_Sword_Kasabouzu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Kasabouzu.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11424": {
+      "name": "狼牙",
+      "icon": "UI_EquipIcon_Sword_Boreas",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Boreas.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11425": {
+      "name": "海渊终曲",
+      "icon": "UI_EquipIcon_Sword_Vorpal",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Vorpal.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11426": {
+      "name": "灰河渡手",
+      "icon": "UI_EquipIcon_Sword_Machination",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Machination.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11427": {
+      "name": "船坞长剑",
+      "icon": "UI_EquipIcon_Sword_Mechanic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Mechanic.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11428": {
+      "name": "水仙十字之剑",
+      "icon": "UI_EquipIcon_Sword_Purewill",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Purewill.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11430": {
+      "name": "弥坚骨",
+      "icon": "UI_EquipIcon_Sword_Umpakati",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Umpakati.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11431": {
+      "name": "息燧之笛",
+      "icon": "UI_EquipIcon_Sword_Isikhulu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Isikhulu.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11432": {
+      "name": "厄水之祸",
+      "icon": "UI_EquipIcon_Sword_SacrificialNgombe",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_SacrificialNgombe.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11433": {
+      "name": "谧音吹哨",
+      "icon": "UI_EquipIcon_Sword_Ilmarinen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Ilmarinen.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11434": {
+      "name": "织月者的曙色",
+      "icon": "UI_EquipIcon_Sword_Miekka",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Miekka.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11435": {
+      "name": "熔猎异端之刃",
+      "icon": "UI_EquipIcon_Sword_SerpentTooth",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_SerpentTooth.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11436": {
+      "name": "引火之源",
+      "icon": "UI_EquipIcon_Sword_GlintstoneSword",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_GlintstoneSword.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11437": {
+      "name": "新枝",
+      "icon": "UI_EquipIcon_Sword_SpikedStake",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_SpikedStake.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11438": {
+      "name": "银釭",
+      "icon": "UI_EquipIcon_Sword_Fajian",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Fajian.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "11501": {
+      "name": "风鹰剑",
+      "icon": "UI_EquipIcon_Sword_Falcon",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Falcon.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11502": {
+      "name": "天空之刃",
+      "icon": "UI_EquipIcon_Sword_Dvalin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Dvalin.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11503": {
+      "name": "苍古自由之誓",
+      "icon": "UI_EquipIcon_Sword_Widsith",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Widsith.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11504": {
+      "name": "斫峰之刃",
+      "icon": "UI_EquipIcon_Sword_Kunwu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Kunwu.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11505": {
+      "name": "磐岩结绿",
+      "icon": "UI_EquipIcon_Sword_Morax",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Morax.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11509": {
+      "name": "雾切之回光",
+      "icon": "UI_EquipIcon_Sword_Narukami",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Narukami.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11510": {
+      "name": "波乱月白经津",
+      "icon": "UI_EquipIcon_Sword_Amenoma",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Amenoma.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11511": {
+      "name": "圣显之钥",
+      "icon": "UI_EquipIcon_Sword_Deshret",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Deshret.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11512": {
+      "name": "裁叶萃光",
+      "icon": "UI_EquipIcon_Sword_Ayus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Ayus.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11513": {
+      "name": "静水流涌之辉",
+      "icon": "UI_EquipIcon_Sword_Regalis",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Regalis.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11514": {
+      "name": "有乐御簾切",
+      "icon": "UI_EquipIcon_Sword_Needle",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Needle.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11515": {
+      "name": "赦罪",
+      "icon": "UI_EquipIcon_Sword_Estoc",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Estoc.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11516": {
+      "name": "岩峰巡歌",
+      "icon": "UI_EquipIcon_Sword_XochitlsTube",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_XochitlsTube.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11517": {
+      "name": "苍耀",
+      "icon": "UI_EquipIcon_Sword_OuterSword",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_OuterSword.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11518": {
+      "name": "黑蚀",
+      "icon": "UI_EquipIcon_Sword_Motsognir",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Motsognir.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11519": {
+      "name": "朏魄含光",
+      "icon": "UI_EquipIcon_Sword_SilverwareSaw",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_SilverwareSaw.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11520": {
+      "name": "白湖冬羽",
+      "icon": "UI_EquipIcon_Sword_Swanlake",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Swanlake.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11521": {
+      "name": "星锋剑",
+      "icon": "UI_EquipIcon_Sword_WeaponQuestSnezhnaya",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_WeaponQuestSnezhnaya.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "11522": {
+      "name": "蝶变",
+      "icon": "UI_EquipIcon_Sword_Samosvist",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Samosvist.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "12101": {
+      "name": "训练大剑",
+      "icon": "UI_EquipIcon_Claymore_Aniki",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Aniki.png",
+      "rarity": 1,
+      "type": "双手剑"
+    },
+    "12201": {
+      "name": "佣兵重剑",
+      "icon": "UI_EquipIcon_Claymore_Oyaji",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Oyaji.png",
+      "rarity": 2,
+      "type": "双手剑"
+    },
+    "12301": {
+      "name": "铁影阔剑",
+      "icon": "UI_EquipIcon_Claymore_Glaive",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Glaive.png",
+      "rarity": 3,
+      "type": "双手剑"
+    },
+    "12302": {
+      "name": "沐浴龙血的剑",
+      "icon": "UI_EquipIcon_Claymore_Siegfry",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Siegfry.png",
+      "rarity": 3,
+      "type": "双手剑"
+    },
+    "12303": {
+      "name": "白铁大剑",
+      "icon": "UI_EquipIcon_Claymore_Tin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Tin.png",
+      "rarity": 3,
+      "type": "双手剑"
+    },
+    "12305": {
+      "name": "以理服人",
+      "icon": "UI_EquipIcon_Claymore_Reasoning",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Reasoning.png",
+      "rarity": 3,
+      "type": "双手剑"
+    },
+    "12306": {
+      "name": "飞天大御剑",
+      "icon": "UI_EquipIcon_Claymore_Mitsurugi",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Mitsurugi.png",
+      "rarity": 3,
+      "type": "双手剑"
+    },
+    "12401": {
+      "name": "西风大剑",
+      "icon": "UI_EquipIcon_Claymore_Zephyrus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Zephyrus.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12402": {
+      "name": "钟剑",
+      "icon": "UI_EquipIcon_Claymore_Troupe",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Troupe.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12403": {
+      "name": "祭礼大剑",
+      "icon": "UI_EquipIcon_Claymore_Fossil",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Fossil.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12404": {
+      "name": "宗室大剑",
+      "icon": "UI_EquipIcon_Claymore_Theocrat",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Theocrat.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12405": {
+      "name": "雨裁",
+      "icon": "UI_EquipIcon_Claymore_Perdue",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Perdue.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12406": {
+      "name": "试作古华",
+      "icon": "UI_EquipIcon_Claymore_Proto",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Proto.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12407": {
+      "name": "白影剑",
+      "icon": "UI_EquipIcon_Claymore_Exotic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Exotic.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12408": {
+      "name": "黑岩斩刀",
+      "icon": "UI_EquipIcon_Claymore_Blackrock",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Blackrock.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12409": {
+      "name": "螭骨剑",
+      "icon": "UI_EquipIcon_Claymore_Kione",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Kione.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12410": {
+      "name": "千岩古剑",
+      "icon": "UI_EquipIcon_Claymore_Lapis",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Lapis.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12411": {
+      "name": "雪葬的星银",
+      "icon": "UI_EquipIcon_Claymore_Dragonfell",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Dragonfell.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12412": {
+      "name": "衔珠海皇",
+      "icon": "UI_EquipIcon_Claymore_MillenniaTuna",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_MillenniaTuna.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12414": {
+      "name": "桂木斩长正",
+      "icon": "UI_EquipIcon_Claymore_Bakufu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Bakufu.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12415": {
+      "name": "玛海菈的水色",
+      "icon": "UI_EquipIcon_Claymore_Pleroma",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Pleroma.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12416": {
+      "name": "恶王丸",
+      "icon": "UI_EquipIcon_Claymore_Maria",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Maria.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12417": {
+      "name": "森林王器",
+      "icon": "UI_EquipIcon_Claymore_Arakalari",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Arakalari.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12418": {
+      "name": "饰铁之花",
+      "icon": "UI_EquipIcon_Claymore_Fleurfair",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Fleurfair.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12424": {
+      "name": "聊聊棒",
+      "icon": "UI_EquipIcon_Claymore_BeastTamer",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_BeastTamer.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12425": {
+      "name": "浪影阔剑",
+      "icon": "UI_EquipIcon_Claymore_Vorpal",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Vorpal.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12426": {
+      "name": "「究极霸王超级魔剑」",
+      "icon": "UI_EquipIcon_Claymore_Champion",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Champion.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12427": {
+      "name": "便携动力锯",
+      "icon": "UI_EquipIcon_Claymore_Mechanic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Mechanic.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12430": {
+      "name": "硕果钩",
+      "icon": "UI_EquipIcon_Claymore_Umpakati",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Umpakati.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12431": {
+      "name": "撼地者",
+      "icon": "UI_EquipIcon_Claymore_Isikhulu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Isikhulu.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12432": {
+      "name": "拾慧铸熔",
+      "icon": "UI_EquipIcon_Claymore_Polilith",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Polilith.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12433": {
+      "name": "万能钥匙",
+      "icon": "UI_EquipIcon_Claymore_Ilmarinen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Ilmarinen.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12435": {
+      "name": "金律铸影",
+      "icon": "UI_EquipIcon_Claymore_EscapeWheel",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_EscapeWheel.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12436": {
+      "name": "救赎之斩",
+      "icon": "UI_EquipIcon_Claymore_GlintstoneClaymore",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_GlintstoneClaymore.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12438": {
+      "name": "炎烈狮牙",
+      "icon": "UI_EquipIcon_Claymore_NatlanEventVennessa",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_NatlanEventVennessa.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "12501": {
+      "name": "天空之傲",
+      "icon": "UI_EquipIcon_Claymore_Dvalin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Dvalin.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12502": {
+      "name": "狼的末路",
+      "icon": "UI_EquipIcon_Claymore_Wolfmound",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Wolfmound.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12503": {
+      "name": "松籁响起之时",
+      "icon": "UI_EquipIcon_Claymore_Widsith",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Widsith.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12504": {
+      "name": "无工之剑",
+      "icon": "UI_EquipIcon_Claymore_Kunwu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Kunwu.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12510": {
+      "name": "赤角石溃杵",
+      "icon": "UI_EquipIcon_Claymore_Itadorimaru",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Itadorimaru.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12511": {
+      "name": "苇海信标",
+      "icon": "UI_EquipIcon_Claymore_Deshret",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Deshret.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12512": {
+      "name": "裁断",
+      "icon": "UI_EquipIcon_Claymore_GoldenVerdict",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_GoldenVerdict.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12513": {
+      "name": "山王长牙",
+      "icon": "UI_EquipIcon_Claymore_EmeraldSword",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_EmeraldSword.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12514": {
+      "name": "焚曜千阳",
+      "icon": "UI_EquipIcon_Claymore_RadianceSword",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_RadianceSword.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12515": {
+      "name": "狼的武功歌",
+      "icon": "UI_EquipIcon_Claymore_EnsisAquilonis",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_EnsisAquilonis.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12516": {
+      "name": "超越之匙",
+      "icon": "UI_EquipIcon_Claymore_CrystallineSword",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_CrystallineSword.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "12517": {
+      "name": "春潮",
+      "icon": "UI_EquipIcon_Claymore_Anchor",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Anchor.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "13101": {
+      "name": "新手长枪",
+      "icon": "UI_EquipIcon_Pole_Gewalt",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Gewalt.png",
+      "rarity": 1,
+      "type": "长柄武器"
+    },
+    "13201": {
+      "name": "铁尖枪",
+      "icon": "UI_EquipIcon_Pole_Rod",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Rod.png",
+      "rarity": 2,
+      "type": "长柄武器"
+    },
+    "13301": {
+      "name": "白缨枪",
+      "icon": "UI_EquipIcon_Pole_Ruby",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Ruby.png",
+      "rarity": 3,
+      "type": "长柄武器"
+    },
+    "13302": {
+      "name": "钺矛",
+      "icon": "UI_EquipIcon_Pole_Halberd",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Halberd.png",
+      "rarity": 3,
+      "type": "长柄武器"
+    },
+    "13303": {
+      "name": "黑缨枪",
+      "icon": "UI_EquipIcon_Pole_Noire",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Noire.png",
+      "rarity": 3,
+      "type": "长柄武器"
+    },
+    "13401": {
+      "name": "匣里灭辰",
+      "icon": "UI_EquipIcon_Pole_Stardust",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Stardust.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13402": {
+      "name": "试作星镰",
+      "icon": "UI_EquipIcon_Pole_Proto",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Proto.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13403": {
+      "name": "流月针",
+      "icon": "UI_EquipIcon_Pole_Exotic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Exotic.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13404": {
+      "name": "黑岩刺枪",
+      "icon": "UI_EquipIcon_Pole_Blackrock",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Blackrock.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13405": {
+      "name": "决斗之枪",
+      "icon": "UI_EquipIcon_Pole_Gladiator",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Gladiator.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13406": {
+      "name": "千岩长枪",
+      "icon": "UI_EquipIcon_Pole_Lapis",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Lapis.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13407": {
+      "name": "西风长枪",
+      "icon": "UI_EquipIcon_Pole_Zephyrus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Zephyrus.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13408": {
+      "name": "宗室猎枪",
+      "icon": "UI_EquipIcon_Pole_Theocrat",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Theocrat.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13409": {
+      "name": "龙脊长枪",
+      "icon": "UI_EquipIcon_Pole_Everfrost",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Everfrost.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13414": {
+      "name": "喜多院十文字",
+      "icon": "UI_EquipIcon_Pole_Bakufu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Bakufu.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13415": {
+      "name": "「渔获」",
+      "icon": "UI_EquipIcon_Pole_Mori",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Mori.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13416": {
+      "name": "断浪长鳍",
+      "icon": "UI_EquipIcon_Pole_Maria",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Maria.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13417": {
+      "name": "贯月矢",
+      "icon": "UI_EquipIcon_Pole_Arakalari",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Arakalari.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13419": {
+      "name": "风信之锋",
+      "icon": "UI_EquipIcon_Pole_Windvane",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Windvane.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13424": {
+      "name": "峡湾长歌",
+      "icon": "UI_EquipIcon_Pole_Shanty",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Shanty.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13425": {
+      "name": "公义的酬报",
+      "icon": "UI_EquipIcon_Pole_Vorpal",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Vorpal.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13426": {
+      "name": "沙中伟贤的对答",
+      "icon": "UI_EquipIcon_Pole_Caduceus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Caduceus.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13427": {
+      "name": "勘探钻机",
+      "icon": "UI_EquipIcon_Pole_Mechanic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Mechanic.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13430": {
+      "name": "镇山之钉",
+      "icon": "UI_EquipIcon_Pole_Umpakati",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Umpakati.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13431": {
+      "name": "虹的行迹",
+      "icon": "UI_EquipIcon_Pole_Isikhulu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Isikhulu.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13432": {
+      "name": "且住亭御咄",
+      "icon": "UI_EquipIcon_Pole_Aoandon",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Aoandon.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13433": {
+      "name": "掘金之锹",
+      "icon": "UI_EquipIcon_Pole_Ilmarinen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Ilmarinen.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13434": {
+      "name": "圣祭者的辉杖",
+      "icon": "UI_EquipIcon_Pole_Krivule",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Krivule.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13435": {
+      "name": "寒息",
+      "icon": "UI_EquipIcon_Pole_FaesCrystalle",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_FaesCrystalle.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13436": {
+      "name": "戍望谣歌",
+      "icon": "UI_EquipIcon_Pole_GlintstonePolearm",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_GlintstonePolearm.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "13501": {
+      "name": "护摩之杖",
+      "icon": "UI_EquipIcon_Pole_Homa",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Homa.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13502": {
+      "name": "天空之脊",
+      "icon": "UI_EquipIcon_Pole_Dvalin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Dvalin.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13504": {
+      "name": "贯虹之槊",
+      "icon": "UI_EquipIcon_Pole_Kunwu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Kunwu.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13505": {
+      "name": "和璞鸢",
+      "icon": "UI_EquipIcon_Pole_Morax",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Morax.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13507": {
+      "name": "息灾",
+      "icon": "UI_EquipIcon_Pole_Santika",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Santika.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13509": {
+      "name": "薙草之稻光",
+      "icon": "UI_EquipIcon_Pole_Narukami",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Narukami.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13511": {
+      "name": "赤沙之杖",
+      "icon": "UI_EquipIcon_Pole_Deshret",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Deshret.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13512": {
+      "name": "赤月之形",
+      "icon": "UI_EquipIcon_Pole_BloodMoon",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_BloodMoon.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13513": {
+      "name": "柔灯挽歌",
+      "icon": "UI_EquipIcon_Pole_Muguet",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Muguet.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13514": {
+      "name": "香韵奏者",
+      "icon": "UI_EquipIcon_Pole_Trident",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Trident.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13515": {
+      "name": "支离轮光",
+      "icon": "UI_EquipIcon_Pole_Perdix",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Perdix.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13516": {
+      "name": "血染荒城",
+      "icon": "UI_EquipIcon_Pole_TummaLyhty",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_TummaLyhty.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "13517": {
+      "name": "灾悔",
+      "icon": "UI_EquipIcon_Pole_Carbine",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_Carbine.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "14101": {
+      "name": "学徒笔记",
+      "icon": "UI_EquipIcon_Catalyst_Apprentice",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Apprentice.png",
+      "rarity": 1,
+      "type": "法器"
+    },
+    "14201": {
+      "name": "口袋魔导书",
+      "icon": "UI_EquipIcon_Catalyst_Pocket",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Pocket.png",
+      "rarity": 2,
+      "type": "法器"
+    },
+    "14301": {
+      "name": "魔导绪论",
+      "icon": "UI_EquipIcon_Catalyst_Intro",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Intro.png",
+      "rarity": 3,
+      "type": "法器"
+    },
+    "14302": {
+      "name": "讨龙英杰谭",
+      "icon": "UI_EquipIcon_Catalyst_Pulpfic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Pulpfic.png",
+      "rarity": 3,
+      "type": "法器"
+    },
+    "14303": {
+      "name": "异世界行记",
+      "icon": "UI_EquipIcon_Catalyst_Lightnov",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Lightnov.png",
+      "rarity": 3,
+      "type": "法器"
+    },
+    "14304": {
+      "name": "翡玉法球",
+      "icon": "UI_EquipIcon_Catalyst_Jade",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Jade.png",
+      "rarity": 3,
+      "type": "法器"
+    },
+    "14305": {
+      "name": "甲级宝珏",
+      "icon": "UI_EquipIcon_Catalyst_Phoney",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Phoney.png",
+      "rarity": 3,
+      "type": "法器"
+    },
+    "14401": {
+      "name": "西风秘典",
+      "icon": "UI_EquipIcon_Catalyst_Zephyrus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Zephyrus.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14402": {
+      "name": "流浪乐章",
+      "icon": "UI_EquipIcon_Catalyst_Troupe",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Troupe.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14403": {
+      "name": "祭礼残章",
+      "icon": "UI_EquipIcon_Catalyst_Fossil",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Fossil.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14404": {
+      "name": "宗室秘法录",
+      "icon": "UI_EquipIcon_Catalyst_Theocrat",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Theocrat.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14405": {
+      "name": "匣里日月",
+      "icon": "UI_EquipIcon_Catalyst_Resurrection",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Resurrection.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14406": {
+      "name": "试作金珀",
+      "icon": "UI_EquipIcon_Catalyst_Proto",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Proto.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14407": {
+      "name": "万国诸海图谱",
+      "icon": "UI_EquipIcon_Catalyst_Exotic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Exotic.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14408": {
+      "name": "黑岩绯玉",
+      "icon": "UI_EquipIcon_Catalyst_Blackrock",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Blackrock.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14409": {
+      "name": "昭心",
+      "icon": "UI_EquipIcon_Catalyst_Truelens",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Truelens.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14410": {
+      "name": "暗巷的酒与诗",
+      "icon": "UI_EquipIcon_Catalyst_Outlaw",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Outlaw.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14412": {
+      "name": "忍冬之果",
+      "icon": "UI_EquipIcon_Catalyst_Everfrost",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Everfrost.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14413": {
+      "name": "嘟嘟可故事集",
+      "icon": "UI_EquipIcon_Catalyst_Ludiharpastum",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Ludiharpastum.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14414": {
+      "name": "白辰之环",
+      "icon": "UI_EquipIcon_Catalyst_Bakufu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Bakufu.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14415": {
+      "name": "证誓之明瞳",
+      "icon": "UI_EquipIcon_Catalyst_Jyanome",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Jyanome.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14416": {
+      "name": "流浪的晚星",
+      "icon": "UI_EquipIcon_Catalyst_Pleroma",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Pleroma.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14417": {
+      "name": "盈满之实",
+      "icon": "UI_EquipIcon_Catalyst_Arakalari",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Arakalari.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14424": {
+      "name": "遗祀玉珑",
+      "icon": "UI_EquipIcon_Catalyst_Yue",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Yue.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14425": {
+      "name": "纯水流华",
+      "icon": "UI_EquipIcon_Catalyst_Vorpal",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Vorpal.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14426": {
+      "name": "无垠蔚蓝之歌",
+      "icon": "UI_EquipIcon_Catalyst_DandelionPoem",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_DandelionPoem.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14427": {
+      "name": "苍纹角杯",
+      "icon": "UI_EquipIcon_Catalyst_ConchSprayer",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_ConchSprayer.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14430": {
+      "name": "乘浪的回旋",
+      "icon": "UI_EquipIcon_Catalyst_Umpakati",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Umpakati.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14431": {
+      "name": "木棉之环",
+      "icon": "UI_EquipIcon_Catalyst_Isikhulu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Isikhulu.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14432": {
+      "name": "天光的纺琴",
+      "icon": "UI_EquipIcon_Catalyst_SeeliesLute",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_SeeliesLute.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14433": {
+      "name": "乌髓孑灯",
+      "icon": "UI_EquipIcon_Catalyst_Ilmarinen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Ilmarinen.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14434": {
+      "name": "霜辰",
+      "icon": "UI_EquipIcon_Catalyst_Ziedas",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Ziedas.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14435": {
+      "name": "群王局戏",
+      "icon": "UI_EquipIcon_Catalyst_SandMemoria",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_SandMemoria.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14436": {
+      "name": "寸心余响",
+      "icon": "UI_EquipIcon_Catalyst_GlintstoneCatalyst",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_GlintstoneCatalyst.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14437": {
+      "name": "凝雪沉心",
+      "icon": "UI_EquipIcon_Catalyst_FrostScepter",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_FrostScepter.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "14501": {
+      "name": "天空之卷",
+      "icon": "UI_EquipIcon_Catalyst_Dvalin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Dvalin.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14502": {
+      "name": "四风原典",
+      "icon": "UI_EquipIcon_Catalyst_Fourwinds",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Fourwinds.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14504": {
+      "name": "尘世之锁",
+      "icon": "UI_EquipIcon_Catalyst_Kunwu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Kunwu.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14505": {
+      "name": "碧落之珑",
+      "icon": "UI_EquipIcon_Catalyst_Morax",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Morax.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14506": {
+      "name": "不灭月华",
+      "icon": "UI_EquipIcon_Catalyst_Kaleido",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Kaleido.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14509": {
+      "name": "神乐之真意",
+      "icon": "UI_EquipIcon_Catalyst_Narukami",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Narukami.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14511": {
+      "name": "千夜浮梦",
+      "icon": "UI_EquipIcon_Catalyst_Ayus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Ayus.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14512": {
+      "name": "图莱杜拉的回忆",
+      "icon": "UI_EquipIcon_Catalyst_Alaya",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Alaya.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14513": {
+      "name": "金流监督",
+      "icon": "UI_EquipIcon_Catalyst_Wheatley",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Wheatley.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14514": {
+      "name": "万世流涌大典",
+      "icon": "UI_EquipIcon_Catalyst_Iudex",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Iudex.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14515": {
+      "name": "鹤鸣余音",
+      "icon": "UI_EquipIcon_Catalyst_MountainGale",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_MountainGale.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14516": {
+      "name": "冲浪时光",
+      "icon": "UI_EquipIcon_Catalyst_MechaPufferfish",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_MechaPufferfish.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14517": {
+      "name": "祭星者之望",
+      "icon": "UI_EquipIcon_Catalyst_Figurines",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Figurines.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14518": {
+      "name": "寝正月初晴",
+      "icon": "UI_EquipIcon_Catalyst_SakuraFan",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_SakuraFan.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14519": {
+      "name": "溢彩心念",
+      "icon": "UI_EquipIcon_Catalyst_VaresaTransformer",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_VaresaTransformer.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14520": {
+      "name": "纺夜天镜",
+      "icon": "UI_EquipIcon_Catalyst_MenulisRing",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_MenulisRing.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14521": {
+      "name": "真语秘匣",
+      "icon": "UI_EquipIcon_Catalyst_Sistrum",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Sistrum.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14522": {
+      "name": "帷间夜曲",
+      "icon": "UI_EquipIcon_Catalyst_Brisingamen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Brisingamen.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14523": {
+      "name": "尘光七谕",
+      "icon": "UI_EquipIcon_Catalyst_FairyGarden",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_FairyGarden.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14524": {
+      "name": "漩流颂歌",
+      "icon": "UI_EquipIcon_Catalyst_Bludnye",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Bludnye.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "14525": {
+      "name": "秘星典谕",
+      "icon": "UI_EquipIcon_Catalyst_Chernaya",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Chernaya.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "15101": {
+      "name": "猎弓",
+      "icon": "UI_EquipIcon_Bow_Hunters",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Hunters.png",
+      "rarity": 1,
+      "type": "弓"
+    },
+    "15201": {
+      "name": "历练的猎弓",
+      "icon": "UI_EquipIcon_Bow_Old",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Old.png",
+      "rarity": 2,
+      "type": "弓"
+    },
+    "15301": {
+      "name": "鸦羽弓",
+      "icon": "UI_EquipIcon_Bow_Crowfeather",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Crowfeather.png",
+      "rarity": 3,
+      "type": "弓"
+    },
+    "15302": {
+      "name": "神射手之誓",
+      "icon": "UI_EquipIcon_Bow_Arjuna",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Arjuna.png",
+      "rarity": 3,
+      "type": "弓"
+    },
+    "15303": {
+      "name": "反曲弓",
+      "icon": "UI_EquipIcon_Bow_Curve",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Curve.png",
+      "rarity": 3,
+      "type": "弓"
+    },
+    "15304": {
+      "name": "弹弓",
+      "icon": "UI_EquipIcon_Bow_Sling",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Sling.png",
+      "rarity": 3,
+      "type": "弓"
+    },
+    "15305": {
+      "name": "信使",
+      "icon": "UI_EquipIcon_Bow_Msg",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Msg.png",
+      "rarity": 3,
+      "type": "弓"
+    },
+    "15401": {
+      "name": "西风猎弓",
+      "icon": "UI_EquipIcon_Bow_Zephyrus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Zephyrus.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15402": {
+      "name": "绝弦",
+      "icon": "UI_EquipIcon_Bow_Troupe",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Troupe.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15403": {
+      "name": "祭礼弓",
+      "icon": "UI_EquipIcon_Bow_Fossil",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Fossil.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15404": {
+      "name": "宗室长弓",
+      "icon": "UI_EquipIcon_Bow_Theocrat",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Theocrat.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15405": {
+      "name": "弓藏",
+      "icon": "UI_EquipIcon_Bow_Recluse",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Recluse.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15406": {
+      "name": "试作澹月",
+      "icon": "UI_EquipIcon_Bow_Proto",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Proto.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15407": {
+      "name": "钢轮弓",
+      "icon": "UI_EquipIcon_Bow_Exotic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Exotic.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15408": {
+      "name": "黑岩战弓",
+      "icon": "UI_EquipIcon_Bow_Blackrock",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Blackrock.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15409": {
+      "name": "苍翠猎弓",
+      "icon": "UI_EquipIcon_Bow_Viridescent",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Viridescent.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15410": {
+      "name": "暗巷猎手",
+      "icon": "UI_EquipIcon_Bow_Outlaw",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Outlaw.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15411": {
+      "name": "落霞",
+      "icon": "UI_EquipIcon_Bow_Fallensun",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Fallensun.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15412": {
+      "name": "幽夜华尔兹",
+      "icon": "UI_EquipIcon_Bow_Nachtblind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Nachtblind.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15413": {
+      "name": "风花之颂",
+      "icon": "UI_EquipIcon_Bow_Fleurfair",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Fleurfair.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15414": {
+      "name": "破魔之弓",
+      "icon": "UI_EquipIcon_Bow_Bakufu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Bakufu.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15415": {
+      "name": "掠食者",
+      "icon": "UI_EquipIcon_Bow_Predator",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Predator.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15416": {
+      "name": "曚云之月",
+      "icon": "UI_EquipIcon_Bow_Maria",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Maria.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15417": {
+      "name": "王下近侍",
+      "icon": "UI_EquipIcon_Bow_Arakalari",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Arakalari.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15418": {
+      "name": "竭泽",
+      "icon": "UI_EquipIcon_Bow_Fin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Fin.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15419": {
+      "name": "鹮穿之喙",
+      "icon": "UI_EquipIcon_Bow_Ibis",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ibis.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15424": {
+      "name": "烈阳之嗣",
+      "icon": "UI_EquipIcon_Bow_Gurabad",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Gurabad.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15425": {
+      "name": "静谧之曲",
+      "icon": "UI_EquipIcon_Bow_Vorpal",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Vorpal.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15426": {
+      "name": "筑云",
+      "icon": "UI_EquipIcon_Bow_Ultimatum",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ultimatum.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15427": {
+      "name": "测距规",
+      "icon": "UI_EquipIcon_Bow_Mechanic",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Mechanic.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15430": {
+      "name": "缀花之翎",
+      "icon": "UI_EquipIcon_Bow_Umpakati",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Umpakati.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15431": {
+      "name": "碎链",
+      "icon": "UI_EquipIcon_Bow_Isikhulu",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Isikhulu.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15432": {
+      "name": "冷寂迸音",
+      "icon": "UI_EquipIcon_Bow_Stinger",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Stinger.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15433": {
+      "name": "罗网勾针",
+      "icon": "UI_EquipIcon_Bow_Ilmarinen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ilmarinen.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15434": {
+      "name": "虹蛇的雨弦",
+      "icon": "UI_EquipIcon_Bow_ElegguaBow",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_ElegguaBow.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15435": {
+      "name": "悬黎千钧",
+      "icon": "UI_EquipIcon_Bow_ShatteredMirror",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_ShatteredMirror.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15436": {
+      "name": "霜雪誓约",
+      "icon": "UI_EquipIcon_Bow_GlintstoneBow",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_GlintstoneBow.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15437": {
+      "name": "柔风游弦",
+      "icon": "UI_EquipIcon_Bow_Windtalker",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Windtalker.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "15501": {
+      "name": "天空之翼",
+      "icon": "UI_EquipIcon_Bow_Dvalin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Dvalin.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15502": {
+      "name": "阿莫斯之弓",
+      "icon": "UI_EquipIcon_Bow_Amos",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Amos.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15503": {
+      "name": "终末嗟叹之诗",
+      "icon": "UI_EquipIcon_Bow_Widsith",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Widsith.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15507": {
+      "name": "冬极白星",
+      "icon": "UI_EquipIcon_Bow_Worldbane",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Worldbane.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15508": {
+      "name": "若水",
+      "icon": "UI_EquipIcon_Bow_Kirin",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Kirin.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15509": {
+      "name": "飞雷之弦振",
+      "icon": "UI_EquipIcon_Bow_Narukami",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Narukami.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15511": {
+      "name": "猎人之径",
+      "icon": "UI_EquipIcon_Bow_Ayus",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ayus.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15512": {
+      "name": "最初的大魔术",
+      "icon": "UI_EquipIcon_Bow_Pledge",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Pledge.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15513": {
+      "name": "白雨心弦",
+      "icon": "UI_EquipIcon_Bow_Arcdange",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Arcdange.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15514": {
+      "name": "星鹫赤羽",
+      "icon": "UI_EquipIcon_Bow_Qoyllorsnova",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Qoyllorsnova.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15515": {
+      "name": "黎明破晓之史",
+      "icon": "UI_EquipIcon_Bow_Arianna",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Arianna.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15516": {
+      "name": "霜结的誓金枝",
+      "icon": "UI_EquipIcon_Bow_Alkonost",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Alkonost.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "15517": {
+      "name": "银昼",
+      "icon": "UI_EquipIcon_Bow_Ullr",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ullr.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "310001": {
+      "name": "蛇噬",
+      "icon": "UI_EquipIcon_Sword_MorphVinces_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_MorphVinces_Wind.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "310002": {
+      "name": "蛇噬·真化",
+      "icon": "UI_EquipIcon_Sword_MorphVinces_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_MorphVinces_Great_Wind.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "310003": {
+      "name": "涅墨林塞的金枝",
+      "icon": "UI_EquipIcon_Sword_MorphNemorensis_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_MorphNemorensis_Wind.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "310004": {
+      "name": "涅墨林塞的金枝·真化",
+      "icon": "UI_EquipIcon_Sword_MorphNemorensis_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_MorphNemorensis_Great_Wind.png",
+      "rarity": 5,
+      "type": "单手剑"
+    },
+    "320001": {
+      "name": "赫烈",
+      "icon": "UI_EquipIcon_Claymore_MorphGravitas_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_MorphGravitas_Wind.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "320002": {
+      "name": "赫烈·真化",
+      "icon": "UI_EquipIcon_Claymore_MorphGravitas_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_MorphGravitas_Great_Wind.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "320003": {
+      "name": "贾尔杜莱的银辉",
+      "icon": "UI_EquipIcon_Claymore_MorphGradlon_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_MorphGradlon_Wind.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "320004": {
+      "name": "贾尔杜莱的银辉·真化",
+      "icon": "UI_EquipIcon_Claymore_MorphGradlon_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_MorphGradlon_Great_Wind.png",
+      "rarity": 5,
+      "type": "双手剑"
+    },
+    "330001": {
+      "name": "碎月",
+      "icon": "UI_EquipIcon_Pole_MorphSpinifer_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_MorphSpinifer_Wind.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "330002": {
+      "name": "碎月·真化",
+      "icon": "UI_EquipIcon_Pole_MorphSpinifer_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_MorphSpinifer_Great_Wind.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "330003": {
+      "name": "芬里基亚的星芒",
+      "icon": "UI_EquipIcon_Pole_MorphFylkir_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_MorphFylkir_Wind.png",
+      "rarity": 4,
+      "type": "长柄武器"
+    },
+    "330004": {
+      "name": "芬里基亚的星芒·真化",
+      "icon": "UI_EquipIcon_Pole_MorphFylkir_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Pole_MorphFylkir_Great_Wind.png",
+      "rarity": 5,
+      "type": "长柄武器"
+    },
+    "340001": {
+      "name": "圣缚",
+      "icon": "UI_EquipIcon_Catalyst_MorphIlia_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_MorphIlia_Wind.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "340002": {
+      "name": "圣缚·真化",
+      "icon": "UI_EquipIcon_Catalyst_MorphIlia_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_MorphIlia_Great_Wind.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "340003": {
+      "name": "撒哈律尔的曙星",
+      "icon": "UI_EquipIcon_Catalyst_MorphShahar_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_MorphShahar_Wind.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "340004": {
+      "name": "撒哈律尔的曙星·真化",
+      "icon": "UI_EquipIcon_Catalyst_MorphShahar_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_MorphShahar_Great_Wind.png",
+      "rarity": 5,
+      "type": "法器"
+    },
+    "350001": {
+      "name": "贯星",
+      "icon": "UI_EquipIcon_Bow_MorphChrod_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_MorphChrod_Wind.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "350002": {
+      "name": "贯星·真化",
+      "icon": "UI_EquipIcon_Bow_MorphChrod_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_MorphChrod_Great_Wind.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "350003": {
+      "name": "猰貐",
+      "icon": "UI_EquipIcon_Bow_MorphYayu_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_MorphYayu_Wind.png",
+      "rarity": 4,
+      "type": "弓"
+    },
+    "350004": {
+      "name": "猰貐·真化",
+      "icon": "UI_EquipIcon_Bow_MorphYayu_Great_Wind",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_MorphYayu_Great_Wind.png",
+      "rarity": 5,
+      "type": "弓"
+    },
+    "380001": {
+      "name": "幻礼·星兆",
+      "icon": "UI_EquipIcon_Catalyst_Kristall",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Kristall.png",
+      "rarity": 4,
+      "type": "法器"
+    },
+    "380002": {
+      "name": "「超厉害魔法钥匙」",
+      "icon": "UI_EquipIcon_Claymore_LoliFriend",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_LoliFriend.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "380003": {
+      "name": "炎夏轻霜！",
+      "icon": "UI_EquipIcon_Sword_Icecream",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_Icecream.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "390001": {
+      "name": "无毁·督兰嘉德",
+      "icon": "UI_EquipIcon_Claymore_VarkaTunkeldegen",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_VarkaTunkeldegen.png",
+      "rarity": 4,
+      "type": "双手剑"
+    },
+    "390002": {
+      "name": "星锋剑·源光",
+      "icon": "UI_EquipIcon_Sword_WeaponQuestSnezhnaya01",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_WeaponQuestSnezhnaya01.png",
+      "rarity": 4,
+      "type": "单手剑"
+    },
+    "390003": {
+      "name": "星锋剑·流辉",
+      "icon": "UI_EquipIcon_Sword_WeaponQuestSnezhnaya02",
+      "iconUrl": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Sword_WeaponQuestSnezhnaya02.png",
+      "rarity": 4,
+      "type": "单手剑"
+    }
+  },
+  "artifactSets": {
+    "10001": {
+      "name": "行者之心",
+      "icon": "UI_RelicIcon_10001_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10001_4.png"
+    },
+    "10002": {
+      "name": "勇士之心",
+      "icon": "UI_RelicIcon_10002_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10002_4.png"
+    },
+    "10003": {
+      "name": "守护之心",
+      "icon": "UI_RelicIcon_10003_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10003_4.png"
+    },
+    "10004": {
+      "name": "奇迹",
+      "icon": "UI_RelicIcon_10004_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10004_4.png"
+    },
+    "10005": {
+      "name": "战狂",
+      "icon": "UI_RelicIcon_10005_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10005_4.png"
+    },
+    "10006": {
+      "name": "武人",
+      "icon": "UI_RelicIcon_10006_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10006_4.png"
+    },
+    "10007": {
+      "name": "教官",
+      "icon": "UI_RelicIcon_10007_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10007_4.png"
+    },
+    "10008": {
+      "name": "赌徒",
+      "icon": "UI_RelicIcon_10008_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10008_4.png"
+    },
+    "10009": {
+      "name": "流放者",
+      "icon": "UI_RelicIcon_10009_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10009_4.png"
+    },
+    "10010": {
+      "name": "冒险家",
+      "icon": "UI_RelicIcon_10010_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10010_4.png"
+    },
+    "10011": {
+      "name": "幸运儿",
+      "icon": "UI_RelicIcon_10011_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10011_4.png"
+    },
+    "10012": {
+      "name": "学士",
+      "icon": "UI_RelicIcon_10012_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10012_4.png"
+    },
+    "10013": {
+      "name": "游医",
+      "icon": "UI_RelicIcon_10013_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_10013_4.png"
+    },
+    "14001": {
+      "name": "冰风迷途的勇士",
+      "icon": "UI_RelicIcon_14001_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_14001_4.png"
+    },
+    "14002": {
+      "name": "平息鸣雷的尊者",
+      "icon": "UI_RelicIcon_14002_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_14002_4.png"
+    },
+    "14003": {
+      "name": "渡过烈火的贤人",
+      "icon": "UI_RelicIcon_14003_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_14003_4.png"
+    },
+    "14004": {
+      "name": "被怜爱的少女",
+      "icon": "UI_RelicIcon_14004_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_14004_4.png"
+    },
+    "15001": {
+      "name": "角斗士的终幕礼",
+      "icon": "UI_RelicIcon_15001_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15001_4.png"
+    },
+    "15002": {
+      "name": "翠绿之影",
+      "icon": "UI_RelicIcon_15002_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15002_4.png"
+    },
+    "15003": {
+      "name": "流浪大地的乐团",
+      "icon": "UI_RelicIcon_15003_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15003_4.png"
+    },
+    "15005": {
+      "name": "如雷的盛怒",
+      "icon": "UI_RelicIcon_15005_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15005_4.png"
+    },
+    "15006": {
+      "name": "炽烈的炎之魔女",
+      "icon": "UI_RelicIcon_15006_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15006_4.png"
+    },
+    "15007": {
+      "name": "昔日宗室之仪",
+      "icon": "UI_RelicIcon_15007_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15007_4.png"
+    },
+    "15008": {
+      "name": "染血的骑士道",
+      "icon": "UI_RelicIcon_15008_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15008_4.png"
+    },
+    "15009": {
+      "name": "祭火之人",
+      "icon": "UI_RelicIcon_15009_3",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15009_3.png"
+    },
+    "15010": {
+      "name": "祭水之人",
+      "icon": "UI_RelicIcon_15010_3",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15010_3.png"
+    },
+    "15011": {
+      "name": "祭雷之人",
+      "icon": "UI_RelicIcon_15011_3",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15011_3.png"
+    },
+    "15013": {
+      "name": "祭冰之人",
+      "icon": "UI_RelicIcon_15013_3",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15013_3.png"
+    },
+    "15014": {
+      "name": "悠古的磐岩",
+      "icon": "UI_RelicIcon_15014_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15014_4.png"
+    },
+    "15015": {
+      "name": "逆飞的流星",
+      "icon": "UI_RelicIcon_15015_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15015_4.png"
+    },
+    "15016": {
+      "name": "沉沦之心",
+      "icon": "UI_RelicIcon_15016_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15016_4.png"
+    },
+    "15017": {
+      "name": "千岩牢固",
+      "icon": "UI_RelicIcon_15017_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15017_4.png"
+    },
+    "15018": {
+      "name": "苍白之火",
+      "icon": "UI_RelicIcon_15018_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15018_4.png"
+    },
+    "15019": {
+      "name": "追忆之注连",
+      "icon": "UI_RelicIcon_15019_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15019_4.png"
+    },
+    "15020": {
+      "name": "绝缘之旗印",
+      "icon": "UI_RelicIcon_15020_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15020_4.png"
+    },
+    "15021": {
+      "name": "华馆梦醒形骸记",
+      "icon": "UI_RelicIcon_15021_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15021_4.png"
+    },
+    "15022": {
+      "name": "海染砗磲",
+      "icon": "UI_RelicIcon_15022_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15022_4.png"
+    },
+    "15023": {
+      "name": "辰砂往生录",
+      "icon": "UI_RelicIcon_15023_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15023_4.png"
+    },
+    "15024": {
+      "name": "来歆余响",
+      "icon": "UI_RelicIcon_15024_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15024_4.png"
+    },
+    "15025": {
+      "name": "深林的记忆",
+      "icon": "UI_RelicIcon_15025_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15025_4.png"
+    },
+    "15026": {
+      "name": "饰金之梦",
+      "icon": "UI_RelicIcon_15026_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15026_4.png"
+    },
+    "15027": {
+      "name": "沙上楼阁史话",
+      "icon": "UI_RelicIcon_15027_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15027_4.png"
+    },
+    "15028": {
+      "name": "乐园遗落之花",
+      "icon": "UI_RelicIcon_15028_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15028_4.png"
+    },
+    "15029": {
+      "name": "水仙之梦",
+      "icon": "UI_RelicIcon_15029_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15029_4.png"
+    },
+    "15030": {
+      "name": "花海甘露之光",
+      "icon": "UI_RelicIcon_15030_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15030_4.png"
+    },
+    "15031": {
+      "name": "逐影猎人",
+      "icon": "UI_RelicIcon_15031_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15031_4.png"
+    },
+    "15032": {
+      "name": "黄金剧团",
+      "icon": "UI_RelicIcon_15032_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15032_4.png"
+    },
+    "15033": {
+      "name": "昔时之歌",
+      "icon": "UI_RelicIcon_15033_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15033_4.png"
+    },
+    "15034": {
+      "name": "回声之林夜话",
+      "icon": "UI_RelicIcon_15034_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15034_4.png"
+    },
+    "15035": {
+      "name": "谐律异想断章",
+      "icon": "UI_RelicIcon_15035_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15035_4.png"
+    },
+    "15036": {
+      "name": "未竟的遐思",
+      "icon": "UI_RelicIcon_15036_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15036_4.png"
+    },
+    "15037": {
+      "name": "烬城勇者绘卷",
+      "icon": "UI_RelicIcon_15037_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15037_4.png"
+    },
+    "15038": {
+      "name": "黑曜秘典",
+      "icon": "UI_RelicIcon_15038_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15038_4.png"
+    },
+    "15039": {
+      "name": "长夜之誓",
+      "icon": "UI_RelicIcon_15039_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15039_4.png"
+    },
+    "15040": {
+      "name": "深廊终曲",
+      "icon": "UI_RelicIcon_15040_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15040_4.png"
+    },
+    "15041": {
+      "name": "穹境示现之夜",
+      "icon": "UI_RelicIcon_15041_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15041_4.png"
+    },
+    "15042": {
+      "name": "纺月的夜歌",
+      "icon": "UI_RelicIcon_15042_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15042_4.png"
+    },
+    "15043": {
+      "name": "晨星与月的晓歌",
+      "icon": "UI_RelicIcon_15043_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15043_4.png"
+    },
+    "15044": {
+      "name": "风起之日",
+      "icon": "UI_RelicIcon_15044_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15044_4.png"
+    },
+    "15045": {
+      "name": "天之美赐",
+      "icon": "UI_RelicIcon_15045_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15045_4.png"
+    },
+    "15046": {
+      "name": "影中沉凝的幻灭",
+      "icon": "UI_RelicIcon_15046_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15046_4.png"
+    },
+    "15047": {
+      "name": "血红之证",
+      "icon": "UI_RelicIcon_15047_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15047_4.png"
+    },
+    "15048": {
+      "name": "炉火融炼之心",
+      "icon": "UI_RelicIcon_15048_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15048_4.png"
+    },
+    "15049": {
+      "name": "肇史之遗",
+      "icon": "UI_RelicIcon_15049_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15049_4.png"
+    },
+    "15050": {
+      "name": "遥天奉翠华引",
+      "icon": "UI_RelicIcon_15050_4",
+      "iconUrl": "https://enka.network/ui/UI_RelicIcon_15050_4.png"
+    }
+  },
+  "avatarIdAliases": {
+    "10000005": "10000005-anemo",
+    "10000007": "10000007-anemo"
+  }
+}

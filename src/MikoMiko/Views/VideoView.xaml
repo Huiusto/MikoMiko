@@ -29,6 +29,11 @@
                     <Border Background="{DynamicResource Brush.CoverMask}" />
                     <Border Background="#40000000" />
 
+                    <!-- #10 页面级骨架：首批视频拉取期间铺满封面位，不再转圈 -->
+                    <Grid Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+                        <controls:Skeleton CornerRadius="0" />
+                    </Grid>
+
                     <!-- 中央播放按钮 -->
                     <Button x:Name="BigPlayButton" Width="76" Height="76" Cursor="Hand"
                             HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -49,13 +54,13 @@
                         </Button.Template>
                     </Button>
 
-                    <!-- 缓冲 / 无源提示：加载中显示 MikoMiko GIF -->
+                    <!-- 缓冲 / 无源提示：页面级加载用骨架，不再用转圈 GIF -->
                     <Border Background="{DynamicResource Brush.GlassBg}" CornerRadius="16" Padding="20,14,20,10" MaxWidth="360"
                             HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,120,0,0"
                             Visibility="{Binding StatusText, Converter={StaticResource NotEmptyToVis}}">
                         <StackPanel>
-                            <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="200" Margin="0,0,0,4"
-                                                   Visibility="{Binding IsBuffering, Converter={StaticResource BoolToVis}}" />
+                            <controls:Skeleton Height="10" CornerRadius="5" Width="160" HorizontalAlignment="Center" Margin="0,0,0,10"
+                                               Visibility="{Binding IsBuffering, Converter={StaticResource BoolToVis}}" />
                             <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Brush.TextPrimary}" FontSize="11.5"
                                        TextWrapping="Wrap" HorizontalAlignment="Center" />
                         </StackPanel>
@@ -68,7 +73,8 @@
                             Visibility="{Binding ShowPageInfo, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource LinkButton}" Padding="0" Command="{Binding OpenAuthorCommand}" Cursor="Hand">
-                            <Border Width="40" Height="40" CornerRadius="20" ClipToBounds="True">
+                            <Border Width="40" Height="40" CornerRadius="20" ClipToBounds="True"
+                                    Background="{DynamicResource Brush.GlassBg}">
                                 <Image controls:AsyncImage.Url="{Binding Selected.AuthorAvatar}" Stretch="UniformToFill" />
                             </Border>
                         </Button>
@@ -94,24 +100,9 @@
                                     <TextBlock Text="{Binding Selected.Author}" Foreground="White" FontSize="14"
                                                FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </Button>
-                                <Button Command="{Binding FollowAuthorCommand}" Cursor="Hand" Margin="10,0,0,0"
-                                        Background="{DynamicResource Brush.Accent}" BorderThickness="0"
-                                        Padding="9,3" VerticalAlignment="Center">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="{x:Type Button}">
-                                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="9"
-                                                    Padding="{TemplateBinding Padding}">
-                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                    <TextBlock Text="{Binding FollowText}" Foreground="White" FontSize="11.5" />
-                                </Button>
+                                <Button Command="{Binding FollowAuthorCommand}" Style="{StaticResource SoftButton}" Cursor="Hand"
+                                        Margin="10,0,0,0" Padding="9,3" VerticalAlignment="Center"
+                                        Content="{Binding FollowText}" FontSize="11.5" />
                             </StackPanel>
                             <TextBlock Text="{Binding Selected.AudienceText}" Foreground="#B3FFFFFF" FontSize="11.5"
                                        Margin="0,3,0,0" />
@@ -188,7 +179,7 @@
                     <Border.Effect>
                         <DropShadowEffect Color="#1B6FA3" Opacity="0.22" BlurRadius="14" ShadowDepth="2" Direction="270" />
                     </Border.Effect>
-                    <TextBlock Text="{Binding Toast}" Foreground="{DynamicResource Brush.Accent}" FontSize="13" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding Toast}" Foreground="{DynamicResource Brush.TextPrimary}" FontSize="13" FontWeight="SemiBold"
                                TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center" />
                 </Border>
 
@@ -428,7 +419,7 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="Bd" Property="Background" Value="#334EA4DD" />
+                                                        <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -453,7 +444,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#334EA4DD" />
+                                            <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -481,7 +472,7 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="Bd" Property="Background" Value="#334EA4DD" />
+                                                        <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF" />
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -516,7 +507,7 @@
                                             <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsCommentLatest}" Value="False">
-                                                    <Setter Property="Background" Value="#4EA4DD" />
+                                                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -534,7 +525,7 @@
                                                 <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsCommentLatest}" Value="False">
-                                                        <Setter Property="Foreground" Value="White" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -549,7 +540,7 @@
                                             <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsCommentLatest}" Value="True">
-                                                    <Setter Property="Background" Value="#4EA4DD" />
+                                                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -567,7 +558,7 @@
                                                 <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsCommentLatest}" Value="True">
-                                                        <Setter Property="Foreground" Value="White" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -612,7 +603,8 @@
                                                             <TextBlock Text="{Binding Author}" Foreground="{DynamicResource Brush.TextPrimary}" FontSize="11.5"
                                                                        FontWeight="SemiBold" VerticalAlignment="Center" />
                                                         </Button>
-                                                        <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="3" Padding="4,0"
+                                                        <!-- 评论区等级回退 1.0.00 样式（#E8F3FC 底 + #4EA4DD 字） -->
+                                                        <Border Background="#E8F3FC" CornerRadius="3" Padding="4,0"
                                                                 Margin="6,0,0,0" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding Level, StringFormat=Lv.{0}}" FontSize="9.5"
                                                                        Foreground="#4EA4DD" />
@@ -715,7 +707,7 @@
                                                                             Margin="6,0,0,0" VerticalAlignment="Center"
                                                                             Command="{Binding DataContext.OpenCommentUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                             CommandParameter="{Binding}" ToolTip="查看用户主页">
-                                                                        <TextBlock Text="{Binding Author}" Foreground="#4EA4DD"
+                                                                        <TextBlock Text="{Binding Author}" Foreground="{DynamicResource Brush.TextPrimary}"
                                                                                    FontSize="11" FontWeight="SemiBold" />
                                                                     </Button>
                                                                     <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource Brush.TextTertiary}"

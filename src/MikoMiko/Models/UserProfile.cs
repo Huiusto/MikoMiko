@@ -33,6 +33,21 @@ public sealed class UserProfile
 
     public bool ShowIdentityBadge => !string.IsNullOrWhiteSpace(IdentityBadgeText);
 
+    /// <summary>身份徽标的语义类型：开发者=紫，官方=金，机构认证=紫，个人认证=蓝（保留官方语义色）。</summary>
+    public string IdentityBadgeKind => IsDeveloper
+        ? "Miko"
+        : IdentityBadgeText == "官" ? "Official"
+        : CertificationType >= 3 ? "Org" : "Personal";
+
+    /// <summary>「个人认证：XXX」「企业认证：XXX」这类标签按认证类型分色。</summary>
+    public string CertificationKind => CertificationType switch
+    {
+        1 => "Official",
+        >= 3 => "Org",
+        2 => "Personal",
+        _ => Certification.StartsWith("官方") ? "Official" : "Personal",
+    };
+
     public string IdentityBadgeBackground => IsDeveloper
         ? "#F1E8FC"
         : IdentityBadgeText == "官" ? "#FFF2D6"

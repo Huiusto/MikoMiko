@@ -9,8 +9,12 @@
     <UserControl.Resources>
         <conv:StringEqualsToVisibilityConverter x:Key="IsSection" />
         <conv:NotEmptyToVisibilityConverter x:Key="NotEmptyToVis" />
+        <conv:EmptyToVisibilityConverter x:Key="EmptyToVis" />
+        <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis" />
+        <conv:InverseBoolConverter x:Key="InverseBool" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
+        <!-- 1.2.10：右侧目录选中态用整行底色表达，不再保留左侧 3px 竖色条（规则 1） -->
         <Style x:Key="SettingsNavButton" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
@@ -21,18 +25,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="8,7">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="3" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border x:Name="Bar" Grid.Column="0" Width="3" Height="14" CornerRadius="2"
-                                        HorizontalAlignment="Left" VerticalAlignment="Center"
-                                        Background="{DynamicResource Brush.Accent}" Visibility="Collapsed" />
-                                <ContentPresenter Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
-                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
-                            </Grid>
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="10,9">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -40,7 +35,7 @@
                                 <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
                             </Trigger>
                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
                                 <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </DataTrigger>
@@ -55,7 +50,8 @@
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="22,18" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="Margin" Value="0,0,14,14" />
+            <!-- 1.2.10：分组间距统一 18（规则 9） -->
+            <Setter Property="Margin" Value="0,0,0,18" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
         </Style>
 
@@ -93,7 +89,7 @@
                 <StackPanel Margin="2,0,0,14">
                     <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold"
                                Foreground="{DynamicResource Brush.TextPrimary}" />
-                    <TextBlock Text="管理外观、播放、下载与账号；修改后会立即保存。" FontSize="11.5"
+                    <TextBlock Text="修改后立即保存。" FontSize="11.5"
                                Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,4,0,0" />
                 </StackPanel>
 
@@ -127,10 +123,12 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal">
-                        <Button Content="访问项目主页（GitHub）" Style="{StaticResource SoftButton}" Height="34"
-                                Padding="16,0" Command="{Binding OpenProjectPageCommand}" />
-                        <Button Content="开发者首页（支持、讨论、问题反馈）" Style="{StaticResource GhostButton}"
+                        <Button Content="打开项目主页" Style="{StaticResource SoftButton}" Height="34"
+                                Padding="16,0" ToolTip="GitHub 项目主页"
+                                Command="{Binding OpenProjectPageCommand}" />
+                        <Button Content="打开开发者首页" Style="{StaticResource GhostButton}"
                                 Height="34" Padding="16,0" Margin="10,0,0,0"
+                                ToolTip="支持、讨论、问题反馈"
                                 Command="{Binding OpenDeveloperHomeCommand}" />
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="MikoMiko・米哈游玩家的小窝"
@@ -247,7 +245,7 @@
 
                 <!-- 缓存管理 -->
                 <Border Grid.Row="1" Grid.Column="0" MinHeight="180"
-                        Style="{StaticResource SectionCard}" Margin="0,0,0,14" Tag="Cache">
+                        Style="{StaticResource SectionCard}" Tag="Cache">
                     <StackPanel>
                         <TextBlock Text="{Binding [S.Cache], Source={x:Static loc:Loc.Instance}}"
                                    Style="{StaticResource SectionTitle}" />
@@ -299,7 +297,7 @@
 
                 <!-- 应用维护：合并原「通用设置」与「应用维护」 -->
                 <Border Grid.Row="2" Grid.Column="0" MinHeight="180"
-                        Style="{StaticResource SectionCard}" Margin="0,0,0,14" Tag="Maintain">
+                        Style="{StaticResource SectionCard}" Tag="Maintain">
                     <StackPanel>
                         <TextBlock Text="{Binding [S.Maintain], Source={x:Static loc:Loc.Instance}}"
                                    Style="{StaticResource SectionTitle}" />
@@ -309,19 +307,41 @@
 
                         <StackPanel Orientation="Horizontal">
                             <Button Content="{Binding [S.CheckUpdate], Source={x:Static loc:Loc.Instance}}"
-                                    Style="{StaticResource AccentButton}" Height="34" Padding="16,0"
+                                    Style="{StaticResource StableButton}" Height="34" Padding="16,0"
+                                    IsEnabled="{Binding IsChecking, Converter={StaticResource InverseBool}}"
                                     Command="{Binding CheckUpdateCommand}" />
                             <Button Content="{Binding [S.Uninstall], Source={x:Static loc:Loc.Instance}}"
-                                    Style="{StaticResource GhostButton}" Height="34" Padding="16,0" Margin="10,0,0,0"
+                                    Style="{StaticResource DangerButton}" Height="34" Padding="16,0" Margin="10,0,0,0"
                                     Command="{Binding UninstallCommand}" />
                             <TextBlock Text="{Binding UpdateStatus}" Style="{StaticResource RowHint}" Margin="14,0,0,0"
+                                       VerticalAlignment="Center"
                                        Visibility="{Binding UpdateStatus, Converter={StaticResource NotEmptyToVis}}" />
                         </StackPanel>
+
+                        <!-- 1.2.10：卸载就地二次确认条，替代原来的模态确认弹窗（规则 3） -->
+                        <Border x:Name="UninstallConfirmBar" Style="{StaticResource InlineConfirmBar}" Margin="0,12,0,0"
+                                Visibility="{Binding IsUninstallConfirmOpen, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="你真的要卸载MikoMiko吗？大哭.JPG"
+                                           FontSize="12.5" Foreground="{DynamicResource Brush.TextPrimary}"
+                                           TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                    <Button Content="取消" Style="{StaticResource GhostButton}" Height="32" Padding="16,0"
+                                            Command="{Binding CancelUninstallCommand}" />
+                                    <Button Content="确认卸载" Style="{StaticResource DangerButton}" Height="32" Padding="16,0"
+                                            Margin="10,0,0,0" Command="{Binding ConfirmUninstallCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="{Binding UninstallNote}" Style="{StaticResource RowHint}"
+                                   Margin="0,10,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding UninstallNote, Converter={StaticResource NotEmptyToVis}}" />
 
                         <TextBlock Text="{Binding [S.MaintainHint], Source={x:Static loc:Loc.Instance}}"
                                    Style="{StaticResource RowHint}" Margin="0,12,0,0" TextWrapping="Wrap" />
 
-                        <Button Content="{Binding [S.Changelog], Source={x:Static loc:Loc.Instance}}"
+                        <Button Content="{Binding [S.ChangelogOpen], Source={x:Static loc:Loc.Instance}}"
                                 Style="{StaticResource SoftButton}" Height="32" Padding="14,0"
                                 HorizontalAlignment="Left" Margin="0,12,0,0"
                                 Command="{Binding ToggleChangelogCommand}" />
@@ -333,8 +353,7 @@
                 </Border>
 
                 <!-- 应用信息：关于在上，版本与数据目录在下 -->
-                <Border Grid.Row="3" Grid.Column="0" Style="{StaticResource SectionCard}"
-                        Margin="0,0,0,14" Tag="AppInfo">
+                <Border Grid.Row="3" Grid.Column="0" Style="{StaticResource SectionCard}" Tag="AppInfo">
                     <StackPanel>
                         <TextBlock Text="应用信息"
                                    Style="{StaticResource SectionTitle}" />
@@ -402,8 +421,7 @@
                 </Border>
 
                 <!-- 免责说明 -->
-                <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource SectionCard}"
-                        Margin="0,0,0,14" Tag="Disclaimer">
+                <Border Grid.Row="4" Grid.Column="0" Style="{StaticResource SectionCard}" Tag="Disclaimer">
                     <StackPanel>
                         <TextBlock Text="{Binding [S.Disclaimer], Source={x:Static loc:Loc.Instance}}"
                                    Style="{StaticResource SectionTitle}" />
@@ -414,15 +432,13 @@
                 </Border>
 
                 <!-- 开源说明 -->
-                <Border Grid.Row="5" Grid.Column="0" Style="{StaticResource SectionCard}"
-                        Margin="0,0,0,14" Tag="OpenSource">
+                <Border Grid.Row="5" Grid.Column="0" Style="{StaticResource SectionCard}" Tag="OpenSource">
                     <StackPanel>
                         <Grid Margin="0,0,0,8">
                             <TextBlock Text="{Binding [S.OpenSource], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SectionTitle}" Margin="0" />
-                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#1A4EA4DD"
-                                    BorderBrush="#4D4EA4DD" BorderThickness="1" CornerRadius="9" Padding="9,3">
-                                <TextBlock Text="MIT License" FontSize="10.5" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource Brush.Accent}" />
+                            <!-- 1.2.10：许可证是常态信息，改用中性徽标，不再贴主色（规则 6） -->
+                            <Border Style="{StaticResource Badge.Neutral}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="MIT License" />
                             </Border>
                         </Grid>
                         <TextBlock TextWrapping="Wrap" LineHeight="22" FontSize="12.5"
@@ -446,7 +462,7 @@
                         </Border>
 
                         <StackPanel Orientation="Horizontal" Margin="0,13,0,0">
-                            <Button Content="访问 GitHub 仓库" Style="{StaticResource SoftButton}" Height="32"
+                            <Button Content="打开 GitHub 仓库" Style="{StaticResource SoftButton}" Height="32"
                                     Padding="15,0" Command="{Binding OpenProjectPageCommand}" />
                             <TextBlock Text="github.com/Huiusto/MikoMiko" FontSize="11.5"
                                        Foreground="{DynamicResource Brush.TextTertiary}"
@@ -460,6 +476,17 @@
             </Grid>
             </StackPanel>
         </ScrollViewer>
+
+        <!-- 1.2.10：首次加载骨架屏，与卡片同高占位，加载完成后互斥切换（规则 10） -->
+        <Grid Grid.Column="0" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"
+              Margin="26,18,24,30">
+            <StackPanel>
+                <controls:Skeleton Height="20" Width="120" Margin="0,0,0,16" />
+                <controls:Skeleton Height="72" CornerRadius="12" Margin="0,0,0,18" />
+                <controls:Skeleton Height="180" CornerRadius="12" Margin="0,0,0,18" />
+                <controls:Skeleton Height="180" CornerRadius="12" />
+            </StackPanel>
+        </Grid>
 
         <!-- 右侧目录：点击跳到对应设置位置 -->
         <Border Grid.Column="1" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0"
@@ -478,7 +505,7 @@
             </StackPanel>
         </Border>
         <!-- 更新日志抽屉：点击任何弹窗外位置关闭 -->
-        <Grid x:Name="ChangelogOverlay" Grid.ColumnSpan="2" Background="#66000000"
+        <Grid x:Name="ChangelogOverlay" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Scrim}"
               Visibility="{Binding IsChangelogOpen, Converter={StaticResource BoolToVis}}"
               MouseLeftButtonDown="ChangelogOverlay_Click">
             <Border Width="430" HorizontalAlignment="Right" Background="{DynamicResource Brush.WindowBg}"

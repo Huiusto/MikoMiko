@@ -2,7 +2,6 @@ using MikoMiko.Models;
 using MikoMiko.Services;
 using System.Diagnostics;
 using System.Windows;
-using System.Windows.Input;
 
 namespace MikoMiko.Views;
 
@@ -20,14 +19,6 @@ public partial class UpdateWindow : Window
         _settings = settings;
         VersionText.Text = string.IsNullOrWhiteSpace(info.Tag) ? $"v{info.Version}" : info.Tag;
         NotesText.Text = string.IsNullOrWhiteSpace(info.Notes) ? "该版本未提供更新说明。" : info.Notes;
-    }
-
-    private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ButtonState == MouseButtonState.Pressed)
-        {
-            try { DragMove(); } catch { }
-        }
     }
 
     private void Close_Click(object sender, RoutedEventArgs e)
@@ -74,6 +65,10 @@ public partial class UpdateWindow : Window
         NoticePage.Visibility = Visibility.Collapsed;
         ProgressPage.Visibility = Visibility.Visible;
         ProgressStatus.Text = "正在下载安装包";
+        _lastDone = 0;
+        _lastAt = default;
+        _speedBytes = 0;
+        ProgressDetail.Text = "正在连接下载源…";
         SetProgress(0);
     }
 
@@ -92,6 +87,59 @@ public partial class UpdateWindow : Window
         ProgressPercent.Text = $"{(int)Math.Round(value * 100)}%";
     }
 
+    private long _lastDone;
+    private DateTime _lastAt;
+    private double _speedBytes;      // 指数平滑后的速度（字节/秒）
+
+    /// <summary>下载明细：已下载 / 总大小 · 速度 · 预计剩余时间（全部来自真实回调，不估算下载源）。</summary>
+    private void SetDetail((long Done, long Total) d)
+    {
+        var now = DateTime.UtcNow;
+        if (_lastAt != default)
+        {
+            var seconds = (now - _lastAt).TotalSeconds;
+            if (seconds > 0.05)
+            {
+                var delta = Math.Max(0, d.Done - _lastDone);
+                var instant = delta / seconds;
+                _speedBytes = _speedBytes <= 0 ? instant : _speedBytes * 0.6 + instant * 0.4;
+            }
+        }
+
+        _lastDone = d.Done;
+        _lastAt = now;
+
+        var sizeText = d.Total > 0
+            ? $"{Mb(d.Done)} / {Mb(d.Total)}"
+            : Mb(d.Done);
+        var speedText = _speedBytes > 1 ? $"{Mb(_speedBytes)}/s" : "—";
+        var etaText = "—";
+        if (_speedBytes > 1 && d.Total > d.Done)
+        {
+            var seconds = (d.Total - d.Done) / _speedBytes;
+            etaText = seconds >= 3600
+                ? TimeSpan.FromSeconds(seconds).ToString(@"hh\:mm\:ss")
+                : TimeSpan.FromSeconds(seconds).ToString(@"mm\:ss");
+        }
+
+        ProgressDetail.Text = $"已下载 {sizeText} · {speedText} · 剩余 {etaText}";
+    }
+
+    private static string Mb(double bytes) =>
+        bytes >= 1024L * 1024L * 1024L
+            ? $"{bytes / (1024d * 1024d * 1024d):F2} GB"
+            : $"{bytes / (1024d * 1024d):F1} MB";
+
+#if DEBUG
+    /// <summary>设计验收用：不发网络、直接把进度页切出来喂几个假进度，用于截图核对版式与锁位。</summary>
+    internal void PreviewProgressPage()
+    {
+        ShowProgressPage();
+        SetDetail((36_700_000, 84_500_000));
+        SetProgress(0.43);
+    }
+#endif
+
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(_info.AssetUrl))
@@ -105,10 +153,11 @@ public partial class UpdateWindow : Window
         ShowProgressPage();
 
         var progress = new Progress<double>(SetProgress);
+        var detail = new Progress<(long Done, long Total)>(SetDetail);
         string? path;
         try
         {
-            path = await UpdateService.DownloadAsync(_info, progress, _downloadCancel.Token);
+            path = await UpdateService.DownloadAsync(_info, progress, _downloadCancel.Token, detail);
         }
         catch (OperationCanceledException)
         {

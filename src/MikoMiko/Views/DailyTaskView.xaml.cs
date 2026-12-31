@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using MikoMiko.Models;
 using MikoMiko.Services;
+using MikoMiko.Controls;
 using Button = System.Windows.Controls.Button;
 using Cursors = System.Windows.Input.Cursors;
 using Brushes = System.Windows.Media.Brushes;
@@ -47,11 +48,13 @@ public partial class DailyTaskView : UserControl
 
     private sealed record AccountLoadResult(HoyoAccount Account, List<SignRole> Roles, string? Error, bool LoginExpired);
 
+    /// <summary>1.0.00 的签到行配色：按游戏给角色首字上色（原神蓝 / 星铁紫 / 绝区零橙 / 崩3粉）。</summary>
     private static readonly Dictionary<string, Color> GameColors = new()
     {
         ["hk4e"] = Color.FromRgb(0x4E, 0xA4, 0xDD),
         ["hkrpg"] = Color.FromRgb(0x8A, 0x6D, 0xF0),
         ["nap"] = Color.FromRgb(0xFF, 0x8A, 0x3D),
+        ["zzz"] = Color.FromRgb(0xFF, 0x8A, 0x3D),
         ["bh3"] = Color.FromRgb(0xD9, 0x6B, 0xC7),
     };
 
@@ -61,7 +64,10 @@ public partial class DailyTaskView : UserControl
     private HoyoAccount? _account;
     private bool _loadedOnce;
     private bool _busy;
+    /// <summary>米游币任务区是否已经渲染过真实内容（骨架块不算），避免切账号时永远不拉任务。</summary>
+    private bool _missionsLoaded;
     private bool _runningAll;
+    private bool _loading = true;
 
     /// <summary>1.0.50：请求在软件内打开网页（由 ShellViewModel 接管，不跳外部浏览器）。</summary>
     public event Action<string>? OpenUrlRequested;
@@ -95,6 +101,7 @@ public partial class DailyTaskView : UserControl
         _busy = true;
         BtnRefresh.IsEnabled = false;
         BtnRunAll.IsEnabled = false;
+        ShowSkeleton();
         try
         {
             HoyoAccountService.Reload();
@@ -107,8 +114,7 @@ public partial class DailyTaskView : UserControl
                 _account = null;
                 ShowRolesEmpty("还没有添加米游社账号，请点击右上角「添加账号」。");
                 ShowMissionsEmpty("未登录，无法读取米游社任务。", "需要先登录");
-                TxtSubtitle.Text = "米游社每日任务 · 请先添加账号";
-                TxtCurrent.Text = "";
+                TxtSubtitle.Text = "请先添加账号";
                 BtnRunAll.IsEnabled = false;
                 AppendLog(new SignLogEntry
                 {
@@ -134,6 +140,7 @@ public partial class DailyTaskView : UserControl
         finally
         {
             _busy = false;
+            _loading = false;
             BtnRefresh.IsEnabled = true;
             if (_accountRows.Count > 0) BtnRunAll.IsEnabled = true;
         }
@@ -184,7 +191,7 @@ public partial class DailyTaskView : UserControl
                 Text = string.IsNullOrWhiteSpace(account.Nickname) ? "米" : account.Nickname[..1],
                 FontSize = 13,
                 FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("Brush.Accent"),
+                Foreground = (Brush)FindResource("Brush.TextSecondary"),
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
             };
@@ -206,7 +213,7 @@ public partial class DailyTaskView : UserControl
                 Width = 34,
                 Height = 34,
                 CornerRadius = new CornerRadius(17),
-                Background = new SolidColorBrush(Color.FromRgb(0xE3, 0xF4, 0xFE)),
+                Background = (Brush)FindResource("Brush.Surface"),
                 VerticalAlignment = VerticalAlignment.Center,
                 ClipToBounds = true,
                 Child = avatarGrid,
@@ -233,7 +240,7 @@ public partial class DailyTaskView : UserControl
             {
                 Text = "就绪",
                 FontSize = 10.5,
-                Foreground = (Brush)FindResource("Brush.Success"),
+                Foreground = (Brush)FindResource("Brush.TextSecondary"),
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(8, 0, 0, 0),
             };
@@ -308,18 +315,16 @@ public partial class DailyTaskView : UserControl
     {
         HoyoAccountService.SetActive(row.Account.Uid);
         _account = HoyoAccountService.Active ?? row.Account;
-        TxtCurrent.Text = $"当前：{_account.Nickname}";
-        TxtMissionOwner.Text = $"当前账号：{_account.DisplayName}";
-        TxtSubtitle.Text = $"已登录 {_accountRows.Count} 个账号 · 当前 {_account.DisplayName}";
+        TxtSubtitle.Text = $"已登录 {_accountRows.Count} 个账号";
 
         foreach (var item in _accountRows)
         {
             var active = item.Account.Uid == _account.Uid;
-            item.RowBorder.Background = new SolidColorBrush(active
-                ? Color.FromRgb(0xEC, 0xF7, 0xFE)
-                : ((SolidColorBrush)FindResource("Brush.Surface")).Color);
+            item.RowBorder.Background = active
+                ? (Brush)FindResource("Brush.AccentSoft")
+                : (Brush)FindResource("Brush.Surface");
             item.RowBorder.BorderBrush = active
-                ? (Brush)FindResource("Brush.Accent")
+                ? (Brush)FindResource("Brush.AccentOverlay")
                 : (Brush)FindResource("Brush.Border");
             item.RowBorder.BorderThickness = new Thickness(active ? 1.5 : 1);
         }
@@ -327,7 +332,9 @@ public partial class DailyTaskView : UserControl
         BuildRoles(row.Roles);
         foreach (var roleRow in _roleRows.Take(30))
             _ = LoadRoleStateAsync(roleRow);
-        if (reloadMissions || MissionPanel.Children.Count == 0)
+        // 首次进入时 MissionPanel 里还是骨架块（Children.Count 不为 0），
+        // 不能只看 Children.Count，否则任务永远不拉、骨架一直挂着。
+        if (reloadMissions || !_missionsLoaded)
             await RefreshMissionsInternalAsync();
     }
 
@@ -348,6 +355,7 @@ public partial class DailyTaskView : UserControl
     private void RenderMissions(SignService.MissionSnapshot snapshot)
     {
         MissionPanel.Children.Clear();
+        _missionsLoaded = true;
         TxtPoints.Text = snapshot.UserPoints > 0 ? $"{snapshot.UserPoints:N0}" : "—";
         TxtMissionBadge.Text = $"{snapshot.TodayPoints}/{Math.Max(50, snapshot.TodayPoints)} 米游币";
         TxtMissionHint.Text = "任务状态来自米游社，完成后米游币自动发放。";
@@ -428,7 +436,7 @@ public partial class DailyTaskView : UserControl
                 Text = item.Reward > 0 ? $"+{item.Reward}" : "",
                 FontSize = 11,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)FindResource("Brush.Accent"),
+                Foreground = (Brush)FindResource("Brush.TextSecondary"),
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
             };
@@ -454,7 +462,8 @@ public partial class DailyTaskView : UserControl
         {
             var game = SignService.GetByBiz(role.GameBiz);
             var gameName = game?.Name ?? role.GameBiz;
-            var color = game is not null && GameColors.TryGetValue(game.Host, out var c)
+            // 1.0.00：头像首字用游戏色
+            var gameColor = game is not null && GameColors.TryGetValue(game.Host, out var c)
                 ? c
                 : Color.FromRgb(0x8F, 0x98, 0xA3);
 
@@ -469,14 +478,14 @@ public partial class DailyTaskView : UserControl
                 Width = 32,
                 Height = 32,
                 CornerRadius = new CornerRadius(16),
-                Background = new SolidColorBrush(Color.FromArgb(0x20, color.R, color.G, color.B)),
+                Background = new SolidColorBrush(Color.FromArgb(0x20, gameColor.R, gameColor.G, gameColor.B)),
                 VerticalAlignment = VerticalAlignment.Center,
                 Child = new TextBlock
                 {
                     Text = string.IsNullOrWhiteSpace(role.Nickname) ? "角" : role.Nickname[..1],
                     FontSize = 12,
                     FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(color),
+                    Foreground = new SolidColorBrush(gameColor),
                     HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
                 },
@@ -570,7 +579,7 @@ public partial class DailyTaskView : UserControl
                 row.Status.Foreground = (Brush)FindResource("Brush.Success");
                 row.Action.Content = "已签到";
                 row.Action.IsEnabled = false;
-                row.RowBorder.Background = new SolidColorBrush(Color.FromArgb(0x14, 0x39, 0xB8, 0x6A));
+                row.RowBorder.Background = (Brush)FindResource("Brush.Surface");
             }
             else if (state.Signed == false)
             {
@@ -755,7 +764,7 @@ public partial class DailyTaskView : UserControl
                 row.Status.Text = "已签到";
                 row.Status.Foreground = (Brush)FindResource("Brush.Success");
                 row.Action.Content = "已签到";
-                row.RowBorder.Background = new SolidColorBrush(Color.FromArgb(0x14, 0x39, 0xB8, 0x6A));
+                row.RowBorder.Background = (Brush)FindResource("Brush.Surface");
             }
             else
             {
@@ -783,7 +792,7 @@ public partial class DailyTaskView : UserControl
         row.Run.IsEnabled = false;
         row.Run.Content = "执行中";
         row.Status.Text = "执行中…";
-        row.Status.Foreground = (Brush)FindResource("Brush.Accent");
+        row.Status.Foreground = (Brush)FindResource("Brush.TextSecondary");
         try
         {
             AppendLog(new SignLogEntry { Text = $"===== {row.Account.DisplayName} =====", Level = "INFO" });
@@ -883,6 +892,30 @@ public partial class DailyTaskView : UserControl
             : (Brush)FindResource("Brush.Danger");
     }
 
+    /// <summary>#10 骨架屏：账号行 / 任务行 / 角色行先铺与真实行同高的占位块，加载完成后由真实内容替换。</summary>
+    private void ShowSkeleton()
+    {
+        _missionsLoaded = false;
+        AccountPanel.Children.Clear();
+        MissionPanel.Children.Clear();
+        RolePanel.Children.Clear();
+        for (var i = 0; i < 3; i++)
+        {
+            AccountPanel.Children.Add(new Skeleton
+            {
+                Height = 62, CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 0, 7),
+            });
+            MissionPanel.Children.Add(new Skeleton
+            {
+                Height = 34, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 4, 0, 4),
+            });
+            RolePanel.Children.Add(new Skeleton
+            {
+                Height = 44, CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 0, 4),
+            });
+        }
+    }
+
     private void ShowRolesEmpty(string text)
     {
         RolePanel.Children.Clear();
@@ -900,6 +933,7 @@ public partial class DailyTaskView : UserControl
     private void ShowMissionsEmpty(string text, string badge)
     {
         MissionPanel.Children.Clear();
+        _missionsLoaded = true;
         TxtMissionBadge.Text = badge;
         MissionPanel.Children.Add(new TextBlock
         {

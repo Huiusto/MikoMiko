@@ -187,11 +187,12 @@
         <Grid Grid.Row="1" Background="{DynamicResource Brush.Card}">
             <wv2:WebView2 x:Name="Web" Loaded="Web_Loaded" />
             <Border x:Name="LoadingPanel" Background="{DynamicResource Brush.Card}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="230" />
-                    <TextBlock Text="正在软件内加载网页…" Foreground="{DynamicResource Brush.TextSecondary}" FontSize="12.5" HorizontalAlignment="Center" Margin="0,6,0,0" />
-                    <TextBlock Text="默认打开 HoYoArc（hoyoarc.miyoushe.com）" Foreground="{DynamicResource Brush.TextTertiary}" FontSize="11"
-                               Margin="0,5,0,0" HorizontalAlignment="Center" />
+                <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="24">
+                    <controls:Skeleton Height="28" CornerRadius="6" WidthRatio="0.4" />
+                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" Margin="0,14,0,0" />
+                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" />
+                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" WidthRatio="0.88" />
+                    <controls:Skeleton Height="160" CornerRadius="10" Margin="0,12,0,0" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -214,7 +215,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14,14,4,12">
                         <TextBlock Text="米哈游相关" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource Brush.Accent}" Margin="4,0,0,7" />
+                                   Foreground="{DynamicResource Brush.TextPrimary}" Margin="4,0,0,7" />
                         <ItemsControl x:Name="OfficialLinks" ItemTemplate="{StaticResource SiteItem}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -226,7 +227,7 @@
                         <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="4,8,14,12" />
 
                         <TextBlock Text="第三方工具" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource Brush.Accent}" Margin="4,0,0,7" />
+                                   Foreground="{DynamicResource Brush.TextPrimary}" Margin="4,0,0,7" />
                         <ItemsControl x:Name="ThirdPartyLinks" ItemTemplate="{StaticResource SiteItem}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>

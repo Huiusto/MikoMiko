@@ -84,11 +84,9 @@
                                        Foreground="{DynamicResource Brush.TextTertiary}" />
                         </StackPanel>
 
-                        <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="4" Padding="8,3"
-                                Margin="24,0,0,0" VerticalAlignment="Center"
+                        <Border Style="{StaticResource Badge.Neutral}" Margin="24,0,0,0"
                                 Visibility="{Binding Detail.HasTag, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{Binding Detail.TagText}" FontSize="11"
-                                       Foreground="{DynamicResource Brush.Accent}" />
+                            <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding Detail.TagText}" FontSize="11" />
                         </Border>
                     </StackPanel>
 
@@ -118,13 +116,21 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
+                    <!-- #10 详情骨架屏：与真实正文同位置，替换原先的转圈 GIF -->
                     <StackPanel Margin="0,18,0,0"
                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
-                        <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="180" />
-                        <TextBlock Text="{Binding [Common.Loading], Source={x:Static loc:Loc.Instance}}"
-                                   FontSize="11" Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,2,0,0"
-                                   HorizontalAlignment="Center" />
+                        <controls:Skeleton Height="240" CornerRadius="10" />
+                        <controls:Skeleton Height="22" CornerRadius="5" Margin="0,18,0,0" WidthRatio="0.7" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" Margin="0,14,0,0" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" WidthRatio="0.85" />
                     </StackPanel>
+
+                    <!-- #6 异常态：加载失败用 Warn 徽标 -->
+                    <Border Style="{StaticResource Badge.Warn}" Margin="0,18,0,0" HorizontalAlignment="Left"
+                            Visibility="{Binding IsError, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource BadgeText.Warn}" Text="内容加载失败，请关闭后重新打开" FontSize="11" />
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
 
@@ -133,14 +139,14 @@
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="20,12">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding CopyLinkHint}" VerticalAlignment="Center" Margin="0,0,12,0"
-                               FontSize="11.5" Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}"
                                Visibility="{Binding CopyLinkHint, Converter={StaticResource NotEmptyToVis}}" />
                     <Button Content="复制帖子链接"
                             Style="{StaticResource GhostButton}" Height="34" Padding="16,0"
                             VerticalAlignment="Center"
                             Command="{Binding CopyLinkCommand}" />
                     <Button Content="{Binding [Common.Close], Source={x:Static loc:Loc.Instance}}"
-                            Style="{StaticResource AccentButton}" Height="34" Padding="18,0" Margin="10,0,0,0"
+                            Style="{StaticResource SoftButton}" Height="34" Padding="18,0" Margin="10,0,0,0"
                             Click="Close_Click" />
                 </StackPanel>
             </Border>

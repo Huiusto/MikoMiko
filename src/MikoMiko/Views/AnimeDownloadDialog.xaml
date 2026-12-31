@@ -23,7 +23,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#3D93CC" />
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.9" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.55" />
@@ -37,7 +37,7 @@
             <Setter Property="Height" Value="32" />
             <Setter Property="Padding" Value="14,0" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="#556477" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Template">
@@ -49,7 +49,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#F1F6FB" />
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.CardHover}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -137,7 +137,8 @@
                                                 <TextBlock Text="{Binding EpisodeLabel}" VerticalAlignment="Center" />
                                                 <TextBlock Text="·" FontSize="12" Foreground="{DynamicResource Brush.TextTertiary}" Margin="6,0" />
                                                 <!-- 1.0.80：每集单独显示大小（MB），未知时显示「大小未知」 -->
-                                                <TextBlock Text="{Binding SizeText}" FontSize="11.5" Foreground="{DynamicResource Brush.Accent}"
+                                                <TextBlock Text="{Binding SizeText}" FontSize="11.5"
+                                                           Foreground="{DynamicResource Brush.TextSecondary}"
                                                            VerticalAlignment="Center" MinWidth="64" />
                                                 <TextBlock Text="{Binding Source.Name}" FontSize="10"
                                                            Foreground="{DynamicResource Brush.TextTertiary}" Margin="8,0,0,0" VerticalAlignment="Center" />

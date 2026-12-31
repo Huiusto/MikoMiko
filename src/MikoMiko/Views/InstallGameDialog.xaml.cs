@@ -182,6 +182,8 @@ public partial class InstallGameDialog : Window
         }
     }
 
+    private string? _pendingTarget;
+
     private void BtnInstall_Click(object sender, RoutedEventArgs e)
     {
         var target = CurrentTarget();
@@ -198,13 +200,33 @@ public partial class InstallGameDialog : Window
         var free = FreeSpace(target);
         if (free > 0 && free < 2L * 1024 * 1024 * 1024)
         {
-            var answer = DialogService.Confirm(
-                "空间不足",
-                $"目标磁盘剩余空间只有 {FormatSize(free)}，可能不足以安装。仍要继续吗？",
-                "继续安装", "取消", MikoIcon.Warning, this);
-            if (!answer) return;
+            // 1.2.10：空间不足就地展开确认条，不再在本弹窗内再弹模态确认框（规则 3）。
+            _pendingTarget = target;
+            SpaceConfirmText.Text = $"目标磁盘剩余空间只有 {FormatSize(free)}，可能不足以安装。仍要继续吗？";
+            SpaceConfirmBar.Visibility = Visibility.Visible;
+            return;
         }
 
+        FinishInstall(target);
+    }
+
+    private void OnSpaceCancel_Click(object sender, RoutedEventArgs e)
+    {
+        _pendingTarget = null;
+        SpaceConfirmBar.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnSpaceConfirm_Click(object sender, RoutedEventArgs e)
+    {
+        var target = _pendingTarget;
+        _pendingTarget = null;
+        SpaceConfirmBar.Visibility = Visibility.Collapsed;
+        if (string.IsNullOrEmpty(target)) return;
+        FinishInstall(target);
+    }
+
+    private void FinishInstall(string target)
+    {
         TargetDirectory = target;
         InstallLanguage = RdoEn.IsChecked == true ? "en-us"
             : RdoJa.IsChecked == true ? "ja-jp"

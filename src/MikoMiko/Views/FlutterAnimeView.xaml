@@ -10,9 +10,9 @@
 
         <Border x:Name="LoadingPanel" Background="{DynamicResource Brush.Surface}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="236" />
-                <TextBlock Text="正在启动 Flutter 追番模块…" FontSize="13" Foreground="{DynamicResource Brush.Accent}"
-                           HorizontalAlignment="Center" Margin="0,6,0,0" />
+                <controls:Skeleton Height="120" Width="236" CornerRadius="12" />
+                <TextBlock Text="正在启动 Flutter 追番模块…" FontSize="13" Foreground="{DynamicResource Brush.TextPrimary}"
+                           HorizontalAlignment="Center" Margin="0,10,0,0" />
                 <TextBlock x:Name="LoadingDetail" Text="加载规则引擎与内置规则"
                            FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}" HorizontalAlignment="Center" Margin="0,6,0,0" />
             </StackPanel>

@@ -14,6 +14,7 @@
     <SolidColorBrush x:Key="Brush.TextSecondary" Color="#606670" />
     <SolidColorBrush x:Key="Brush.TextTertiary" Color="#9298A3" />
     <SolidColorBrush x:Key="Brush.TextOnAccent" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.TextValueGold" Color="#A8791F" />
 
     <SolidColorBrush x:Key="Brush.Accent" Color="#4EA4DD" />
     <SolidColorBrush x:Key="Brush.AccentHover" Color="#6FB8E7" />
@@ -49,6 +50,10 @@
     <SolidColorBrush x:Key="Brush.Shade40" Color="#66000000" />
     <SolidColorBrush x:Key="Brush.Shade60" Color="#99000000" />
 
+    <!-- 骨架屏中性色（不抢主色） -->
+    <SolidColorBrush x:Key="Brush.Skeleton" Color="#EEF1F4" />
+    <SolidColorBrush x:Key="Brush.SkeletonDeep" Color="#E4E9EF" />
+
     <LinearGradientBrush x:Key="Brush.PanelGradient" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#F4FAFF" Offset="0" />
         <GradientStop Color="#E8F4FD" Offset="1" />
@@ -65,4 +70,7 @@
     <SolidColorBrush x:Key="Brush.Scrim" Color="#59F4FAFF" />
     <SolidColorBrush x:Key="Brush.OverlayChip" Color="#E6FFFFFF" />
     <SolidColorBrush x:Key="Brush.OverlayChipHover" Color="#F2FFFFFF" />
+
+    <!-- 1.2.00：身份 / 认证 / 等级徽标按用户要求回退 1.0.00 样式，颜色用模型里的 1.0.00 常量（#FFF2D6/#B8860B 等），不再走 Palette 的 Brush.Badge* 资源 -->
 </ResourceDictionary>
+

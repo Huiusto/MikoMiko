@@ -199,6 +199,12 @@ public sealed partial class VideoViewModel : ObservableObject
         IsPlaying = false;
     }
 
+    /// <summary>切到别的页面再回来时回到默认样子：评论区收起。</summary>
+    public void ResetToDefault()
+    {
+        if (IsCommentsOpen) IsCommentsOpen = false;
+    }
+
     public void Select(FeedItem item)
     {
         // 真正展示给用户时才写入后台记录：普通账号 6 小时、官方账号 3 小时内不再推送。

@@ -34,6 +34,9 @@ public sealed class FeedItem
     /// <summary>首页作者徽标：官方=金色「官」，其余统一为蓝底 M-STAR。</summary>
     public string BadgeText => IsOfficial ? "官" : "M-STAR";
 
+    /// <summary>徽标语义类型，映射 Palette 里的 Brush.Badge* 官方配色（Official / MStar）。</summary>
+    public string BadgeKind => IsOfficial ? "Official" : "MStar";
+
     public string BadgeBackground => IsOfficial ? "#FFF2D6" : "#E6F4FB";
 
     public string BadgeForeground => IsOfficial ? "#B8860B" : "#2B8CC4";
@@ -54,6 +57,9 @@ public sealed class FeedItem
     public bool IsOrgCertified => CertificationType >= 3;
 
     public string CertBadgeBackground => IsOrgCertified ? "#F1E8FC" : "#FFF1F5";
+
+    /// <summary>V 徽标的语义类型：机构/企业认证紫色，个人认证蓝色（官方语义色，不进中性化）。</summary>
+    public string CertBadgeKind => IsOrgCertified ? "Org" : "Personal";
 
     public string CertBadgeForeground => IsOrgCertified ? "#8B5CF6" : "#F0A9BD";
 

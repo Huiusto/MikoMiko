@@ -39,6 +39,13 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 return;
             }
+            // 1.2.00：角色详情页整页接管，Esc 只回「该游戏的账号详情页」，不跳「我的」列表
+            if (e.Key == Key.Escape && _shell.MineViewModel.RoleCenter.IsDetailOpen)
+            {
+                _shell.MineViewModel.RoleCenter.CloseCharacterCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
             // 1.0.60：积分兑换抽屉打开时，Esc 关闭（点外部关闭的键盘等价物）
             if (e.Key == Key.Escape && _shell.IsRedeemDrawerOpen)
             {
@@ -605,6 +612,21 @@ public partial class MainWindow : Window
         {
             AdjustMaximizedBounds(hwnd, lParam, IsVideoFullscreen);
             handled = true;
+        }
+
+        // 1.2.00：鼠标侧键（XBUTTON1）在角色详情页等同于「返回该游戏的账号详情页」
+        if (msg is 0x020B or 0x020C)
+        {
+            var xButton = ((int)wParam.ToInt64() >> 16) & 0xFFFF;
+            if (xButton == 1)
+            {
+                var roleCenter = _shell?.MineViewModel?.RoleCenter;
+                if (roleCenter is { IsDetailOpen: true })
+                {
+                    roleCenter.CloseCharacterCommand.Execute(null);
+                    handled = true;
+                }
+            }
         }
 
         return IntPtr.Zero;

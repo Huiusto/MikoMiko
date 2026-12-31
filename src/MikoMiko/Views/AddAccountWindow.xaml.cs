@@ -19,9 +19,10 @@ public partial class AddAccountWindow : Window
     private int _qr502Count;
     private string _tab = "qr";
 
-    private static readonly SolidColorBrush ErrorBrush = new(Color.FromRgb(0xC2, 0x41, 0x0C));
-    private static readonly SolidColorBrush OkBrush = new(Color.FromRgb(0x1F, 0x8C, 0x57));
-    private static readonly SolidColorBrush InfoBrush = new(Color.FromRgb(0x71, 0x84, 0x96));
+    // 1.2.10：状态色对齐 Palette（Danger / Success / TextTertiary），跟随深浅主题
+    private static readonly SolidColorBrush ErrorBrush = new(Color.FromRgb(0xF2, 0x55, 0x5A));
+    private static readonly SolidColorBrush OkBrush = new(Color.FromRgb(0x39, 0xB8, 0x6A));
+    private static readonly SolidColorBrush InfoBrush = new(Color.FromRgb(0x92, 0x98, 0xA3));
 
     public AddAccountWindow()
     {
@@ -29,6 +30,9 @@ public partial class AddAccountWindow : Window
         Loaded += (_, _) => BeginQr();
         Closed += (_, _) => { StopQrTimer(); StopSmsTimer(); };
     }
+
+    private static Brush ResBrush(string key) =>
+        (System.Windows.Application.Current.TryFindResource(key) as Brush) ?? System.Windows.Media.Brushes.Transparent;
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -56,12 +60,8 @@ public partial class AddAccountWindow : Window
                  })
         {
             var selected = key == tab;
-            button.Background = new SolidColorBrush(selected
-                ? Color.FromRgb(0xE9, 0xF6, 0xFE)
-                : Color.FromRgb(0xF3, 0xF7, 0xFA));
-            button.Foreground = new SolidColorBrush(selected
-                ? Color.FromRgb(0x25, 0x87, 0xC8)
-                : Color.FromRgb(0x68, 0x7B, 0x8D));
+            button.Background = ResBrush(selected ? "Brush.AccentSoft" : "Brush.Surface");
+            button.Foreground = ResBrush(selected ? "Brush.Accent" : "Brush.TextTertiary");
             button.FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
         }
         if (tab != "qr") StopQrTimer();
@@ -327,22 +327,22 @@ public partial class AddAccountWindow : Window
         if (string.IsNullOrEmpty(cookie))
         {
             TxtCookieStatus.Text = "请先粘贴 Cookie。";
-            TxtCookieStatus.Foreground = new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C));
+            TxtCookieStatus.Foreground = ErrorBrush;
             return;
         }
         BtnCookieAdd.IsEnabled = false;
-        TxtCookieStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x71, 0x84, 0x96));
+        TxtCookieStatus.Foreground = InfoBrush;
         TxtCookieStatus.Text = "正在校验登录态…";
         try
         {
             var (ok, message, nickname, uid, _) = await HoyoAccountService.AddByCookieAsync(cookie);
             if (!ok)
             {
-                TxtCookieStatus.Foreground = new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C));
+                TxtCookieStatus.Foreground = ErrorBrush;
                 TxtCookieStatus.Text = message;
                 return;
             }
-            TxtCookieStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x8C, 0x57));
+            TxtCookieStatus.Foreground = OkBrush;
             TxtCookieStatus.Text = $"已添加 {nickname}（{uid}）。";
             await Task.Delay(600);
             DialogResult = true;
@@ -359,29 +359,29 @@ public partial class AddAccountWindow : Window
         var added = HoyoAccountService.ImportFromMikoNest();
         if (added > 0)
         {
-            TxtImportStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x8C, 0x57));
+            TxtImportStatus.Foreground = OkBrush;
             TxtImportStatus.Text = $"已导入 {added} 个账号，可以直接关闭窗口。";
             DialogResult = true;
         }
         else
         {
-            TxtImportStatus.Foreground = new SolidColorBrush(Color.FromRgb(0x71, 0x84, 0x96));
+            TxtImportStatus.Foreground = InfoBrush;
             TxtImportStatus.Text = "没有发现新的可导入账号；相同 UID 不会重复添加。";
         }
     }
 
     private async Task FinishAddAsync(string cookie, System.Windows.Controls.TextBlock status)
     {
-        status.Foreground = new SolidColorBrush(Color.FromRgb(0x71, 0x84, 0x96));
+        status.Foreground = InfoBrush;
         status.Text = "登录成功，正在读取账号信息…";
         var (ok, message, nickname, uid, _) = await HoyoAccountService.AddByCookieAsync(cookie);
         if (!ok)
         {
-            status.Foreground = new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C));
+            status.Foreground = ErrorBrush;
             status.Text = message;
             return;
         }
-        status.Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0x8C, 0x57));
+        status.Foreground = OkBrush;
         status.Text = $"已添加 {nickname}（{uid}）";
         await Task.Delay(600);
         DialogResult = true;

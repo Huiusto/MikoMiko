@@ -5,8 +5,10 @@ using MikoMiko.Services;
 using MikoMiko.Views;
 using QRCoder;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -27,12 +29,21 @@ public sealed partial class MineViewModel : ObservableObject
     private string _ticket = string.Empty;
 
     public MineViewModel(ContentService content, AppSettings settings, Action<FeedItem>? openPost = null,
-        Action<UserCollectionItem>? openCollection = null)
+        Action<UserCollectionItem>? openCollection = null, Action<string>? openWeb = null)
     {
         _content = content;
         _settings = settings;
         _openPost = openPost;
         _openCollection = openCollection;
+        RoleCenter = new GameRoleCenterViewModel(settings, openWeb);
+        // 角色列表一直被风控拦住时（原神常见 1034），从角色中心直接叫出扫码登录换一次登录态。
+        RoleCenter.RequestRelogin = async () =>
+        {
+            RoleCenter.IsOpen = false;
+            RoleCenter.ResetToDefault();
+            IsGameDetailOpen = false;
+            await LoginAsync();
+        };
         Profile = BuildGuestProfile();
         MineTabs = new ObservableCollection<ChoiceOption>
         {
@@ -42,9 +53,18 @@ public sealed partial class MineViewModel : ObservableObject
             new("Favorites", "我的收藏"),
         };
         LoadBackgroundSource();
+
+        // 「我的发布」「我的收藏」两栏共用同一个搜索词：边输边过滤标题，清空即恢复完整列表。
+        MyPostsView = CollectionViewSource.GetDefaultView(MyPosts);
+        MyPostsView.Filter = MineSearchMatch;
+        FavoritesView = CollectionViewSource.GetDefaultView(Favorites);
+        FavoritesView.Filter = MineSearchMatch;
     }
 
     public ObservableCollection<ChoiceOption> MineTabs { get; }
+
+    /// <summary>1.1.60：角色管理的三页原生界面（账号详情 / 全部角色 / 角色详情）。</summary>
+    public GameRoleCenterViewModel RoleCenter { get; }
 
     public ObservableCollection<GameAccount> Games { get; } = new();
     public ObservableCollection<GameAccount> VisibleGames { get; } = new();
@@ -55,11 +75,62 @@ public sealed partial class MineViewModel : ObservableObject
     public ObservableCollection<GameStatItem> GameStats { get; } = new();
     public ObservableCollection<FeedItem> GamePosts { get; } = new();
 
-    public bool HasNoFavorites => Favorites.Count == 0;
-    public bool HasNoMyPosts => MyPosts.Count == 0;
+    public bool HasNoFavorites => ViewCount(FavoritesView) == 0;
+    public bool HasNoMyPosts => ViewCount(MyPostsView) == 0;
     public bool HasNoReplies => MyReplies.Count == 0;
     public bool HasNoCollections => MyCollections.Count == 0;
     public bool IsGuest => !IsLoggedIn;
+
+    /// <summary>「我的发布」「我的收藏」的搜索框（放在「我的XX」按钮栏右侧）。</summary>
+    [ObservableProperty] private string _mineSearchText = string.Empty;
+
+    public ICollectionView MyPostsView { get; }
+    public ICollectionView FavoritesView { get; }
+
+    public bool HasMineSearch => !string.IsNullOrWhiteSpace(MineSearchText);
+
+    /// <summary>只在「我的发布」「我的收藏」两栏显示搜索框（评论与合集不按帖子标题搜）。</summary>
+    public bool ShowMineSearch => MineTab is "Posts" or "Favorites";
+
+    public string MyPostsEmptyText => HasMineSearch && MyPosts.Count > 0
+        ? $"没有找到匹配「{MineSearchText.Trim()}」的发布"
+        : "还没有发布过内容";
+
+    public string FavoritesEmptyText => HasMineSearch && Favorites.Count > 0
+        ? $"没有找到匹配「{MineSearchText.Trim()}」的收藏"
+        : "还没有收藏的帖子";
+
+    partial void OnMineSearchTextChanged(string value)
+    {
+        MyPostsView.Refresh();
+        FavoritesView.Refresh();
+        OnPropertyChanged(nameof(HasMineSearch));
+        OnPropertyChanged(nameof(HasNoMyPosts));
+        OnPropertyChanged(nameof(HasNoFavorites));
+        OnPropertyChanged(nameof(MyPostsEmptyText));
+        OnPropertyChanged(nameof(FavoritesEmptyText));
+    }
+
+    private bool MineSearchMatch(object item)
+    {
+        var keyword = MineSearchText?.Trim() ?? string.Empty;
+        if (keyword.Length == 0) return true;
+        if (item is not FeedItem post) return true;
+        return Contains(post.Title, keyword)
+               || Contains(post.PostId, keyword)
+               || Contains(post.Author, keyword);
+    }
+
+    private static bool Contains(string? text, string keyword)
+        => !string.IsNullOrEmpty(text) && text.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+    private static int ViewCount(ICollectionView? view)
+    {
+        if (view is null) return 0;
+        var count = 0;
+        foreach (var _ in view) count++;
+        return count;
+    }
 
     /// <summary>角色卡每行数量：默认四款，也允许切回三款。</summary>
     public int GameColumns => _settings.GameColumns == 3 ? 3 : 4;
@@ -82,6 +153,8 @@ public sealed partial class MineViewModel : ObservableObject
     [ObservableProperty] private bool _isGameSettingsOpen;
     [ObservableProperty] private bool _hasVisibleGames = true;
     [ObservableProperty] private bool _isBusy;
+    /// <summary>我的页首次加载骨架屏：从打开到游戏列表 / 内容第一批数据就位期间为 true。</summary>
+    [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private string _mineTab = "Posts";
 
     public bool ShowPostsTab => MineTab == "Posts";
@@ -95,18 +168,26 @@ public sealed partial class MineViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowRepliesTab));
         OnPropertyChanged(nameof(ShowCollectionsTab));
         OnPropertyChanged(nameof(ShowFavoritesTab));
+        OnPropertyChanged(nameof(ShowMineSearch));
     }
     [ObservableProperty] private string _cookieInput = string.Empty;
     [ObservableProperty] private string _bindStatus = string.Empty;
     [ObservableProperty] private bool _isEditing;
     [ObservableProperty] private string _nicknameDraft = string.Empty;
     [ObservableProperty] private bool _isQrOpen;
+
+    /// <summary>已登录状态下点「重新授权登录」时，用整页浮层再走一次扫码（未登录时用页面里自带的扫码区）。</summary>
+    public bool ShowReloginOverlay => IsQrOpen && IsLoggedIn;
+
+    partial void OnIsQrOpenChanged(bool value) => OnPropertyChanged(nameof(ShowReloginOverlay));
     [ObservableProperty] private ImageSource? _qrImage;
     [ObservableProperty] private string _loginStatus = string.Empty;
         [ObservableProperty] private bool _isPhoneLoginOpen;
         [ObservableProperty] private string _phoneInput = string.Empty;
         [ObservableProperty] private string _smsCodeInput = string.Empty;
         [ObservableProperty] private string _phoneStatus = string.Empty;
+        /// <summary>登录 / 绑定状态文案是否为异常态（失败 / 错误 / 超时 / 失效 / 不可用 / 未绑定 / 请先 / 无效 / 异常），供 XAML 切 Danger 与 TextSecondary 配色。</summary>
+        [ObservableProperty] private bool _isStatusError;
         [ObservableProperty] private string _smsButtonText = "获取验证码";
         [ObservableProperty] private bool _isSmsBusy;
         [ObservableProperty] private bool _isPhoneLoginBusy;
@@ -133,7 +214,26 @@ public sealed partial class MineViewModel : ObservableObject
     /// <summary>自定义个人页背景；为空时显示默认蓝色渐变。</summary>
     public bool HasCustomBackground => BackgroundImage is not null;
 
-    partial void OnIsLoggedInChanged(bool value) => OnPropertyChanged(nameof(IsGuest));
+    partial void OnIsLoggedInChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsGuest));
+        OnPropertyChanged(nameof(ShowReloginOverlay));
+    }
+
+    partial void OnBindStatusChanged(string value) => UpdateStatusError();
+    partial void OnLoginStatusChanged(string value) => UpdateStatusError();
+    partial void OnPhoneStatusChanged(string value) => UpdateStatusError();
+
+    private void UpdateStatusError() =>
+        IsStatusError = IsErrorText(PhoneStatus) || IsErrorText(BindStatus) || IsErrorText(LoginStatus);
+
+    private static bool IsErrorText(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        return text.Contains("失败") || text.Contains("错误") || text.Contains("超时") || text.Contains("失效")
+            || text.Contains("不可用") || text.Contains("未绑定") || text.Contains("请先") || text.Contains("无效")
+            || text.Contains("异常");
+    }
 
     private void LoadBackgroundSource()
     {
@@ -294,7 +394,7 @@ public sealed partial class MineViewModel : ObservableObject
         OnPropertyChanged(nameof(HasCustomBackground));
     }
 
-    /// <summary>角色管理：打开游戏详情与该游戏的官方帖。</summary>
+    /// <summary>角色管理：打开该游戏的原生角色中心（账号详情 / 全部角色 / 角色详情）。</summary>
     [RelayCommand]
     private async Task OpenGameAsync(GameAccount? game)
     {
@@ -305,58 +405,22 @@ public sealed partial class MineViewModel : ObservableObject
             BindStatus = "游戏战绩详情已在角色管理中关闭";
             return;
         }
-        SelectedGame = game;
-        IsGameDetailOpen = true;
-        GameStatus = "正在读取该游戏战绩…";
-        GamePosts.Clear();
-        GameStats.Clear();
-        GameSummary = string.Empty;
-        GameLevelText = string.Empty;
-        GameUidText = string.Empty;
-        IsGamePostsLoading = true;
-        try
-        {
-            var recordUid = CookieValue("ltuid_v2") is { Length: > 0 } v2
-                ? v2
-                : CookieValue("ltuid") is { Length: > 0 } v1 ? v1 : CookieValue("account_id");
-            var cards = await _login.GetRecordCardsAsync(_settings.Cookie, recordUid);
-            var card = cards.FirstOrDefault(c => c.GameId == game.GameId);
-            if (card is not null)
-            {
-                GameRoleName = string.IsNullOrWhiteSpace(card.Nickname) ? game.RoleName : card.Nickname;
-                GameLevelText = card.Level > 0 ? $"Lv.{card.Level}" : game.Level;
-                GameUidText = $"UID {card.RoleUid} · {card.RegionName}";
-                GameDataPublic = card.IsPublic;
-                GameSummary = card.Stats.Count > 0 ? $"共 {card.Stats.Count} 项公开战绩" : "该游戏暂未公开战绩";
-                foreach (var item in card.Stats)
-                {
-                    GameStats.Add(new GameStatItem { Label = item.Label, Value = item.Value });
-                }
-            }
-            else
-            {
-                GameRoleName = game.RoleName;
-                GameLevelText = game.Level;
-                GameUidText = $"UID {game.Uid} · {game.Server}";
-                GameSummary = "该角色暂无可读取的公开战绩";
-            }
 
-            var posts = await _content.GetGamePostsAsync(game.GameId);
-            foreach (var post in posts) GamePosts.Add(post);
-            GameStatus = GamePosts.Count == 0 ? "暂无该游戏的最新帖子" : string.Empty;
-        }
-        catch
-        {
-            GameStatus = "该游戏内容读取失败，请稍后重试";
-        }
-        finally
-        {
-            IsGamePostsLoading = false;
-        }
+        await RoleCenter.OpenAsync(game, _settings.Cookie);
     }
 
     [RelayCommand]
     private void CloseGameDetail() => IsGameDetailOpen = false;
+
+    /// <summary>
+    /// 切到别的页面再回来时，「我的」恢复默认样子：退出游戏详情，角色详情也回到账号页。
+    /// </summary>
+    public void ResetToDefault()
+    {
+        if (IsGameDetailOpen) IsGameDetailOpen = false;
+        RoleCenter.ResetToDefault();
+        if (MineSearchText.Length > 0) MineSearchText = string.Empty;
+    }
 
     [RelayCommand]
     private void OpenGamePost(FeedItem? post)
@@ -383,23 +447,39 @@ public sealed partial class MineViewModel : ObservableObject
         if (!IsLoggedIn)
         {
             ResetGuest();
+            IsLoading = false;
             return;
         }
 
+        IsLoading = true;
         Profile = BuildProfile(_settings.Nickname, _settings.Avatar);
-        await SyncUserAsync();
+        try
+        {
+            await SyncUserAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
     /// <summary>与「每日任务」共用米游社账号列表：切换后立即刷新我的页资料。</summary>
     public async Task SwitchAccountAsync(HoyoAccount account)
     {
         if (string.IsNullOrWhiteSpace(account.Cookie)) return;
+        // 切号前把上一个账号的角色中心缓存清掉，避免把 A 的数据显示给 B（防串号）。
+        var previousUid = RoleAccountService.AccountUid(_settings.Cookie);
         HoyoAccountService.SetActive(account.Uid);
         _settings.Cookie = account.Cookie;
         _settings.Nickname = account.Nickname;
         _settings.Avatar = account.AvatarUrl ?? _settings.Avatar;
         _content.RebuildApi();
+        var nextUid = RoleAccountService.AccountUid(account.Cookie);
+        if (previousUid.Length > 0 && !string.Equals(previousUid, nextUid, StringComparison.Ordinal))
+            RoleCenterCache.ClearAccount(previousUid);
         await LoadAsync();
+        // 新号登录态就绪后，后台静默预取这款号名下的所有游戏数据。
+        RoleCenterPrefetch.Schedule(account.Cookie, "切换账号后", 2500);
     }
 
     /// <summary>删除指定账号；若删的是当前账号，自动切到剩下的第一个，全部删除后回到未登录态。</summary>
@@ -754,6 +834,9 @@ public sealed partial class MineViewModel : ObservableObject
         IsPhoneLoginOpen = false;
         PhoneStatus = string.Empty;
         SmsCodeInput = string.Empty;
+        // 退出登录清掉这个账号的角色中心缓存，避免下次换号登录时显示上一个号的数据。
+        var previousUid = RoleAccountService.AccountUid(_settings.Cookie);
+        if (previousUid.Length > 0) RoleCenterCache.ClearAccount(previousUid);
         _settings.Cookie = string.Empty;
         _content.RebuildApi();
         ResetGuest();
@@ -836,9 +919,29 @@ public sealed partial class MineViewModel : ObservableObject
                 });
             }
 
+            // 崩坏：因缘精灵：战绩卡片里没有这款游戏，账号也可能没绑定角色。
+            // 为了让角色管理里能翻到它的官方百科，这里补一条「未绑定」入口，页面如实留白 + 提供百科区。
+            if (!Games.Any(g => (g.GameName ?? string.Empty).Contains("因缘", StringComparison.Ordinal)))
+            {
+                Games.Add(new GameAccount
+                {
+                    GameId = 0,
+                    GameName = "崩坏：因缘精灵",
+                    RoleName = "未绑定角色",
+                    Uid = string.Empty,
+                    Server = "米游社",
+                    LevelLabel = "等级",
+                    Level = "—",
+                    ExtraLabel = "角色",
+                    Extra = "未绑定",
+                    AccentHex = "#4EA4DD",
+                    Badge = "未绑定",
+                    Logo = LoadGameLogo(0, "崩坏：因缘精灵"),
+                });
+            }
+
             ApplyGamePreferences();
-            await FillGameCardsAsync();
-        }
+            await FillGameCardsAsync();        }
         catch
         {
             // 角色接口失败不影响主页资料
@@ -875,7 +978,13 @@ public sealed partial class MineViewModel : ObservableObject
         VisibleGames.Clear();
         foreach (var game in Games.Where(game => game.IsVisible)) VisibleGames.Add(game);
         HasVisibleGames = VisibleGames.Count > 0;
+        OnPropertyChanged(nameof(ShowGamesSkeleton));
     }
+
+    /// <summary>角色管理的骨架只在「游戏列表还没拿到」时出现；资料/内容还在慢慢加载时不该一直盖着骨架。</summary>
+    public bool ShowGamesSkeleton => IsLoading && VisibleGames.Count == 0;
+
+    partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(ShowGamesSkeleton));
 
     private void SyncGamePreferences()
     {
@@ -968,6 +1077,7 @@ public sealed partial class MineViewModel : ObservableObject
             : name.Contains("崩坏学园") ? "ggz"
             : name.Contains("未定") ? "tot"
             : name.Contains("星布谷地") ? "ic_section_starbud"
+            : name.Contains("因缘") ? "ic_section_yinyuan"
             : gameId switch
             {
                 2 => "genshin",
@@ -1051,6 +1161,9 @@ public sealed partial class MineViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenCollectionItem(UserCollectionItem? item) => OpenCollection(item);
+
+    [RelayCommand]
     private void OpenMyReply(UserReplyItem? reply)
     {
         if (reply is null || string.IsNullOrWhiteSpace(reply.PostId)) return;
@@ -1100,6 +1213,10 @@ public sealed partial class MineViewModel : ObservableObject
         var uid = CookieValue("ltuid") is { Length: > 0 } value ? value : CookieValue("account_id");
         if (string.IsNullOrWhiteSpace(uid) || string.IsNullOrWhiteSpace(_settings.Cookie)) return;
         HoyoAccountService.AddOrUpdate(_settings.Cookie, _settings.Nickname, uid, _settings.Avatar);
+
+        // 登录成功后立刻安排一轮后台预取：把该账号所有已绑定游戏的账号数据落盘，
+        // 之后点开「角色管理 → 某款游戏」直接出缓存（0 等待），再静默刷新。
+        RoleCenterPrefetch.Schedule(_settings.Cookie, "登录后", 2500);
     }
 
     private string CookieValue(string name)

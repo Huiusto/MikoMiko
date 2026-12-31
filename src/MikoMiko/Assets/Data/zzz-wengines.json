@@ -1,0 +1,28 @@
+{
+  "wengines": {
+    "13103": {
+      "name": "聚宝箱",
+      "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2024/05/27/11536806/1e501eb6d186edb508944520bcca4aad_6474980928597087853.png"
+    },
+    "14109": {
+      "name": "霰落星殿",
+      "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2024/12/09/160824341/3ba720942094686d01e37dd510b7b029_7791594771544323139.png"
+    },
+    "14137": {
+      "name": "青溟笼舍",
+      "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2025/05/28/15559334/0bf748f38b6ad45058c14ae64590cc50_7951336631748645166.png"
+    },
+    "14140": {
+      "name": "十方锻星",
+      "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2025/07/30/233874762/a5aae825ebc18a3c99198fa400c09287_8062245199414253610.png"
+    },
+    "14143": {
+      "name": "云霓孤光",
+      "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2025/12/25/233874762/9291b80daf543dcd16a843649599552e_1948334603126921922.png"
+    },
+    "14158": {
+      "name": "空羽复归之诗",
+      "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2026/07/22/15559334/72de3df7aa987a554de6a9ca97b72789_1235753090233911834.png"
+    }
+  }
+}

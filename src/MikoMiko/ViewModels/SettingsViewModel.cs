@@ -86,8 +86,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         SyncSelections();
         RefreshCacheSize();
-        // 1.0.60：每 10 分钟的自动清理完成后刷新「上次清理」与缓存占用。
+        // 1.0.60：每 1 小时的自动清理完成后刷新「上次清理」与缓存占用。
         CacheJanitor.Completed += OnCacheJanitorCompleted;
+
+        // 1.2.10：设置页首次加载先铺骨架，下一帧再接真实内容，避免骨架一闪而过或内容跳动。
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() => IsLoading = false));
     }
 
     private void OnCacheJanitorCompleted()
@@ -252,6 +255,15 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _isChecking;
     [ObservableProperty] private string _toast = string.Empty;
     [ObservableProperty] private bool _isChangelogOpen;
+
+    /// <summary>1.2.10：页面首次加载骨架屏开关。</summary>
+    [ObservableProperty] private bool _isLoading = true;
+
+    /// <summary>1.2.10：卸载就地二次确认条（替代原来的模态确认弹窗，不再弹窗套弹窗）。</summary>
+    [ObservableProperty] private bool _isUninstallConfirmOpen;
+
+    /// <summary>卸载就地提示（找不到卸载程序等，就地显示在确认条下方，不再弹信息框）。</summary>
+    [ObservableProperty] private string? _uninstallNote;
 
     [RelayCommand]
     private void ToggleChangelog() => IsChangelogOpen = !IsChangelogOpen;
@@ -435,15 +447,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         try
         {
-            var dir = SettingsService.CacheDirectory;
-            if (Directory.Exists(dir))
-            {
-                foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
-                {
-                    try { File.Delete(file); } catch { }
-                }
-            }
-
+            // 与每小时自动清理共用同一份实现（CacheJanitor），按钮动作与自动清理完全一致。
+            CacheJanitor.Cleanup();
             RefreshCacheSize();
             Toast = Loc.Instance["S.ClearDone"];
         }
@@ -479,30 +484,38 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    /// <summary>开发期截图：只打开卸载确认弹窗（与「卸载应用」同一个弹窗），不执行卸载。</summary>
+    /// <summary>开发期截图：就地展开卸载二次确认条（与「卸载应用」同一个条），不执行卸载。</summary>
     public void DebugOpenUninstallConfirm()
     {
-        _ = DialogService.Confirm(
-            Loc.Instance["S.Uninstall"],
-            "你真的要卸载MikoMiko吗？大哭.JPG",
-            "卸载", "取消", MikoIcon.Info, allowDrag: false);
+        UninstallNote = null;
+        IsUninstallConfirmOpen = true;
     }
 
+    /// <summary>点「卸载应用」：就地展开二次确认条，不再弹出模态确认框（规则 3）。</summary>
     [RelayCommand]
     private void Uninstall()
     {
-        var confirmed = DialogService.Confirm(
-            Loc.Instance["S.Uninstall"],
-            "你真的要卸载MikoMiko吗？大哭.JPG",
-            "卸载", "取消", MikoIcon.Info, allowDrag: false);
-        if (!confirmed) return;
+        UninstallNote = null;
+        IsUninstallConfirmOpen = true;
+    }
 
+    /// <summary>取消就地卸载确认，收起确认条。</summary>
+    [RelayCommand]
+    private void CancelUninstall()
+    {
+        IsUninstallConfirmOpen = false;
+        UninstallNote = null;
+    }
+
+    /// <summary>确认卸载：查找卸载器；找不到时就地显示提示，不再弹信息框。</summary>
+    [RelayCommand]
+    private void ConfirmUninstall()
+    {
         var uninstaller = FindUninstaller();
         if (uninstaller is null)
         {
-            DialogService.ShowInfo(
-                "没有找到安装版卸载程序。当前可能是开发版或便携版，请直接关闭软件后删除所在目录。",
-                Loc.Instance["S.Uninstall"]);
+            IsUninstallConfirmOpen = false;
+            UninstallNote = "没有找到安装版卸载程序。当前可能是开发版或便携版，请直接关闭软件后删除所在目录。";
             return;
         }
 

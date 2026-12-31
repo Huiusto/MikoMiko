@@ -6,7 +6,7 @@
         Width="540" Height="740"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        FontFamily="Microsoft YaHei UI" ShowInTaskbar="False">
+        FontFamily="{DynamicResource Font.Ui}" ShowInTaskbar="False">
     <Border Background="{DynamicResource Brush.Card}" CornerRadius="18" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
         <Border.Effect>
             <DropShadowEffect Color="#22364A" BlurRadius="36" ShadowDepth="10" Opacity="0.22" />
@@ -139,7 +139,7 @@
                                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#E9F1F7" /></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Brush.CardHover}" /></Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </Button.Template>
@@ -155,7 +155,7 @@
                     <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Height="42" Margin="0,6,0,0">
                         <TextBox x:Name="TxtPhone" BorderThickness="0" Background="Transparent" Padding="12,0"
                                  VerticalContentAlignment="Center" FontSize="14" MaxLength="11" InputScope="Number"
-                                 Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="#1F2D3A" SelectionBrush="#BFE3F7" />
+                                 Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="{DynamicResource Brush.TextPrimary}" SelectionBrush="{DynamicResource Brush.AccentSoft}" />
                     </Border>
                     <TextBlock Text="短信验证码" FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,14,0,0" />
                     <Grid Margin="0,6,0,0">
@@ -166,7 +166,7 @@
                         <Border Grid.Column="0" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Height="42">
                             <TextBox x:Name="TxtSmsCode" BorderThickness="0" Background="Transparent" Padding="12,0"
                                      VerticalContentAlignment="Center" FontSize="14" MaxLength="6" InputScope="Number"
-                                     Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="#1F2D3A" SelectionBrush="#BFE3F7" />
+                                     Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="{DynamicResource Brush.TextPrimary}" SelectionBrush="{DynamicResource Brush.AccentSoft}" />
                         </Border>
                         <Button x:Name="BtnSendSms" Grid.Column="1" Content="获取验证码" Width="132" Height="42" Margin="10,0,0,0"
                                 Background="{DynamicResource Brush.AccentSoft}" Foreground="{DynamicResource Brush.Accent}" BorderThickness="0" Cursor="Hand"
@@ -210,8 +210,8 @@
                     <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Height="210" Margin="0,12,0,0">
                         <TextBox x:Name="TxtCookie" AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0"
                                  Background="Transparent" Padding="12,10" FontFamily="Consolas" FontSize="11.5"
-                                 VerticalScrollBarVisibility="Auto" Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="#1F2D3A"
-                                 SelectionBrush="#BFE3F7" />
+                                 VerticalScrollBarVisibility="Auto" Foreground="{DynamicResource Brush.TextPrimary}" CaretBrush="{DynamicResource Brush.TextPrimary}"
+                                 SelectionBrush="{DynamicResource Brush.AccentSoft}" />
                     </Border>
                     <TextBlock x:Name="TxtCookieStatus" Text="" FontSize="11.5" Foreground="{DynamicResource Brush.TextTertiary}"
                                TextWrapping="Wrap" Margin="2,10,2,0" MinHeight="34" />

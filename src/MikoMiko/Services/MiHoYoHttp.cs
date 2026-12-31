@@ -19,8 +19,16 @@ public static class MiHoYoHttp
     // K2/LK2 盐值对齐 TeyvatGuide 2.119.0（极验创建/校验、社区互动 DS1 签名）
     public const string K2Salt = "24cf11fb14a84f0683e7cadf7c788ba2";
     public const string LK2Salt = "8fb73233f73e200aa1f818b5705d4442";
-    // 设备指纹（TeyvatGuide 用固定占位值）
+    // 设备指纹（社区接口沿用占位值）
     public const string DeviceFp = "0000000000000";
+    // game_record 战绩接口必须带米游社认过的设备指纹：用占位值会被判设备不合法，
+    // 原神直接 5003、星穹铁道 10041，只有部分宽松接口偶尔能出数据（1.2.00 实测确认的根因）。
+    public const string RecordDeviceFp = "38d81cf895d43";
+    // 设备指纹必须和 device_id 成对出现：这对值来自米游社客户端登记过的同一台设备，
+    // 单独换 device_id 会让原神战绩接口回 1034（风控），而不是直接报参数错。
+    public const string RecordDeviceId = "eaae0253f709c7cd";
+    // 战绩接口用米游社客户端 UA（网页 UA 会被网关挡）
+    public const string RecordUserAgent = "okhttp/4.9.3";
     public const string UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) miHoYoBBS/2.119.0";
 
     private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(20) };

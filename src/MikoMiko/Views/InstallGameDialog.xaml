@@ -6,14 +6,14 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        FontFamily="Microsoft YaHei UI">
+        FontFamily="{DynamicResource Font.Ui}">
     <Window.Resources>
         <Style x:Key="GhostBtn" TargetType="Button">
             <Setter Property="Height" Value="38"/>
             <Setter Property="MinWidth" Value="92"/>
             <Setter Property="Padding" Value="24,0"/>
             <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="#556477"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -25,7 +25,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#F1F6FB"/>
+                                <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.CardHover}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.5"/>
@@ -52,7 +52,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#3D93CC"/>
+                                <Setter TargetName="Bg" Property="Opacity" Value="0.9"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.55"/>
@@ -65,7 +65,7 @@
         <Style x:Key="LangRb" TargetType="RadioButton">
             <Setter Property="Margin" Value="0,0,22,0"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#556477"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
     </Window.Resources>
@@ -96,7 +96,7 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Bg" Property="Background" Value="#DDEAF5"/>
+                                        <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -145,6 +145,21 @@
                                    Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap"/>
                         <TextBlock x:Name="TxtResume" Visibility="Collapsed" FontSize="11.5"
                                    Foreground="{DynamicResource Brush.Accent}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 1.2.10：空间不足就地二次确认条，替代原来在弹窗内再弹确认框（规则 3） -->
+                <Border x:Name="SpaceConfirmBar" Style="{StaticResource InlineConfirmBar}" Margin="0,12,0,0"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="SpaceConfirmText" FontSize="12.5"
+                                   Foreground="{DynamicResource Brush.TextPrimary}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                            <Button Content="取消" Style="{StaticResource GhostBtn}" Height="32" Padding="16,0"
+                                    Click="OnSpaceCancel_Click" />
+                            <Button x:Name="SpaceConfirmButton" Content="继续安装" Style="{StaticResource PrimaryBtn}" Height="32"
+                                    Padding="16,0" Margin="10,0,0,0" Click="OnSpaceConfirm_Click" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
                 </StackPanel>

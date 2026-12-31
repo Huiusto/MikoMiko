@@ -1009,13 +1009,13 @@ public partial class AnimePlayerView : UserControl
     {
         _isFollowing = _follows.Contains(_playback.CatalogItem?.Url);
         FollowText.Text = _isFollowing ? "已收藏" : "收藏";
-        // 1.1.20：跟随浅色 / 深色主题，深色下不再是浅底浅字。
+        // 收藏与下载同为并列次主操作：未收藏用中性描边，已收藏用浅主色底，不做满屏主色实心。
         FollowButton.Background = _isFollowing
             ? ThemeService.Brush("Brush.AccentSoft", System.Windows.Media.Color.FromRgb(0xE8, 0xF4, 0xFC))
-            : ThemeService.Brush("Brush.Accent", System.Windows.Media.Color.FromRgb(0x4E, 0xA4, 0xDD));
+            : ThemeService.Brush("Brush.Surface", System.Windows.Media.Color.FromRgb(0xF5, 0xF7, 0xFA));
         FollowText.Foreground = _isFollowing
             ? ThemeService.Brush("Brush.Accent", System.Windows.Media.Color.FromRgb(0x2F, 0x86, 0xB9))
-            : System.Windows.Media.Brushes.White;
+            : ThemeService.Brush("Brush.TextPrimary", System.Windows.Media.Color.FromRgb(0x17, 0x1A, 0x20));
         FollowIcon.Stroke = FollowText.Foreground;
     }
 

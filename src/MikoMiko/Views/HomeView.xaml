@@ -144,12 +144,13 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Background="{DynamicResource Brush.TagOrangeBg}" CornerRadius="4"
-                                Padding="5,1" Margin="0,0,6,0" VerticalAlignment="Center"
+                                        <Border Grid.Column="0" Style="{StaticResource Badge.Neutral}"
+                                Margin="0,0,6,0"
                                 Visibility="{Binding HasTag, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{Binding TagText}" Foreground="{DynamicResource Brush.TagOrange}" FontSize="11.5" />
+                            <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding TagText}" FontSize="11.5" />
                         </Border>
 
+                        <!-- 1.2.00 修正：作者身份徽标回退 1.0.00 的样式（官=金 / M-STAR=蓝 / MikoMiko=紫 / V=认证色，圆角 4、内边距 5,1、9.5 号半粗） -->
                         <Border Grid.Column="1" Background="{Binding BadgeBackground}" CornerRadius="4"
                                 Padding="5,1" Margin="0,0,6,0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding BadgeText}" Foreground="{Binding BadgeForeground}"
@@ -291,7 +292,7 @@
                                             <TextBlock Text="{Binding Nickname}" FontSize="13.5" FontWeight="SemiBold"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{Binding Certification}" FontSize="10.5"
-                                                       Foreground="{DynamicResource Brush.Accent}" Margin="0,3,0,0"
+                                                       Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,3,0,0"
                                                        TextTrimming="CharacterEllipsis"
                                                        Visibility="{Binding Certification, Converter={StaticResource NotEmptyToVis}}" />
                                             <TextBlock Text="{Binding Introduce}" FontSize="11" LineHeight="16"
@@ -317,24 +318,50 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
 
+                <!-- #10 卡片网格骨架屏：与真实卡片同尺寸同位置，加载完成后直接替换，不出现骨架→空白→内容 -->
+                <controls:AdaptiveGridPanel MinItemWidth="300" Gap="18"
+                                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Margin="0,0,0,2">
+                        <controls:Skeleton Height="190" CornerRadius="9" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="14" Margin="1,10,0,0" />
+                        <Grid Margin="1,0,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions><controls:Skeleton Style="{StaticResource SkeletonLine}" Height="11" Grid.Column="0" /></Grid>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,2">
+                        <controls:Skeleton Height="190" CornerRadius="9" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="14" Margin="1,10,0,0" />
+                        <Grid Margin="1,0,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions><controls:Skeleton Style="{StaticResource SkeletonLine}" Height="11" Grid.Column="0" /></Grid>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,2">
+                        <controls:Skeleton Height="190" CornerRadius="9" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="14" Margin="1,10,0,0" />
+                        <Grid Margin="1,0,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions><controls:Skeleton Style="{StaticResource SkeletonLine}" Height="11" Grid.Column="0" /></Grid>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,2">
+                        <controls:Skeleton Height="190" CornerRadius="9" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="14" Margin="1,10,0,0" />
+                        <Grid Margin="1,0,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions><controls:Skeleton Style="{StaticResource SkeletonLine}" Height="11" Grid.Column="0" /></Grid>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,2">
+                        <controls:Skeleton Height="190" CornerRadius="9" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="14" Margin="1,10,0,0" />
+                        <Grid Margin="1,0,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions><controls:Skeleton Style="{StaticResource SkeletonLine}" Height="11" Grid.Column="0" /></Grid>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,0,2">
+                        <controls:Skeleton Height="190" CornerRadius="9" />
+                        <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="14" Margin="1,10,0,0" />
+                        <Grid Margin="1,0,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions><controls:Skeleton Style="{StaticResource SkeletonLine}" Height="11" Grid.Column="0" /></Grid>
+                    </StackPanel>
+                </controls:AdaptiveGridPanel>
+
                 <TextBlock Text="{Binding [Home.Empty], Source={x:Static loc:Loc.Instance}}"
                            Foreground="{DynamicResource Brush.TextTertiary}" FontSize="13"
                            HorizontalAlignment="Center" Margin="0,60,0,0"
                            Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
 
-                <StackPanel HorizontalAlignment="Center" Margin="0,22,0,6"
-                            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
-                    <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="232" />
-                    <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Brush.TextTertiary}"
-                               FontSize="11.5" HorizontalAlignment="Center" Margin="0,2,0,0" />
-                </StackPanel>
-
-                <StackPanel HorizontalAlignment="Center" Margin="0,18,0,4"
+                <!-- #10 加载更多：条目行骨架，替换原先的转圈 GIF -->
+                <StackPanel HorizontalAlignment="Stretch" Margin="0,14,0,4"
                             Visibility="{Binding IsLoadingMore, Converter={StaticResource BoolToVis}}">
-                    <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="168" />
-                    <TextBlock Text="{Binding [Common.Loading], Source={x:Static loc:Loc.Instance}}"
-                               Foreground="{DynamicResource Brush.TextTertiary}" FontSize="11"
-                               HorizontalAlignment="Center" Margin="0,1,0,0" />
+                    <controls:Skeleton Height="120" CornerRadius="9" />
                 </StackPanel>
 
                 <StackPanel HorizontalAlignment="Center" Margin="0,24,0,6">

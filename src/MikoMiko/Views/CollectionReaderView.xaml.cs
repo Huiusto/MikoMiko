@@ -101,18 +101,15 @@ public partial class CollectionReaderView : UserControl
             List.Children.Add(BuildCard(entries[i], i + 1));
     }
 
-    private Border BuildCard(Entry entry, int index)
+    private System.Windows.Controls.Button BuildCard(Entry entry, int index)
     {
-        var card = new Border
+        var card = new System.Windows.Controls.Button
         {
-            Height = 68,
+            Style = (Style)FindResource("RowButton"),
             Margin = new Thickness(0, 0, 0, 8),
-            Padding = new Thickness(14, 9, 14, 9),
-            CornerRadius = new CornerRadius(10),
-            Background = Theme("Brush.Card"),
-            BorderBrush = Theme("Brush.BorderSoft"),
-            BorderThickness = new Thickness(1),
-            Cursor = Cursors.Hand,
+            Padding = new System.Windows.Thickness(14, 9, 14, 9),
+            HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch,
+            MinHeight = 68,
         };
 
         var grid = new Grid();
@@ -122,17 +119,17 @@ public partial class CollectionReaderView : UserControl
 
         var badge = new Border
         {
+            Style = (Style)FindResource("Badge.Neutral"),
             Width = 26,
             Height = 26,
             CornerRadius = new CornerRadius(13),
-            Background = Theme("Brush.AccentSoft"),
             VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock
             {
+                Style = (Style)FindResource("BadgeText.Neutral"),
                 Text = index.ToString(),
                 FontSize = 10.5,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = Theme("Brush.Accent"),
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 VerticalAlignment = System.Windows.VerticalAlignment.Center,
             },
@@ -176,18 +173,8 @@ public partial class CollectionReaderView : UserControl
         Grid.SetColumn(arrow, 2);
         grid.Children.Add(arrow);
 
-        card.Child = grid;
-        card.MouseEnter += (_, _) =>
-        {
-            card.Background = Theme("Brush.CardHover");
-            card.BorderBrush = Theme("Brush.Accent");
-        };
-        card.MouseLeave += (_, _) =>
-        {
-            card.Background = Theme("Brush.Card");
-            card.BorderBrush = Theme("Brush.BorderSoft");
-        };
-        card.MouseLeftButtonUp += (_, _) => _openPost(new FeedItem
+        card.Content = grid;
+        card.Click += (_, _) => _openPost(new FeedItem
         {
             PostId = entry.PostId,
             Id = entry.PostId,

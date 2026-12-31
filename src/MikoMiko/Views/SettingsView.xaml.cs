@@ -29,6 +29,25 @@ public partial class SettingsView : UserControl
         if (ReferenceEquals(e.OriginalSource, ChangelogOverlay) && DataContext is SettingsViewModel vm)
             vm.CloseChangelog();
     }
+    /// <summary>开发期截图辅助：把「应用维护」里的卸载就地确认条滚到视口内。</summary>
+    public void RevealUninstallConfirm()
+    {
+        ScrollToSection("Maintain");
+        UpdateLayout();
+        if (UninstallConfirmBar is null) return;
+        try
+        {
+            var offset = UninstallConfirmBar.TransformToAncestor(ScrollHost).Transform(new Point(0, 0)).Y
+                         + ScrollHost.VerticalOffset;
+            ScrollHost.ScrollToVerticalOffset(Math.Max(0, offset - 120));
+            UpdateLayout();
+        }
+        catch
+        {
+            // 布局还没就绪时忽略，交给下一次 UpdateLayout。
+        }
+    }
+
     public void ScrollToSection(string key)
     {
         foreach (var child in SectionsPanel.Children)

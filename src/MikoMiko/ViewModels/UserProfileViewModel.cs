@@ -15,14 +15,20 @@ public sealed partial class UserProfileViewModel : ObservableObject
 {
     private readonly ContentService _content;
     private readonly Action<FeedItem> _openPost;
+    private readonly Action<UserCollectionItem>? _openCollection;
     private readonly MiHoYoLoginService _login = new();
     private readonly List<FeedItem> _allPosts = new();
 
-    public UserProfileViewModel(ContentService content, string uid, Action<FeedItem> openPost)
+    public UserProfileViewModel(
+        ContentService content,
+        string uid,
+        Action<FeedItem> openPost,
+        Action<UserCollectionItem>? openCollection = null)
     {
         _content = content;
         Uid = uid;
         _openPost = openPost;
+        _openCollection = openCollection;
         Tabs = new ObservableCollection<ChoiceOption>
         {
             new("posts", "TA 的发布") { IsSelected = true },
@@ -35,6 +41,8 @@ public sealed partial class UserProfileViewModel : ObservableObject
     public string Uid { get; }
     public string Banner { get; } = "pack://application:,,,/Assets/Profile/banner.png";
     public Action? CloseRequested { get; set; }
+    /// <summary>点游戏卡 → 跳转该用户的游戏账号详情页（由 Shell 层托管覆盖层）。</summary>
+    public Action<GameAccount>? OpenGameRequested { get; set; }
 
     public ObservableCollection<ChoiceOption> Tabs { get; }
     public ObservableCollection<string> Tags { get; } = new();
@@ -48,6 +56,8 @@ public sealed partial class UserProfileViewModel : ObservableObject
     [ObservableProperty] private string _avatar = string.Empty;
     [ObservableProperty] private string _introduce = string.Empty;
     [ObservableProperty] private string _levelText = string.Empty;
+    /// <summary>米游社等级数字，用来选官方等级徽标的色档（Lv.1–4 绿、5–8 蓝、9–12 紫、13–16 金、17+ 红）。</summary>
+    [ObservableProperty] private int _level;
     [ObservableProperty] private string _ipRegion = string.Empty;
     [ObservableProperty] private string _certification = string.Empty;
     [ObservableProperty] private string _fansText = "0";
@@ -56,6 +66,9 @@ public sealed partial class UserProfileViewModel : ObservableObject
     [ObservableProperty] private string _postText = "0";
     [ObservableProperty] private string _userUidText = string.Empty;
     [ObservableProperty] private string _identityBadgeText = string.Empty;
+    [ObservableProperty] private string _identityBadgeKind = "Personal";
+    /// <summary>认证标签的语义类型（官方金 / 企业紫 / 个人蓝），用于 SemanticBadge 取官方配色。</summary>
+    [ObservableProperty] private string _certificationKind = "Personal";
     [ObservableProperty] private string _identityBadgeBackground = "#FF6FA5";
     [ObservableProperty] private string _identityBadgeForeground = "#FFFFFF";
     [ObservableProperty] private bool _showIdentityBadge;
@@ -70,8 +83,6 @@ public sealed partial class UserProfileViewModel : ObservableObject
     [ObservableProperty] private bool _hasFavorites;
     [ObservableProperty] private bool _hasGames;
     [ObservableProperty] private bool _hasTags;
-    [ObservableProperty] private GameAccount? _selectedGame;
-    [ObservableProperty] private bool _isGameDetailOpen;
 
     public bool HasIntroduce => !string.IsNullOrWhiteSpace(Introduce);
     public bool HasCertification => !string.IsNullOrWhiteSpace(Certification);
@@ -122,6 +133,7 @@ public sealed partial class UserProfileViewModel : ObservableObject
                 Avatar = profile.Avatar;
                 Introduce = profile.Signature;
                 LevelText = profile.LevelText;
+                Level = profile.Level;
                 IpRegion = profile.IpRegion;
                 Certification = profile.Certification;
                 FansText = profile.Fans;
@@ -131,6 +143,10 @@ public sealed partial class UserProfileViewModel : ObservableObject
                 IsFollowing = profile.IsFollowing || followingUids.Contains(Uid);
                 UserUidText = profile.UidText;
                 IdentityBadgeText = profile.IdentityBadgeText;
+                IdentityBadgeKind = profile.IdentityBadgeKind;
+                IdentityBadgeBackground = profile.IdentityBadgeBackground;
+                IdentityBadgeForeground = profile.IdentityBadgeForeground;
+                CertificationKind = profile.CertificationKind;
                 IdentityBadgeBackground = profile.IdentityBadgeBackground;
                 IdentityBadgeForeground = profile.IdentityBadgeForeground;
                 ShowIdentityBadge = profile.ShowIdentityBadge;
@@ -157,22 +173,26 @@ public sealed partial class UserProfileViewModel : ObservableObject
             HasFavorites = Favorites.Count > 0;
 
             Games.Clear();
-            foreach (var card in cardsTask.Result)
+            // 只排对方已绑定（has_role=true）的游戏；没绑定的不排空卡。
+            foreach (var card in cardsTask.Result.Where(c => c.HasRole))
             {
+                var roleName = string.IsNullOrWhiteSpace(card.Nickname) ? "未公开" : card.Nickname;
                 Games.Add(new GameAccount
                 {
                     GameId = card.GameId,
                     GameName = card.GameName,
-                    RoleName = card.Nickname,
-                    Uid = card.RoleUid,
-                    Server = string.IsNullOrWhiteSpace(card.RegionName) ? "米游社" : card.RegionName,
+                    RoleName = roleName,
+                    Uid = string.IsNullOrWhiteSpace(card.RoleUid) ? "未公开" : card.RoleUid,
+                    Server = string.IsNullOrWhiteSpace(card.RegionName) ? "未公开" : card.RegionName,
                     LevelLabel = "等级",
-                    Level = card.Level > 0 ? card.Level.ToString() : string.Empty,
+                    Level = card.Level > 0 ? card.Level.ToString() : "未公开",
                     ExtraLabel = "角色",
-                    Extra = card.Nickname,
+                    Extra = roleName,
                     AccentHex = "#4EA4DD",
                     Badge = card.IsPublic ? "公开" : "私密",
+                    IsPublic = card.IsPublic,
                     Logo = LoadGameLogo(card.GameId, card.GameName),
+                    SourceCard = card,
                 });
                 Games[^1].SetStats(card.Stats.Take(4)
                     .Select(s => new GameStatItem { Label = s.Label, Value = s.Value })
@@ -214,17 +234,13 @@ public sealed partial class UserProfileViewModel : ObservableObject
         SelectedTab = tab.Key;
     }
 
-    /// <summary>点击「TA 的游戏角色」卡片，打开该游戏的战绩详情。</summary>
+    /// <summary>点击「TA 的游戏角色」卡片：交给 Shell 打开针对该用户的游戏账号详情页。</summary>
     [RelayCommand]
     private void OpenGame(GameAccount? game)
     {
         if (game is null) return;
-        SelectedGame = game;
-        IsGameDetailOpen = true;
+        OpenGameRequested?.Invoke(game);
     }
-
-    [RelayCommand]
-    private void CloseGameDetail() => IsGameDetailOpen = false;
 
     [RelayCommand]
     private void SearchPosts()
@@ -242,6 +258,14 @@ public sealed partial class UserProfileViewModel : ObservableObject
     private void OpenPost(FeedItem? post)
     {
         if (post is not null) _openPost(post);
+    }
+
+    /// <summary>整行可点的「TA 的合集」卡片：有外部打开命令时才跳转，没有就什么也不做。</summary>
+    [RelayCommand]
+    private void OpenCollectionItem(UserCollectionItem? collection)
+    {
+        if (collection is null) return;
+        _openCollection?.Invoke(collection);
     }
 
     [RelayCommand]

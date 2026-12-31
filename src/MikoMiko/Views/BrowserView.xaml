@@ -46,9 +46,9 @@
                 <Grid>
                     <wv2:WebView2 x:Name="Web" Loaded="Web_Loaded" />
                     <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <controls:AnimatedGif Style="{StaticResource LoadingGif}" Width="220" />
+                        <controls:Skeleton Width="180" Height="110" CornerRadius="12" />
                         <TextBlock Text="正在软件内加载网页…" Foreground="{DynamicResource Brush.TextSecondary}" FontSize="11.5"
-                                   HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                   HorizontalAlignment="Center" Margin="0,10,0,0" />
                     </StackPanel>
                 </Grid>
             </Border>
