@@ -15,7 +15,7 @@ public partial class WebHubView : UserControl
     // 1.2.20：「推荐网页」最多固定三个到「网页」页上方中间
     private const int MaxPinned = 3;
     private bool _initialized;
-    private bool _linksWasOpenOnPress;
+    private bool _panelOpen;
     private readonly System.Collections.ObjectModel.ObservableCollection<WebLink> _pinned = new();
     private readonly List<WebLink> _allSites = new();
 
@@ -69,8 +69,21 @@ public partial class WebHubView : UserControl
             if (!IsVisible)
             {
                 LinksPopup.IsOpen = false;
+                _panelOpen = false;
                 NovelPreview.IsOpen = false;
             }
+        };
+
+        // 面板是 StaysOpen=True，靠窗口级「点外面」来收起。
+        Loaded += (_, _) =>
+        {
+            var win = Window.GetWindow(this);
+            if (win != null) win.PreviewMouseDown += Shell_PreviewMouseDown;
+        };
+        Unloaded += (_, _) =>
+        {
+            var win = Window.GetWindow(this);
+            if (win != null) win.PreviewMouseDown -= Shell_PreviewMouseDown;
         };
     }
 
@@ -125,7 +138,7 @@ public partial class WebHubView : UserControl
             Web.CoreWebView2.NavigationStarting += (_, __) =>
             {
                 LoadingPanel.Visibility = Visibility.Visible;
-                LinksPopup.IsOpen = false;
+                CloseLinksPanel();
             };
             Web.CoreWebView2.NavigationCompleted += (_, __) =>
             {
@@ -178,6 +191,7 @@ public partial class WebHubView : UserControl
             {
                 NovelPreview.IsOpen = false;
                 LinksPopup.IsOpen = true;
+                _panelOpen = true;
             }
             catch
             {
@@ -274,26 +288,34 @@ public partial class WebHubView : UserControl
 
     private void Home_Click(object sender, RoutedEventArgs e) => Navigate(DefaultUrl);
 
-    // 1.2.20：面板是「点外面就收起」的 Popup，按下按钮的瞬间它已经被系统收起了，
-    // 所以先在按下时记下它当时是不是开着，再在 Click 里据此决定这次是「关」还是「开」，
-    // 这样「推荐网页」按钮才能真正做到点一次开、再点一次关。
-    private void Links_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        _linksWasOpenOnPress = LinksPopup.IsOpen;
-    }
-
+    // 1.2.20 复查：「推荐网页」面板改成 StaysOpen=True 由我们自己开关（不再让 Popup 抢先自动收起）：
+    // 点按钮 → Click 翻转开关状态，一定「开→关 / 关→开」；
+    // 点界面其它地方 → 窗口级 PreviewMouseDown 收起面板（按钮本身不算「外面」）。
     private void Links_Click(object sender, RoutedEventArgs e)
     {
-        var wasOpen = _linksWasOpenOnPress || LinksPopup.IsOpen;
-        _linksWasOpenOnPress = false;
-        if (wasOpen)
+        if (_panelOpen)
         {
-            LinksPopup.IsOpen = false;
-            NovelPreview.IsOpen = false;
+            CloseLinksPanel();
             return;
         }
         NovelPreview.IsOpen = false;
         LinksPopup.IsOpen = true;
+        _panelOpen = true;
+    }
+
+    private void CloseLinksPanel()
+    {
+        _panelOpen = false;
+        LinksPopup.IsOpen = false;
+        NovelPreview.IsOpen = false;
+    }
+
+    private void Shell_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (!_panelOpen) return;
+        // 点在按钮上不算「外面」，交给 BtnLinks 的 Click 处理开关
+        if (BtnLinks.IsMouseOver) return;
+        CloseLinksPanel();
     }
 
     /// <summary>1.2.20：固定 / 取消固定某个推荐网站（最多三个，固定后显示在「网页」页上方中间）。</summary>
@@ -325,7 +347,7 @@ public partial class WebHubView : UserControl
     private void PinnedSite_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: WebLink link }) return;
-        LinksPopup.IsOpen = false;
+        CloseLinksPanel();
         NovelPreview.IsOpen = false;
         Navigate(link.Url);
     }
@@ -378,7 +400,7 @@ public partial class WebHubView : UserControl
     private void Site_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: WebLink link }) return;
-        LinksPopup.IsOpen = false;
+        CloseLinksPanel();
         NovelPreview.IsOpen = false;
         Navigate(link.Url);
     }
@@ -396,7 +418,7 @@ public partial class WebHubView : UserControl
     private void Novel_Click(object sender, RoutedEventArgs e)
     {
         NovelPreview.IsOpen = false;
-        LinksPopup.IsOpen = false;
+        CloseLinksPanel();
         Navigate(NovelUrl);
     }
 

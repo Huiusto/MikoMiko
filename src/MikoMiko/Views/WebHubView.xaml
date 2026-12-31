@@ -236,7 +236,6 @@
                     </ToggleButton>
 
                     <Button AutomationProperties.Name="推荐网页" x:Name="BtnLinks" Grid.Column="5" Height="34" Cursor="Hand" Click="Links_Click"
-                        PreviewMouseLeftButtonDown="Links_PreviewMouseDown"
                         Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1" Padding="14,0" VerticalAlignment="Center">
                     <Button.Template>
@@ -292,7 +291,7 @@
         </Popup>
 
         <Popup x:Name="LinksPopup" PlacementTarget="{Binding ElementName=BtnLinks}" Placement="Bottom"
-               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="7"
+               StaysOpen="True" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="7"
                HorizontalOffset="-772">
             <Border Width="940" MaxHeight="600" Background="{DynamicResource Brush.WindowBg}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="12">

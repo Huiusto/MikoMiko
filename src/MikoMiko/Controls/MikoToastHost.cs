@@ -53,8 +53,16 @@ internal sealed class MikoToastWindow : Window
 {
     private readonly DispatcherTimer _timer;
 
+    /// <summary>这条提示的文案：同一句提示正在显示时不再重复弹一条。</summary>
+    public string Message { get; }
+
+    /// <summary>这条提示的图标等级。</summary>
+    public MikoIcon Icon { get; }
+
     public MikoToastWindow(string message, MikoIcon icon, int topOffset)
     {
+        Message = message;
+        Icon = icon;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Background = Brushes.Transparent;

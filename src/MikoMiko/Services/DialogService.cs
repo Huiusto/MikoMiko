@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using MikoMiko.Controls;
 
@@ -71,6 +72,12 @@ public static class DialogService
 
     private static void ShowNoticeCore(MikoIcon icon, string message, Window? owner)
     {
+        // 1.2.30：同一句提示正在显示时不再叠一条 —— 用户连续点多少次都只看到一个。
+        if (_toasts.Any(t => string.Equals(t.Message, message, System.StringComparison.Ordinal) && t.Icon == icon))
+        {
+            return;
+        }
+
         owner ??= ResolveOwner();
         // 独立非模态顶层窗口：不拦截点击、Topmost 置顶、约 2.6 秒自动淡出；多条纵向堆叠。
         var toast = new MikoToastWindow(message, icon, _toasts.Count * 54);
