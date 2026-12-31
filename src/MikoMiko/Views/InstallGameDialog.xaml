@@ -81,8 +81,8 @@
                 <RowDefinition Height="74"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="14,14,0,0"
-                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <!-- 下载 / 安装 / 更新安装包的弹窗固定位置，不允许拖动：标题条只留标题与关闭按钮 -->
+            <Border Grid.Row="0" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="14,14,0,0">
                 <Grid Margin="20,0,10,0">
                     <TextBlock x:Name="TxtTitle" Text="安装游戏" FontSize="16" FontWeight="SemiBold"
                                Foreground="{DynamicResource Brush.TextPrimary}" VerticalAlignment="Center"/>

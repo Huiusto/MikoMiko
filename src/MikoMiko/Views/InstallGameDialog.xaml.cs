@@ -239,8 +239,5 @@ public partial class InstallGameDialog : Window
 
     private void BtnClose_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 
-    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.LeftButton == MouseButtonState.Pressed) DragMove();
-    }
+    // 下载 / 安装 / 更新安装包的弹窗不再支持拖动标题条移动窗口（固定居中显示）。
 }

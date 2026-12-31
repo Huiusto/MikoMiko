@@ -17,6 +17,9 @@ public partial class UpdateWindow : Window
         InitializeComponent();
         _info = info;
         _settings = settings;
+        // 1.2.01：窗口句柄就绪后再钉死样式，保证「更新提示」页与「下载安装包」页都不可拖动。
+        SourceInitialized += (_, _) => UpdateWindow_Unmovable();
+        Activated += (_, _) => Topmost = true;
         VersionText.Text = string.IsNullOrWhiteSpace(info.Tag) ? $"v{info.Version}" : info.Tag;
         NotesText.Text = string.IsNullOrWhiteSpace(info.Notes) ? "该版本未提供更新说明。" : info.Notes;
     }
@@ -186,4 +189,29 @@ public partial class UpdateWindow : Window
             Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
         }
     }
+
+    // 1.2.01：更新提示与下载安装包两个弹窗固定位置、不可拖动、始终盖在最上层。
+    // 除 XAML 里已声明的 NoResize / WindowStyle=None 外，再从系统层把标题栏、系统菜单、
+    // 可调整边框等「能被拖动 / 能被系统接管移动」的样式全部去掉，避免被主题或系统设置改写。
+    private void UpdateWindow_Unmovable()
+    {
+        var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero) return;
+        const int GWL_STYLE = -16;
+        const int WS_CAPTION = 0x00C00000;
+        const int WS_SYSMENU = 0x00080000;
+        const int WS_THICKFRAME = 0x00040000;
+        const int WS_MINIMIZEBOX = 0x00020000;
+        const int WS_MAXIMIZEBOX = 0x00010000;
+        var style = GetWindowLong(handle, GWL_STYLE);
+        style &= ~(WS_CAPTION | WS_SYSMENU | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX);
+        SetWindowLong(handle, GWL_STYLE, style);
+        Topmost = true;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr hWnd, int index);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int SetWindowLong(IntPtr hWnd, int index, int value);
 }

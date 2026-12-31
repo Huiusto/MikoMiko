@@ -12,14 +12,19 @@ public partial class WebHubView : UserControl
 {
     private const string DefaultUrl = "https://hoyoarc.miyoushe.com/";
     private const string NovelUrl = "https://fanqienovel.com/page/7246026499164212256";
+    // 1.2.20：「推荐网页」最多固定三个到「网页」页上方中间
+    private const int MaxPinned = 3;
     private bool _initialized;
+    private bool _linksWasOpenOnPress;
+    private readonly System.Collections.ObjectModel.ObservableCollection<WebLink> _pinned = new();
+    private readonly List<WebLink> _allSites = new();
 
     public WebHubView()
     {
         InitializeComponent();
         // 1.1.40：进入时是否自动展开「推荐网页」——开关状态从设置恢复（默认开）
         AutoRecommendedToggle.IsChecked = AutoRecommended;
-        OfficialLinks.ItemsSource = new[]
+        var official = new[]
         {
             new WebLink("米哈游", "https://www.mihoyo.com/", "米哈游官方网站"),
             new WebLink("人工桌面", "https://n0va.mihoyo.com/#/", "官方桌面"),
@@ -28,7 +33,7 @@ public partial class WebHubView : UserControl
             new WebLink("米哈游招聘", "https://jobs.mihoyo.com/", "官方招聘"),
             new WebLink("米哈游通行证", "https://user.miyoushe.com/index.html#/login?back_route=%252Fhome%252Faccount-overview", "账号中心"),
         };
-        ThirdPartyLinks.ItemsSource = new[]
+        var thirdParty = new[]
         {
             new WebLink("HOYO-MiX", "https://hoyomix.amarea.cn/", "第三方米哈游音乐平台"),
             new WebLink("原神 EELIE", "https://seelie.me/", "角色养成规划、体力安排"),
@@ -43,10 +48,21 @@ public partial class WebHubView : UserControl
             new WebLink("原神中英日词典", "https://genshin-dictionary.com/zh-CN", "多语言名词查询"),
             new WebLink("米哈游游戏库", "https://indienova.com/gamedb/company/mihoyo/p/1", "米哈游所有游戏"),
         };
-        SoloLinks.ItemsSource = new[]
+        var solo = new[]
         {
             new WebLink("原神 B 服请愿", "https://change.org/GenshinImpact", "change.org · 米哈游原神 B 服玩家请愿"),
         };
+        OfficialLinks.ItemsSource = official;
+        ThirdPartyLinks.ItemsSource = thirdParty;
+        SoloLinks.ItemsSource = solo;
+
+        foreach (var link in official) _allSites.Add(link);
+        foreach (var link in thirdParty) _allSites.Add(link);
+        foreach (var link in solo) _allSites.Add(link);
+
+        PinnedBar.ItemsSource = _pinned;
+        LoadPinned();
+
         // 离开网页页时收起推荐列表，避免弹层残留在其它页面上。
         IsVisibleChanged += (_, _) =>
         {
@@ -58,7 +74,35 @@ public partial class WebHubView : UserControl
         };
     }
 
-    public sealed record WebLink(string Name, string Url, string Note);
+    /// <summary>「推荐网页」里的一个网站；1.2.20 起带「是否已固定到网页页上方」状态。</summary>
+    public sealed class WebLink : System.ComponentModel.INotifyPropertyChanged
+    {
+        private bool _pinned;
+
+        public WebLink(string name, string url, string note)
+        {
+            Name = name;
+            Url = url;
+            Note = note;
+        }
+
+        public string Name { get; }
+        public string Url { get; }
+        public string Note { get; }
+
+        public bool Pinned
+        {
+            get => _pinned;
+            set
+            {
+                if (_pinned == value) return;
+                _pinned = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Pinned)));
+            }
+        }
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+    }
 
     private async void Web_Loaded(object sender, RoutedEventArgs e)
     {
@@ -230,10 +274,105 @@ public partial class WebHubView : UserControl
 
     private void Home_Click(object sender, RoutedEventArgs e) => Navigate(DefaultUrl);
 
+    // 1.2.20：面板是「点外面就收起」的 Popup，按下按钮的瞬间它已经被系统收起了，
+    // 所以先在按下时记下它当时是不是开着，再在 Click 里据此决定这次是「关」还是「开」，
+    // 这样「推荐网页」按钮才能真正做到点一次开、再点一次关。
+    private void Links_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        _linksWasOpenOnPress = LinksPopup.IsOpen;
+    }
+
     private void Links_Click(object sender, RoutedEventArgs e)
     {
-        LinksPopup.IsOpen = !LinksPopup.IsOpen;
-        if (!LinksPopup.IsOpen) NovelPreview.IsOpen = false;
+        var wasOpen = _linksWasOpenOnPress || LinksPopup.IsOpen;
+        _linksWasOpenOnPress = false;
+        if (wasOpen)
+        {
+            LinksPopup.IsOpen = false;
+            NovelPreview.IsOpen = false;
+            return;
+        }
+        NovelPreview.IsOpen = false;
+        LinksPopup.IsOpen = true;
+    }
+
+    /// <summary>1.2.20：固定 / 取消固定某个推荐网站（最多三个，固定后显示在「网页」页上方中间）。</summary>
+    private void Pin_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is not Button { DataContext: WebLink link }) return;
+
+        if (link.Pinned)
+        {
+            link.Pinned = false;
+            _pinned.Remove(link);
+        }
+        else
+        {
+            if (_pinned.Count >= MaxPinned)
+            {
+                DialogService.ShowInfo($"最多固定 {MaxPinned} 个网页，先取消一个再固定");
+                return;
+            }
+            link.Pinned = true;
+            _pinned.Add(link);
+        }
+
+        SavePinned();
+    }
+
+    /// <summary>1.2.20：点上方中间的固定网站直接在内置网页里打开。</summary>
+    private void PinnedSite_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: WebLink link }) return;
+        LinksPopup.IsOpen = false;
+        NovelPreview.IsOpen = false;
+        Navigate(link.Url);
+    }
+
+    /// <summary>1.2.20：从设置读回已固定的网站（按 URL 换行保存，最多三个）。</summary>
+    private void LoadPinned()
+    {
+        string raw;
+        try { raw = App.SettingsService.Current.WebPinnedSites ?? ""; }
+        catch { raw = ""; }
+
+        foreach (var url in raw.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (_pinned.Count >= MaxPinned) break;
+            var link = _allSites.FirstOrDefault(x => string.Equals(x.Url, url, StringComparison.OrdinalIgnoreCase));
+            if (link is null || link.Pinned) continue;
+            link.Pinned = true;
+            _pinned.Add(link);
+        }
+        RefreshHint();
+    }
+
+    /// <summary>1.2.20：把当前固定的网站写回设置并刷新上方中间的固定栏。</summary>
+    private void SavePinned()
+    {
+        try
+        {
+            App.SettingsService.Current.WebPinnedSites = string.Join('\n', _pinned.Select(x => x.Url));
+        }
+        catch
+        {
+            // 写设置失败不影响本次操作
+        }
+        RefreshHint();
+    }
+
+    /// <summary>固定栏有内容时让出左边那行说明文字，避免叠在一起。</summary>
+    private void RefreshHint()
+    {
+        try
+        {
+            WebHintText.Visibility = _pinned.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        catch
+        {
+            // 控件未就绪时忽略
+        }
     }
 
     private void Site_Click(object sender, RoutedEventArgs e)
