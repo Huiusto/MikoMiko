@@ -379,8 +379,8 @@
         <!-- 0.1.11：点击「TA 的游戏角色」打开对应游戏的战绩详情 -->
         <Grid Grid.RowSpan="2" Background="#CC000000"
               Visibility="{Binding IsGameDetailOpen, Converter={StaticResource BoolToVis}}">
-            <Border Width="600" MaxHeight="560" Background="{DynamicResource Brush.WindowBg}" CornerRadius="14"
-                    Padding="24,20" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Border Width="760" MaxHeight="680" Background="{DynamicResource Brush.WindowBg}" CornerRadius="18"
+                    Padding="28,24" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -428,8 +428,8 @@
                         </Button>
                     </Grid>
 
-                    <Border Grid.Row="1" Background="{DynamicResource Brush.Surface}" CornerRadius="12"
-                            Padding="14,12" Margin="0,16,0,4">
+                    <Border Grid.Row="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                            CornerRadius="14" Padding="18,16" Margin="0,18,0,4">
                         <StackPanel>
                             <Grid Margin="0,0,0,10">
                                 <TextBlock Text="战绩详情" FontSize="13.5" FontWeight="SemiBold" />
@@ -444,8 +444,8 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="{DynamicResource Brush.Card}" CornerRadius="8" Padding="10,9"
-                                                Margin="0,0,8,8">
+                                        <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                                CornerRadius="10" Padding="12,11" Margin="0,0,10,10">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Label}" FontSize="10.5"
                                                            Foreground="{DynamicResource Brush.TextTertiary}" />
