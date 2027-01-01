@@ -127,26 +127,6 @@
                       Padding="0,0,6,0">
             <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="24,20,16,34">
 
-                <!-- #10 阅读区骨架屏：与真实正文布局同位置，加载完成后替换 -->
-                <StackPanel Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
-                    <Grid Margin="0,0,0,16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="40" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <controls:Skeleton Grid.Column="0" Width="40" Height="40" CornerRadius="20" />
-                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                            <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" WidthRatio="0.3" />
-                            <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="11" WidthRatio="0.45" Margin="0,0,0,0" />
-                        </StackPanel>
-                    </Grid>
-                    <controls:Skeleton Height="22" CornerRadius="5" WidthRatio="0.7" />
-                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" Margin="0,14,0,0" />
-                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" />
-                    <controls:Skeleton Style="{StaticResource SkeletonLine}" Height="13" WidthRatio="0.85" />
-                    <controls:Skeleton Height="240" CornerRadius="10" Margin="0,10,0,0" />
-                </StackPanel>
-
                 <!-- 作者：头像 / 昵称可点击进入用户主页，右侧关注同步官方 -->
                 <Grid Visibility="{Binding HasAuthor, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions>
@@ -304,13 +284,17 @@
                             </Button.Template>
                         </Button>
 
-                        <!-- 帖子视频进度条 / 下载 -->
+                        <!-- 帖子视频进度条 / 下载 / 全屏 -->
                         <Border x:Name="VideoControls" VerticalAlignment="Bottom" Height="46"
-                                Background="#99000000" Visibility="Collapsed">
+                                Background="#99000000" Visibility="Collapsed" Opacity="0">
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="VideoControlsShift" Y="0" />
+                            </Border.RenderTransform>
                             <Grid Margin="12,0,12,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
@@ -346,12 +330,24 @@
                                             <Grid Background="Transparent">
                                                 <Track x:Name="PART_Track">
                                                     <Track.DecreaseRepeatButton>
-                                                        <RepeatButton Command="Slider.DecreaseLarge" Background="Transparent"
-                                                                      BorderThickness="0" Focusable="False" />
+                                                        <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                                            <RepeatButton.Template>
+                                                                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                                    <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                                                                            Background="{DynamicResource Brush.Accent}" />
+                                                                </ControlTemplate>
+                                                            </RepeatButton.Template>
+                                                        </RepeatButton>
                                                     </Track.DecreaseRepeatButton>
                                                     <Track.IncreaseRepeatButton>
-                                                        <RepeatButton Command="Slider.IncreaseLarge" Background="Transparent"
-                                                                      BorderThickness="0" Focusable="False" />
+                                                        <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                                            <RepeatButton.Template>
+                                                                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                                    <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                                                                            Background="#59FFFFFF" />
+                                                                </ControlTemplate>
+                                                            </RepeatButton.Template>
+                                                        </RepeatButton>
                                                     </Track.IncreaseRepeatButton>
                                                     <Track.Thumb>
                                                         <Thumb Width="12" Height="16" Cursor="Hand">
@@ -377,6 +373,11 @@
                                         Click="VideoDownload_Click" ToolTip="下载视频">
                                     <Path Data="M1 10 V14 H15 V10 M8 1 V10 M5 7 L8 10 L11 7"
                                           Stroke="White" StrokeThickness="1.3" Width="16" Height="15" Stretch="Uniform" />
+                                </Button>
+                                <Button Grid.Column="4" Style="{StaticResource LinkButton}" Width="30" Padding="0"
+                                        Click="VideoFullscreen_Click" ToolTip="全屏播放">
+                                    <Path Data="M1 6 V1 H6 M10 1 H15 V6 M15 10 V15 H10 M6 15 H1 V10"
+                                          Stroke="White" StrokeThickness="1.3" Width="15" Height="15" Stretch="Uniform" />
                                 </Button>
                             </Grid>
                         </Border>
@@ -890,8 +891,8 @@
 
         <!-- 图片灯箱：鼠标滚轮缩放，放大后可拖动查看 -->
         <Grid x:Name="ImageLightbox" Grid.Row="1" Background="#DD000000" Visibility="Collapsed">
-            <ScrollViewer x:Name="LightboxScroll" HorizontalScrollBarVisibility="Auto"
-                          VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Center"
+            <ScrollViewer x:Name="LightboxScroll" HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Disabled" HorizontalContentAlignment="Center"
                           VerticalContentAlignment="Center" Padding="56" Cursor="Hand"
                           PreviewMouseWheel="Lightbox_PreviewMouseWheel"
                           PreviewMouseLeftButtonDown="Lightbox_PreviewMouseLeftButtonDown"
@@ -939,16 +940,16 @@
                        Margin="0,0,0,22" Foreground="#B3FFFFFF" FontSize="12" />
             <Button HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,18,12"
                     Width="34" Height="34" Padding="0" Cursor="Hand" Click="LightboxDownload_Click"
-                    Background="#33FFFFFF" BorderThickness="0" ToolTip="下载图片">
+                    Background="Transparent" BorderThickness="0" ToolTip="下载图片">
                 <Button.Template>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" Background="#33FFFFFF" CornerRadius="17">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="17">
                             <Path Data="M1 10 V14 H15 V10 M8 1 V10 M5 7 L8 10 L11 7" Stroke="White"
                                   StrokeThickness="1.4" Width="15" Height="14" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#55FFFFFF" /></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#33000000" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Button.Template>
@@ -1008,6 +1009,104 @@
                     </Button.Template>
                 </Button>
             </Grid>
+        </Grid>
+
+        <!-- 帖子视频全屏：整窗接管（导航与页头一并隐藏），自带进度条 / 退出全屏 -->
+        <Grid x:Name="PostVideoFullscreen" Grid.RowSpan="2" Background="#FF000000" Visibility="Collapsed">
+            <MediaElement x:Name="FsMedia" LoadedBehavior="Manual" UnloadedBehavior="Manual"
+                          ScrubbingEnabled="True" Stretch="Uniform" Volume="0.6"
+                          MouseLeftButtonUp="FsMedia_Click" />
+            <Border x:Name="FsBar" VerticalAlignment="Bottom" Height="58" Background="#B3000000"
+                    MouseEnter="FsBar_MouseEnter" MouseLeave="FsBar_MouseLeave">
+                <Grid Margin="16,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="FsToggleButton" Grid.Column="0" Width="30" Height="30" Padding="0" Cursor="Hand"
+                            Click="FsToggle_Click" ToolTip="播放 / 暂停">
+                        <Button.Template>
+                            <ControlTemplate TargetType="{x:Type Button}">
+                                <Border x:Name="FsToggleBd" CornerRadius="15" Background="#33FFFFFF">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="FsToggleBd" Property="Background" Value="#66FFFFFF" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Grid Width="15" Height="16">
+                            <Path x:Name="FsPlayIcon" Data="M1 1 L13 8 L1 15 Z" Fill="#FFFFFF" Stretch="Fill" />
+                            <Path x:Name="FsPauseIcon" Data="M1 1 H5 V15 H1 Z M10 1 H14 V15 H10 Z"
+                                  Fill="#FFFFFF" Stretch="Fill" Visibility="Collapsed" />
+                        </Grid>
+                    </Button>
+                    <Slider x:Name="FsProgress" Grid.Column="1" Minimum="0" Maximum="1"
+                            Height="18" VerticalAlignment="Center" Margin="10,0" Background="Transparent"
+                            Cursor="Hand" Focusable="False" IsMoveToPointEnabled="True"
+                            PreviewMouseLeftButtonDown="FsProgress_DragStart"
+                            PreviewMouseLeftButtonUp="FsProgress_DragEnd"
+                            ValueChanged="FsProgress_ValueChanged">
+                        <Slider.Template>
+                            <ControlTemplate TargetType="{x:Type Slider}">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track">
+                                        <Track.DecreaseRepeatButton>
+                                            <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                                <RepeatButton.Template>
+                                                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                        <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                                                                Background="{DynamicResource Brush.Accent}" />
+                                                    </ControlTemplate>
+                                                </RepeatButton.Template>
+                                            </RepeatButton>
+                                        </Track.DecreaseRepeatButton>
+                                        <Track.IncreaseRepeatButton>
+                                            <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                                <RepeatButton.Template>
+                                                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                                        <Border Height="4" CornerRadius="2" VerticalAlignment="Center"
+                                                                Background="#59FFFFFF" />
+                                                    </ControlTemplate>
+                                                </RepeatButton.Template>
+                                            </RepeatButton>
+                                        </Track.IncreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb Width="12" Height="16" Cursor="Hand">
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                                        <Grid Background="Transparent">
+                                                            <Ellipse Width="10" Height="10" Fill="#FFFFFF"
+                                                                     Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1" />
+                                                        </Grid>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Slider.Template>
+                    </Slider>
+                    <TextBlock x:Name="FsTime" Grid.Column="2" Text="00:00 / 00:00"
+                               Foreground="#D9FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="6,0" />
+                    <Button Grid.Column="3" Style="{StaticResource LinkButton}" Width="30" Padding="0"
+                            Click="FsDownload_Click" ToolTip="下载视频">
+                        <Path Data="M1 10 V14 H15 V10 M8 1 V10 M5 7 L8 10 L11 7"
+                              Stroke="White" StrokeThickness="1.3" Width="16" Height="15" Stretch="Uniform" />
+                    </Button>
+                    <Button Grid.Column="4" Style="{StaticResource LinkButton}" Width="30" Padding="0"
+                            Click="FsExit_Click" ToolTip="退出全屏">
+                        <Path Data="M1 6 V1 H6 M10 1 H15 V6 M15 10 V15 H10 M6 15 H1 V10"
+                              Stroke="White" StrokeThickness="1.3" Width="15" Height="15" Stretch="Uniform" />
+                    </Button>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

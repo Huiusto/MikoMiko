@@ -33,6 +33,40 @@
             </Setter>
         </Style>
 
+        <Style x:Key="RoundCheckBox" TargetType="CheckBox">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Box" Width="20" Height="20" CornerRadius="7"
+                                Background="{DynamicResource Brush.Surface}"
+                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1.2">
+                            <Path x:Name="Tick" Data="M1.6 7.4 L5.2 11 L12.4 3.4"
+                                  Width="12" Height="12" Stretch="Uniform"
+                                  Stroke="#FFFFFF" StrokeThickness="1.9" StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Visibility="Collapsed" VerticalAlignment="Center"
+                                  HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="PrimaryTaskButton" TargetType="Button" BasedOn="{StaticResource TaskButton}">
             <Setter Property="Foreground" Value="#FFFFFF" />
             <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
@@ -164,7 +198,7 @@
                                                Style="{StaticResource BadgeText.Neutral}"
                                                TextAlignment="Right" />
                                 </Border>
-                                <Button x:Name="BtnRunAll" Grid.Column="3" Content="一键执行所有账号"
+                                <Button x:Name="BtnRunAll" Grid.Column="3" Content="执行所有任务"
                                         Style="{StaticResource PrimaryTaskButton}" HorizontalAlignment="Right"
                                         Click="BtnRunAll_Click" />
                             </Grid>
@@ -240,8 +274,21 @@
                                                TextAlignment="Right"
                                                Foreground="{DynamicResource Brush.TextSecondary}" />
                                 </Border>
-                                <Button x:Name="BtnSignAll" Grid.Column="3" Content="一键签到当前账号" Style="{StaticResource TaskButton}"
-                                        HorizontalAlignment="Right" Click="BtnSignAll_Click" />
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <CheckBox x:Name="ChkBbsAll" IsChecked="True" Style="{StaticResource RoundCheckBox}"
+                                              Margin="0,0,8,0"
+                                              ToolTip="取消勾选后，一键执行所有任务与全部频道打卡都会跳过社区频道打卡" />
+                                    <Button x:Name="BtnBbsAll" Content="全部频道打卡" Style="{StaticResource TaskButton}"
+                                            Click="BtnBbsAll_Click" />
+                                    <!-- 两组操作之间的短竖线分隔 -->
+                                    <Border Width="1" Height="16" Margin="12,0,12,0" VerticalAlignment="Center"
+                                            Background="{DynamicResource Brush.BorderSoft}" />
+                                    <CheckBox x:Name="ChkRoleSign" IsChecked="True" Style="{StaticResource RoundCheckBox}"
+                                              Margin="0,0,8,0"
+                                              ToolTip="取消勾选后，一键执行所有任务与一键签到都会跳过下面的账号签到" />
+                                    <Button x:Name="BtnSignAll" Content="签到当前账号" Style="{StaticResource TaskButton}"
+                                            Click="BtnSignAll_Click" />
+                                </StackPanel>
                             </Grid>
                             <TextBlock Text="按当前账号绑定的游戏角色逐一签到，已签到的角色会自动跳过。"
                                        FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}" Margin="0,4,0,10" />

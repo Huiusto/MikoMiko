@@ -10,6 +10,7 @@ using MikoMiko.Models;
 using MikoMiko.Services;
 using MikoMiko.Controls;
 using Button = System.Windows.Controls.Button;
+using CheckBox = System.Windows.Controls.CheckBox;
 using Cursors = System.Windows.Input.Cursors;
 using Brushes = System.Windows.Media.Brushes;
 
@@ -23,10 +24,36 @@ public partial class DailyTaskView : UserControl
         public SignRole Role = new();
         public SignService.GameCheckin? Game;
         public required Border RowBorder;
+        public required CheckBox Include;
         public required TextBlock Status;
         public required Button Action;
         public bool Signed;
         public bool Busy;
+    }
+
+    /// <summary>账号行变淡：单行取消勾选、或整组「一键签到」取消勾选时都会变灰。</summary>
+    private void ApplyRoleDim(RoleRow row)
+    {
+        var signOn = ChkRoleSign.IsChecked == true;
+        row.RowBorder.Opacity = signOn && row.Include.IsChecked == true ? 1 : 0.55;
+        row.Action.IsEnabled = signOn && row.Game is { CheckinEnabled: true } && !row.Signed && !row.Busy;
+    }
+
+    /// <summary>整组签到开关变化后，重刷所有账号行的明暗。</summary>
+    private void ApplyAllRoleDim()
+    {
+        foreach (var row in _roleRows) ApplyRoleDim(row);
+    }
+
+    /// <summary>取消勾选的账号排到列表最下面，重新勾选回到上面（各自内部保持原顺序）。</summary>
+    private void ReorderRoleRows()
+    {
+        if (_roleRows.Count == 0) return;
+        var ordered = _roleRows.Where(r => r.Include.IsChecked == true)
+                               .Concat(_roleRows.Where(r => r.Include.IsChecked != true))
+                               .ToList();
+        RolePanel.Children.Clear();
+        foreach (var row in ordered) RolePanel.Children.Add(row.RowBorder);
     }
 
     private sealed class AccountRow
@@ -48,7 +75,10 @@ public partial class DailyTaskView : UserControl
 
     private sealed record AccountLoadResult(HoyoAccount Account, List<SignRole> Roles, string? Error, bool LoginExpired);
 
-    /// <summary>1.0.00 的签到行配色：按游戏给角色首字上色（原神蓝 / 星铁紫 / 绝区零橙 / 崩3粉）。</summary>
+    /// <summary>
+    /// 签到行配色：按游戏给角色首字上色
+    /// （原神蓝 / 星铁紫 / 绝区零橙 / 崩3粉 / 崩坏学园2青绿 / 未定事件簿玫红 / 星布谷地草绿）。
+    /// </summary>
     private static readonly Dictionary<string, Color> GameColors = new()
     {
         ["hk4e"] = Color.FromRgb(0x4E, 0xA4, 0xDD),
@@ -56,6 +86,9 @@ public partial class DailyTaskView : UserControl
         ["nap"] = Color.FromRgb(0xFF, 0x8A, 0x3D),
         ["zzz"] = Color.FromRgb(0xFF, 0x8A, 0x3D),
         ["bh3"] = Color.FromRgb(0xD9, 0x6B, 0xC7),
+        ["bh2"] = Color.FromRgb(0x2F, 0xA3, 0x8C),
+        ["nxx"] = Color.FromRgb(0xE0, 0x62, 0x8F),
+        ["hyg"] = Color.FromRgb(0x57, 0xB1, 0x4B),
     };
 
     private readonly ObservableCollection<SignLogEntry> _logs = new();
@@ -79,6 +112,9 @@ public partial class DailyTaskView : UserControl
     {
         InitializeComponent();
         LogList.ItemsSource = _logs;
+        // 整组「一键签到」开关：取消勾选后下面所有账号行一起变灰
+        ChkRoleSign.Checked += (_, _) => ApplyAllRoleDim();
+        ChkRoleSign.Unchecked += (_, _) => ApplyAllRoleDim();
         Loaded += (_, _) => _ = LoadPageAsync();
     }
 
@@ -184,6 +220,7 @@ public partial class DailyTaskView : UserControl
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(42) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(84) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             var avatarText = new TextBlock
@@ -241,11 +278,14 @@ public partial class DailyTaskView : UserControl
                 Text = "就绪",
                 FontSize = 10.5,
                 Foreground = (Brush)FindResource("Brush.TextSecondary"),
+                // 与右侧「执行」按钮同一条横线：状态独占一列，按整行垂直居中，右对齐贴住按钮
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(8, 0, 0, 0),
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
+                TextAlignment = TextAlignment.Right,
+                Margin = new Thickness(0, 0, 10, 0),
             };
-            Grid.SetColumn(status, 1);
-            top.Children.Add(status);
+            Grid.SetColumn(status, 2);
+            grid.Children.Add(status);
             info.Children.Add(top);
 
             var meta = new TextBlock
@@ -271,7 +311,7 @@ public partial class DailyTaskView : UserControl
                 VerticalAlignment = VerticalAlignment.Center,
                 IsEnabled = result.Error is null || !result.LoginExpired,
             };
-            Grid.SetColumn(run, 2);
+            Grid.SetColumn(run, 3);
             grid.Children.Add(run);
 
             row.Child = grid;
@@ -468,10 +508,23 @@ public partial class DailyTaskView : UserControl
                 : Color.FromRgb(0x8F, 0x98, 0xA3);
 
             var grid = new Grid { Margin = new Thickness(0, 5, 0, 5) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(38) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(78) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            // 1.2.70：每行前面加一个勾选框，取消勾选后「一键签到当前账号」会跳过该账号
+            var include = new CheckBox
+            {
+                IsChecked = true,
+                Style = (Style)FindResource("RoundCheckBox"),
+                Margin = new Thickness(0, 0, 8, 0),
+                ToolTip = "取消勾选后，一键签到会跳过这个账号",
+                Tag = role,
+            };
+            Grid.SetColumn(include, 0);
+            grid.Children.Add(include);
 
             var avatar = new Border
             {
@@ -490,7 +543,7 @@ public partial class DailyTaskView : UserControl
                     VerticalAlignment = VerticalAlignment.Center,
                 },
             };
-            Grid.SetColumn(avatar, 0);
+            Grid.SetColumn(avatar, 1);
             grid.Children.Add(avatar);
 
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -510,7 +563,7 @@ public partial class DailyTaskView : UserControl
                 Margin = new Thickness(0, 2, 0, 0),
                 TextTrimming = TextTrimming.CharacterEllipsis,
             });
-            Grid.SetColumn(text, 1);
+            Grid.SetColumn(text, 2);
             grid.Children.Add(text);
 
             var status = new TextBlock
@@ -522,7 +575,7 @@ public partial class DailyTaskView : UserControl
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
                 Margin = new Thickness(0, 0, 8, 0),
             };
-            Grid.SetColumn(status, 2);
+            Grid.SetColumn(status, 3);
             grid.Children.Add(status);
 
             var action = new Button
@@ -539,11 +592,12 @@ public partial class DailyTaskView : UserControl
                 Role = role,
                 Game = game,
                 RowBorder = new Border(),
+                Include = include,
                 Status = status,
                 Action = action,
             };
             action.Click += async (_, _) => await SignOneAsync(row);
-            Grid.SetColumn(action, 3);
+            Grid.SetColumn(action, 4);
             grid.Children.Add(action);
 
             var border = new Border
@@ -555,6 +609,17 @@ public partial class DailyTaskView : UserControl
                 Child = grid,
             };
             row.RowBorder = border;
+            include.Checked += (_, _) =>
+            {
+                ApplyRoleDim(row);
+                ReorderRoleRows();
+            };
+            include.Unchecked += (_, _) =>
+            {
+                ApplyRoleDim(row);
+                ReorderRoleRows();
+            };
+            ApplyRoleDim(row);
             _roleRows.Add(row);
             RolePanel.Children.Add(border);
 
@@ -624,9 +689,10 @@ public partial class DailyTaskView : UserControl
         return await SignService.SignRoleAsync(account.Cookie, game, role, challenge);
     }
 
-    private async Task<SignService.ActionResult> BbsCheckInWithVerifyAsync(HoyoAccount account, string cookie)
+    private async Task<SignService.ActionResult> BbsCheckInWithVerifyAsync(HoyoAccount account, string cookie,
+        int gid = SignService.DefaultGid)
     {
-        var result = await SignService.BbsCheckInAsync(cookie);
+        var result = await SignService.BbsCheckInAsync(cookie, gid);
         if (result.Retcode != 1034) return result;
 
         AppendLog(new SignLogEntry
@@ -646,7 +712,7 @@ public partial class DailyTaskView : UserControl
         }
 
         AppendLog(new SignLogEntry { Text = "验证通过，正在重试米游社打卡…", Level = "INFO" });
-        return await SignService.BbsCheckInAsync(cookie, challenge: challenge);
+        return await SignService.BbsCheckInAsync(cookie, gid, challenge: challenge);
     }
 
     /// <summary>
@@ -781,7 +847,7 @@ public partial class DailyTaskView : UserControl
         finally
         {
             row.Busy = false;
-            row.Action.IsEnabled = !row.Signed;
+            row.Action.IsEnabled = !row.Signed && ChkRoleSign.IsChecked == true;
         }
     }
 
@@ -826,7 +892,10 @@ public partial class DailyTaskView : UserControl
 
             var success = 0;
             var attempted = 0;
-            foreach (var role in roles)
+            var roleSignOn = ChkRoleSign.IsChecked == true;
+            if (!roleSignOn)
+                AppendLog(new SignLogEntry { Text = "已取消勾选「签到当前账号」，本次跳过账号签到。", Level = "INFO" });
+            foreach (var role in roleSignOn ? roles : new List<SignRole>())
             {
                 var game = SignService.GetByBiz(role.GameBiz);
                 if (game is not { CheckinEnabled: true }) continue;
@@ -1002,13 +1071,17 @@ public partial class DailyTaskView : UserControl
         {
             AppendLog(new SignLogEntry
             {
-                Text = $"开始一键执行 { _accountRows.Count } 个账号的每日任务…",
+                Text = $"开始执行 { _accountRows.Count } 个账号的所有任务…",
                 Level = "INFO",
             });
+            var bbsAll = ChkBbsAll.IsChecked == true;
+            if (!bbsAll)
+                AppendLog(new SignLogEntry { Text = "已取消勾选「全部频道打卡」，本次跳过社区频道打卡。", Level = "INFO" });
             foreach (var row in _accountRows.ToList())
             {
                 if (row.Busy) continue;
                 await ExecuteAccountAsync(row, true);
+                if (bbsAll) await BbsAllChannelsAsync(row.Account);
                 await Task.Delay(250);
             }
             AppendLog(new SignLogEntry { Text = "所有账号执行完成。", Level = "OK" });
@@ -1026,11 +1099,20 @@ public partial class DailyTaskView : UserControl
     private async void BtnSignAll_Click(object sender, RoutedEventArgs e)
     {
         if (_account is null || _busy) return;
+        if (ChkRoleSign.IsChecked != true)
+        {
+            AppendLog(new SignLogEntry { Text = "已取消勾选「签到当前账号」，本次未执行账号签到。", Level = "WARN" });
+            return;
+        }
         BtnSignAll.IsEnabled = false;
         try
         {
-            AppendLog(new SignLogEntry { Text = "开始一键签到当前账号…", Level = "INFO" });
-            foreach (var row in _roleRows.Where(r => !r.Signed && !r.Busy && r.Game is not null))
+            AppendLog(new SignLogEntry { Text = "开始签到当前账号…", Level = "INFO" });
+            var skipped = _roleRows.Count(r => !r.Signed && r.Game is not null && r.Include.IsChecked != true);
+            if (skipped > 0)
+                AppendLog(new SignLogEntry { Text = $"已按勾选跳过 {skipped} 个账号。", Level = "INFO" });
+            foreach (var row in _roleRows.Where(r => !r.Signed && !r.Busy && r.Game is not null
+                                                     && r.Include.IsChecked == true))
             {
                 await SignOneAsync(row);
                 await Task.Delay(250);
@@ -1052,5 +1134,95 @@ public partial class DailyTaskView : UserControl
     {
         _logs.Clear();
         TxtLogCount.Text = "0";
+    }
+
+    /// <summary>米游社各社区频道（gid 与名称取自官方版块表）。</summary>
+    private static readonly (int Gid, string Name)[] BbsChannels =
+    {
+        (5, "大别野"), (2, "原神"), (6, "崩坏：星穹铁道"), (1, "崩坏3"),
+        (3, "崩坏学园2"), (4, "未定事件簿"), (8, "绝区零"),
+        (9, "崩坏：因缘精灵"), (10, "星布谷地"),
+    };
+
+    /// <summary>给某个账号把所有社区频道逐个打一次卡（各频道独立计数，缺 stoken 时中断余下频道）。</summary>
+    private async Task<(int Ok, int Failed)> BbsAllChannelsAsync(HoyoAccount account)
+    {
+        var cookie = account.Cookie;
+        if (string.IsNullOrWhiteSpace(cookie))
+        {
+            AppendLog(new SignLogEntry { Text = $"{account.Nickname}：没有登录态，无法频道打卡。", Level = "WARN" });
+            return (0, BbsChannels.Length);
+        }
+
+        AppendLog(new SignLogEntry
+        {
+            Text = $"开始为全部 {BbsChannels.Length} 个社区频道打卡（{account.Nickname}）…",
+            Level = "INFO",
+        });
+
+        var ok = 0;
+        var failed = 0;
+        foreach (var (gid, name) in BbsChannels)
+        {
+            var result = await BbsCheckInWithVerifyAsync(account, cookie, gid);
+            foreach (var line in result.Log)
+            {
+                AppendLog(new SignLogEntry
+                {
+                    Text = $"{name}：{line.Text}",
+                    Level = result.Ok ? "OK" : line.Level,
+                });
+            }
+
+            if (result.Ok)
+            {
+                ok++;
+            }
+            else if (result.Retcode == -1)
+            {
+                // 缺 stoken：后面每个频道都会是同一句提示，直接停下，避免刷屏
+                failed = BbsChannels.Length - ok;
+                AppendLog(new SignLogEntry { Text = "缺少 stoken，已中断剩余频道打卡。", Level = "WARN" });
+                break;
+            }
+            else
+            {
+                failed++;
+            }
+
+            await Task.Delay(350);
+        }
+
+        AppendLog(new SignLogEntry
+        {
+            Text = $"全部频道打卡结束：成功 {ok} 个，失败 {failed} 个。",
+            Level = failed == 0 ? "OK" : "WARN",
+        });
+        return (ok, failed);
+    }
+
+    /// <summary>给当前账号把所有社区频道逐个打一次卡（按钮入口）。</summary>
+    private async void BtnBbsAll_Click(object sender, RoutedEventArgs e)
+    {
+        if (_account is null || _busy) return;
+        if (ChkBbsAll.IsChecked != true)
+        {
+            AppendLog(new SignLogEntry { Text = "已取消勾选「全部频道打卡」，本次未执行。", Level = "WARN" });
+            return;
+        }
+
+        _busy = true;
+        BtnBbsAll.IsEnabled = false;
+        BtnSignAll.IsEnabled = false;
+        try
+        {
+            await BbsAllChannelsAsync(_account);
+        }
+        finally
+        {
+            _busy = false;
+            BtnBbsAll.IsEnabled = true;
+            BtnSignAll.IsEnabled = true;
+        }
     }
 }

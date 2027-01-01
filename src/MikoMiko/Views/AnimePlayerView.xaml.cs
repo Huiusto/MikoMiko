@@ -1181,23 +1181,15 @@ public partial class AnimePlayerView : UserControl
     private const string DarkPlayerCss = """
 <style>
   html, body, #stage, #glCanvas { background:#121212 !important; }
-  #playerBar { background:linear-gradient(180deg, rgba(24,24,24,.92), rgba(14,14,14,.98) 60%) !important;
-               border-top-color:#2B2B2B !important; color:#E6E6E6 !important; }
-  #playerBar button { color:#CFE6F7 !important; background:#202020 !important; border-color:#303030 !important; }
-  #playerBar button:hover { background:#2A2A2A !important; }
-  #timeText { color:#A0A0A0 !important; }
-  #a4kBadge { color:#6FB8E7 !important; background:#1B2B36 !important; border-color:#20323D !important; }
+  #playerBar { background:#0E0E0E !important; color:#E6E6E6 !important; }
+  #playerBar button { color:#E6E6E6 !important; }
+  #playerBar button:hover { background:rgba(255,255,255,.16) !important; }
+  #timeText { color:#B9B9B9 !important; }
+  #a4kBadge { color:#AEBECB !important; }
   #status { background:rgba(27,27,27,.96) !important; color:#E6E6E6 !important; border-color:#2B2B2B !important; }
-  #caption { color:#C9D4DC !important; text-shadow:0 1px 3px rgba(0,0,0,.9) !important; }
-  #fsFloat, #dmToggle { background:linear-gradient(160deg, rgba(32,32,32,.96), rgba(22,22,22,.98)) !important;
-                        color:#6FB8E7 !important; border-color:#2E3B44 !important;
-                        box-shadow:0 6px 18px rgba(0,0,0,.5) !important; }
-  #fsFloat:hover, #dmToggle:hover { background:#2A2A2A !important; }
-  #fsFloat svg { stroke:#6FB8E7 !important; }
-  #dmToggle .dot { background:#4EA4DD !important; color:#FFFFFF !important; }
-  #dmToggle.off { color:#8A8F96 !important; border-color:#2B2B2B !important;
-                  background:linear-gradient(160deg, rgba(28,28,28,.92), rgba(18,18,18,.96)) !important; }
-  #dmToggle.off .dot { background:#3A3F45 !important; }
+  #dmToggle .dot { background:#E6E6E6 !important; color:#0E0E0E !important; }
+  #dmToggle.off { color:#7E7E7E !important; }
+  #dmToggle.off .dot { background:#6A6A6A !important; color:#0E0E0E !important; }
 </style>
 """;
 
@@ -1229,31 +1221,40 @@ public partial class AnimePlayerView : UserControl
   video { width:100%; height:100%; object-fit:contain; background:transparent; outline:none; }
   #glCanvas { position:absolute; inset:0; width:100%; height:100%; background:#EAF4FC;
               display:none; pointer-events:none; }
+  /* 1.2.70 播放条：以白色为主的纯色极简一条（深色模式由独立样式覆盖） */
   #playerBar { position:absolute; left:0; right:0; bottom:0; height:46px; z-index:12;
-               display:none; align-items:center; gap:12px; padding:0 16px; box-sizing:border-box;
-               background:linear-gradient(180deg, rgba(255,255,255,.90), rgba(238,247,255,.98) 60%);
-               border-top:1px solid #D6E9F8;
-               color:#1B2B3A; font:12px "Microsoft YaHei UI", sans-serif; }
-  #playerBar button { border:1px solid #BFE2F8; border-radius:7px; height:26px; padding:0 10px; cursor:pointer;
-                      color:#1F6E9D; background:#DFF2FE; font:11.5px "Microsoft YaHei UI", sans-serif; }
-  #playerBar button:hover { background:#CBE9FC; }
+               display:flex; align-items:center; gap:10px; padding:0 14px; box-sizing:border-box;
+               background:#FFFFFF;
+               color:#1B2B3A; font:12px "Microsoft YaHei UI", sans-serif;
+               transition:transform .28s ease, opacity .28s ease; }
+  #playerBar.hidden { transform:translateY(100%); opacity:0; pointer-events:none; }
+  #playerBar button { border:none; border-radius:8px; height:28px; padding:0 10px; cursor:pointer;
+                      color:#1B2B3A; background:transparent; font:11.5px "Microsoft YaHei UI", sans-serif; }
+  #playerBar button:hover { background:rgba(27,43,58,.08); }
+  #playerBar button.ico { width:32px; padding:0; display:flex; align-items:center; justify-content:center; }
+  #playerBar button.ico svg { display:none; width:17px; height:17px; fill:none;
+                              stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #playerBar button.ico svg.solid { fill:currentColor; stroke:none; }
+  #ppBtn[data-state="play"] .i-play,
+  #ppBtn[data-state="pause"] .i-pause,
+  #muteBtn[data-state="on"] .i-on,
+  #muteBtn[data-state="off"] .i-off,
+  #fullBtn[data-state="off"] .i-enter,
+  #fullBtn[data-state="on"] .i-exit { display:block; }
   #seekBar { flex:1; min-width:90px; accent-color:#4EA4DD; cursor:pointer; }
-  #timeText { min-width:94px; text-align:center; color:#44637A; font-variant-numeric:tabular-nums; }
-  #a4kBadge { color:#2F86B9; border:1px solid #BFE2F8; background:#F4FAFF; border-radius:5px;
-              padding:2px 6px; font-size:10px; }
+  #timeText { min-width:94px; text-align:center; color:#4A6072; font-variant-numeric:tabular-nums; }
+  #a4kBadge { color:#5A7183; padding:2px 6px; font-size:10px; }
   #status { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); min-width:210px;
             padding:16px 22px; border-radius:14px; background:rgba(255,255,255,.94); color:#33546B;
             font:13px/1.7 "Microsoft YaHei UI", "Segoe UI", sans-serif; text-align:center;
             border:1px solid #CDE5F7; pointer-events:none; }
-  #caption { position:absolute; left:18px; top:16px; color:#2E4A5E;
-             font:12px "Microsoft YaHei UI", sans-serif; text-shadow:0 1px 2px rgba(255,255,255,.85); pointer-events:none; }
-  #fsFloat { position:absolute; right:18px; bottom:18px; z-index:25; width:46px; height:46px;
-             border:1px solid #BFE2F8; border-radius:15px; cursor:pointer;
-             background:linear-gradient(160deg, rgba(255,255,255,.94), rgba(223,242,254,.96));
-             color:#2F86B9; display:flex; align-items:center; justify-content:center;
-             box-shadow:0 6px 18px rgba(78,164,221,.22); transition:background .18s, transform .18s; }
-  #fsFloat:hover { background:#CBE9FC; transform:translateY(-1px); }
-  #fsFloat svg { width:24px; height:24px; stroke:#2F86B9; stroke-width:2; fill:none; }
+  /* 1.2.70 弹幕开关并入播放条：与暂停 / 静音 / 全屏同一排按钮 */
+  #dmToggle { display:flex; align-items:center; gap:6px; }
+  #dmToggle .dot { width:18px; height:18px; border-radius:9px; background:#22303C; color:#FFFFFF;
+                   display:flex; align-items:center; justify-content:center;
+                   font:600 10px/1 "Microsoft YaHei UI", sans-serif; }
+  #dmToggle.off { color:#9AA7B2; }
+  #dmToggle.off .dot { background:#C2CCD4; color:#FFFFFF; }
   /* 0.1.99 弹幕层：盖在画面上方（不挡住按钮），只在画面上半部分滚动，文字带描边阴影保证可读性 */
   #dmLayer { position:absolute; inset:0; z-index:8; overflow:hidden; pointer-events:none; display:none; }
   #dmLayer .dm { position:absolute; left:0; top:0; white-space:nowrap; font-weight:600;
@@ -1261,42 +1262,34 @@ public partial class AnimePlayerView : UserControl
                  color:#FFFFFF; opacity:.88; text-shadow:0 0 3px rgba(0,0,0,.78), 1px 1px 2px rgba(0,0,0,.6);
                  will-change:transform; }
   #dmLayer .dm.fixed { opacity:.9; }
-  /* 0.1.99 弹幕开关：右下角、全屏按钮左侧，浅蓝白胶囊按钮，开/关两态 */
-  #dmToggle { position:absolute; right:74px; bottom:22px; z-index:26; height:34px; padding:0 12px 0 6px;
-              display:flex; align-items:center; gap:6px; border:1px solid #BFE2F8; border-radius:17px; cursor:pointer;
-              background:linear-gradient(160deg, rgba(255,255,255,.94), rgba(223,242,254,.96));
-              color:#1F6E9D; font:12px "Microsoft YaHei UI", sans-serif;
-              box-shadow:0 6px 18px rgba(78,164,221,.22); transition:background .18s, color .18s, border-color .18s; }
-  #dmToggle:hover { background:#CBE9FC; }
-  #dmToggle .dot { width:22px; height:22px; border-radius:11px; background:#4EA4DD; color:#FFFFFF;
-                   display:flex; align-items:center; justify-content:center;
-                   font:600 11px/1 "Microsoft YaHei UI", sans-serif; }
-  #dmToggle.off { color:#8AA3B5; border-color:#D6E9F8;
-                  background:linear-gradient(160deg, rgba(255,255,255,.92), rgba(238,246,253,.96)); }
-  #dmToggle.off .dot { background:#B9CEDD; }
 </style>
 {{darkStyle}}
 </head>
 <body>
 <div id="stage">
-  <video id="video" controls autoplay playsinline preload="auto"></video>
+  <video id="video" autoplay playsinline preload="auto"></video>
   <canvas id="glCanvas"></canvas>
   <div id="dmLayer"></div>
   <div id="playerBar">
-    <button id="ppBtn" type="button">暂停</button>
+    <button id="ppBtn" class="ico" type="button" data-state="play" title="播放">
+      <svg class="i-play solid" viewBox="0 0 24 24"><path d="M8 4.8v14.4L19.5 12z"/></svg>
+      <svg class="i-pause solid" viewBox="0 0 24 24"><path d="M7 4.5h4v15H7zM13 4.5h4v15h-4z"/></svg>
+    </button>
     <span id="timeText">00:00 / 00:00</span>
     <input id="seekBar" type="range" min="0" max="1000" value="0" step="1">
     <span id="a4kBadge">Anime4K</span>
-    <button id="muteBtn" type="button">静音</button>
-    <button id="fullBtn" type="button">全屏</button>
+    <button id="muteBtn" class="ico" type="button" data-state="on" title="静音">
+      <svg class="i-on" viewBox="0 0 24 24"><path d="M4 9.2v5.6h3.6L13 19V5L7.6 9.2H4z"/><path d="M16.2 8.8a5 5 0 0 1 0 6.4"/><path d="M18.8 6.2a8.4 8.4 0 0 1 0 11.6"/></svg>
+      <svg class="i-off" viewBox="0 0 24 24"><path d="M4 9.2v5.6h3.6L13 19V5L7.6 9.2H4z"/><path d="M16.4 9.4l5 5.2M21.4 9.4l-5 5.2"/></svg>
+    </button>
+    <button id="dmToggle" type="button" title="关闭弹幕">
+      <span class="dot">弹</span><span id="dmToggleText">弹幕开</span>
+    </button>
+    <button id="fullBtn" class="ico" type="button" data-state="off" title="全屏">
+      <svg class="i-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+      <svg class="i-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+    </button>
   </div>
-  <button id="dmToggle" type="button" title="关闭弹幕">
-    <span class="dot">弹</span><span id="dmToggleText">弹幕开</span>
-  </button>
-  <button id="fsFloat" type="button" title="全屏播放">
-    <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
-  </button>
-  <div id="caption">{{title}} · {{episode}}</div>
   <div id="status">正在连接视频流…</div>
 </div>
 <script>{{hlsJs}}</script>
@@ -1310,7 +1303,6 @@ public partial class AnimePlayerView : UserControl
   const stage = document.getElementById('stage');
   const video = document.getElementById('video');
   const status = document.getElementById('status');
-  const caption = document.getElementById('caption');
   const glCanvas = document.getElementById('glCanvas');
   const playerBar = document.getElementById('playerBar');
   const ppBtn = document.getElementById('ppBtn');
@@ -1318,7 +1310,6 @@ public partial class AnimePlayerView : UserControl
   const seekBar = document.getElementById('seekBar');
   const muteBtn = document.getElementById('muteBtn');
   const fullBtn = document.getElementById('fullBtn');
-  const fsFloat = document.getElementById('fsFloat');
   const dmLayer = document.getElementById('dmLayer');
   const dmToggle = document.getElementById('dmToggle');
   const dmToggleText = document.getElementById('dmToggleText');
@@ -1467,8 +1458,11 @@ public partial class AnimePlayerView : UserControl
     timeText.textContent = formatTime(current) + ' / ' + formatTime(duration);
     if (!seekBar.dataset.dragging)
       seekBar.value = duration > 0 ? Math.round(current / duration * 1000) : 0;
-    ppBtn.textContent = video.paused ? '播放' : '暂停';
-    muteBtn.textContent = video.muted || video.volume === 0 ? '已静音' : '静音';
+    ppBtn.dataset.state = video.paused ? 'play' : 'pause';
+    ppBtn.title = video.paused ? '播放' : '暂停';
+    const muted = video.muted || video.volume === 0;
+    muteBtn.dataset.state = muted ? 'off' : 'on';
+    muteBtn.title = muted ? '取消静音' : '静音';
   }
   video.addEventListener('timeupdate', syncTime);
   video.addEventListener('durationchange', syncTime);
@@ -1491,14 +1485,13 @@ public partial class AnimePlayerView : UserControl
     }
   }
   fullBtn.addEventListener('click', toggleWindowFullscreen);
-  fsFloat.addEventListener('click', toggleWindowFullscreen);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && window.chrome && chrome.webview)
       chrome.webview.postMessage({ type: 'exitFullscreen' });
   });
   window.mikoSetFullscreen = function (active) {
-    fsFloat.title = active ? '退出全屏' : '全屏播放';
-    fsFloat.classList.toggle('on', !!active);
+    fullBtn.dataset.state = active ? 'on' : 'off';
+    fullBtn.title = active ? '退出全屏' : '全屏';
   };
   seekBar.addEventListener('input', function () {
     seekBar.dataset.dragging = '1';
@@ -1508,8 +1501,34 @@ public partial class AnimePlayerView : UserControl
   ['change', 'pointerup', 'touchend'].forEach(function (name) {
     seekBar.addEventListener(name, function () { delete seekBar.dataset.dragging; syncTime(); });
   });
+  /* 1.2.70 播放条：鼠标一动就出现；鼠标静止 1 秒后整条向下滑出收起 */
+  let barTimer = 0;
+  function hideBar() {
+    barTimer = 0;
+    if (seekBar.dataset.dragging) return;
+    playerBar.classList.add('hidden');
+  }
+  function showBar() {
+    playerBar.classList.remove('hidden');
+    if (barTimer) { clearTimeout(barTimer); barTimer = 0; }
+    barTimer = setTimeout(hideBar, 1000);
+  }
+  stage.addEventListener('mousemove', showBar);
+  stage.addEventListener('mouseenter', showBar);
+  playerBar.addEventListener('mousemove', showBar);
+  playerBar.addEventListener('mouseenter', showBar);
+  video.addEventListener('play', showBar);
+  video.addEventListener('pause', showBar);
+  video.addEventListener('click', function () {
+    if (video.paused) { const p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    else video.pause();
+    showBar();
+  });
+  showBar();
   document.addEventListener('fullscreenchange', function () {
-    fullBtn.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+    const on = !!document.fullscreenElement;
+    fullBtn.dataset.state = on ? 'on' : 'off';
+    fullBtn.title = on ? '退出全屏' : '全屏';
     glWidth = 0; glHeight = 0;
     setTimeout(function () { if (a4k) drawGL(); }, 80);
   });
@@ -1649,9 +1668,8 @@ public partial class AnimePlayerView : UserControl
     }
     a4k = !!on;
     if (a4k) {
-      video.controls = false;
       glCanvas.style.display = 'block';
-      playerBar.style.display = 'flex';
+      showBar();
       lastDraw = 0;
       if (!rafId) rafId = requestAnimationFrame(a4kLoop);
       drawGL();
@@ -1660,8 +1678,7 @@ public partial class AnimePlayerView : UserControl
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
       glCanvas.style.display = 'none';
-      playerBar.style.display = 'none';
-      video.controls = true;
+      showBar();
     }
   };
 
@@ -1695,7 +1712,6 @@ public partial class AnimePlayerView : UserControl
 
   window.mikoPlay = function (src, text) {
     if (!src) { show('没有拿到可播放的视频地址。'); return; }
-    if (text) caption.textContent = text;
     if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
     retried = 0;
     resetVideo();
