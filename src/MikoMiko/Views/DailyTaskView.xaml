@@ -275,6 +275,11 @@
                                                Foreground="{DynamicResource Brush.TextSecondary}" />
                                 </Border>
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <!-- 当前账号的米游社网名：两个开关按账号各自记忆，切换账号即换成该账号的名字 -->
+                                    <TextBlock x:Name="TxtRoleOwner" FontSize="11"
+                                               Foreground="{DynamicResource Brush.TextTertiary}"
+                                               VerticalAlignment="Center" Margin="0,0,10,0"
+                                               MaxWidth="170" TextTrimming="CharacterEllipsis" />
                                     <CheckBox x:Name="ChkBbsAll" IsChecked="True" Style="{StaticResource RoundCheckBox}"
                                               Margin="0,0,8,0"
                                               ToolTip="取消勾选后，一键执行所有任务与全部频道打卡都会跳过社区频道打卡" />

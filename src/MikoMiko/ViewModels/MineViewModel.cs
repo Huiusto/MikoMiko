@@ -899,7 +899,10 @@ public sealed partial class MineViewModel : ObservableObject
         {
             var roles = await _login.GetGameRolesAsync(_settings.Cookie);
             Games.Clear();
-            foreach (var role in roles)
+            // 只显示真正绑定了游戏角色的游戏：接口没返回的游戏（如崩坏：因缘精灵）不再补占位卡；
+            // 没有角色 UID / biz 的条目属于「未绑定」，同样跳过。
+            foreach (var role in roles.Where(r => !string.IsNullOrWhiteSpace(r.GameUid)
+                                                  && !string.IsNullOrWhiteSpace(r.GameBiz)))
             {
                 Games.Add(new GameAccount
                 {
@@ -916,27 +919,6 @@ public sealed partial class MineViewModel : ObservableObject
                     AccentHex = role.AccentHex,
                     Badge = "已绑定",
                     Logo = LoadGameLogo(role.GameId, role.GameName),
-                });
-            }
-
-            // 崩坏：因缘精灵：战绩卡片里没有这款游戏，账号也可能没绑定角色。
-            // 为了让角色管理里能翻到它的官方百科，这里补一条「未绑定」入口，页面如实留白 + 提供百科区。
-            if (!Games.Any(g => (g.GameName ?? string.Empty).Contains("因缘", StringComparison.Ordinal)))
-            {
-                Games.Add(new GameAccount
-                {
-                    GameId = 0,
-                    GameName = "崩坏：因缘精灵",
-                    RoleName = "未绑定角色",
-                    Uid = string.Empty,
-                    Server = "米游社",
-                    LevelLabel = "等级",
-                    Level = "—",
-                    ExtraLabel = "角色",
-                    Extra = "未绑定",
-                    AccentHex = "#4EA4DD",
-                    Badge = "未绑定",
-                    Logo = LoadGameLogo(0, "崩坏：因缘精灵"),
                 });
             }
 

@@ -512,7 +512,7 @@ public sealed partial class GameRoleCenterViewModel : ObservableObject
     /// </summary>
     public void ResetToDefault()
     {
-        // 1.2.70：离开页面时必须连角色中心本身一起关掉，否则回来还是挡在「游戏详情」页
+        // 1.2.72：离开页面时必须连角色中心本身一起关掉，否则回来还是挡在「游戏详情」页
         if (IsOpen) IsOpen = false;
         if (IsDetailOpen) IsDetailOpen = false;
         if (WikiDetailOpen) WikiDetailOpen = false;

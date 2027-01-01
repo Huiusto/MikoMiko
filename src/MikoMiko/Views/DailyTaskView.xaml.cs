@@ -31,10 +31,10 @@ public partial class DailyTaskView : UserControl
         public bool Busy;
     }
 
-    /// <summary>账号行变淡：单行取消勾选、或整组「一键签到」取消勾选时都会变灰。</summary>
+    /// <summary>账号行变淡：单行取消勾选、或该账号整组「签到当前账号」取消勾选时都会变灰。</summary>
     private void ApplyRoleDim(RoleRow row)
     {
-        var signOn = ChkRoleSign.IsChecked == true;
+        var signOn = _currentRoleSignOn;
         row.RowBorder.Opacity = signOn && row.Include.IsChecked == true ? 1 : 0.55;
         row.Action.IsEnabled = signOn && row.Game is { CheckinEnabled: true } && !row.Signed && !row.Busy;
     }
@@ -43,6 +43,45 @@ public partial class DailyTaskView : UserControl
     private void ApplyAllRoleDim()
     {
         foreach (var row in _roleRows) ApplyRoleDim(row);
+    }
+
+    /// <summary>当前选中账号是否执行账号签到（每个账号各自记住）。</summary>
+    private bool _currentRoleSignOn = true;
+    /// <summary>当前选中账号是否执行全部频道打卡（每个账号各自记住）。</summary>
+    private bool _currentBbsAllOn = true;
+    /// <summary>代码回填勾选框时避免把状态写回账号。</summary>
+    private bool _syncingHeaderFlags;
+
+    /// <summary>把账号行上记住的两个开关回填到标题行的勾选框。</summary>
+    private void SyncHeaderFlagsFrom(AccountRow? row)
+    {
+        _currentBbsAllOn = row?.BbsAllOn ?? true;
+        _currentRoleSignOn = row?.RoleSignOn ?? true;
+        _syncingHeaderFlags = true;
+        try
+        {
+            ChkBbsAll.IsChecked = _currentBbsAllOn;
+            ChkRoleSign.IsChecked = _currentRoleSignOn;
+        }
+        finally
+        {
+            _syncingHeaderFlags = false;
+        }
+    }
+
+    /// <summary>标题行勾选框变化：只写回当前账号，别的账号保持自己的勾选状态。</summary>
+    private void OnHeaderFlagsChanged()
+    {
+        if (_syncingHeaderFlags) return;
+        _currentBbsAllOn = ChkBbsAll.IsChecked == true;
+        _currentRoleSignOn = ChkRoleSign.IsChecked == true;
+        var row = _account is null ? null : _accountRows.FirstOrDefault(r => r.Account.Uid == _account.Uid);
+        if (row is not null)
+        {
+            row.BbsAllOn = _currentBbsAllOn;
+            row.RoleSignOn = _currentRoleSignOn;
+        }
+        ApplyAllRoleDim();
     }
 
     /// <summary>取消勾选的账号排到列表最下面，重新勾选回到上面（各自内部保持原顺序）。</summary>
@@ -71,6 +110,10 @@ public partial class DailyTaskView : UserControl
         public int SignedCount;
         public int Points;
         public bool Busy;
+        /// <summary>该账号是否执行「全部频道打卡」（每个账号各自记住，互不同步）。</summary>
+        public bool BbsAllOn = true;
+        /// <summary>该账号是否执行下面的账号签到任务（每个账号各自记住，互不同步）。</summary>
+        public bool RoleSignOn = true;
     }
 
     private sealed record AccountLoadResult(HoyoAccount Account, List<SignRole> Roles, string? Error, bool LoginExpired);
@@ -112,9 +155,11 @@ public partial class DailyTaskView : UserControl
     {
         InitializeComponent();
         LogList.ItemsSource = _logs;
-        // 整组「一键签到」开关：取消勾选后下面所有账号行一起变灰
-        ChkRoleSign.Checked += (_, _) => ApplyAllRoleDim();
-        ChkRoleSign.Unchecked += (_, _) => ApplyAllRoleDim();
+        // 两组勾选框按「当前选中的账号」各自记忆，切换账号时回填该账号自己的状态
+        ChkBbsAll.Checked += (_, _) => OnHeaderFlagsChanged();
+        ChkBbsAll.Unchecked += (_, _) => OnHeaderFlagsChanged();
+        ChkRoleSign.Checked += (_, _) => OnHeaderFlagsChanged();
+        ChkRoleSign.Unchecked += (_, _) => OnHeaderFlagsChanged();
         Loaded += (_, _) => _ = LoadPageAsync();
     }
 
@@ -369,6 +414,10 @@ public partial class DailyTaskView : UserControl
             item.RowBorder.BorderThickness = new Thickness(active ? 1.5 : 1);
         }
 
+        // 标题行右侧显示当前账号的米游社网名，勾选框回填该账号自己的开关状态
+        TxtRoleOwner.Text = string.IsNullOrWhiteSpace(_account.Nickname) ? _account.DisplayName : _account.Nickname;
+        TxtRoleOwner.ToolTip = TxtRoleOwner.Text;
+        SyncHeaderFlagsFrom(row);
         BuildRoles(row.Roles);
         foreach (var roleRow in _roleRows.Take(30))
             _ = LoadRoleStateAsync(roleRow);
@@ -514,7 +563,7 @@ public partial class DailyTaskView : UserControl
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(78) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            // 1.2.70：每行前面加一个勾选框，取消勾选后「一键签到当前账号」会跳过该账号
+            // 1.2.72：每行前面加一个勾选框，取消勾选后「一键签到当前账号」会跳过该账号
             var include = new CheckBox
             {
                 IsChecked = true,
@@ -847,7 +896,7 @@ public partial class DailyTaskView : UserControl
         finally
         {
             row.Busy = false;
-            row.Action.IsEnabled = !row.Signed && ChkRoleSign.IsChecked == true;
+            row.Action.IsEnabled = !row.Signed && _currentRoleSignOn;
         }
     }
 
@@ -892,7 +941,7 @@ public partial class DailyTaskView : UserControl
 
             var success = 0;
             var attempted = 0;
-            var roleSignOn = ChkRoleSign.IsChecked == true;
+            var roleSignOn = row.RoleSignOn;
             if (!roleSignOn)
                 AppendLog(new SignLogEntry { Text = "已取消勾选「签到当前账号」，本次跳过账号签到。", Level = "INFO" });
             foreach (var role in roleSignOn ? roles : new List<SignRole>())
@@ -1074,14 +1123,18 @@ public partial class DailyTaskView : UserControl
                 Text = $"开始执行 { _accountRows.Count } 个账号的所有任务…",
                 Level = "INFO",
             });
-            var bbsAll = ChkBbsAll.IsChecked == true;
-            if (!bbsAll)
-                AppendLog(new SignLogEntry { Text = "已取消勾选「全部频道打卡」，本次跳过社区频道打卡。", Level = "INFO" });
+            var skipBbs = _accountRows.Where(r => !r.BbsAllOn).Select(r => r.Account.Nickname).ToList();
+            if (skipBbs.Count > 0)
+                AppendLog(new SignLogEntry
+                {
+                    Text = $"以下账号已取消勾选「全部频道打卡」，本次跳过频道打卡：{string.Join("、", skipBbs)}",
+                    Level = "INFO",
+                });
             foreach (var row in _accountRows.ToList())
             {
                 if (row.Busy) continue;
                 await ExecuteAccountAsync(row, true);
-                if (bbsAll) await BbsAllChannelsAsync(row.Account);
+                if (row.BbsAllOn) await BbsAllChannelsAsync(row.Account);
                 await Task.Delay(250);
             }
             AppendLog(new SignLogEntry { Text = "所有账号执行完成。", Level = "OK" });
@@ -1099,7 +1152,7 @@ public partial class DailyTaskView : UserControl
     private async void BtnSignAll_Click(object sender, RoutedEventArgs e)
     {
         if (_account is null || _busy) return;
-        if (ChkRoleSign.IsChecked != true)
+        if (!_currentRoleSignOn)
         {
             AppendLog(new SignLogEntry { Text = "已取消勾选「签到当前账号」，本次未执行账号签到。", Level = "WARN" });
             return;
@@ -1205,7 +1258,7 @@ public partial class DailyTaskView : UserControl
     private async void BtnBbsAll_Click(object sender, RoutedEventArgs e)
     {
         if (_account is null || _busy) return;
-        if (ChkBbsAll.IsChecked != true)
+        if (!_currentBbsAllOn)
         {
             AppendLog(new SignLogEntry { Text = "已取消勾选「全部频道打卡」，本次未执行。", Level = "WARN" });
             return;

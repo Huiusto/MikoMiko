@@ -1221,7 +1221,7 @@ public partial class AnimePlayerView : UserControl
   video { width:100%; height:100%; object-fit:contain; background:transparent; outline:none; }
   #glCanvas { position:absolute; inset:0; width:100%; height:100%; background:#EAF4FC;
               display:none; pointer-events:none; }
-  /* 1.2.70 播放条：以白色为主的纯色极简一条（深色模式由独立样式覆盖） */
+  /* 1.2.72 播放条：以白色为主的纯色极简一条（深色模式由独立样式覆盖） */
   #playerBar { position:absolute; left:0; right:0; bottom:0; height:46px; z-index:12;
                display:flex; align-items:center; gap:10px; padding:0 14px; box-sizing:border-box;
                background:#FFFFFF;
@@ -1248,7 +1248,7 @@ public partial class AnimePlayerView : UserControl
             padding:16px 22px; border-radius:14px; background:rgba(255,255,255,.94); color:#33546B;
             font:13px/1.7 "Microsoft YaHei UI", "Segoe UI", sans-serif; text-align:center;
             border:1px solid #CDE5F7; pointer-events:none; }
-  /* 1.2.70 弹幕开关并入播放条：与暂停 / 静音 / 全屏同一排按钮 */
+  /* 1.2.72 弹幕开关并入播放条：与暂停 / 静音 / 全屏同一排按钮 */
   #dmToggle { display:flex; align-items:center; gap:6px; }
   #dmToggle .dot { width:18px; height:18px; border-radius:9px; background:#22303C; color:#FFFFFF;
                    display:flex; align-items:center; justify-content:center;
@@ -1501,7 +1501,7 @@ public partial class AnimePlayerView : UserControl
   ['change', 'pointerup', 'touchend'].forEach(function (name) {
     seekBar.addEventListener(name, function () { delete seekBar.dataset.dragging; syncTime(); });
   });
-  /* 1.2.70 播放条：鼠标一动就出现；鼠标静止 1 秒后整条向下滑出收起 */
+  /* 1.2.72 播放条：鼠标一动就出现；鼠标静止 1 秒后整条向下滑出收起 */
   let barTimer = 0;
   function hideBar() {
     barTimer = 0;
