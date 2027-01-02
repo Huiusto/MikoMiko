@@ -17,7 +17,7 @@
                                                     ContentTemplate="{TemplateBinding ContentTemplate}"
                                                     CanContentScroll="{TemplateBinding CanContentScroll}" />
                             <ScrollBar x:Name="PART_VerticalScrollBar" Orientation="Vertical"
-                                       HorizontalAlignment="Right" Width="8" Margin="0,0,0,0"
+                                       HorizontalAlignment="Right" Width="6" Margin="0,2,3,2"
                                        Value="{TemplateBinding VerticalOffset}"
                                        Maximum="{TemplateBinding ScrollableHeight}"
                                        ViewportSize="{TemplateBinding ViewportHeight}"

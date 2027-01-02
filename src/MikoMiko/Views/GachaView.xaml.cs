@@ -837,7 +837,7 @@ public partial class GachaView : UserControl
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Cursor = Cursors.SizeAll,
-            Padding = new Thickness(0, 0, 10, 0),
+            Padding = new Thickness(0, 0, 16, 0),
         };
         scroll.SetResourceReference(ScrollViewer.StyleProperty, "GachaOverlayScroll");
         var list = new StackPanel { Margin = new Thickness(0, 0, 2, 0) };

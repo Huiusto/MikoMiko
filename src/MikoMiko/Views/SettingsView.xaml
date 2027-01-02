@@ -84,7 +84,9 @@
 
         <ScrollViewer x:Name="ScrollHost" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                       Padding="0,0,4,0">
-            <StackPanel Margin="26,18,24,30">
+            <!-- 1.3.70：拉绳单独放在上层 Canvas 里，不占正文位置 -->
+            <Grid x:Name="ContentHost" Margin="26,18,24,30">
+            <StackPanel x:Name="PageContent">
 
                 <StackPanel Margin="2,0,0,14">
                     <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold"
@@ -131,11 +133,16 @@
                                 ToolTip="支持、讨论、问题反馈"
                                 Command="{Binding OpenDeveloperHomeCommand}" />
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="MikoMiko・米哈游玩家的小窝"
-                               FontSize="11.5" Margin="12,0,2,0"
-                               HorizontalAlignment="Right" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource Brush.TextTertiary}" />
+                    <!-- 1.3.70：署名下方加一条蓝色短横条，拉绳从这里垂下来 -->
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,2,0">
+                        <TextBlock Text="MikoMiko・米哈游玩家的小窝"
+                                   FontSize="11.5" HorizontalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource Brush.TextTertiary}" />
+                        <Border x:Name="CordBar" Width="44" Height="4" CornerRadius="2" Margin="0,6,0,0"
+                                HorizontalAlignment="Center"
+                                Background="{DynamicResource Brush.Accent}" />
+                    </StackPanel>
                 </Grid>
 
                 <Grid x:Name="SectionsPanel">
@@ -248,40 +255,7 @@
                         </ItemsControl>
                     </StackPanel>
 
-                    <!-- 1.3.60：常规设置右侧的拉绳吊灯，拉一下灯绳切换浅色 / 深色模式（默认为开灯 = 浅色） -->
-                    <StackPanel Grid.Column="1" Width="210" Margin="28,4,0,0" VerticalAlignment="Top">
-                        <Grid x:Name="LampHost" Height="196" Margin="0,-26,0,0" Background="Transparent" Cursor="Hand"
-                              MouseLeftButtonDown="Lamp_MouseDown" MouseMove="Lamp_MouseMove"
-                              MouseLeftButtonUp="Lamp_MouseUp" MouseLeave="Lamp_MouseLeave">
-                            <!-- 灯体 / 灯绳 / 拉珠三层：拉绳时灯体不动，绳身从顶部原地拉长，拉珠跟着下移，绳子和灯罩不会断开 -->
-                            <Viewbox x:Name="LampViewbox" Stretch="Uniform" Height="196">
-                                <Grid Width="1180" Height="1333" Background="Transparent">
-                                    <Image x:Name="LampBody" Stretch="Fill"
-                                           Source="pack://application:,,,/Assets/Icons/Lamp/lamp-on-body.png" />
-                                    <Image x:Name="LampStrand" Stretch="Fill" Width="179" Height="312"
-                                           Margin="696,834,0,0"
-                                           HorizontalAlignment="Left" VerticalAlignment="Top"
-                                           RenderTransformOrigin="0.5,0"
-                                           Source="pack://application:,,,/Assets/Icons/Lamp/lamp-on-strand.png">
-                                        <Image.RenderTransform>
-                                            <ScaleTransform x:Name="LampStretch" />
-                                        </Image.RenderTransform>
-                                    </Image>
-                                    <Image x:Name="LampKnob" Stretch="Fill" Width="179" Height="187"
-                                           Margin="696,1146,0,0"
-                                           HorizontalAlignment="Left" VerticalAlignment="Top"
-                                           Source="pack://application:,,,/Assets/Icons/Lamp/lamp-on-knob.png">
-                                        <Image.RenderTransform>
-                                            <TranslateTransform x:Name="LampPull" />
-                                        </Image.RenderTransform>
-                                    </Image>
-                                </Grid>
-                            </Viewbox>
-                        </Grid>
-                        <TextBlock x:Name="LampHint" Text="拉一下灯绳" FontSize="11.5" Margin="0,8,0,0"
-                                   HorizontalAlignment="Center"
-                                   Foreground="{DynamicResource Brush.TextTertiary}" />
-                    </StackPanel>
+                    <!-- 1.3.70：吊灯位置改由署名下方的拉绳承担，这里不再放装饰列 -->
                     </Grid>
                 </Border>
 
@@ -517,6 +491,9 @@
 
             </Grid>
             </StackPanel>
+            <!-- 1.3.70：整张透明拉绳图挂在署名下方的蓝色短横条上，拉绳切换浅色 / 深色 -->
+            <Canvas x:Name="CordLayer" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Panel.ZIndex="30" />
+            </Grid>
         </ScrollViewer>
 
         <!-- 1.2.10：首次加载骨架屏，与卡片同高占位，加载完成后互斥切换（规则 10） -->
