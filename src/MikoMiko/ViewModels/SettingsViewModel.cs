@@ -273,6 +273,16 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public Action? ThemeChanged { get; set; }
 
+    /// <summary>
+    /// 1.3.60：常规设置右侧的拉绳吊灯——拉一下灯绳在浅色 / 深色之间互换。
+    /// 当前是「跟随系统」时按此刻实际明暗反向切换。
+    /// </summary>
+    public void ToggleThemeByLamp()
+    {
+        var target = ThemeService.IsDark ? "Light" : "Dark";
+        SelectTheme(ThemeOptions.FirstOrDefault(option => option.Key == target));
+    }
+
     // ---------------------------------------------------------------- 选项
 
     [RelayCommand]

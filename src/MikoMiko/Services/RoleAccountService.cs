@@ -1111,20 +1111,7 @@ public static class RoleAccountService
                 AddPair(facts, Text(item, "name"), Text(item, "value"));
         }
 
-        if (data.TryGetProperty("world_explorations", out var worlds) && worlds.ValueKind == JsonValueKind.Array)
-        {
-            var parts = new List<string>();
-            foreach (var world in worlds.EnumerateArray())
-            {
-                var name = Text(world, "name");
-                var percent = Text(world, "exploration_percentage");
-                if (name.Length == 0 || percent.Length == 0) continue;
-                parts.Add($"{name} {percent}%");
-            }
-
-            if (parts.Count > 0) facts.Add(new ShowStat("世界探索", string.Join(" / ", parts)));
-        }
-
+        // 1.3.60：「世界探索」不再展示在游戏详情页里
         var homeLevel = Num(data, "home_level");
         if (homeLevel > 0) facts.Add(new ShowStat("洞天等级", $"Lv.{homeLevel}"));
         var homeCoin = Num(data, "home_coin");

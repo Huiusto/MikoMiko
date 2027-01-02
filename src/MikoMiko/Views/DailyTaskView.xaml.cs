@@ -725,6 +725,9 @@ public partial class DailyTaskView : UserControl
                 action.IsEnabled = false;
             }
         }
+
+        // 1.3.60：按上次记住的勾选状态排一次——取消勾选的账号直接从最底下开始，重启软件后位置也不变
+        ReorderRoleRows();
     }
 
     private async Task LoadRoleStateAsync(RoleRow row)

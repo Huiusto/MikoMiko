@@ -153,7 +153,13 @@
 
                 <!-- 常规设置 -->
                 <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource SectionCard}" Margin="0,14,0,14" Tag="General">
-                    <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                    <!-- 1.3.60：文字层放在吊灯之上，避免设备右侧装饰图压住「启动时默认进入…」这类长文本 -->
+                    <StackPanel Grid.Column="0" Panel.ZIndex="1">
                         <TextBlock Text="{Binding [S.General], Source={x:Static loc:Loc.Instance}}"
                                    Style="{StaticResource SectionTitle}" />
 
@@ -203,7 +209,7 @@
                                    Style="{StaticResource RowLabel}" Margin="0,14,0,10" />
                         <CheckBox Content="{Binding [S.AutoStart], Source={x:Static loc:Loc.Instance}}"
                                   Style="{StaticResource MikoCheckBox}" IsChecked="{Binding Settings.AutoStart}" />
-                        <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                        <WrapPanel Margin="0,4,0,8">
                             <RadioButton Content="{Binding [S.StartLaunch], Source={x:Static loc:Loc.Instance}}"
                                          Style="{StaticResource MikoRadioButton}"
                                          GroupName="StartPage" IsChecked="{Binding Settings.StartOnLaunch}" Margin="0,0,20,0" />
@@ -216,7 +222,7 @@
                             <RadioButton Content="启动时默认进入首页的追番/影视板块" GroupName="StartPage"
                                          Style="{StaticResource MikoRadioButton}"
                                          IsChecked="{Binding Settings.StartOnAnime}" />
-                        </StackPanel>
+                        </WrapPanel>
                         <CheckBox Content="视频结束自动下滑"
                                   Style="{StaticResource MikoCheckBox}" IsChecked="{Binding Settings.AutoNextVideo}" />
                         <CheckBox Content="下滑视频自动播放"
@@ -241,6 +247,42 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
+
+                    <!-- 1.3.60：常规设置右侧的拉绳吊灯，拉一下灯绳切换浅色 / 深色模式（默认为开灯 = 浅色） -->
+                    <StackPanel Grid.Column="1" Width="210" Margin="28,4,0,0" VerticalAlignment="Top">
+                        <Grid x:Name="LampHost" Height="196" Margin="0,-26,0,0" Background="Transparent" Cursor="Hand"
+                              MouseLeftButtonDown="Lamp_MouseDown" MouseMove="Lamp_MouseMove"
+                              MouseLeftButtonUp="Lamp_MouseUp" MouseLeave="Lamp_MouseLeave">
+                            <!-- 灯体 / 灯绳 / 拉珠三层：拉绳时灯体不动，绳身从顶部原地拉长，拉珠跟着下移，绳子和灯罩不会断开 -->
+                            <Viewbox x:Name="LampViewbox" Stretch="Uniform" Height="196">
+                                <Grid Width="1180" Height="1333" Background="Transparent">
+                                    <Image x:Name="LampBody" Stretch="Fill"
+                                           Source="pack://application:,,,/Assets/Icons/Lamp/lamp-on-body.png" />
+                                    <Image x:Name="LampStrand" Stretch="Fill" Width="179" Height="312"
+                                           Margin="696,834,0,0"
+                                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                                           RenderTransformOrigin="0.5,0"
+                                           Source="pack://application:,,,/Assets/Icons/Lamp/lamp-on-strand.png">
+                                        <Image.RenderTransform>
+                                            <ScaleTransform x:Name="LampStretch" />
+                                        </Image.RenderTransform>
+                                    </Image>
+                                    <Image x:Name="LampKnob" Stretch="Fill" Width="179" Height="187"
+                                           Margin="696,1146,0,0"
+                                           HorizontalAlignment="Left" VerticalAlignment="Top"
+                                           Source="pack://application:,,,/Assets/Icons/Lamp/lamp-on-knob.png">
+                                        <Image.RenderTransform>
+                                            <TranslateTransform x:Name="LampPull" />
+                                        </Image.RenderTransform>
+                                    </Image>
+                                </Grid>
+                            </Viewbox>
+                        </Grid>
+                        <TextBlock x:Name="LampHint" Text="拉一下灯绳" FontSize="11.5" Margin="0,8,0,0"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.TextTertiary}" />
+                    </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!-- 缓存管理 -->

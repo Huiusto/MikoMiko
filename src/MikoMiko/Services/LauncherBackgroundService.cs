@@ -78,7 +78,31 @@ public static class LauncherBackgroundService
     }
 
     private static string MetaFile(string key) => Path.Combine(CacheDir, $"official_{key}.json");
-    private static readonly string UiStateFile = Path.Combine(SettingsService.CacheDirectory, "launch-ui.json");
+    /// <summary>
+    /// 1.3.60：启动页的持久化状态（游戏排序、上次看到第几张、显示开关、自定义背景）从缓存目录搬到数据目录。
+    /// 以前放在缓存目录里，会被每小时自动清理缓存一起删掉，导致重启软件后游戏顺序又被打乱。
+    /// 首次启动时把旧文件迁移过来。
+    /// </summary>
+    private static readonly string UiStateFile = PrepareUiStateFile();
+
+    private static string PrepareUiStateFile()
+    {
+        var target = Path.Combine(SettingsService.DataDirectory, "launch-ui.json");
+        try
+        {
+            var legacy = Path.Combine(SettingsService.CacheDirectory, "launch-ui.json");
+            if (!File.Exists(target) && File.Exists(legacy))
+            {
+                Directory.CreateDirectory(SettingsService.DataDirectory);
+                File.Copy(legacy, target, false);
+            }
+        }
+        catch
+        {
+            // 迁移失败就按新位置重新记录，不影响软件运行
+        }
+        return target;
+    }
 
     /// <summary>某款游戏的动态壁纸下载完成，启动页据此刷新。</summary>
     public static event Action<string>? BackgroundReady;
@@ -331,7 +355,7 @@ public static class LauncherBackgroundService
     {
         try
         {
-            Directory.CreateDirectory(SettingsService.CacheDirectory);
+            Directory.CreateDirectory(SettingsService.DataDirectory);
             LaunchUiState state;
             if (File.Exists(UiStateFile))
                 state = JsonSerializer.Deserialize<LaunchUiState>(File.ReadAllText(UiStateFile)) ?? new();
@@ -366,7 +390,7 @@ public static class LauncherBackgroundService
     {
         try
         {
-            Directory.CreateDirectory(SettingsService.CacheDirectory);
+            Directory.CreateDirectory(SettingsService.DataDirectory);
             LaunchUiState state;
             if (File.Exists(UiStateFile))
                 state = JsonSerializer.Deserialize<LaunchUiState>(File.ReadAllText(UiStateFile)) ?? new();
@@ -400,7 +424,7 @@ public static class LauncherBackgroundService
     {
         try
         {
-            Directory.CreateDirectory(SettingsService.CacheDirectory);
+            Directory.CreateDirectory(SettingsService.DataDirectory);
             var state = File.Exists(UiStateFile)
                 ? JsonSerializer.Deserialize<LaunchUiState>(File.ReadAllText(UiStateFile)) ?? new()
                 : new LaunchUiState();

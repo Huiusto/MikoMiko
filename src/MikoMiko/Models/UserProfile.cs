@@ -48,14 +48,16 @@ public sealed class UserProfile
         _ => Certification.StartsWith("官方") ? "Official" : "Personal",
     };
 
+    /// <summary>头像旁的「V」也统一成浅底深字：机构认证淡紫，个人认证淡粉。</summary>
     public string IdentityBadgeBackground => IsDeveloper
         ? "#F1E8FC"
         : IdentityBadgeText == "官" ? "#FFF2D6"
-        : CertificationType >= 3 ? "#8B5CF6" : "#FF6FA5";
+        : CertificationType >= 3 ? "#F1E8FC" : "#FFF1F5";
 
     public string IdentityBadgeForeground => IsDeveloper
         ? "#8B5CF6"
-        : IdentityBadgeText == "官" ? "#B8860B" : "#FFFFFF";
+        : IdentityBadgeText == "官" ? "#B8860B"
+        : CertificationType >= 3 ? "#8B5CF6" : "#F0A9BD";
 
     public string UidText => $"米游社 UID {Uid}";
 

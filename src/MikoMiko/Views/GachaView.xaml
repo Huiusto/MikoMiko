@@ -5,6 +5,28 @@
              FontFamily="Microsoft YaHei UI" ClipToBounds="True"
              Background="{DynamicResource Brush.WindowBg}">
     <UserControl.Resources>
+        <!-- 1.3.60：竖向滚动条叠在内容之上、不占宽度，出现 / 消失都不会挤动左边内容 -->
+        <Style x:Key="GachaOverlayScroll" TargetType="ScrollViewer">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollViewer">
+                        <Grid Background="{TemplateBinding Background}">
+                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                    Margin="{TemplateBinding Padding}"
+                                                    Content="{TemplateBinding Content}"
+                                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                    CanContentScroll="{TemplateBinding CanContentScroll}" />
+                            <ScrollBar x:Name="PART_VerticalScrollBar" Orientation="Vertical"
+                                       HorizontalAlignment="Right" Width="8" Margin="0,0,0,0"
+                                       Value="{TemplateBinding VerticalOffset}"
+                                       Maximum="{TemplateBinding ScrollableHeight}"
+                                       ViewportSize="{TemplateBinding ViewportHeight}"
+                                       Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="GachaCombo" TargetType="ComboBox">
             <Setter Property="Height" Value="36" />
             <Setter Property="FontSize" Value="12" />
@@ -128,7 +150,7 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="B" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                CornerRadius="{Binding ActualHeight, ElementName=B, Converter={StaticResource PillRadius}}" Padding="{TemplateBinding Padding}">
                             <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
                                        FontSize="{TemplateBinding FontSize}" HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />

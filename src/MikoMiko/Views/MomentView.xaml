@@ -28,6 +28,51 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+
+        <!-- 1.3.60：左侧关注用户行改成胶囊选中态；描边始终保留 1px（未选中是透明），点击前后头像与网名不位移 -->
+        <Style x:Key="FollowingRow" TargetType="{x:Type Button}" BasedOn="{StaticResource RowButton}">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{Binding ActualHeight, ElementName=Bd, Converter={StaticResource PillRadius}}" Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentOverlay}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FollowingRowAll" TargetType="{x:Type Button}" BasedOn="{StaticResource FollowingRow}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsAllSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentOverlay}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource Brush.WindowBg}">
@@ -44,18 +89,7 @@
                     <TextBlock Text="我的关注" FontSize="13" FontWeight="SemiBold"
                                Foreground="{DynamicResource Brush.TextSecondary}" Margin="8,0,0,10" />
 
-                    <Button Command="{Binding SelectAllCommand}" Padding="9,8">
-                        <Button.Style>
-                            <Style BasedOn="{StaticResource RowButton}" TargetType="{x:Type Button}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsAllSelected}" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
-                                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentOverlay}" />
-                                        <Setter Property="BorderThickness" Value="1" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
+                    <Button Command="{Binding SelectAllCommand}" Padding="9,8" Style="{StaticResource FollowingRowAll}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="34" />
@@ -78,7 +112,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Button Command="{Binding DataContext.SelectAuthorCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                        CommandParameter="{Binding}" Style="{StaticResource RowButton.Selectable}"
+                                        CommandParameter="{Binding}" Style="{StaticResource FollowingRow}"
                                         Padding="8,7" Margin="0,0,0,2">
                                     <Grid>
                                         <Grid.ColumnDefinitions>

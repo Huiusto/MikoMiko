@@ -5,13 +5,13 @@ Set-Location $root
 if ($LASTEXITCODE -ne 0) { throw 'UI build failed' }
 
 $appDir = Join-Path $root 'dist\app'
-$payload = Join-Path $root 'dist\payload-1280.zip'
+$payload = Join-Path $root 'dist\payload-1360.zip'
 if (Test-Path $payload) { Remove-Item $payload -Force }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($appDir, $payload, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 
 $setupUi = Join-Path $root 'installer\ui\build\SetupUI.exe'
-$output = Join-Path $root 'dist\MikoMiko-Setup-1.2.80.exe'
+$output = Join-Path $root 'dist\MikoMiko-Setup-1.3.60.exe'
 if (Test-Path $output) { Remove-Item $output -Force }
 
 $input = [System.IO.File]::OpenRead($setupUi)

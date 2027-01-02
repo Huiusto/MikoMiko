@@ -86,7 +86,17 @@
 
                         <Border Style="{StaticResource Badge.Neutral}" Margin="24,0,0,0"
                                 Visibility="{Binding Detail.HasTag, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding Detail.TagText}" FontSize="11" />
+                            <TextBlock Text="{Binding Detail.TagText}" FontSize="11">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource BadgeText.Neutral}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Detail.IsLikeTag}" Value="True">
+                                                <Setter Property="Foreground" Value="#E8443C" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </Border>
                     </StackPanel>
 

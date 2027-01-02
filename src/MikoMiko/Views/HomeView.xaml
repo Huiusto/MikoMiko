@@ -147,7 +147,17 @@
                                         <Border Grid.Column="0" Style="{StaticResource Badge.Neutral}"
                                 Margin="0,0,6,0"
                                 Visibility="{Binding HasTag, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Style="{StaticResource BadgeText.Neutral}" Text="{Binding TagText}" FontSize="11.5" />
+                            <TextBlock Text="{Binding TagText}" FontSize="11.5">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource BadgeText.Neutral}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsLikeTag}" Value="True">
+                                                <Setter Property="Foreground" Value="#E8443C" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </Border>
 
                         <!-- 1.2.00 修正：作者身份徽标回退 1.0.00 的样式（官=金 / M-STAR=蓝 / MikoMiko=紫 / V=认证色，圆角 4、内边距 5,1、9.5 号半粗） -->

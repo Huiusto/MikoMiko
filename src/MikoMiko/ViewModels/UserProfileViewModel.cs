@@ -69,8 +69,8 @@ public sealed partial class UserProfileViewModel : ObservableObject
     [ObservableProperty] private string _identityBadgeKind = "Personal";
     /// <summary>认证标签的语义类型（官方金 / 企业紫 / 个人蓝），用于 SemanticBadge 取官方配色。</summary>
     [ObservableProperty] private string _certificationKind = "Personal";
-    [ObservableProperty] private string _identityBadgeBackground = "#FF6FA5";
-    [ObservableProperty] private string _identityBadgeForeground = "#FFFFFF";
+    [ObservableProperty] private string _identityBadgeBackground = "#FFF1F5";
+    [ObservableProperty] private string _identityBadgeForeground = "#F0A9BD";
     [ObservableProperty] private bool _showIdentityBadge;
     [ObservableProperty] private bool _isFollowing;
     [ObservableProperty] private bool _isLoading;

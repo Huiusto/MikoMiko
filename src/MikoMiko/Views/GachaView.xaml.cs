@@ -362,7 +362,7 @@ public partial class GachaView : UserControl
         AddSummaryRow($"{topLabel} 统计", topPulls.ToString(), $"{Rate(topPulls, totalPulls)}", "#E4BB72");
         AddSummaryRow("UP 出货", limitedTop.ToString(), "限定卡池", "#E9A23B");
         AddSummaryRow($"{secondLabel} 统计", secondTotal.ToString(), $"{Rate(secondTotal, totalPulls)}", "#B18AE0");
-        AddSummaryRow($"{thirdLabel} 统计", thirdTotal.ToString(), $"{Rate(thirdTotal, totalPulls)}", "#7E96AF");
+        AddSummaryRow($"{thirdLabel} 统计", thirdTotal.ToString(), $"{Rate(thirdTotal, totalPulls)}", "#4EA4DD");
 
         var totalLine = new Border
         {
@@ -387,6 +387,8 @@ public partial class GachaView : UserControl
         var grid = new Grid { Margin = new Thickness(0, 5, 0, 5) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var rankBrush = new SolidColorBrush((Color)System.Windows.Media.ColorConverter.ConvertFromString(colorText));
+        rankBrush.Freeze();
         var text = new TextBlock
         {
             Text = label,
@@ -394,6 +396,8 @@ public partial class GachaView : UserControl
             Foreground = Theme("Brush.TextSecondary"),
             VerticalAlignment = VerticalAlignment.Center,
         };
+        // 1.3.60：5★ / 4★ / 3★ 星级行（含数字）按星级上色
+        if (label.Contains('★')) text.Foreground = rankBrush;
         grid.Children.Add(text);
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         right.Children.Add(new TextBlock
@@ -401,7 +405,7 @@ public partial class GachaView : UserControl
             Text = value,
             FontSize = 16,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme("Brush.TextPrimary"),
+            Foreground = label.Contains('★') ? rankBrush : Theme("Brush.TextPrimary"),
             VerticalAlignment = VerticalAlignment.Center,
         });
         right.Children.Add(new TextBlock
@@ -619,7 +623,7 @@ public partial class GachaView : UserControl
     {
         var topColor = Color.FromRgb(0xE0, 0xB1, 0x5C);
         var secondColor = Color.FromRgb(0xA9, 0x82, 0xD6);
-        var thirdColor = Color.FromRgb(0x86, 0x9C, 0xB3);
+        var thirdColor = Color.FromRgb(0x4E, 0xA4, 0xDD);
         var topLabel = $"{stat.TopRank}★";
         var secondLabel = $"{stat.TopRank - 1}★";
         var thirdLabel = $"{stat.TopRank - 2}★";
@@ -827,12 +831,15 @@ public partial class GachaView : UserControl
         body.Children.Add(segmented);
 
         // 记录列表
+        // 1.3.60：滚动条改为叠在内容上，右侧恒定留 10px 槽位，滚动条出现 / 消失都不会挤动记录内容
         var scroll = new ScrollViewer
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Cursor = Cursors.SizeAll,
+            Padding = new Thickness(0, 0, 10, 0),
         };
+        scroll.SetResourceReference(ScrollViewer.StyleProperty, "GachaOverlayScroll");
         var list = new StackPanel { Margin = new Thickness(0, 0, 2, 0) };
         var rows = topSelected ? stat.TopRows : stat.SecondRows;
         if (rows.Count == 0)
@@ -891,20 +898,40 @@ public partial class GachaView : UserControl
     {
         var currentTarget = topSelected ? pityTarget : 10;
         var pityColor = PityColor(row.Pity, currentTarget, topSelected);
-        var wrap = new StackPanel { Margin = new Thickness(0, 0, 0, 2) };
-        // 平铺记录行：常态行底用中性面，稀有度 / 保底颜色只保留在 UP 标记与保底进度条上
+        var ratio = currentTarget > 0 ? Math.Clamp(row.Pity / (double)currentTarget, 0, 1) : 0;
+        var shownRatio = Math.Max(ratio, 0.06);
+        var wrap = new StackPanel { Margin = new Thickness(0, 0, 0, 3) };
+        // 1.3.60：整行是一条按抽数占比伸缩的纯色条，没走到的部分是灰色底（不带斜纹）
         var rowBorder = new Border
         {
             Height = 34,
             CornerRadius = new CornerRadius(7),
-            Padding = new Thickness(6, 0, 8, 0),
-            Background = Theme("Brush.Surface"),
+            Background = Theme("Brush.ControlBorder"),
+            ClipToBounds = true,
         };
-        var line = new Grid();
+        var barGrid = new Grid();
+        barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(shownRatio, GridUnitType.Star) });
+        barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - shownRatio, GridUnitType.Star) });
+        var bar = new Border
+        {
+            CornerRadius = new CornerRadius(7),
+            Background = new SolidColorBrush(pityColor),
+        };
+        Grid.SetColumn(bar, 0);
+        barGrid.Children.Add(bar);
+
+        var line = new Grid { Margin = new Thickness(6, 0, 10, 0) };
+        Grid.SetColumnSpan(line, 2);
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        // 浅色条配深色字：文字在两个区域都清晰，不再在白/深之间切换
+        var barText = PityTextColor(pityColor);
+        var nameForeground = Theme("Brush.TextPrimary");
+        var chipFill = new SolidColorBrush(Color.FromArgb(0x33, barText.R, barText.G, barText.B));
+        var chipText = new SolidColorBrush(barText);
 
         if (_showIcon)
         {
@@ -921,10 +948,7 @@ public partial class GachaView : UserControl
                     Margin = new Thickness(0, 0, 7, 0),
                     ClipToBounds = true,
                 };
-                holder.Children.Add(new System.Windows.Shapes.Ellipse
-                {
-                    Fill = Theme("Brush.Surface"),
-                });
+                holder.Children.Add(new System.Windows.Shapes.Ellipse { Fill = chipFill });
                 var icon = new Image { Stretch = Stretch.UniformToFill, Width = 26, Height = 26 };
                 Controls.CircleClip.SetOn(icon, true);
                 Controls.AsyncImage.SetUrl(icon, iconUrl);
@@ -939,7 +963,7 @@ public partial class GachaView : UserControl
                     Width = 26,
                     Height = 26,
                     CornerRadius = new CornerRadius(13),
-                    Background = new SolidColorBrush(Color.FromArgb(0x1C, 0x8A, 0x8A, 0x8A)),
+                    Background = chipFill,
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(0, 0, 7, 0),
                     Child = new TextBlock
@@ -947,7 +971,7 @@ public partial class GachaView : UserControl
                         Text = string.IsNullOrWhiteSpace(row.Name) ? "?" : row.Name[..1],
                         FontSize = 10.5,
                         FontWeight = FontWeights.SemiBold,
-                        Foreground = Theme("Brush.TextTertiary"),
+                        Foreground = chipText,
                         HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                         VerticalAlignment = VerticalAlignment.Center,
                     },
@@ -965,7 +989,8 @@ public partial class GachaView : UserControl
         {
             Text = row.Name,
             FontSize = 12,
-            Foreground = Theme("Brush.TextPrimary"),
+            FontWeight = FontWeights.SemiBold,
+            Foreground = nameForeground,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -976,8 +1001,9 @@ public partial class GachaView : UserControl
         {
             var up = new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(0x1F, 0xD9, 0xA9, 0x3C)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, 0xD9, 0xA9, 0x3C)),
+                // 白底金字：无论压在彩色条上还是灰色底上都看得清
+                Background = Theme("Brush.Card"),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x80, 0xD9, 0xA9, 0x3C)),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(3),
                 Padding = new Thickness(4, 0, 4, 0),
@@ -988,7 +1014,7 @@ public partial class GachaView : UserControl
                     Text = "UP！",
                     FontSize = 9,
                     FontWeight = FontWeights.SemiBold,
-                    Foreground = new SolidColorBrush(Color.FromRgb(0xD9, 0xA9, 0x3C)),
+                    Foreground = new SolidColorBrush(Color.FromRgb(0xB0, 0x7C, 0x1E)),
                 },
             };
             Grid.SetColumn(up, 2);
@@ -998,9 +1024,9 @@ public partial class GachaView : UserControl
         var value = new TextBlock
         {
             Text = row.Pity.ToString(),
-            FontSize = 11.5,
+            FontSize = 12,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(pityColor),
+            Foreground = new SolidColorBrush(barText),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
             Margin = new Thickness(6, 0, 0, 0),
@@ -1009,9 +1035,9 @@ public partial class GachaView : UserControl
         Grid.SetColumn(value, 3);
         line.Children.Add(value);
 
-        rowBorder.Child = line;
+        barGrid.Children.Add(line);
+        rowBorder.Child = barGrid;
         wrap.Children.Add(rowBorder);
-        wrap.Children.Add(BuildPityBar(row.Pity, currentTarget, pityColor));
         return new Border { Child = wrap, Background = Brushes.Transparent };
     }
 
@@ -1084,12 +1110,15 @@ public partial class GachaView : UserControl
         },
     };
 
-    private static readonly Color PitySafeColor = Color.FromRgb(0x3F, 0x9B, 0x6B);
-    // 1.2.00：原来琥珀 #C88A24 偏红褐，和红 #C0453F 只差 ΔE76 47，看着几乎一样。
-    // 现在琥珀提亮提饱和到 #F0B338、红压深到 #B23A34，三色两两色差 73 / 62 / 89，浅底深底都一眼可分；
-    // 整条仍单色、转色抽数仍按 70% / 85% 取整到个位 0 或 5。
-    private static readonly Color PityWarnColor = Color.FromRgb(0xF0, 0xB3, 0x38);
-    private static readonly Color PityDangerColor = Color.FromRgb(0xB2, 0x3A, 0x34);
+    // 1.3.60：颜色改「淡」——条底是同一色系的浅色，文字用同色系深色，饱和度和亮度都降下来
+    private static readonly Color PitySafeColor = Color.FromRgb(0xB7, 0xD8, 0xC4);
+    private static readonly Color PityWarnColor = Color.FromRgb(0xDD, 0xC8, 0x8C);
+    private static readonly Color PityDangerColor = Color.FromRgb(0xE0, 0xB1, 0xAB);
+
+    // 与上面浅底配套的深色文字（同色系，保证白底浅条上也能看清）
+    private static readonly Color PitySafeText = Color.FromRgb(0x2C, 0x64, 0x4C);
+    private static readonly Color PityWarnText = Color.FromRgb(0x5F, 0x45, 0x14);
+    private static readonly Color PityDangerText = Color.FromRgb(0x8B, 0x3A, 0x35);
 
     /// <summary>
     /// 抽卡次数配色：整条单色，<see cref="WarmAt"/> 以下绿、达到后棕黄、达到 <see cref="DangerAt"/> 转红。
@@ -1115,6 +1144,14 @@ public partial class GachaView : UserControl
         if (value >= DangerAt(max)) return PityDangerColor;
         if (value >= WarmAt(max)) return PityWarnColor;
         return PitySafeColor;
+    }
+
+    /// <summary>和浅色条底配套的同色系深色文字。</summary>
+    private static Color PityTextColor(Color fill)
+    {
+        if (fill == PityDangerColor) return PityDangerText;
+        if (fill == PityWarnColor) return PityWarnText;
+        return PitySafeText;
     }
 
     /// <summary>
@@ -1151,7 +1188,8 @@ public partial class GachaView : UserControl
         {
             Text = title,
             FontSize = 11.5,
-            Foreground = Theme("Brush.TextSecondary"),
+            // 1.3.60：5★ / 4★ / 3★ 统计行（含数字）分别用金 / 紫 / 蓝
+            Foreground = title.Contains('★') ? color : Theme("Brush.TextSecondary"),
             VerticalAlignment = VerticalAlignment.Center,
         };
         Grid.SetColumn(label, 0);
@@ -1162,7 +1200,7 @@ public partial class GachaView : UserControl
             Text = value,
             FontSize = big ? 13.5 : 13,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme("Brush.TextPrimary"),
+            Foreground = title.Contains('★') ? color : Theme("Brush.TextPrimary"),
             VerticalAlignment = VerticalAlignment.Center,
         };
         valuePanel.Children.Add(valueText);

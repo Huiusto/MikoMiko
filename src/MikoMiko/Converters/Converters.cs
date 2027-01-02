@@ -5,6 +5,21 @@ using System.Windows.Media;
 
 namespace MikoMiko.Converters;
 
+/// <summary>药丸按钮：把控件高度的一半换算成圆角半径，让左右两端始终是正半圆。</summary>
+public sealed class HalfHeightToCornerRadiusConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var height = value is double d && !double.IsNaN(d) && d > 0 ? d : 0;
+        if (parameter is string text && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var factor))
+            height *= factor;
+        return new CornerRadius(height / 2);
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
 /// <summary>true → Collapsed，false → Visible。</summary>
 public sealed class InverseBoolToVisibilityConverter : IValueConverter
 {

@@ -1462,10 +1462,30 @@ public partial class LaunchView : UserControl
 
         MikoNestBridge.SetLocalGamePath(_selectedKey, selected);
         _updateStates.Remove(_selectedKey);
+        PromoteLocatedGame(_selectedKey);
         PushState();
         GameSelectionChanged?.Invoke();
         await RefreshUpdateStatesAsync();
         Toast($"已保存「{game.Name}」的安装位置");
+    }
+
+    /// <summary>
+    /// 1.3.60：刚定位好的游戏在「全部游戏」里往上移，排到上一个已定位游戏的下面，
+    /// 其余游戏保持原有相对顺序，并把新顺序落盘。
+    /// </summary>
+    private void PromoteLocatedGame(string key)
+    {
+        if (string.IsNullOrEmpty(key)) return;
+        var ordered = OrderedGames().Select(game => game.Key).ToList();
+        if (!ordered.Remove(key)) return;
+        var insertAt = -1;
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            if (IsLocated(ordered[i])) insertAt = i;
+        }
+        ordered.Insert(insertAt + 1 > ordered.Count ? ordered.Count : insertAt + 1, key);
+        _gameOrder = ordered;
+        LauncherBackgroundService.SaveGameOrder(ordered);
     }
 
     private void OpenGameDir()

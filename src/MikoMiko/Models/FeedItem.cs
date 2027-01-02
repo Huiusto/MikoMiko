@@ -70,6 +70,9 @@ public sealed class FeedItem
 
     /// <summary>作者是否被我关注（需 Cookie，接口返回 user.is_following）。</summary>
     public bool IsFollowing { get; set; }
+    /// <summary>1.3.60：帖子数据胶囊（如「1.4万点赞」），文字用红色，与普通话题标签区分。</summary>
+    public bool IsLikeTag => !string.IsNullOrEmpty(TagText) && TagText.EndsWith("点赞");
+
     public bool HasCover => !string.IsNullOrEmpty(Cover);
     public bool HasDuration => !string.IsNullOrEmpty(DurationText);
     public bool HasTag => !string.IsNullOrEmpty(TagText);

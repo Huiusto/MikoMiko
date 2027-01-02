@@ -485,7 +485,7 @@
                             <Border Grid.Column="0" CornerRadius="16" Background="{DynamicResource Brush.Card}"
                                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="12,4">
                                 <TextBox Text="{Binding CommentInput, UpdateSourceTrigger=PropertyChanged}"
-                                         Height="58" MinHeight="52" MaxHeight="96" Padding="0"
+                                         Height="Auto" MinHeight="32" MaxHeight="200" Padding="0"
                                          AcceptsReturn="True" TextWrapping="Wrap"
                                          VerticalContentAlignment="Center" VerticalScrollBarVisibility="Auto"
                                          FontSize="13" Background="Transparent" BorderThickness="0" />
@@ -661,7 +661,7 @@
                                             <Border CornerRadius="12" Background="{DynamicResource Brush.Surface}"
                                                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="10,3">
                                                 <TextBox Text="{Binding ReplyInput, UpdateSourceTrigger=PropertyChanged}"
-                                                         Height="46" MinHeight="42" MaxHeight="80" Padding="0"
+                                                         Height="Auto" MinHeight="26" MaxHeight="140" Padding="0"
                                                          AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Center"
                                                          FontSize="12.5" Background="Transparent" BorderThickness="0"
                                                          IsVisibleChanged="InlineReplyBox_IsVisibleChanged" />
@@ -790,7 +790,7 @@
                                                                 <Border CornerRadius="10" Background="{DynamicResource Brush.Surface}"
                                                                         BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="8,2">
                                                                     <TextBox Text="{Binding ReplyInput, UpdateSourceTrigger=PropertyChanged}"
-                                                                             Height="42" MinHeight="38" Padding="0"
+                                                                             Height="Auto" MinHeight="24" MaxHeight="120" Padding="0"
                                                                              AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Center"
                                                                              FontSize="12" Background="Transparent" BorderThickness="0"
                                                                              IsVisibleChanged="InlineReplyBox_IsVisibleChanged" />
