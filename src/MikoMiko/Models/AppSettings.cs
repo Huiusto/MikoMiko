@@ -107,6 +107,10 @@ public sealed partial class AppSettings : ObservableObject
     [ObservableProperty] private List<string> _recentUidQueries = new();
     [ObservableProperty] private string _uidQueryServer = "天空岛";
 
+    // 1.2.80：每日任务里用户手动取消勾选的项（按账号 / 按角色记），下次打开继续沿用
+    // 键格式：bbs|{账号uid}、sign|{账号uid}、role|{账号uid}|{gameBiz}|{角色uid}
+    [ObservableProperty] private List<string> _dailyTaskOffFlags = new();
+
     // 通用
     [ObservableProperty] private bool _checkUpdateOnStartup = true;
     [ObservableProperty] private bool _enableGlobalHotkey = true;

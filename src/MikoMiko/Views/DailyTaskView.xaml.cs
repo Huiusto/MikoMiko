@@ -45,6 +45,40 @@ public partial class DailyTaskView : UserControl
         foreach (var row in _roleRows) ApplyRoleDim(row);
     }
 
+    // ---------- 勾选状态记忆（1.2.80）：写进 settings.json，下次打开软件继续沿用 ----------
+
+    private static string OffBbsKey(string accountUid) => "bbs|" + accountUid;
+    private static string OffSignKey(string accountUid) => "sign|" + accountUid;
+    private static string OffRoleKey(string accountUid, SignRole role) =>
+        $"role|{accountUid}|{role.GameBiz}|{role.Uid}";
+
+    private static List<string>? OffFlags => App.SettingsService?.Current?.DailyTaskOffFlags;
+
+    private static bool IsOffFlag(string key)
+    {
+        var list = OffFlags;
+        return list is not null && list.Contains(key);
+    }
+
+    /// <summary>记住 / 取消记住某个勾选项的「未勾选」状态。</summary>
+    private static void SetOffFlag(string key, bool off)
+    {
+        var settings = App.SettingsService?.Current;
+        if (settings is null) return;
+        var list = settings.DailyTaskOffFlags ?? new List<string>();
+        if (off)
+        {
+            if (list.Contains(key)) return;
+            list.Add(key);
+        }
+        else
+        {
+            if (!list.Remove(key)) return;
+        }
+        // 赋新实例以触发自动保存
+        settings.DailyTaskOffFlags = new List<string>(list);
+    }
+
     /// <summary>当前选中账号是否执行账号签到（每个账号各自记住）。</summary>
     private bool _currentRoleSignOn = true;
     /// <summary>当前选中账号是否执行全部频道打卡（每个账号各自记住）。</summary>
@@ -80,6 +114,12 @@ public partial class DailyTaskView : UserControl
         {
             row.BbsAllOn = _currentBbsAllOn;
             row.RoleSignOn = _currentRoleSignOn;
+        }
+        // 记住这次的选择，下次打开软件沿用
+        if (_account is not null)
+        {
+            SetOffFlag(OffBbsKey(_account.Uid), !_currentBbsAllOn);
+            SetOffFlag(OffSignKey(_account.Uid), !_currentRoleSignOn);
         }
         ApplyAllRoleDim();
     }
@@ -372,6 +412,9 @@ public partial class DailyTaskView : UserControl
                 Run = run,
                 Error = result.Error,
                 RoleCount = result.Roles.Count,
+                // 沿用上次的勾选状态（每个账号各自记住）
+                BbsAllOn = !IsOffFlag(OffBbsKey(account.Uid)),
+                RoleSignOn = !IsOffFlag(OffSignKey(account.Uid)),
             };
             if (result.Error is not null)
             {
@@ -564,12 +607,14 @@ public partial class DailyTaskView : UserControl
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             // 1.2.72：每行前面加一个勾选框，取消勾选后「一键签到当前账号」会跳过该账号
+            // 1.2.80：勾选状态写进设置，下次打开软件沿用上次的选择
+            var roleOffKey = OffRoleKey(_account?.Uid ?? string.Empty, role);
             var include = new CheckBox
             {
-                IsChecked = true,
+                IsChecked = !IsOffFlag(roleOffKey),
                 Style = (Style)FindResource("RoundCheckBox"),
                 Margin = new Thickness(0, 0, 8, 0),
-                ToolTip = "取消勾选后，一键签到会跳过这个账号",
+                ToolTip = "取消勾选后，签到会跳过这个角色",
                 Tag = role,
             };
             Grid.SetColumn(include, 0);
@@ -660,11 +705,13 @@ public partial class DailyTaskView : UserControl
             row.RowBorder = border;
             include.Checked += (_, _) =>
             {
+                SetOffFlag(roleOffKey, false);
                 ApplyRoleDim(row);
                 ReorderRoleRows();
             };
             include.Unchecked += (_, _) =>
             {
+                SetOffFlag(roleOffKey, true);
                 ApplyRoleDim(row);
                 ReorderRoleRows();
             };
@@ -944,7 +991,12 @@ public partial class DailyTaskView : UserControl
             var roleSignOn = row.RoleSignOn;
             if (!roleSignOn)
                 AppendLog(new SignLogEntry { Text = "已取消勾选「签到当前账号」，本次跳过账号签到。", Level = "INFO" });
-            foreach (var role in roleSignOn ? roles : new List<SignRole>())
+            // 每个角色自己那一行也被取消勾选过的，同样跳过（选择记在设置里，跨启动生效）
+            var pickable = roles.Where(r => !IsOffFlag(OffRoleKey(row.Account.Uid, r))).ToList();
+            var roleSkipped = roles.Count - pickable.Count;
+            if (roleSkipped > 0)
+                AppendLog(new SignLogEntry { Text = $"已按勾选跳过 {roleSkipped} 个角色。", Level = "INFO" });
+            foreach (var role in roleSignOn ? pickable : new List<SignRole>())
             {
                 var game = SignService.GetByBiz(role.GameBiz);
                 if (game is not { CheckinEnabled: true }) continue;
